@@ -139,6 +139,9 @@ func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act fun
 func (b *Town) arrest(id string, e SpatialEntity, c Callout) spatialEffect {
 	served := int64(min(60*(1+c.Harm), b.number(mostServed)))
 	forGood := ""
+	if p, ok := b.deathOf(c.Victim); ok && p.By == c.Offender {
+		served = b.minutes(killingServed) // brawl_dying.go
+	}
 	if c.ForGood {
 		served, forGood = heldForGood, "for_good" // A named culprit (mystery_law.go).
 	}
@@ -191,6 +194,10 @@ func (b *Town) takenAway(event Event) {
 		lockUp()
 	}
 	victim, harm := event.Payload.Victim, int(event.Payload.Value)
+	if p, ok := b.deathOf(victim); ok && p.By == offender && !p.Answered {
+		p.Answered = true // brawl_dying.go
+		b.setPassing(p)
+	}
 	b.Callouts = slices.DeleteFunc(slices.Clone(b.Callouts), func(c Callout) bool { return c.Offender == offender || c.Officer == offender })
 	b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == offender || r.Attacker == offender })
 	b.offerKeepsake(offender) // rewind.go

@@ -16,6 +16,7 @@ type Passing struct {
 	Done      bool   `json:",omitempty"` // It has happened.
 	CrimeTick int64  `json:",omitempty"` // When.
 	By        string `json:",omitempty"` // Whose blow it was, outside a mystery.
+	Answered  bool   `json:",omitempty"` // They've been taken for it (brawl_dying.go).
 	Found     bool   `json:",omitempty"` // The town has heard.
 	FoundTick int64  `json:",omitempty"` // When it did.
 	FoundBy   string `json:",omitempty"` // Who came across the body (body_found.go).
@@ -142,7 +143,7 @@ func (b *Town) die(id, by, mark string, tick int64) {
 	v := b.Entities[id]
 	v.CloseDetail = mark
 	v.WardUntil, v.WardTended, v.WardVisitor, v.WardAsked, v.WardVisitUntil, v.HelpingToWard = 0, false, "", "", 0, ""
-	v.WalkWith, v.WalkAsked, v.OutTogether, v.Tailing = nil, nil, nil, nil
+	v.WalkWith, v.WalkAsked, v.OutTogether, v.Tailing, v.Sinking = nil, nil, nil, nil, nil
 	b.Entities[id] = v
 	b.Ward = slices.DeleteFunc(slices.Clone(b.Ward), func(p string) bool { return p == id })
 	b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == id })

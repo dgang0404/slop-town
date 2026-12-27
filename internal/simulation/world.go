@@ -65,6 +65,7 @@ type SpatialEntity struct {
 	YardLesson          int64             `json:",omitempty"`
 	Joinery             int               `json:",omitempty"`
 	SignedCondolences   bool              `json:",omitempty"`
+	Sinking             *Sinking          `json:",omitempty"` // Badly hurt, and dying unless they're got to the hospital (brawl_dying.go).
 	Leaving             *JobNotice        `json:",omitempty"`
 	WardUntil           int64             `json:",omitempty"`
 	WardTended          bool              `json:",omitempty"`

@@ -191,6 +191,7 @@ func (b *Town) struck(event Event) {
 	}
 	victim, attacker := event.Payload.Target, event.ActorID
 	e := b.Entities[victim]
+	wasDown := e.down()
 	if event.Payload.Delta > 0 || event.Payload.Blow != nil && event.Payload.Blow.Shield+event.Payload.Blow.Beside > 0 {
 		if event.Payload.Blow != nil {
 			b.takeBlow(victim, &e, int(event.Payload.Delta), *event.Payload.Blow, event.Tick) // brawl.go
@@ -213,6 +214,9 @@ func (b *Town) struck(event Event) {
 	b.reactToFight(victim, attacker, victim, event.Tick)
 	if e.down() {
 		b.Reactions = slices.DeleteFunc(slices.Clone(b.Reactions), func(r Reaction) bool { return r.Who == victim })
+		if !wasDown {
+			b.sink(victim, attacker, event.Tick) // brawl_dying.go
+		}
 	}
 }
 
@@ -417,11 +421,13 @@ func (b *Town) stillFighting(id string, tick int64) bool {
 
 // heal takes a step off wounds about two hours old.
 func (b *Town) heal(tick int64) {
-	b.letDeedGo(tick)   // rewind.go
-	b.sendBearers(tick) // For the dead (laying_out.go).
-	b.mysteryLaw(tick)  // mystery_law.go
+	b.letDeedGo(tick)     // rewind.go
+	b.sinkAway(tick)      // brawl_dying.go
+	b.sendBearers(tick)   // For the dead (laying_out.go).
+	b.answerKilling(tick) // brawl_dying.go
+	b.mysteryLaw(tick)    // mystery_law.go
 	for id, e := range b.Entities {
-		if e.Hurt > 0 && tick-e.HurtTick >= b.minutesOf(id, healEvery) {
+		if e.Hurt > 0 && e.Sinking == nil && tick-e.HurtTick >= b.minutesOf(id, healEvery) {
 			e.Hurt, e.HurtTick = e.Hurt-1, tick
 			b.Entities[id] = e
 		}
@@ -473,6 +479,9 @@ func (b *Town) validFightSighting(owner string, e NotebookEntry) error {
 // validFights checks wounds, the fights remembered and the reactions to them.
 func (b *Town) validFights() error {
 	for id, e := range b.Entities {
+		if err := b.validSinking(id, e); err != nil { // brawl_dying.go
+			return err
+		}
 		if err := b.validFighter(id, e); err != nil {
 			return err
 		}

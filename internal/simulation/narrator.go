@@ -46,6 +46,9 @@ func (b *Town) recordChanges(events []Event) []Event {
 		if n.kind == BodyComeAcross { // What they found is theirs to tell (body_found.go).
 			b.appendSighting(n.actor, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Subject: n.payload.Target, Action: SightBody})
 		}
+		if n.kind == ActorDied {
+			b.sawDie(event) // brawl_dying.go
+		}
 	}
 	b.notes = nil
 	return events

@@ -1,5 +1,6 @@
 -- Coming across the dead (docs/plans/murder-mystery.md, step 10).
 INSERT INTO pattern VALUES
+ ('death-mark','no breath, and the marks of a fight'),
  ('death-news','Word goes round: {name} has died.'),
  ('found-missed','Nobody had seen {name} all morning, until someone went to look.'),
  ('found-by','{who} found them, {when}.'),

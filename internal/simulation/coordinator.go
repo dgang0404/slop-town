@@ -873,6 +873,13 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "arm_readied", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
 		}
+		if view, err := nextTown.sightOf(p.Scope, actorID); err == nil {
+			if line := nextTown.sinkingTold(actorID, view, next.Tick()); line != "" {
+				interrupted = true
+				result.Message += "\n" + line // brawl_dying.go
+				stopped(StoppedByDanger, line)
+			}
+		}
 		if line := nextTown.tailTold(actorID, next.Tick()); line != "" {
 			interrupted = true
 			result.Message += "\n" + line // brawl_tails.go

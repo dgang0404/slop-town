@@ -134,5 +134,5 @@ func (b *Town) validFinder(m Passing) bool {
 		b.Entities[m.FoundBy].Kind == Actor && m.FoundBy != m.Victim && m.FoundBy != b.killerOf(m)
 }
 
-var bodyFoundPhraseIDs = []string{"death-news", "found-missed", "found-by", "found-by-you", "found-when-night", "found-when-small-hours",
+var bodyFoundPhraseIDs = []string{"death-mark", "death-news", "found-missed", "found-by", "found-by-you", "found-when-night", "found-when-small-hours",
 	"found-when-early", "found-when-morning", "found-you-see", "observed-lying-still", "journal-saw-lying-still"}
