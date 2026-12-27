@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // A bigger town has a few gangs, by the seed: small, friends with each other,
 // each with a place of its own, and no officers or children among them.
@@ -98,17 +101,24 @@ func TestAGangsEvening(t *testing.T) {
 
 	// One goes: from home, out and in at the door, and is seen to belong.
 	g := b.Gangs[0]
-	id, other := g.Members[0], g.Members[1]
-	withTraits(b, id, func(e *SpatialEntity) { e.Asleep = false })
-	for day := int64(1); ; day++ {
-		if day == 200 {
-			t.Fatal("never went")
+	id := ""
+	for _, m := range g.Members { // Whoever can: one who keeps a shop alone till late never does.
+		withTraits(b, m, func(e *SpatialEntity) { e.Asleep = false })
+		for day := int64(1); day < 200 && id == ""; day++ {
+			b.now = tickAt(day, tripFrom+tripSpread)
+			if b.onTurfNight(m, day) && !b.turfShut(g, b.now) && !b.onShift(m) && b.freeForTrip(m) {
+				id = m
+			}
 		}
-		b.now = tickAt(day, tripFrom+tripSpread)
-		if b.onTurfNight(id, day) && !b.turfShut(g, b.now) && !b.onShift(id) && b.freeForTrip(id) {
+		if id != "" {
 			break
 		}
 	}
+	if id == "" {
+		t.Fatal("never went")
+	}
+	rest := slices.DeleteFunc(slices.Clone(g.Members), func(m string) bool { return m == id })
+	other := rest[0]
 	act := func(p Proposal) spatialEffect {
 		p.Scope = Scope{"town", "main"}
 		effect, failure := b.resolveSpatial(id, p)
@@ -154,7 +164,7 @@ func TestAGangsEvening(t *testing.T) {
 		t.Fatal("nothing to see")
 	}
 	withTraits(b, other, func(e *SpatialEntity) { e.Placement = Placement{Cell: b.homeOf(other).Outside} })
-	for _, m := range g.Members[2:] {
+	for _, m := range rest[1:] {
 		withTraits(b, m, func(e *SpatialEntity) { e.Placement = Placement{Cell: b.homeOf(m).Outside} })
 	}
 	if b.gangLook(id) != "" {
