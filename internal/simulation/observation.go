@@ -517,6 +517,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if line := b.iceLine(b.businessAt(at), now); line != "" {
 		lines = append(lines, line) // ice_cream.go
 	}
+	if line := b.marketLine(b.businessAt(at), now); line != "" {
+		lines = append(lines, line) // market.go
+	}
 	if line := b.hallNotice(b.businessAt(at)); line != "" {
 		lines = append(lines, line) // hall_jumble.go
 	}

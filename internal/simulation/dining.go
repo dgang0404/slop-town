@@ -172,6 +172,9 @@ func (b *Town) onMenu(bz *Business, w catalog.Ware, day int64) bool {
 	if bz.Kind == villageHallKind {
 		return b.jumbleHas(w, day) // hall_jumble.go
 	}
+	if bz.Kind == marketKind {
+		return b.marketHas(bz, w, day) // market.go
+	}
 	if !b.servesMeals(bz) || !slices.ContainsFunc(b.Crops, func(c TownCrop) bool { return c.Dish.Name == w.Name }) {
 		return true
 	}

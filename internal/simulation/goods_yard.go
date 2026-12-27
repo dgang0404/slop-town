@@ -41,7 +41,7 @@ var goodsYardIDs = []string{"yard-board-clear", "yard-board-late", "yard-board-o
 // addedApart is whether a kind of place is added to a big town on its own,
 // out of the street's draw, and is never the player's starting workplace.
 func addedApart(kind string) bool {
-	return ownPlotKind(kind) || kind == goodsYardKind || kind == villageHallKind || kind == bathsKind || kind == observatoryKind || kind == iceParlourKind || kind == townInnKind || kind == gymKind || diningRoomKind(kind) || len(taughtAt(kind)) > 0
+	return ownPlotKind(kind) || kind == goodsYardKind || kind == villageHallKind || kind == bathsKind || kind == observatoryKind || kind == iceParlourKind || kind == townInnKind || kind == marketKind || kind == gymKind || diningRoomKind(kind) || len(taughtAt(kind)) > 0
 }
 
 // goodsYard is the town's goods yard, unless it's closed for good or a while.

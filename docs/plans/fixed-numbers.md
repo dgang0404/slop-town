@@ -71,6 +71,10 @@ Stories and songs at the inn (fireside.go). These weigh the same for everyone; t
 - `fireLikedAt` (9) is the number to beat for one listener to like it, with `fireWellAdds` (4) more after a good turn and as much less after a flat one, and `fireTasteAdds` (2) for the sort they like best.
 - `fireNerveAt` (12) is the number to beat for a townsperson to take a turn.
 
+The market hall (market.go):
+- `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
+- `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.
+
 The evening class (hall_class.go): `classFrom` (seven o'clock), `classJoinTill` (a quarter to eight, the latest anyone's let in) and `classTill` (half past eight) are its hours.
 
 The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.

@@ -85,7 +85,11 @@ func (b *Town) condoleLine(speaker, listener string) (SpeechLine, string) {
 // them and that isn't about the greeter. Someone in mourning comes back to
 // the one they lost: the latest thing they saw of them, if anything.
 func (b *Town) outgoingNews(speaker, listener string) (NotebookEntry, bool) {
-	if !b.hasManners() || b.Entities[listener].Outgoing < outgoingLevel || b.keepsToThemselves(listener, speaker) {
+	enough := outgoingLevel
+	if b.atMarket(listener, b.now) {
+		enough = marketNewsOutgoing // market.go
+	}
+	if !b.hasManners() || b.Entities[listener].Outgoing < enough || b.keepsToThemselves(listener, speaker) {
 		return NotebookEntry{}, false
 	}
 	told := map[uint64]bool{}

@@ -87,6 +87,7 @@ The rest, grouped by what each would give the town. Each would fit some settings
     - Fresh local food in season, cheaper than the shops, and gone when it runs out.
     - Hear the news: it's the busiest place for gossip.
     - Go there on a date, or out with friends.
+    - **Built, 27 December 2026, first part** (`market.go`): the hall in every big town, with some odds and ends each day and all of them on the weekly market day, more of everything and far more people then; the town's own crops by the bag, only while they're picked and for less than a shop asks; haggling as in the shops; people telling news there who wouldn't in the street; and dates and friends meeting there. Checked: build, vet, the words, and the market's and nearby short tests. **Next:** renting a stall.
   - Allotments.
 - **Places to stay and gather.**
   - Inn or hotel, with a landlady or landlord, chambermaids and a porter.

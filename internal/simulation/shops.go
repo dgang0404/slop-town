@@ -67,7 +67,8 @@ func (b *Town) waresOf(bz *Business) []catalog.Ware {
 			wares = append(wares, w)
 		}
 	}
-	return append(wares, b.dishesAt(bz)...) // What a dining room makes of the town's crops (dining.go).
+	wares = append(wares, b.marketWares(bz)...) // market.go
+	return append(wares, b.dishesAt(bz)...)     // What a dining room makes of the town's crops (dining.go).
 }
 
 // sundries are things the base game's hobbies need. Every town can buy them.
@@ -80,7 +81,7 @@ func (b *Town) stockSundries() {
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		wares := b.waresOf(bz)
-		if b.notShop(bz) || bz.Kind == villageHallKind || len(wares) == 0 {
+		if b.notShop(bz) || bz.Kind == villageHallKind || bz.Kind == marketKind || len(wares) == 0 {
 			continue
 		}
 		shops = append(shops, bz.Kind)
@@ -191,11 +192,12 @@ func (b *Town) shopRounds(tick int64) {
 			b.openBuckets(bz, day)
 		}
 		b.wipeMenu(bz, day) // dining.go
+		b.clearMarket(bz, day)
 		for _, w := range b.waresOf(bz) {
 			if !b.onMenu(bz, w, day) || local && b.planted(w.Name) {
 				continue
 			}
-			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1)))
+			b.putOut(bz, w, stockLeast+int(seededSample(b.Seed, "shop/stock/"+bz.FloorID+"/"+w.Name, uint64(day))%(stockMost-stockLeast+1))+b.marketExtra(bz, day))
 		}
 	}
 	b.shoppersBuy(tick)

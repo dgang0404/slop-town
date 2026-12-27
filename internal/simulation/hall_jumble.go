@@ -120,26 +120,29 @@ func (b *Town) hallNotice(bz *Business) string {
 	if bz == nil || bz.Kind != villageHallKind || bz.Shut || !b.MinuteClock {
 		return ""
 	}
-	next := func(weekday, till int64) string {
-		days := (weekday - (townDay(b.now)-1)%7 + 7) % 7
-		if days == 0 && b.ClockMinute(b.now) >= till {
-			days = 7
-		}
-		switch days {
-		case 0:
-			return "today"
-		case 1:
-			return "tomorrow"
-		}
-		return "in " + numberWord(int(days)) + " days"
-	}
 	closes := int64(b.kindOf(bz).Closes * 60)
 	line := b.fillPhrase("hall-notice", "Pinned up by the door: bingo, {bingo}; dancing, {dance}, from half past seven.",
-		map[string]string{"bingo": next(b.bingoWeekday(), closes), "dance": next(b.danceWeekday(), closes)})
+		map[string]string{"bingo": b.nextOn(b.bingoWeekday(), closes), "dance": b.nextOn(b.danceWeekday(), closes)})
 	if b.hasMoney() {
-		line += " " + b.fillPhrase("hall-notice-sale", "Jumble sale, {sale}, till one o'clock. Things for the tables gladly taken.", map[string]string{"sale": next(b.jumbleWeekday(), jumbleTill)})
+		line += " " + b.fillPhrase("hall-notice-sale", "Jumble sale, {sale}, till one o'clock. Things for the tables gladly taken.", map[string]string{"sale": b.nextOn(b.jumbleWeekday(), jumbleTill)})
 	}
 	line += " " + b.fillPhrase("hall-notice-class", "Evening class, {class}, at seven: {subject}. All welcome, nothing to pay.",
-		map[string]string{"class": next(b.classWeekday(), classJoinTill), "subject": b.classSubject(b.nextClassDay())})
+		map[string]string{"class": b.nextOn(b.classWeekday(), classJoinTill), "subject": b.classSubject(b.nextClassDay())})
 	return line
+}
+
+// nextOn is how far off a weekday's thing is, which is over by a minute of
+// the day.
+func (b *Town) nextOn(weekday, till int64) string {
+	days := (weekday - (townDay(b.now)-1)%7 + 7) % 7
+	if days == 0 && b.ClockMinute(b.now) >= till {
+		days = 7
+	}
+	switch days {
+	case 0:
+		return "today"
+	case 1:
+		return "tomorrow"
+	}
+	return "in " + numberWord(int(days)) + " days"
 }

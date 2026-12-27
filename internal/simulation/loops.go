@@ -277,7 +277,7 @@ func (b *Town) haggleWare(id, other string) string {
 	}
 	var names []string
 	for _, w := range b.waresOf(bz) {
-		if b.priceOf(bz, w.Name, townDay(b.now)) > 1 {
+		if b.priceOf(bz, w.Name, townDay(b.now)) > 1 && (bz.Kind != marketKind || b.marketHas(bz, w, townDay(b.now))) {
 			names = append(names, w.Name)
 		}
 	}

@@ -772,6 +772,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if place := b.iceErrand(id, tick); place != "" {
 		return place // For an ice (ice_cream.go).
 	}
+	if place := b.marketErrand(id, tick); place != "" {
+		return place // To the market (market.go).
+	}
 	if place := b.swimErrandFor(id, tick); place != "" {
 		return place // To the baths (swimming.go).
 	}
