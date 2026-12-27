@@ -2,6 +2,13 @@
 -- brawler's pack. Each word follows “I saw Ana Lopez …”. The slang is tagged
 -- by era or setting, for those who'd use it (slang.go). Ordinary words only.
 INSERT INTO pattern VALUES
+ ('words-feel_tell_robbed','Somebody''s had {took} out of my pocket.|I''ve been robbed. My pocket''s {took} lighter, and I never felt a thing.|My pocket''s been picked. That''s {took} gone.|I had {took} on me this week, and now I haven''t. Somebody''s been in my pocket.|Mind your pockets. Mine''s been picked, and {took} with it.'),
+ ('words-feel_tell_robbed_warm','Oh no. Were you hurt?|That''s horrible. Will you be all right for money?|I''m sorry. You must feel sick about it.|That''s a rotten thing to do to anybody. I''ll keep my eyes open.|Have you told the law? You should.'),
+ ('words-feel_tell_robbed_cool','You want to keep a hand on it.|There''s a lot of it about.|That''s a shame.|I didn''t see anything.|Well, don''t look at me.'),
+ ('words-feel_tell_burgled','We''ve been broken into. They took {took}.|Somebody''s been in and turned the place over. That''s {took} gone.|I walked in and the drawers were all out. {took} gone, just like that.|Lock your door. Somebody came through ours, and took {took}.|I keep going to check the lock. They''ve had {took} already.'),
+ ('words-feel_tell_burgled_warm','That''s awful. Are you sleeping all right?|Oh, I''m sorry. It''s not the things, is it? It''s somebody being in there.|How dreadful. Do you need a hand putting it straight?|I''ll keep an eye on your door from now on.|Have you told the law? You should.'),
+ ('words-feel_tell_burgled_cool','You want a better lock.|There''s a lot of it about.|That''s bad luck.|I didn''t see anything.|I''d best check mine, then.'),
+ ('words-crime_saw_who','I can tell you about that. {saw}|You ought to know. {saw}|I wasn''t sure whether to say. {saw}|{saw} I should have told you before.|So that''s what it was. {saw}'),
  ('observed-robbery','{who} {verb:rob_pockets} {whose} pockets'),
  ('observed-pick','{who} {verb:pick_pocket} {whose} pocket'),
  ('observed-break-in','{who} {verb:force_door} {whose}'),

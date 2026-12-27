@@ -132,3 +132,79 @@ func TestCrimeSlangGoesByTheEra(t *testing.T) {
 		}
 	}
 }
+
+// Someone robbed, who never saw by whom, tells people; one who saw it tells
+// them who it was, and one who didn't can't.
+func TestTheRobbedAreTold(t *testing.T) {
+	t.Parallel()
+	c, _, thief := brawlTown(t)
+	b := c.town
+	b.now = c.clock.Tick()
+	var folk []string
+	for n := 1; n <= b.townsfolkCount() && len(folk) < 2; n++ {
+		if id := b.TownsfolkID(n); id != thief && !b.isChild(id) && !b.isFamily(id, thief) && !b.sameGang(id, thief) && (len(folk) == 0 || !b.isFamily(id, folk[0])) {
+			folk = append(folk, id)
+		}
+	}
+	victim, saw := folk[0], folk[1]
+	var home Home
+	for _, h := range b.Homes {
+		if h.Door != "" && h.livesIn(victim) {
+			home = h
+		}
+	}
+	tell := func(kind string) Exchange {
+		for _, l := range b.feelTellChoices(victim, saw) {
+			if l.Line.Topic == feelTellTopic+kind {
+				if strings.ContainsAny(l.Words, "{}") {
+					t.Fatal(l.Words)
+				}
+				x := b.feelTell(victim, saw, l).payload.Dialogue
+				t.Log(x.Words, "/", x.Reply)
+				return x
+			}
+		}
+		t.Fatal("nothing to tell of", kind)
+		return Exchange{}
+	}
+	withTraits(b, saw, func(e *SpatialEntity) {
+		e.Outgoing, e.Careful = 10, 1
+		e.Affection = setTo(e.Affection, victim, 9)
+		e.Trust = setTo(e.Trust, victim, 9)
+	})
+	withTraits(b, victim, func(e *SpatialEntity) { e.Affection = setTo(e.Affection, saw, 9) })
+	if kind, _ := b.robbedLately(victim); kind != "" {
+		t.Fatal("robbed already", kind)
+	}
+	seq := uint64(1 << 40)
+	for kind, what := range map[string]ActionKind{lossPocket: SightPick, lossHome: SightBreakIn} {
+		target := victim
+		b.Burglaries, b.Notebooks[saw] = nil, nil
+		if kind == lossHome {
+			target = home.Door
+			b.Burglaries = []Burglary{{Floor: home.FloorID, Thief: thief, Tick: b.now, Money: 300, Thing: "mantel clock", Found: b.now}}
+		} else {
+			withTraits(b, victim, func(e *SpatialEntity) { e.FoundMissing, e.FoundAt = 250, b.now })
+		}
+		if x := tell(kind); x.ReplySource != 0 || x.Reply == "" || strings.Contains(x.Reply, b.theName(thief)) {
+			t.Fatal("told by someone who never saw", x)
+		}
+		seq++
+		b.sawCrime(saw, Event{ActorID: thief, Tick: b.now, Sequence: seq}, target, what)
+		said := false
+		for range 60 { // They may keep it back, but not for ever.
+			b.now++
+			if x := tell(kind); x.ReplySource == seq && strings.Contains(x.Reply, b.theName(thief)) {
+				said = true
+				break
+			}
+		}
+		if !said {
+			t.Fatal("never said who", kind)
+		}
+	}
+	b.now += 5 * minutesPerDay
+	if kind, _ := b.robbedLately(victim); kind != "" {
+		t.Fatal("still telling people of it")
+	}
+}

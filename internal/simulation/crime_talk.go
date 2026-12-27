@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // Talk about crime, with the brawler's pack (docs/plans/mods.md). Whoever
 // sees someone robbed, a pocket picked, a door forced, a shop leaned on or
@@ -22,7 +25,7 @@ const (
 // lawMinds is how many days after a crime telling the law of it still sends them.
 var lawMinds = seededNumber{"law minds a crime", 1, 3}
 
-var crimeTalkIDs = []string{"observed-robbery", "observed-pick", "observed-break-in", "observed-demand", "observed-smash"}
+var crimeTalkIDs = []string{"words-crime_saw_who", "observed-robbery", "observed-pick", "observed-break-in", "observed-demand", "observed-smash"}
 
 func crimeSight(a ActionKind) bool {
 	switch a {
@@ -47,12 +50,7 @@ func (b *Town) wronged(id string, fact NotebookEntry) bool {
 		return fact.Target == id
 	}
 	_, _, belong, _ := b.placeBehind(fact.Target)
-	for _, who := range belong {
-		if who == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(belong, id)
 }
 
 // crimePhrase is “Ana Lopez pick your pocket”, for reports, in the words of
@@ -156,4 +154,44 @@ func (b *Town) validCrimeSighting(owner string, e NotebookEntry) error {
 		return fmt.Errorf("invalid crime sighting for %q at sequence %d", owner, e.SourceSequence)
 	}
 	return nil
+}
+
+// What someone finds has been taken from them, to tell people as they do how
+// they feel (feelings_told.go): their pocket's money, or things from the home
+// or the shop they belong to. They don't know who; whoever they tell may.
+const (
+	lossPocket = "robbed"
+	lossHome   = "burgled"
+)
+
+// robbedLately is the loss someone would still be telling people of.
+func (b *Town) robbedLately(id string) (string, map[string]string) {
+	recent := func(found int64) bool {
+		return found > 0 && townDay(b.now)-townDay(found) <= int64(b.numberOf(id, lawMinds))
+	}
+	for _, g := range slices.Backward(b.Burglaries) {
+		if recent(g.Found) && slices.Contains(b.belongOn(g.Floor), id) {
+			took := b.amount(g.Money)
+			if g.Thing != "" {
+				took = "the " + g.Thing
+			}
+			return lossHome, map[string]string{"took": took}
+		}
+	}
+	if e := b.Entities[id]; e.FoundMissing > 0 && recent(e.FoundAt) {
+		return lossPocket, map[string]string{"took": b.amount(e.FoundMissing)}
+	}
+	return "", nil
+}
+
+// sawLoss is what the one told of a loss saw of it, if they'll say.
+func (b *Town) sawLoss(id, victim, kind string) (NotebookEntry, bool) {
+	for _, n := range slices.Backward(b.Notebooks[id]) {
+		if n.Reported != 0 || !(kind == lossPocket && n.Action == SightPick || kind == lossHome && n.Action == SightBreakIn) || !b.wronged(victim, n) ||
+			townDay(b.now)-townDay(n.Tick) > int64(b.numberOf(victim, lawMinds)) {
+			continue
+		}
+		return n, b.tellsAbout(id, victim, n.Subject)
+	}
+	return NotebookEntry{}, false
 }

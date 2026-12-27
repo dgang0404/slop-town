@@ -20,7 +20,7 @@ import "fmt"
 const feelTellTopic = "feel-tell/" // And the feeling: worry, low, worn, cross, shamed, glad, fine.
 
 // feelKinds are the feelings that can be told, in the order offered.
-var feelKinds = []string{"worry", "low", "worn", "cross", "shamed", "glad", "fine"}
+var feelKinds = []string{lossPocket, lossHome, "worry", "low", "worn", "cross", "shamed", "glad", "fine"}
 
 func feelTellIDs() []string {
 	var ids []string
@@ -35,6 +35,9 @@ func feelTellIDs() []string {
 func (b *Town) feelsNow(id string) []string {
 	e := b.Entities[id]
 	var out []string
+	if kind, _ := b.robbedLately(id); kind != "" {
+		out = append(out, kind) // With the brawler's pack (crime_talk.go).
+	}
 	if kind, _ := b.realWorry(id); kind != "" {
 		out = append(out, "worry")
 	}
@@ -78,6 +81,9 @@ func (b *Town) feelTellChoices(id, other string) []DialogueChoice {
 
 func (b *Town) feelTellWords(id, other, kind string) string {
 	said := b.pickWord("feel_tell_"+kind, fmt.Sprintf("%s/%s/%d", id, other, townDay(b.now)))
+	if loss, vars := b.robbedLately(id); loss == kind {
+		said = fillVars(said, vars)
+	}
 	if kind == "worry" {
 		worry, subject := b.realWorry(id)
 		list := b.wordList("worry_" + worry)
@@ -109,6 +115,10 @@ func (b *Town) feelTell(id, other string, c DialogueChoice) spatialEffect {
 	}
 	if b.hasWordList(list) {
 		x.Reply = b.pickWord(list, fmt.Sprintf("%s/%s/%d", other, id, townDay(b.now)))
+	}
+	if fact, ok := b.sawLoss(other, id, kind); ok && b.hasWordList("crime_saw_who") { // crime_talk.go
+		x.Reply = fillVars(b.pickWord("crime_saw_who", other+"/"+id), map[string]string{"saw": b.sightingWordsBy(fact, other, id, false)})
+		x.ReplySource = fact.SourceSequence
 	}
 	return b.socialEffect(id, other, x)
 }
