@@ -282,6 +282,8 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 
 ### A building and construction pack
 
+**Built in roadmap step 13** (owner, 27 December 2026, by the question tool; it was step 19), after materials, gathering and making things. Slop material is the best there is for fortifying.
+
 Owner's answers, 15 December 2026. Not built. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **Damaging doors, walls and things** (owner, 22 December 2026): townsfolk and players can damage and break doors, walls and other things, and mend them, by the materials' strength and wear ([materials](materials.md)). It lives in this pack; the brawler's pack depends on it for the breakage its fights cause.
 - **What can be built:** all of it.
@@ -1641,7 +1643,7 @@ With many packs, some stack better than others. Named bundles say which go toget
 
 The owner, 21 December 2026: the word and conversation work "is the main part of slop town, we make this good everything else will be good"; every new mod's own lines get the same work. So each mod in this list, when it's built, writes its lines as templates with word slots and reads every list filled in every line (see [content packs](../content-packs.md), "A pack's own lines get word slots"). A mod's plan names its lines and lists before it's built; its done-note says they were read.
 
-Several mods may change only speech. How their lines merge, and which wins, is settled with the owner at roadmap step 13 (owner, 21 December 2026). With several ticked, each person talks in one of them, drawn by the seed (not by nature), and the player can pick their own character's; every speech mod is vetted first.
+Several mods may change only speech. How their lines merge, and which wins, is settled with the owner at roadmap step 13 (owner, 21 December 2026). With several ticked, each person talks in one of them, drawn by the seed (not by nature), and the player can pick their own character's; every speech mod is vetted first. **Settled (owner, 27 December 2026, by the question tool):** townsfolk keep to one, spread so the town has a mix, and about 2 in 100 use more than one. Each person says their own mod's line, and the base game's where it has none, so two mods never fight over a line.
 
 ## Mods work together (owner rule, 14 December 2026)
 

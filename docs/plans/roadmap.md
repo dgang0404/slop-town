@@ -69,12 +69,14 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 12.10 | Five levels of friendship, with deeper talk | ✅ Completed |  |
 | 13 | Shared systems for mods | ⬜ Not started |  |
 | 13a | Packs that fit together, on the new-game screen | ⬜ Not started | what a pack needs, what two packs open up, clashes, bundles |
+| 13b | The ghosts and ghouls pack, and the lore of slop | ⬜ Not started |  |
+| 13c | The building and construction pack | ⬜ Not started | moved here from step 19 |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |
 | 15 | Clothes and furniture | ⬜ Not started |  |
 | 16 | The calendar | 🟡 Pending | birthdays and ages are built; the rest isn't |
 | 17 | Fighting as a choice | ⬜ Not started |  |
 | 18 | Growing's last parts | ⬜ Not started |  |
-| 19 | The harsh weather, house fire and building packs | ⬜ Not started |  |
+| 19 | The harsh weather and house fire packs | ⬜ Not started |  |
 | 20 | The rest of the packs, in the owner's order | ⬜ Not started |  |
 | 21 | The big town's later steps | ⬜ Not started |  |
 | 22 | The newspaper | ⬜ Not started |  |
@@ -170,14 +172,31 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
       - bundles: one name for a set that packcheck has checked together, offered on the same screen, and `newbundle` for making your own;
       - packs whose needs come from here: Slop Waves (the brawler's pack and the magic mod), and later the building pack for those that want it.
     13b. **[⬜ Not started]** **The ghosts and ghouls pack, and the lore of slop** (owner, 27 December 2026; [mods](mods.md#the-ghosts-and-ghouls-pack-and-the-lore-of-slop-owner-27-december-2026)): townsfolk's names for the 30 slop creatures, from public-domain folklore; where several packs name the same one, each person has their own word for it by the seed; and the many meanings of "slop" worked through the town's everyday talk.
-    The [house fire](mods.md#a-house-fire-pack) and [building and materials](mods.md#a-building-and-construction-pack) packs are worked out here, together with the clothes and furniture packs, so they share one system (owner, 20 December 2026).
+    13c. **[⬜ Not started]** **The building and construction pack** ([mods](mods.md#a-building-and-construction-pack)), moved here from step 19 (owner, 27 December 2026, by the question tool), so clothes and furniture (step 15) can use it. The [house fire](mods.md#a-house-fire-pack) pack stays in step 19 and uses the same shared system.
+
+    **The order inside step 13** (27 December 2026):
+      1. materials and kinds of thing as data ([materials](materials.md#steps), step 1);
+      2. damage, wear and mending, and skills as data (steps 2 to 4);
+      3. gathering, by hand or with a tool ([gathering](gathering.md));
+      4. making things, with recipes that need several ingredients, and selling them (step 5);
+      5. **everything in town can be made:** the check below;
+      6. packs that fit together (13a), and speech mods for each person;
+      7. the building pack (13c);
+      8. the ghosts and ghouls pack and the lore of slop (13b).
+
+    **The owner's answers for step 13 (27 December 2026, by the question tool):**
+      - **A missing ingredient means it isn't made.** Nothing is swapped in; the thing waits until every part has come.
+      - **Everything in town can be made,** from whole buildings down to small things, so no chain may end in something nobody can make or gather. A test walks every thing's recipe back to raw materials and fails on any dead end; a dead end means a new thing or recipe is needed. Only special things, such as the Creep Sheet that shows you your numbers, can't be made.
+      - **Slop material is the best there is for fortifying.**
+      - **What you gather** you can make things with, sell (to a trade, or on a market stall), or bring to a shop whose delivery didn't come. A tool gets more than bare hands, and it wears and can be mended.
+      - **Speech mods:** each townsperson talks in one, drawn by the seed, spread so that a town with several has a mix. About 2 in 100 use more than one. So two mods never fight over a line: each person says their own mod's, and the base game's where it has none.
     **Done when:** each is a pack list that a test pack adds to, without code that knows the pack.
     
 14. **[⬜ Not started]** **Hobbies, second part: in the new places**: the casino (D4, [casino](casino.md)), films, plays and the gym (D5), the library (D6, [town places](town-places.md); the barber's moved to the hair and nails pack, owner 20 December 2026), and the rest of the pastimes in [pastimes](pastimes.md)'s order (D4b). The Card Room's research (E5) is done by now.
     **Done when:** each is marked built in its plan.
 
 
-15. **[⬜ Not started]** **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16). Dyes come from flowers, and making things uses the [building and materials pack](mods.md#a-building-and-construction-pack) (owner, 20 December 2026).
+15. **[⬜ Not started]** **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16). Dyes come from flowers, and making things uses the [building and materials pack](mods.md#a-building-and-construction-pack) (owner, 20 December 2026), which is built in step 13 (13c).
     **Done when:** the plan's steps are marked built.
 16. **[🟡 Pending]** **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays.
     **Done when:** the plan's steps are marked built.
@@ -187,7 +206,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
     
 18. **[⬜ Not started]** **Growing's last parts** (A15; money's later steps moved to step 12, owner, 24 December 2026; [growing](growing.md), [money](money.md)): farms, orchards, allotments, greenhouses and the produce data (E4) moved to step 12 (owner, 24 December 2026); here come trampling, seeds that spread and animals in gardens (master design 29). Then the **foodie pack** (pack 1 in the owner's order).
     **Done when:** both plans are marked built, and the foodie pack passes packcheck and stacks with the base.
-19. **[⬜ Not started]** **The harsh weather, house fire and building packs**, together (pack 2), with lasting changes to the town. **Then the seasonal activity pass** (owner, 22 December 2026: after the building and materials work), so fires, shelters and gathered wood are there to use: bonfires and fireplaces for winter, and the same for the other seasons ([town calendar](town-calendar.md), "A pass on what each season brings to do").
+19. **[⬜ Not started]** **The harsh weather and house fire packs**, together (pack 2), with lasting changes to the town, on top of the building pack from step 13. **Then the seasonal activity pass** (owner, 22 December 2026: after the building and materials work), so fires, shelters and gathered wood are there to use: bonfires and fireplaces for winter, and the same for the other seasons ([town calendar](town-calendar.md), "A pass on what each season brings to do").
     **Done when:** all three pass packcheck and stack with each other and the base.
     
 20. **[⬜ Not started]** **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing they start by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, hair and nails (owner, 27 December 2026: here, with the other packs; [mods](mods.md#a-hair-and-nails-pack-owner-20-december-2026)), faith and spirit last.
