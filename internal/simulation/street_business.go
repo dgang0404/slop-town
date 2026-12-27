@@ -132,6 +132,11 @@ func (b *Town) applyStreetBusinesses(setup TownSetup) error {
 			return err
 		}
 	}
+	if setup.Content != nil {
+		for _, w := range setup.Content.Wares { // What a pack's shops sell.
+			b.CatalogWares = append(b.CatalogWares, catalog.Ware{Kind: w.Kind, Name: w.Name, Least: w.Least, Most: w.Most, Use: w.Use})
+		}
+	}
 	if setup.PlaceRoles != nil && setup.Content == nil {
 		if b.PlaceRoles, err = setup.PlaceRoles(); err != nil { // roles.go
 			return err

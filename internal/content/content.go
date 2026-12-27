@@ -166,6 +166,7 @@ type lists struct {
 	Settings         *simulation.ListEdit[simulation.SettingLine]   `json:"setting"`
 	Currencies       *simulation.ListEdit[simulation.Currency]      `json:"currencies"`
 	SupplyLinks      *simulation.ListEdit[simulation.SupplyLink]    `json:"supply_links"`
+	Wares            *simulation.ListEdit[simulation.PackWare]      `json:"wares"`
 	Weapons          *simulation.ListEdit[simulation.Weapon]        `json:"weapons"`
 	Motives          *simulation.ListEdit[simulation.Motive]        `json:"motives"`
 	MysteryNarration *simulation.ListEdit[simulation.NarrationLine] `json:"mystery_narration"`
@@ -227,6 +228,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		p.Words = l.Words
 		p.Settings, p.Voice, p.Laws, p.Currencies = l.Settings, l.Voice, l.Laws, l.Currencies
 		p.SupplyLinks = l.SupplyLinks
+		p.Wares = l.Wares
 		p.Lines = l.Lines
 	}
 	p.Species, err = readSpecies(root)
@@ -415,7 +417,7 @@ func changedLists(p simulation.Pack) []string {
 	for name, set := range map[string]bool{
 		"basement_reasons": p.BasementReasons != nil, "quest_wants": p.QuestWants != nil, "keepsakes": p.Keepsakes != nil,
 		"given_names": p.GivenNames != nil, "family_names": p.FamilyNames != nil, "street_names": p.StreetNames != nil,
-		"businesses": p.Businesses != nil, "laws": p.Laws != nil, "epigraphs": p.Epigraphs != nil, "setting": p.Settings != nil, "currencies": p.Currencies != nil, "supply_links": p.SupplyLinks != nil,
+		"businesses": p.Businesses != nil, "laws": p.Laws != nil, "epigraphs": p.Epigraphs != nil, "setting": p.Settings != nil, "currencies": p.Currencies != nil, "supply_links": p.SupplyLinks != nil, "wares": p.Wares != nil,
 		"weapons": p.Weapons != nil, "motives": p.Motives != nil, "mystery_narration": p.MysteryNarration != nil,
 		"values": p.Values != nil, "goals": p.Goals != nil, "plays": p.Plays != nil,
 	} {

@@ -102,6 +102,10 @@ func TestListsAreStrict(t *testing.T) {
 		c.Businesses[len(c.Businesses)-1].Job != "smith" {
 		t.Fatal(c, err)
 	}
+	if c, err := Compose([]string{writePack(t, root, "wares", nil, `{"wares":{"entries":[{"id":"anvil","kind":"forge","name":"anvil","least":8,"most":12,"use":"useful"}]}}`)}); err != nil ||
+		len(c.Wares) != 1 || c.Wares[0].Name != "anvil" {
+		t.Fatal(c, err)
+	}
 	// A pack can switch on a mod-only theme.
 	if c, err := Compose([]string{writePack(t, root, "grim", nil, `{"themes":["death"]}`)}); err != nil || len(c.Themes) != 1 || c.Themes[0] != "death" {
 		t.Fatal(c, err)
@@ -113,6 +117,7 @@ func TestListsAreStrict(t *testing.T) {
 		"not an object": `[]`,
 		"bad entry":     `{"keepsakes":{"entries":[{"id":"Bell","name":"bell","use":"You ring it."}]}}`,
 		"unknown theme": `{"themes":["dragons"]}`,
+		"bad ware":      `{"wares":{"entries":[{"id":"anvil","kind":"forge","name":"anvil","least":0,"most":12}]}}`,
 	} {
 		if _, err := Compose([]string{writePack(t, root, "bad-"+strings.ReplaceAll(name, " ", "-"), nil, lists)}); err == nil {
 			t.Fatal(name, "was accepted")
