@@ -122,7 +122,8 @@ func (b *Town) baseballTurn(g *Contest, move string, salt uint64) string {
 	if b.check("baseball/bold/"+batter, salt, b.rangeFor("bold/"+batter, 11, 15), modifier(bat.Outgoing), modifier(bat.Strength)) {
 		swing = swingFence
 	}
-	if !onPlate && b.check("baseball/read/"+batter, salt, b.number(seededNumber{"baseball/read", 9, 12}), b.eye(batter), edge(batter)) {
+	// A guess from the count alone, as the player's is: nobody's told what's thrown.
+	if b.check("baseball/wait/"+batter, salt, b.rangeFor("wait/"+batter, 12, 15), modifier(bat.Careful), 4*d.Balls-2*d.Strikes) {
 		swing = swingHold
 	}
 	if batter == b.playerID() && move != "" {
@@ -144,14 +145,14 @@ func (b *Town) baseballTurn(g *Contest, move string, salt uint64) string {
 			need += 3
 		}
 		if !onPlate {
-			need += 5
+			need += 4
 		}
-		if !roll("contact", batter, need, modifier(bat.Coordination), b.eye(batter), -modifier(arm.Coordination)) {
+		if !roll("contact", batter, need, modifier(bat.Coordination), -modifier(arm.Coordination)) {
 			list = "bat_missed"
 			d.Strikes++
 		} else {
 			power := roll("power", batter, b.number(seededNumber{"baseball/power", 10, 12}), modifier(bat.Strength))
-			gets := roll("field", pitcher, b.number(seededNumber{"baseball/field", 10, 12}), b.eye(pitcher), modifier(arm.Coordination))
+			gets := roll("field", pitcher, b.number(seededNumber{"baseball/field", 10, 12}), b.eye(pitcher))
 			switch {
 			case swing == swingFence && power && !gets:
 				list, runs = "bat_homer", d.advance(4)

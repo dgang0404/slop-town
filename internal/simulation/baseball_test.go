@@ -90,3 +90,44 @@ func TestBaseball(t *testing.T) {
 		t.Error("practice counts for too little or too much", less, even, most)
 	}
 }
+
+// No one pitch or swing, kept to all game, beats somebody just like you.
+func TestNoSurePlayInBaseball(t *testing.T) {
+	t.Parallel()
+	b, _ := sportPair(t, "baseball")
+	me, other := b.playerID(), b.GivenID("partner")
+	for _, id := range []string{me, other} {
+		withTraits(b, id, func(e *SpatialEntity) { e.Strength, e.Coordination, e.Outgoing, e.Careful = 5, 5, 5, 5 })
+	}
+	for i := range 7 {
+		bat, pitch, said := "", "", "as they come"
+		if i < len(batMoves) {
+			bat, said = batMoves[i], batMoves[i]
+		} else if i < len(batMoves)+len(pitchMoves) {
+			pitch = pitchMoves[i-len(batMoves)]
+			said = pitch
+		}
+		won, lost, runs := 0, 0, [2]int{}
+		for n := range int64(200) {
+			b.Contests = nil
+			g, _ := b.startContest(me, other, "baseball", b.now+n*500)
+			for turn := 0; !g.Done && turn < 500; turn++ {
+				move := pitch
+				if g.batting() == 0 {
+					move = bat
+				}
+				b.playContest(&g, move)
+			}
+			runs[0], runs[1] = runs[0]+g.Score[0], runs[1]+g.Score[1]
+			if g.Score[0] > g.Score[1] {
+				won++
+			} else if g.Score[1] > g.Score[0] {
+				lost++
+			}
+		}
+		t.Log(said, "won", won, "lost", lost, "runs", runs)
+		if won > 2*lost {
+			t.Error("a sure thing:", said)
+		}
+	}
+}
