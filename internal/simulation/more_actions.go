@@ -46,6 +46,10 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	if b.canStargaze(id) {
 		add(ActionStargaze, ActionArgs{}) // night_sky.go
 	}
+	if b.mayTakeTurn(id) { // fireside.go
+		add(ActionStory, ActionArgs{})
+		add(ActionSong, ActionArgs{})
+	}
 	if b.maySwim(id) { // swimming.go
 		add(ActionSwim, ActionArgs{})
 		add(ActionSwim, ActionArgs{Body: diveBody})

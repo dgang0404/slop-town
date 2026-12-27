@@ -39,6 +39,8 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"play as Ada",
 		"swim",
 		"take a room",
+		"tell a story",
+		"sing a song",
 		"take a room with Ada",
 		"eye test",
 		"have glasses made",

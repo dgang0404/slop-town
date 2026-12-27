@@ -65,6 +65,12 @@ The swimming baths (swimming.go). These weigh the same for everyone; the people 
 
 The observatory (night_sky.go): `starsGoesAt` (9) and `starsAgreeAt` (8) are what the checks to find something, and for somebody to come and look too, have to reach; `planetIn` (2): a planet is up in one season of two.
 
+Stories and songs at the inn (fireside.go). These weigh the same for everyone; the people bring the rest:
+- `firesideFrom` is six in the evening.
+- `fireFairAt` (7) and `fireWellAt` (13) are the numbers to beat for a turn to go well enough, and to have them all listening.
+- `fireLikedAt` (9) is the number to beat for one listener to like it, with `fireWellAdds` (4) more after a good turn and as much less after a flat one, and `fireTasteAdds` (2) for the sort they like best.
+- `fireNerveAt` (12) is the number to beat for a townsperson to take a turn.
+
 The evening class (hall_class.go): `classFrom` (seven o'clock), `classJoinTill` (a quarter to eight, the latest anyone's let in) and `classTill` (half past eight) are its hours.
 
 The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.

@@ -456,6 +456,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.danceTurn(primary.Scope, id, effect)                        // hall_dance.go
 			effect = b.classTurn(primary.Scope, id, effect)                        // hall_class.go
 			effect = b.starTurn(primary.Scope, id, effect)                         // night_sky.go
+			effect = b.fireTurn(primary.Scope, id, effect)                         // fireside.go
 			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect)        // And to the council's meeting (council_meeting.go).
 			effect = b.kitchenTurn(primary.Scope, id, clock.Tick(), effect)        // And to the free kitchen, hungry (council_kitchen.go).
 			if effect.kind == "" && !b.inBingo(id) && !b.atMeeting(id) {
@@ -507,6 +508,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.danceTurn(primary.Scope, id, effect)                 // hall_dance.go
 			effect = b.classTurn(primary.Scope, id, effect)                 // hall_class.go
 			effect = b.starTurn(primary.Scope, id, effect)                  // night_sky.go
+			effect = b.fireTurn(primary.Scope, id, effect)                  // fireside.go
 			effect = b.councilTurn(primary.Scope, id, clock.Tick(), effect) // council_meeting.go
 			effect = b.kitchenTurn(primary.Scope, id, clock.Tick(), effect) // council_kitchen.go
 			effect = b.footballTurn(id, clock.Tick(), effect)               // football.go
@@ -553,6 +555,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.danceTurn(primary.Scope, id, effect)               // hall_dance.go
 			effect = b.classTurn(primary.Scope, id, effect)               // hall_class.go
 			effect = b.starTurn(primary.Scope, id, effect)                // night_sky.go
+			effect = b.fireTurn(primary.Scope, id, effect)                // fireside.go
 			effect = b.footballTurn(id, clock.Tick(), effect)             // football.go
 			effect = b.cricketTurn(id, clock.Tick(), effect)              // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)

@@ -914,6 +914,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "race " + option.Args.Target
 	case simulation.ActionClass:
 		return "join the class"
+	case simulation.ActionStory:
+		return "tell a story"
+	case simulation.ActionSong:
+		return "sing a song"
 	case simulation.ActionStargaze:
 		if option.Args.Target != "" {
 			return "stargaze with " + option.Args.Target
@@ -1968,7 +1972,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errUnknownCommand
 		}
 		return simulation.ActionUse, simulation.ActionArgs{Target: noun(rest[1:])}, nil
+	case "sing": // By the inn's fire (fireside.go).
+		if len(rest) > 0 && strings.Join(rest, " ") != "a song" {
+			return "", args, errors.New("Use sing a song, at the inn of an evening.")
+		}
+		return simulation.ActionSong, args, nil
 	case "tell":
+		if words := strings.Join(rest, " "); words == "a story" || words == "story" {
+			return simulation.ActionStory, args, nil
+		}
 		if who, topic, ok := about(rest); ok {
 			return simulation.ActionSpeak, simulation.ActionArgs{Target: who, Speech: simulation.SpeechLine{Intent: simulation.TellAboutIntent, Topic: simulation.ByName + topic}}, nil
 		}
