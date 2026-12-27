@@ -93,6 +93,17 @@ Each end of a trait opens its own options, as introverted and outgoing already d
 
 Traits shift slowly with what a character does, so a player who spends weeks being prickly drifts that way, and can drift back.
 
+## The walking level (owner, 27 December 2026; not started)
+
+"Should it go off the strength so people can walk farther, since people can increase their emotional endurance?" Until now everyone tires after about 60 steps, however much they walk.
+
+- **One hidden level, 1 to 10,** for every character, the player and townsfolk alike, like emotional endurance.
+- **Where it starts:** a seeded level, with stronger people a bit higher. Strength only sets the start, so someone who lifts all day but never walks doesn't out-walk someone who walks for a living.
+- **How far:** about 60 steps at a middling level, as now; about 40 at a low one and 100 at the top. First guesses, to tune in play.
+- **Growing:** walking until tired and then resting properly raises it slowly, the same "wear out, recover, get stronger" rule as emotional endurance. Hiking, sport and jobs on foot count. Nothing announces it.
+- **It replaces** the two trained bouts of `endurance.go`, whose only gain is a free first step after a rest.
+- **Later:** how long someone lasts in a fight, as the table above says.
+
 ## Emotional endurance
 
 Like physical endurance, emotional endurance is how much a character can take before it wears on them, except that what it measures is people: conversations, complaints heard, rumors, being talked over. Each of those spends a little of it, and rest, time alone or time with someone liked brings it back.
