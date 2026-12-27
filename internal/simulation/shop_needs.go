@@ -29,6 +29,7 @@ const (
 	wareGift   = "gift"
 	wareUseful = "useful"
 	wareHobby  = "hobby" // Ware.Hobby names which.
+	wareToy    = "toy"   // A grown-up's toy, where a pack allows them (sex_toys.go).
 )
 
 var (
@@ -70,6 +71,10 @@ func (b *Town) wareNeed(id string, w catalog.Ware, day int64) int {
 		}
 	case wareHobby:
 		if w.Hobby != "" && b.hasHobby(id, w.Hobby) && !b.carries(id, w.Name) {
+			return 4
+		}
+	case wareToy:
+		if b.wantsToys(id) && !b.hasToy(id) {
 			return 4
 		}
 	case wareGift:
@@ -139,7 +144,7 @@ func (b *Town) boughtFor(id, item string, bz *Business, day int64) {
 // than taken straight home: food for home, a gift, and a hobby's things.
 func (b *Town) keptBought(bz *Business, name string) bool {
 	w, ok := b.wareNamed(bz, name)
-	return ok && (wareUse(w) == wareStaple || wareUse(w) == wareGift || wareUse(w) == wareHobby)
+	return ok && (wareUse(w) == wareStaple || wareUse(w) == wareGift || wareUse(w) == wareHobby || wareUse(w) == wareToy)
 }
 
 func (b *Town) carries(id, name string) bool {

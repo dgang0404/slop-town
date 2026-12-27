@@ -143,6 +143,7 @@ type SpatialEntity struct {
 	Warm                int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: prickly to warm.
 	Nerves              int         `json:",omitempty"`           // Hidden personality trait, 1 to 10: calm to focused.
 	RoughHabit          int         `json:",omitempty"`           // How readily they swear, 1 to 10, where a pack allows it; 0 leaves it to the seed (rough_talk.go).
+	ToyHabit            int         `json:",omitempty"`           // How readily they want and use a grown-up's toy, 1 to 10; 0 leaves it to nature and the seed (sex_toys.go).
 	EmotionalEndurance  int         `json:",omitempty"`           // How much listening, conflict and crowds this actor can take, 1 to 10. Hidden.
 	SocialWear          int         `json:",omitempty"`           // Strain from people so far, up to EmotionalEndurance.
 	SocialWearFade      int         `json:",omitempty"`           // Minutes on town time, or turns, until a point of strain eases.
@@ -440,6 +441,7 @@ type Town struct {
 	Pence                bool                      `json:",omitempty"` // Sums are kept in pence or cents (money.go, cents and pence).
 	WaresMade            int64                     `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
 	ShoppedDay           map[string]int64          `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
+	ToyUsedDay           map[string]int64          `json:",omitempty"` // The day after the last a grown-up used a toy alone (sex_toys.go).
 	FedDay               map[string]int64          `json:",omitempty"` // The day after someone's last free meal (shops.go).
 	Debts                []Debt                    `json:",omitempty"` // Money lent and not yet paid back (loans.go).
 	CabinetScores        map[string][]CabinetScore `json:",omitempty"` // Each arcade's board of best scores, by floor and game (job_cabinet.go).
@@ -629,7 +631,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 280 // 280: dominoes and the weekly bingo evening.
+	latestContentVersion = 281 // 281: sex toys and a sex shop, where a pack allows them.
 	// oldestSaveVersion is the oldest save that loads: a full town from the
 	// old-save clean-up on. The practice games' saves (versions 1 to 72) and
 	// the towns before the clean-up (73 to 268) no longer do.

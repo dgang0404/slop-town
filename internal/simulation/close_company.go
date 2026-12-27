@@ -178,6 +178,9 @@ func (b *Town) closeToldAsked(speaker, listener, asked, reply string) string {
 	if shadow := b.closeShadowToldLine(speaker, listener); closeShadowToldFits(told, shadow, s.Step) && b.closeShadowToldFitsPlay(speaker, listener, s.Step, shadow) {
 		told += " " + shadow
 	}
+	if toy := b.closeToyTold(speaker, listener, s.Step, asked, told); toy != "" {
+		told += " " + toy
+	}
 	return told
 }
 

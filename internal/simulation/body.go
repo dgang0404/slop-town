@@ -160,6 +160,7 @@ func (b *Town) closeBodyVars(speaker, listener string) map[string]string {
 		"their_parts": b.closeBodyWord(them, "parts", key),
 		"your_ready":  b.closeBodyWord(you, "ready", key),
 		"their_ready": b.closeBodyWord(them, "ready", key),
+		"toy":         b.toyName(you, them),
 	}
 }
 

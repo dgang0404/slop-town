@@ -11,6 +11,7 @@
 | `burlesque` | burlesque and cabaret shows, as a job or an evening out | `grown-up` |
 | `clubs` | grown-up clubs and inns that fit the town's era | `grown-up` |
 | `kink` | agreed limits, safewords, check-ins and aftercare | `grown-up` |
+| `toys` | a sex shop, and toys that grown-ups want and use by their nature | `grown-up` |
 
 Consent holds throughout, in every pack: adults only, and anyone can stop.
 

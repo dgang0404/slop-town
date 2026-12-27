@@ -1,0 +1,39 @@
+{
+  "themes": [
+    "sex-toys"
+  ],
+  "businesses": {
+    "mode": "add",
+    "entries": [
+      {
+        "id": "sex-shop",
+        "name": "sex shop",
+        "job": "shopkeeper",
+        "opens": 10,
+        "closes": 18
+      }
+    ]
+  },
+  "wares": {
+    "mode": "add",
+    "entries": [
+      {"id": "vibrator", "kind": "sex-shop", "name": "vibrator", "least": 12, "most": 22, "use": "toy"},
+      {"id": "dildo", "kind": "sex-shop", "name": "dildo", "least": 10, "most": 20, "use": "toy"},
+      {"id": "plug", "kind": "sex-shop", "name": "plug", "least": 8, "most": 16, "use": "toy"},
+      {"id": "wand", "kind": "sex-shop", "name": "wand", "least": 14, "most": 26, "use": "toy"}
+    ]
+  },
+  "lines": {
+    "fail-toys-grown": "The sex shop is for grown-ups.",
+    "toy-told-2": "{~toy_told_hands}",
+    "toy-told-3": "{~toy_told_sex}",
+    "toy-told-4": "{~toy_told_harder}",
+    "toy-told-5": "{~toy_told_coming}",
+    "toy-told-6": "{~toy_told_after}",
+    "words-toy_told_hands": "{name} runs the {toy} over your {your_parts}, watching your face.|You put the {toy} to {name}'s {their_parts}, and wait for the breath that says go on.|The {toy} stays against you, and {name} keeps it there.|{name} uses the {toy} with a light hand, then a firmer one, as you ask.|Your hand and the {toy} take turns on {name}, and {name} tells you which.",
+    "words-toy_told_sex": "The {toy} goes where {name} asked, and stays at the pace they want.|{name} fucks you with the {toy} while your bodies stay close.|You use the {toy} on {name} and keep the other hand on their hip.|The {toy} and {name}'s {their_parts} share the work, and nobody is rushed.|{name} wants more of the {toy}, says so, and you give them that.",
+    "words-toy_told_harder": "The {toy} works harder because {name} asked for harder.|{name} holds the {toy} where it does the most, and doesn't ease off until you say.|You press the {toy} in time with {name}, harder, and they meet it.|The {toy} works harder. {name} swears under their breath and pulls you closer.|Harder with the {toy}, as asked, and a check-in still comes between.",
+    "words-toy_told_coming": "The {toy} stays on {name} while they come, then eases.|You come with the {toy} still against you, and {name} holds you through it.|{name} comes with the {toy} still there, shaking, and you keep still until they say.|The {toy} finishes what the evening started, and {name} laughs, spent.|Coming takes the {toy} and {name} together, and then the room goes quiet.",
+    "words-toy_told_after": "The {toy} is set aside. {name} stays close.|You put the {toy} down and lie with {name}, both of you breathing.|{name} wipes the {toy} and leaves it, and the evening settles.|After, the {toy} is only a thing on the sheet. {name} is the one you hold.|You both leave the {toy} where it is. The rest is quiet."
+  }
+}

@@ -56,6 +56,7 @@ type TalkStage struct {
 type Nature struct {
 	Outgoing, Warm, Curious, Careful, Nerves, Charm int
 	Rough                                           int // How readily they swear (rough_talk.go).
+	Toys                                            int // How readily they want and use a grown-up's toy (sex_toys.go).
 }
 
 // setNature gives someone the traits a scene needs.
@@ -64,7 +65,7 @@ func (b *Town) setNature(id string, n Nature) {
 	for _, t := range []struct {
 		to   *int
 		want int
-	}{{&e.Outgoing, n.Outgoing}, {&e.Warm, n.Warm}, {&e.Curious, n.Curious}, {&e.Careful, n.Careful}, {&e.Nerves, n.Nerves}, {&e.Charm, n.Charm}, {&e.RoughHabit, n.Rough}} {
+	}{{&e.Outgoing, n.Outgoing}, {&e.Warm, n.Warm}, {&e.Curious, n.Curious}, {&e.Careful, n.Careful}, {&e.Nerves, n.Nerves}, {&e.Charm, n.Charm}, {&e.RoughHabit, n.Rough}, {&e.ToyHabit, n.Toys}} {
 		if t.want != 0 {
 			*t.to = max(1, min(10, t.want))
 		}
@@ -119,6 +120,11 @@ func (c *Coordinator) StageTalk(st TalkStage) (StagedTalk, error) {
 	c.town.setNature(staged.With, st.Them)
 	if staged.Second != "" {
 		c.town.setNature(staged.Second, st.Them) // Two of a kind, in a scene of two townsfolk.
+	}
+	c.town.stageToys(c.town.playerID(), st.Player)
+	c.town.stageToys(staged.With, st.Them)
+	if staged.Second != "" {
+		c.town.stageToys(staged.Second, st.Them)
 	}
 	if len(st.Past) == 0 {
 		return staged, err
