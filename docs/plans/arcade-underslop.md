@@ -16,6 +16,15 @@ So the arcade's first-person machine is the Underslop itself, for everyone, in t
 - **No talking.** No talk window and no T key.
 - **For all ages.** Slops burst into slop. No blood, no bodies, and nobody dies: at no health the go is over.
 
+## The start of all first-person play
+
+This is the first piece of everything first-person in Slop Town (owner, 27 December 2026). Two things come after it, on the same engine:
+
+- **Slop zones, with Slop Waves:** the part of town that becomes a slop zone is shown in first person, its own streets, shops and homes, inside and out. **A zone can be almost the whole town.**
+- **The Underslop pack:** the same Underslop, with its safe rooms, barracks and jobs.
+
+So the engine must take **a map given from outside** as readily as one it makes itself: floors at any height, walls, doorways, stairs, streets with buildings on them, and the rooms inside. The Underslop's own map maker is one giver of maps; a town's streets and buildings will be another. It also has to stay quick on a map as big as a whole town, drawing only what's near and in sight. Turning a town into such a map isn't part of this work.
+
 ## The rules to build from
 
 They're all in [mods](mods.md). Follow them, and don't invent new ones:
@@ -40,7 +49,7 @@ Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, 
 ## The order
 
 1. The engine's fixed step, one room, walking, looking, jumping, ducking, bouncing, and the wireframe on the page in full screen, with the way out and pause.
-2. The seeded map.
+2. The seeded map, handed to the engine the same way any other map would be, with a small made-up street of buildings as a second one to prove it.
 3. Magic, the shield, potions, melee and blocking, against one slop.
 4. All 30 slops, and how many come at once.
 5. The go's end, the score, the machine at the arcade and its high-score table, and the typed command.
