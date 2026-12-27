@@ -117,6 +117,9 @@ func (b *Town) gameBoard(viewer string) *GameBoard {
 	if board := b.sportWindow(viewer); board != nil {
 		return board // sport_board.go
 	}
+	if board := b.teamWindow(viewer); board != nil {
+		return board // team_board.go
+	}
 	return b.jobGameBoard(viewer) // job_games.go
 }
 
