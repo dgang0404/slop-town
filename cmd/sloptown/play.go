@@ -857,6 +857,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join up with " + option.Args.Target
 	case simulation.ActionLeaveGang:
 		return "leave the gang"
+	case simulation.ActionTail:
+		return "tail " + option.Args.Target
+	case simulation.ActionFaceOne:
+		return "confront " + option.Args.Target
 	case simulation.ActionReady:
 		return "ready " + option.Args.Target
 	case simulation.ActionPutAway:
@@ -1340,6 +1344,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionLean, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "smash":
 		return simulation.ActionSmash, args, nil
+	case "tail", "confront":
+		// tail NAME, confront NAME (brawl_tails.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use " + verb + " NAME.")
+		}
+		if verb == "confront" {
+			return simulation.ActionFaceOne, simulation.ActionArgs{Target: noun(rest)}, nil
+		}
+		return simulation.ActionTail, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "ready":
 		// ready ITEM (brawl_arms.go).
 		if noun(rest) == "" {
@@ -1917,7 +1930,7 @@ func (s townSession) byMapTag(line string) (string, bool) {
 		return "", false
 	}
 	switch words[len(words)-2] {
-	case "examine", "to", "at", "with", "attack", "arrest", "accuse", "from", "befriend", "follow", "hug":
+	case "examine", "to", "at", "with", "attack", "arrest", "accuse", "from", "befriend", "follow", "hug", "tail", "confront":
 	default:
 		return "", false
 	}

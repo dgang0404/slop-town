@@ -13,6 +13,7 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - Find a gang on its own ground and you can ask in: `join up with NAME`. `leave the gang` gets you out.
 - Gangs take money from the shops near their place. In a gang, you can `lean on` whoever's serving; serving in a shop yourself, you may be asked to `pay up`.
 - A shop sells weapons and shields, by the town's era: a cudgel, a hunting knife, a bow or a crossbow, a sword in the past, a blaster in the future, and never a gun. `ready ITEM` gets one out and `put away ITEM` puts it back. People notice one in your hand, and except in the past the law tells you once and then takes it.
+- Somebody may follow you and listen in. Lose them, go indoors, `confront NAME`, or `shout for help`. `tail NAME` follows somebody yourself, and they may notice.
 - One evening a week there are fights, at a gang's place or a corner. Word goes round that day. `bet 2 on NAME` before a bout starts, or `put my name down` and box somebody yourself: `attack` and `defend` as in any fight, and `give in` to stop. It's agreed, so nobody minds and the law isn't called.
 - Homes and shut shops can be broken into, yours included. What's stolen only sells to the right person, and somebody in the know can say who.
 - Mind your pockets: a few people in town are after them. `pickpocket NAME` tries somebody else's.

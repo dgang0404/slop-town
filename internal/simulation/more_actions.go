@@ -90,6 +90,12 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if b.canJoin(id, t.Ref) {
 			offer(ActionJoinGang, args) // brawl_join.go
 		}
+		if b.brawls() && b.Entities[t.Ref].Kind == Actor {
+			offer(ActionTail, args) // brawl_tails.go
+			if b.canFace(id, t.Ref) {
+				offer(ActionFaceOne, args)
+			}
+		}
 		if b.canBet(id, t.Ref) {
 			offer(ActionBet, ActionArgs{Target: t.Ref, Body: "1"}) // brawl_ring.go
 		}

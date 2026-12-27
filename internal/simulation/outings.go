@@ -100,6 +100,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.ringTurn(id, e, tick, act); ok {
 		return effect // At the fights (brawl_ring.go).
 	}
+	e = b.Entities[id]
+	if effect, ok := b.tailTurn(id, e); ok {
+		return effect // Behind someone (brawl_tails.go).
+	}
 	if effect, ok := b.heldAnswerTurn(scope, id); ok {
 		return effect // An answer held back a moment ago (held_answer.go).
 	}
@@ -331,6 +335,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
+	b.watchTails(clock.Tick())                             // brawl_tails.go
 	b.watchArms(clock.Tick())                              // brawl_arms.go
 	b.watchRing(clock.Tick())                              // brawl_ring.go
 	b.missMoney(clock.Tick())                              // brawl_pockets.go

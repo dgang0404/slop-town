@@ -53,7 +53,7 @@ const noticesNamed, facesOnWalk = 3, 2
 
 func walkingAction(action simulation.ActionKind) bool {
 	switch action {
-	case simulation.ActionApproach, simulation.ActionGoInto, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionTravel, simulation.ActionWalkWith, simulation.ActionHike:
+	case simulation.ActionApproach, simulation.ActionGoInto, simulation.ActionEnter, simulation.ActionGoHome, simulation.ActionGoOut, simulation.ActionTravel, simulation.ActionWalkWith, simulation.ActionTail, simulation.ActionHike:
 		return true
 	}
 	return false

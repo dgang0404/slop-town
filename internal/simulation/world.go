@@ -303,6 +303,9 @@ type SpatialEntity struct {
 	BrokeIn              string              `json:",omitempty"` // The floor they broke into and are still on (brawl_burglars.go),
 	Finds                int                 `json:",omitempty"` // what they've found there,
 	GangsHeard           map[string][]string `json:",omitempty"` // The gangs' places they've been told of, and who of each (gang_talk.go).
+	Tailing              *Tail               `json:",omitempty"` // Who they're following (brawl_tails.go).
+	TailDay              int64               `json:",omitempty"` // The last day they took to it.
+	TailTold             *TailWord           `json:",omitempty"`
 	RingWins             int                 `json:",omitempty"` // Bouts won (brawl_ring.go).
 	LawTold              uint64              `json:",omitempty"` // The last crime of theirs the law was told of (crime_talk.go).
 	FoundOut             bool                `json:",omitempty"` // and whether they've been found at it.

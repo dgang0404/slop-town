@@ -868,6 +868,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "arm_readied", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
 		}
+		if line := nextTown.tailTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_tails.go
+			stopped(StoppedByPerson, line)
+		}
 		if line := nextTown.armsTold(actorID, next.Tick()); line != "" {
 			interrupted = true
 			result.Message += "\n" + line // brawl_arms.go
@@ -1013,6 +1018,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + spent // Worn out short of the end (hiking.go).
 				}
 			}
+		}
+		if p.Action == ActionTail { // brawl_tails.go
+			result.ContinueWalk = !interrupted && nextTown.Entities[actorID].Tailing != nil && !nextTown.addressed(actorID, events)
 		}
 		if w := nextTown.Entities[actorID].WalkWith; p.Action == ActionWalkWith && w != nil && !w.Leads && town.Entities[actorID].WalkWith != nil {
 			result.ContinueWalk = !interrupted && !nextTown.addressed(actorID, events) // Along with whoever leads.

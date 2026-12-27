@@ -510,6 +510,13 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
+	case ActionTail: // brawl_tails.go
+		if whom := b.tailing(view.ObserverID, args.Target); whom != "" {
+			return b.planTail(view.ObserverID, actor, whom) // In sight or not.
+		}
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
 	case ActionLeaveGang:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
@@ -520,7 +527,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionBreakIn, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionBreakIn, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -571,6 +578,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionJoinGang {
 		return b.planJoinGang(view, actor, args.Target) // brawl_join.go
+	}
+	if action == ActionTail {
+		return b.planTail(view.ObserverID, actor, args.Target) // brawl_tails.go
+	}
+	if action == ActionFaceOne {
+		return b.planFace(view.ObserverID, actor, args.Target)
 	}
 	if action == ActionReady {
 		return b.planReady(view.ObserverID, actor, args.Target) // brawl_arms.go
