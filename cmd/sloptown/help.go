@@ -94,6 +94,7 @@ var helpSubjects = []helpSubject{
 		"poker: at a table; each bet is a set amount, and you always keep some money back",
 		"dominoes: at a table; bingo: on the weekly evening",
 		"swim, dive, race NAME: at the swimming baths; it's free to go in",
+		"join the class: the weekly evening class at the village hall, a different hobby each week, free",
 		"dance with NAME: at the village hall, on the weekly dance night",
 		"football, cricket: when people nearby are free; football no turns one down",
 		"lesson in music from NAME, coach NAME in music: pay for a lesson, or be paid for one",

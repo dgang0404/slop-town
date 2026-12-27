@@ -63,6 +63,8 @@ The swimming baths (swimming.go). These weigh the same for everyone; the people 
 - `diveGoesAt` (11) is the number to beat to go in cleanly.
 - `raceAgreeAt` (8) is the number to beat for somebody to say yes to a race.
 
+The evening class (hall_class.go): `classFrom` (seven o'clock), `classJoinTill` (a quarter to eight, the latest anyone's let in) and `classTill` (half past eight) are its hours.
+
 The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.
 
 Getting lost on a hike (hiking.go). These numbers set how hard it is to keep the path, and weigh the same for everyone:

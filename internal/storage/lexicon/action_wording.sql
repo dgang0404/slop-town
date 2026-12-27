@@ -1667,6 +1667,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('lesson in','pay them to teach you'),
  ('coach','teach them for money'),
  ('dance with','ask them for a dance'),
+ ('join the class','the evening class; it lasts till half past eight'),
  ('swim','swim lengths; it makes you fitter'),
  ('dive','go in head first, and hope'),
  ('race','ask them to race you, two lengths'),

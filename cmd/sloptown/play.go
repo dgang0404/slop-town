@@ -912,6 +912,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "donate the " + option.Args.Target
 	case simulation.ActionRace:
 		return "race " + option.Args.Target
+	case simulation.ActionClass:
+		return "join the class"
 	case simulation.ActionSwim:
 		if option.Args.Body != "" {
 			return option.Args.Body
@@ -1370,6 +1372,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionLeaveGang, args, nil
 	case "join":
+		if what := strings.Join(rest, " "); what == "the class" || what == "class" || what == "the evening class" {
+			return simulation.ActionClass, args, nil // hall_class.go
+		}
 		// join the law, join the police, or the law's own name (join_law.go).
 		if len(rest) == 0 {
 			return "", args, errors.New("Type join the law.")

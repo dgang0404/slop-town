@@ -370,6 +370,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-cabinet-game", "The cabinet hasn't a game by that name.")
 		}
 		return b.planCabinet(view.ObserverID, strings.TrimSpace(strings.ToLower(args.Body))) // job_cabinet.go
+	case ActionClass:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-class", "There's no class on here just now.")
+		}
+		return b.planClass(view.ObserverID, actor) // hall_class.go
 	case ActionSwim:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-swim", "There's nowhere to swim here just now.")

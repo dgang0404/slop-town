@@ -40,6 +40,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			add(ActionCabinet, ActionArgs{Body: g.Key}) // job_cabinet.go
 		}
 	}
+	if b.canTakeClass(id) {
+		add(ActionClass, ActionArgs{}) // hall_class.go
+	}
 	if b.maySwim(id) { // swimming.go
 		add(ActionSwim, ActionArgs{})
 		add(ActionSwim, ActionArgs{Body: diveBody})

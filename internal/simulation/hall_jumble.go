@@ -139,5 +139,7 @@ func (b *Town) hallNotice(bz *Business) string {
 	if b.hasMoney() {
 		line += " " + b.fillPhrase("hall-notice-sale", "Jumble sale, {sale}, till one o'clock. Things for the tables gladly taken.", map[string]string{"sale": next(b.jumbleWeekday(), jumbleTill)})
 	}
+	line += " " + b.fillPhrase("hall-notice-class", "Evening class, {class}, at seven: {subject}. All welcome, nothing to pay.",
+		map[string]string{"class": next(b.classWeekday(), classJoinTill), "subject": b.classSubject(b.nextClassDay())})
 	return line
 }

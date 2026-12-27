@@ -303,6 +303,7 @@ No pastime, task or job is a side room. Each one goes through the same shared sy
 - **Opening night:** people dress up, praise or criticise, and say whether the painter is in the room.
 
 ### Evening classes (short plays that teach)
+- **Built (27 December 2026)** (hall_class.go): one evening a week, never bingo's or the dance's, from seven till half past eight, and free. `join the class`. Each week it's another of the town's hobbies. It starts a beginner off, brings on anyone who has the hobby faster than practice does, and puts people in pairs. Townsfolk come by their nature. The notice by the hall's door says when it is and what it is. Still to come: woodwork, a language, cooking and first aid, which need skills of their own first.
 - **At the village hall or college,** on a set weekday: woodwork, a language, cooking, first aid, dancing.
 - **Each class** teaches a skill faster than practising alone ([mentors](mentors.md)), and the classmates become familiar faces.
 

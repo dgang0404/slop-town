@@ -79,3 +79,19 @@ INSERT INTO pattern VALUES
  ('fail-jumble-yours','That isn''t yours to give.'),
  ('fail-jumble-food','They can''t take food or drink for the tables.'),
  ('fail-jumble-full','They''ve enough of those on the tables already.');
+
+-- The weekly evening class (hall_class.go; docs/plans/pastimes.md, "Evening
+-- classes"), in our own words. No pronouns, so they fit anyone.
+INSERT INTO activity VALUES ('class','turn',0,0,0,0);
+UPDATE pattern SET body=json_patch(body,(SELECT json_group_object(id,json_object(
+ 'Leave',leave_at,'Cover',json('false'),'FarFood',json('false'),'FarToilet',json('false'),'Exertion',exertion))
+ FROM activity WHERE id='class')) WHERE id='activity-data';
+INSERT INTO pattern VALUES
+ ('words-class_start','Tonight it''s {subject}, and you''ve never tried it. By the end of the evening you have, and you want another go.|It''s {subject}. You start with everyone else who''s never done it, and find out you''re all bad at the same bit.|It''s {subject}, from the very beginning. You get it wrong slowly, then less slowly, then nearly right.'),
+ ('words-class_on','Tonight it''s {subject}. You''re shown the thing you''ve been doing wrong all this time, and it comes easier at once.|It''s {subject}, and you know enough to ask a good question. The answer''s worth the evening.|It''s {subject}. You go over one small part again and again until your hands have it.'),
+ ('words-class_full','Tonight it''s {subject}. There''s nothing in it for you to learn, but it''s warm, and there''s tea.|It''s {subject}. You sit at the side and hold things for people, and have a nice evening of it.'),
+ ('words-class_pair','You''re put with {name}, and you muddle along together.|{Name} has the place beside yours. You share the good chair by turns.|You''re paired with {name}, who has worked out the hard part and shows you.'),
+ ('hall-notice-class','Evening class, {class}, at seven: {subject}. All welcome, nothing to pay.'),
+ ('fail-class','There''s no class on here just now.'),
+ ('fail-class-late','It''s too late to join in tonight.'),
+ ('fail-class-done','You''ve been to this week''s class.');
