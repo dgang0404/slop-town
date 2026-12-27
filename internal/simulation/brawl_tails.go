@@ -224,11 +224,18 @@ func (b *Town) tailStep(id string, e SpatialEntity) (spatialEffect, *actionFailu
 	if at.FloorID == there.FloorID && chebyshev(at, there) <= gap && b.keepsInSight(id, t.Whom, gap) {
 		return spatialEffect{}, nil
 	}
-	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c.FloorID == there.FloorID && chebyshev(c, there) <= gap })
+	next, dir, ok := b.routeStep(at, func(c CellPosition) bool {
+		_, door := b.doorAt(c) // A doorway's no place to hang about, and may be locked.
+		return !door && c.FloorID == there.FloorID && chebyshev(c, there) <= gap
+	})
 	if !ok || next == at {
 		return spatialEffect{}, nil
 	}
-	return b.walkTowards(id, e, next, dir, "", "", false)
+	step, failure := b.walkTowards(id, e, next, dir, "", "", false)
+	if failure != nil && failure.code == "locked" {
+		return spatialEffect{}, nil // No way after them just now.
+	}
+	return step, failure
 }
 
 // tailTurn is a townsperson's minute behind someone.
