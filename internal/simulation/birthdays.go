@@ -38,7 +38,7 @@ func (b *Town) Birthday(id string) (TownDate, bool) {
 
 func (b *Town) birthdayOn(id string) int64 {
 	born := int64(b.rangeFor("birthday/"+id, 0, daysPerYear-1))
-	if id == b.playerID() {
+	if b.selfOf(id) == b.playerID() {
 		season, day := born/daysPerSeason, born%daysPerSeason
 		if s := slices.Index(seasons[:], b.asked().BornSeason); s >= 0 {
 			season = int64(s)
@@ -62,7 +62,7 @@ func (b *Town) Age(id string, tick int64) int {
 	}
 	since := (day - b.birthdayOn(id) + daysPerYear) / daysPerYear // Birthdays there have been since the first day.
 	from := b.numberOf(id, grownAge)
-	if asked := b.asked().Age; asked != 0 && id == b.playerID() {
+	if asked := b.asked().Age; asked != 0 && b.selfOf(id) == b.playerID() {
 		from = asked
 	}
 	if since > 0 && b.birthdayOn(id) == 0 {

@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -13,7 +14,9 @@ import (
 )
 
 // Carrying on as someone else (docs/plans/mods.md, "A brawler's pack";
-// owner, 27 December 2026). When the player dies the town goes on without
+// owner, 27 December 2026). Alive, the player can become somebody else in
+// town whenever they've their hands free, and the one they were lives on as
+// anyone does: their home, their work, their friends and what they know. When the player dies the town goes on without
 // them, with the grief and the funeral anyone has (passing.go), and the
 // player picks someone else who lives there and is them from then on: their
 // home, their work, their friends, their quarrels and what they remember.
@@ -28,25 +31,159 @@ const ActionCarryOn ActionKind = "carry_on"
 // dead one first. Anyone grown can be asked for by name.
 const carryOnShown = 9
 
+// keepsPrivate is out of a hundred: how many innocent people can't be played
+// during a mystery either.
+var (
+	keepsPrivate = seededNumber{"keeps private", 8, 16}
+	fewestKept   = seededNumber{"fewest kept private", 2, 3} // However small the town.
+)
+
+var switchIDs = []string{"switch-done", "fail-switch-busy", "fail-switch-who", "fail-switch-them"}
+
 // carriesOn reports whether someone could be played from here on: anyone
 // grown who lives here, but for the workplace's own staff and the law, whose
 // days the town runs.
 func (b *Town) carriesOn(id string) bool {
+	return b.playable(id) && !b.notForPlaying()[id]
+}
+
+// playable is carriesOn, but for anyone kept back while a crime's unsolved.
+func (b *Town) playable(id string) bool {
 	e := b.Entities[id]
-	return id != b.playerID() && b.isTownsfolk(id) && e.Kind == Actor && !e.Dead && !e.Gone && !b.isChild(id) && !b.isStaffMember(id) && !b.staffPerson(id) && !b.isOfficer(id) && e.Placement.HolderID == "" && b.homeOf(id) != nil &&
-		(b.Mystery == nil || b.Mystery.over() || id != b.Mystery.Culprit)
+	return id != b.playerID() && b.isTownsfolk(id) && e.Kind == Actor && !e.Dead && !e.Gone && !b.isChild(id) && !b.isStaffMember(id) && !b.staffPerson(id) && !b.isOfficer(id) && e.Placement.HolderID == "" && b.homeOf(id) != nil
+}
+
+// notForPlaying is who can't be played while a crime's unsolved: whoever did
+// it, whoever it's done to, and by the seed some others, always a few of them
+// however small the town, so that being refused gives nobody away.
+func (b *Town) notForPlaying() map[string]bool {
+	m := b.Mystery
+	if m == nil || m.over() {
+		return nil
+	}
+	kept := map[string]bool{m.Culprit: true, m.Victim: true}
+	var rest []string
+	innocent := 0
+	for _, id := range b.sortedActors() {
+		switch {
+		case kept[id] || !b.playable(id):
+		case b.chance("carry-on/private/"+id, 0, 100, int64(b.number(keepsPrivate))):
+			kept[id] = true
+			innocent++
+		default:
+			rest = append(rest, id)
+		}
+	}
+	slices.SortStableFunc(rest, func(a, z string) int {
+		return cmp.Compare(seededSample(b.Seed, "carry-on/kept/"+a, 0), seededSample(b.Seed, "carry-on/kept/"+z, 0))
+	})
+	for _, id := range rest[:min(len(rest), max(0, b.number(fewestKept)-innocent))] {
+		kept[id] = true
+	}
+	return kept
+}
+
+// selfOf is whose seeded nature someone has: their own, unless the player has
+// changed places with people, when each keeps what was theirs from the start.
+func (b *Town) selfOf(id string) string {
+	if len(b.Lives) == 0 {
+		return id
+	}
+	me := b.playerID()
+	for i := len(b.Lives) - 1; i >= 0; i-- { // Back through the changes.
+		switch id {
+		case me:
+			id = b.Lives[i]
+		case b.Lives[i]:
+			id = me
+		}
+	}
+	return id
+}
+
+// selfKey is a seeded draw's key with everyone in it as selfOf has them, so
+// that people's birthdays, habits and tastes go with them.
+func (b *Town) selfKey(key string) string {
+	if len(b.Lives) == 0 {
+		return key
+	}
+	ids := append([]string{b.playerID()}, b.Lives...)
+	var out strings.Builder
+	for i := 0; i < len(key); {
+		found := ""
+		if i == 0 || !idPart(key[i-1]) {
+			for _, id := range ids {
+				if end := i + len(id); strings.HasPrefix(key[i:], id) && (end == len(key) || !idPart(key[end])) {
+					found = id
+					break
+				}
+			}
+		}
+		if found == "" {
+			out.WriteByte(key[i])
+			i++
+			continue
+		}
+		out.WriteString(b.selfOf(found))
+		i += len(found)
+	}
+	return out.String()
+}
+
+// idPart reports whether a letter could be part of a longer ID.
+func idPart(c byte) bool {
+	return c == '-' || c == '_' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }
 
 // CarryOnChoices are the people the dead player can carry on as, those they
 // were closest to first. Nil while they live.
 func (b *Town) CarryOnChoices() []string {
+	if !b.Entities[b.playerID()].Dead {
+		return nil
+	}
+	return b.liveAsChoices()
+}
+
+// SwitchNames are the people the living player could be instead, whom they
+// know by name, those they're closest to first. None while their hands are
+// full.
+func (b *Town) SwitchNames() []string {
 	me := b.playerID()
-	if !b.Entities[me].Dead {
+	if b.Entities[me].Dead || !b.maySwitch() {
 		return nil
 	}
 	var out []string
+	for _, id := range b.liveAsChoices() {
+		if b.knowsGreeting(me, id) && b.freeToBe(id) && len(out) < carryOnShown {
+			out = append(out, b.Entities[id].Name)
+		}
+	}
+	return out
+}
+
+// maySwitch reports whether the living player is free to be somebody else:
+// not in a fight, a cell, a game, the middle of something or on a walk with
+// somebody.
+func (b *Town) maySwitch() bool {
+	id := b.playerID()
+	e := b.Entities[id]
+	return e.aware() && !e.down() && b.freeToBe(id) && !b.residentBusy(id, b.now)
+}
+
+// freeToBe reports whether nobody else is counting on someone this minute.
+func (b *Town) freeToBe(id string) bool {
+	e := b.Entities[id]
+	return e.HeldUntil == 0 && b.gameOf(id) == "" && !b.inBout(id) && e.WalkWith == nil && e.WalkAsked == nil && e.OutTogether == nil && e.Tailing == nil && e.Sinking == nil && e.Cabinet == nil &&
+		!slices.ContainsFunc(b.Fights, func(f Fight) bool { return (f.Attacker == id || f.Victim == id) && b.now-f.Tick <= 3 })
+}
+
+// liveAsChoices is everyone who could be played, closest to the player first.
+func (b *Town) liveAsChoices() []string {
+	me := b.playerID()
+	var out []string
+	kept := b.notForPlaying()
 	for _, id := range b.sortedActors() {
-		if b.carriesOn(id) {
+		if b.playable(id) && !kept[id] {
 			out = append(out, id)
 		}
 	}
@@ -88,12 +225,22 @@ func (s State) carryOn(scope Scope, lastSequence uint64, actorID string, p Propo
 		result.Status, result.Code, result.Message = "rejected", code, message
 		return result, nil
 	}
-	if actorID != town.playerID() || !town.Entities[actorID].Dead {
-		return reject("action_unavailable", town.packLine("fail-carry-on", "You're alive, and yourself. There's nobody else to be."))
+	if actorID != town.playerID() {
+		return reject("action_unavailable", "Only the player can be somebody else.")
+	}
+	alive := !town.Entities[actorID].Dead
+	if alive && !town.maySwitch() {
+		return reject("action_unavailable", town.phrase("fail-switch-busy", "Finish what you're in the middle of first, or rest a minute. Then you can be somebody else."))
 	}
 	target := p.Args.Target
 	if p.ByName {
 		target = town.carryOnNamed(target)
+	}
+	if alive && target == "" {
+		return reject("action_unavailable", town.phrase("fail-switch-who", "Nobody grown who lives here goes by that name, or more than one does. Give their whole name."))
+	}
+	if alive && (!town.carriesOn(target) || !town.freeToBe(target)) {
+		return reject("action_unavailable", town.phrase("fail-switch-them", "You can't be them just now. Pick somebody else, or try later."))
 	}
 	if !town.carriesOn(target) {
 		return reject("action_unavailable", town.packLine("fail-carry-on-who", "Nobody grown who lives here goes by that name."))
@@ -120,7 +267,11 @@ func (s State) carryOn(scope Scope, lastSequence uint64, actorID string, p Propo
 	}
 	result.Status, result.Observation = "accepted", scene.Observation
 	late := back.Entities[target].Name
-	result.Message = fillVars(back.packLine("brawl-carry-on", "You're {name} now, of {address}, and {late} is dead."),
+	said := back.packLine("brawl-carry-on", "You're {name} now, of {address}, and {late} is dead.")
+	if alive {
+		said = back.phrase("switch-done", "You're {name} now, of {address}. {late} lives on in town, and gets on with things without you.")
+	}
+	result.Message = fillVars(said,
 		map[string]string{"name": back.Entities[actorID].IdentityName, "address": back.Address(actorID), "late": late})
 	return result, &Transition{State: State{Clock: &next, Town: back}, Scene: scene, Events: events}
 }
@@ -130,7 +281,11 @@ func (s State) carryOn(scope Scope, lastSequence uint64, actorID string, p Propo
 func (b *Town) carryOnNamed(name string) string {
 	name = strings.ToLower(strings.TrimSpace(name))
 	first := ""
-	for _, id := range b.CarryOnChoices() {
+	who := b.liveAsChoices()
+	if !b.Entities[b.playerID()].Dead { // Anyone grown, so that a refusal can say which it is.
+		who = slices.DeleteFunc(b.sortedActors(), func(id string) bool { return id == b.playerID() || b.isChild(id) || b.Entities[id].Dead })
+	}
+	for _, id := range who {
 		full := strings.ToLower(b.Entities[id].Name)
 		if full == name {
 			return id
@@ -174,6 +329,10 @@ func (b *Town) liveAs(id string, clock *Timeline) (*Town, error) {
 	now.TripKind, now.TripDay, now.TripUntil, now.GoingOut = "", 0, 0, false
 	now.SecondOutDay, now.PausedUntil, now.HeartDay, now.HeartFor, now.HeartUntil = 0, 0, 0, "", 0
 	now.HelpingFor, now.HelpingDay = "", 0
+	n.PlayerJob, n.PlayerWork = "", nil // Each has their own work.
+	if j := now.Contract; j != nil && j.Floor == n.InteriorID {
+		n.PlayerJob, n.PlayerWork = j.Role, &j.Duty
+	}
 	n.Entities[me], n.Entities[id] = now, was
 	if n.Guide == me {
 		n.Guide = ""
@@ -231,15 +390,12 @@ func (b *Town) liveAs(id string, clock *Timeline) (*Town, error) {
 // swapNames changes two people's IDs for each other in a saved town,
 // wherever they stand on their own or inside a longer key.
 func swapNames(data []byte, a, z string) []byte {
-	part := func(c byte) bool {
-		return c == '-' || c == '_' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
-	}
 	var out bytes.Buffer
 	for i := 0; i < len(data); {
 		swapped := false
 		for _, pair := range [2][2]string{{a, z}, {z, a}} {
 			end := i + len(pair[0])
-			if end <= len(data) && string(data[i:end]) == pair[0] && (i == 0 || !part(data[i-1])) && (end == len(data) || !part(data[end])) {
+			if end <= len(data) && string(data[i:end]) == pair[0] && (i == 0 || !idPart(data[i-1])) && (end == len(data) || !idPart(data[end])) {
 				out.WriteString(pair[1])
 				i, swapped = end, true
 				break

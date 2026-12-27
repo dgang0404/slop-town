@@ -75,7 +75,8 @@ func (b *Town) shadowMix(id string) (mix shadowMix) {
 	if r == nil || b.Entities[id].Kind != Actor {
 		return
 	}
-	draw := func(key string, n int) int { return int(seededSample(b.Seed, "shadow/"+id+"/"+key, 0) % uint64(n)) }
+	self := b.selfOf(id) // carry_on.go
+	draw := func(key string, n int) int { return int(seededSample(b.Seed, "shadow/"+self+"/"+key, 0) % uint64(n)) }
 	count := r.Counts[draw("count", len(r.Counts))]
 	pool := slices.Clone(r.Pool)
 	for range count {
@@ -83,7 +84,7 @@ func (b *Town) shadowMix(id string) (mix shadowMix) {
 		mix[slices.Index(shadowNames[:], name)] = -1
 		pool = slices.DeleteFunc(pool, func(s string) bool { return s == name })
 	}
-	if asked := b.asked().Shadow; len(asked) > 0 && id == b.playerID() { // self.go
+	if asked := b.asked().Shadow; len(asked) > 0 && self == b.playerID() { // self.go
 		mix = shadowMix{}
 		for i, name := range shadowNames {
 			if slices.Contains(asked, name) {

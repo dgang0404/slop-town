@@ -1673,6 +1673,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('donate the','hand it in for the jumble sale'),
  ('tip','give them something for the performance you just saw'),
  ('give in','stop the bout: it goes to the other one'),
+ ('play as','be somebody else in this town; the one you were lives on'),
  ('carry on as','be somebody else in the same town, from here on'),
  ('tail','follow them a little way behind, until they notice or you stop'),
  ('confront','turn round and ask why they are following you'),

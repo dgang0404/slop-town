@@ -114,6 +114,7 @@ var helpSubjects = []helpSubject{
 		"grab something: with the brawler's pack, snatch up whatever's near, in a fight",
 		"join up with NAME, leave the gang: with the brawler's pack, be one of a gang, or stop",
 		"put my name down, give in: with the brawler's pack, box at the weekly fights, or stop",
+		"play as NAME: be somebody else in the same town from here on; the one you were lives on",
 		"carry on as NAME: once you've died, go on as somebody else in the same town",
 		"tail NAME, confront NAME: with the brawler's pack, follow somebody, or face whoever's following you",
 		"ready ITEM, put away ITEM: with the brawler's pack, a weapon or a shield you're carrying",

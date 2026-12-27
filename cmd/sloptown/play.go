@@ -1233,6 +1233,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	if len(words) == 0 {
 		return "", args, errors.New("Enter a command or type help.")
 	}
+	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
+		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
 	if words[0] == "play" { // “play chess”, “play a game of darts”: the game's own command.
 		game := strings.Fields(strings.TrimPrefix(strings.Join(words[1:], " "), "a game of "))
 		if len(game) > 0 && gameNames[game[0]] {

@@ -66,6 +66,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if saves := s.slotMenu(scene); len(saves) > 0 {
 		out = append(out, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
 	}
+	if town != nil {
+		if who := switchMenu(town.SwitchNames()); len(who) > 0 {
+			out = append(out, opens("Play as somebody else", "be another person in this town; the one you were lives on", who))
+		}
+	}
 	return append(out, opens("Notes and more", "what you've noted, the calendar, help, and leaving the game", more))
 }
 
@@ -371,4 +376,20 @@ func howToAnswer(line string) (string, bool) {
 		subjects = append(subjects, "  “how to play "+h.key+"”"+noteMark+h.note)
 	}
 	return "Choose one:\n" + strings.Join(subjects, "\n"), true
+}
+
+// switchMenu is the people the player could be instead, each asked about
+// first (carry_on.go).
+func switchMenu(names []string) []menuChoice {
+	var out []menuChoice
+	for _, name := range names {
+		out = append(out, menuChoice{label: name + "…", sure: "Are you sure you want to be " + name + " from now on?", items: []menuChoice{
+			explained("Yes, be "+name, "play as "+name, "their home, job, friends and memories; the one you were lives on"),
+			explained("No, stay who I am", "about me", "nothing changes"),
+		}})
+	}
+	if len(out) > 0 {
+		out = append(out, menuChoice{label: "Somebody else…" + noteMark + "you type their name", value: "play as ", ask: "Their name"})
+	}
+	return out
 }

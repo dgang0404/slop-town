@@ -11,7 +11,7 @@ var jokeStyles = []string{"pun", "tease", "dry", "silly", "dark", "reserved"}
 
 // Personal draws stay stable across saves. An occasion uses a separate stream.
 func (b *Town) rangeFor(key string, low, high int) int {
-	return low + int(seededSample(b.Seed, key, 0)%uint64(high-low+1))
+	return low + int(seededSample(b.Seed, b.selfKey(key), 0)%uint64(high-low+1))
 }
 func (b *Town) humour(id string) string {
 	return jokeStyles[b.rangeFor("humour/"+id, 0, len(jokeStyles)-1)]

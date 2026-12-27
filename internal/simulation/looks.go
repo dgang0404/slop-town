@@ -102,7 +102,7 @@ func (b *Town) lookPart(id, part string) string {
 	if part == "mark2" && b.manyLooksOn("mark") {
 		return "" // What people notice takes several lines instead.
 	}
-	if id == b.playerID() {
+	if b.selfOf(id) == b.playerID() {
 		if asked := b.asked().Look[part]; asked != "" {
 			return strings.Join(LookLines(asked), " ")
 		}
@@ -110,7 +110,7 @@ func (b *Town) lookPart(id, part string) string {
 	if b.manyLooksOn(part) && !b.isChild(id) {
 		return strings.Join(b.someLooks(id, part), " ")
 	}
-	return b.oneLook(id, part, id)
+	return b.oneLook(id, part, b.selfOf(id))
 }
 
 // lookShares is a part whose lines can't say what an earlier part's already
@@ -120,7 +120,8 @@ var lookShares = map[string]string{"carriage": "limbs"}
 // someLooks are one to lookMost seeded lines of a part, each about a
 // different thing, the same for life.
 func (b *Town) someLooks(id, part string) []string {
-	n := 1 + int(seededSample(b.Seed, "look/many/"+part+"/"+id, 0)%lookMost)
+	self := b.selfOf(id) // carry_on.go
+	n := 1 + int(seededSample(b.Seed, "look/many/"+part+"/"+self, 0)%lookMost)
 	var lines, about, said []string
 	if earlier := lookShares[part]; earlier != "" {
 		for _, line := range b.someLooks(id, earlier) {
@@ -128,9 +129,9 @@ func (b *Town) someLooks(id, part string) []string {
 		}
 	}
 	for try := 0; len(lines) < n && try < n*markTries; try++ {
-		key := id
+		key := self
 		if try > 0 {
-			key = fmt.Sprintf("%s/many/%d", id, try)
+			key = fmt.Sprintf("%s/many/%d", self, try)
 		}
 		line := b.oneLook(id, part, key)
 		if line == "" {
@@ -145,10 +146,7 @@ func (b *Town) someLooks(id, part string) []string {
 
 // oneLook is a seeded line of a part, drawn by key.
 func (b *Town) oneLook(id, part, key string) string {
-	seedKey := "look/" + part + "/" + id
-	if key != id {
-		seedKey = "look/" + part + "/" + key
-	}
+	self, seedKey := b.selfOf(id), "look/"+part+"/"+key
 	catalog := "closer-" + lookOf(part)
 	if b.isChild(id) {
 		catalog += "-child"
@@ -158,7 +156,7 @@ func (b *Town) oneLook(id, part, key string) string {
 	if part == "mark2" && said != "" { // Another of the first's lines, never the same one.
 		first := said
 		for try := 2; try < markTries && said == first; try++ {
-			m.key = fmt.Sprintf("%s/%d", id, try)
+			m.key = fmt.Sprintf("%s/%d", self, try)
 			said = b.lineAt(catalog, "", nil, m)
 		}
 		if said == first {
@@ -169,7 +167,7 @@ func (b *Town) oneLook(id, part, key string) string {
 		if len(plainLooks[part]) == 0 { // A part this town has no words for.
 			return ""
 		}
-		return plainLooks[part][seededSample(b.Seed, "look/"+part+"/"+id, 0)%uint64(len(plainLooks[part]))]
+		return plainLooks[part][seededSample(b.Seed, "look/"+part+"/"+self, 0)%uint64(len(plainLooks[part]))]
 	}
 	// The seed flips the line's words as a player could, the same for life.
 	if flip := b.lookFlip(part, said); flip != "" {

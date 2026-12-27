@@ -26,9 +26,6 @@ func TestCarryingOnAsSomeoneElse(t *testing.T) {
 			t.Parallel()
 			c := dyingTown(t, Hard)
 			b := c.town
-			if r := c.Submit(player, spatialProposal(c, "too soon", ActionCarryOn, ActionArgs{Target: someone(b, 1)[0]})); r.Status == "accepted" || !strings.Contains(r.Message, "alive") {
-				t.Fatal(r)
-			}
 			late := b.Entities[player].IdentityName
 			tick := c.clock.Tick()
 			withTraits(b, player, func(e *SpatialEntity) {
@@ -176,5 +173,129 @@ func TestAnyoneOfferedCanBeCarriedOnAs(t *testing.T) {
 				t.Error("nobody with a family, or no keeper, tried")
 			}
 		})
+	}
+}
+
+// Alive, the player becomes somebody else, and the one they were lives on as
+// anyone does: in their own home, at their own job, doing things by
+// themselves. Everyone keeps their own birthday, age, looks and home, and
+// going back to the first one brings it all back.
+func TestPlayingAsSomebodyElse(t *testing.T) {
+	for _, seed := range []int64{7, 42} {
+		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+			t.Parallel()
+			c := townWith(t, seed, TownVillage, 0, -1, nil)
+			b := c.town
+			submit := func(id string, action ActionKind, target string) Result {
+				p := spatialProposal(c, id, action, ActionArgs{Target: target})
+				p.ByName = target != ""
+				return c.Submit(player, p)
+			}
+			first, home, contract := b.Entities[player].IdentityName, b.homeOf(player).FloorID, b.Entities[player].Contract
+			about := func(id string) string {
+				b := c.town
+				return fmt.Sprint(b.birthdayOn(id), b.Age(id, 0), b.looks(id), b.grewUp(id), b.shadowMix(id), b.humour(id), b.homeOf(id).Outside, b.Address(id))
+			}
+			choices := b.liveAsChoices()
+			var other string
+			for _, id := range choices {
+				if b.freeToBe(id) && !b.keepsAShop(id) {
+					other = id
+					break
+				}
+			}
+			name, me, them := b.Entities[other].Name, about(player), about(other)
+			if r := submit("nobody", ActionCarryOn, "Nobody Atall"); r.Status == "accepted" {
+				t.Fatal(r)
+			}
+			r := submit("switch", ActionCarryOn, name)
+			if r.Status != "accepted" || !strings.Contains(r.Message, name) || !strings.Contains(r.Message, first+" lives on") {
+				t.Fatal(r)
+			}
+			t.Log(r.Message)
+			b = c.town
+			if b.Entities[player].IdentityName != name || b.Entities[other].Name != first || b.Entities[other].Dead {
+				t.Fatal(b.Entities[player].IdentityName, b.Entities[other].Name)
+			}
+			if about(player) != them || about(other) != me {
+				t.Errorf("somebody changed:\n%s\n%s\n%s\n%s", them, about(player), me, about(other))
+			}
+			if b.homeOf(other).FloorID != home || (contract == nil) != (b.Entities[other].Contract == nil) || !restores(t, b, c) {
+				t.Fatal("not where they lived, or out of a job")
+			}
+			places, slept, ate, worked := map[string]bool{}, false, false, false
+			for n := range 2 * minutesPerDay {
+				if r := submit(fmt.Sprint("on-", n), ActionWait, ""); r.Status != "accepted" {
+					t.Fatal(n, r)
+				}
+				e := c.town.Entities[other]
+				places[e.Placement.Cell.FloorID] = true
+				_, _, _, atWork := c.town.shiftHere(other, c.clock.Tick())
+				slept, ate, worked = slept || e.Asleep, ate || e.BusyWith == ActionEat || e.AteBy > 0, worked || atWork
+				if e.Dead {
+					t.Fatal("they died of being left")
+				}
+			}
+			t.Log(first, "was on", len(places), "floors; slept", slept, "ate", ate, "worked", worked, "with a job", contract != nil)
+			if len(places) < 2 || !slept || !ate || !worked && contract != nil {
+				t.Error("the one left behind isn't living their life")
+			}
+			if !restores(t, c.town, c) {
+				t.Fatal("two days on", c.town.Validate())
+			}
+			for n := 0; n < 600; n++ { // Back again, once both are free.
+				if r = submit(fmt.Sprint("back-", n), ActionCarryOn, first); r.Status == "accepted" {
+					break
+				}
+				submit(fmt.Sprint("more-", n), ActionWait, "")
+			}
+			if b = c.town; r.Status != "accepted" || b.Entities[player].IdentityName != first || !restores(t, b, c) {
+				t.Fatal("no way back:", r)
+			}
+			if about(player) != me || about(other) != them {
+				t.Error("somebody came back changed")
+			}
+		})
+	}
+}
+
+// While a crime's unsolved, being refused gives nobody away: the culprit is
+// one of several who can't be played.
+func TestSwitchingGivesNoCulpritAway(t *testing.T) {
+	t.Parallel()
+	for _, seed := range []int64{1, 7, 42, 99} {
+		for _, size := range []string{TownVillage, TownTown} {
+			b := townWith(t, seed, size, 0, -1, nil).town
+			var who []string // Everybody who could be played, not only the few the menu shows.
+			for _, id := range b.sortedActors() {
+				if b.carriesOn(id) {
+					who = append(who, id)
+				}
+			}
+			if len(who) < 2 {
+				t.Fatal(seed, size, "has only", len(who), "to play")
+			}
+			b.Mystery = &Mystery{Passing: Passing{Victim: who[0]}, Culprit: who[1]}
+			kept := b.notForPlaying()
+			t.Log(seed, size, "kept back", len(kept), "of", len(who))
+			if !kept[who[0]] || !kept[who[1]] || len(kept) < min(4, len(who)) || size == TownTown && len(kept) == len(who) || len(b.liveAsChoices()) != len(who)-len(kept) {
+				t.Error("of", len(who), "kept back:", len(kept))
+			}
+		}
+	}
+}
+
+// Several changes one after another, and everyone's still themselves.
+func TestWhoseSelfIsWhose(t *testing.T) {
+	t.Parallel()
+	b := &Town{WorldID: "town", Lives: []string{"town/townsfolk-1", "town/townsfolk-12", "town/townsfolk-1"}}
+	// The player became 1, then 12, and then whoever goes by 1's name: the first one again.
+	for id, want := range map[string]string{"town/player": "town/player", "town/townsfolk-1": "town/townsfolk-12", "town/townsfolk-12": "town/townsfolk-1", "town/townsfolk-2": "town/townsfolk-2"} {
+		if got := b.selfOf(id); got != want {
+			t.Error(id, "is", got, "not", want)
+		}
+	}
+	if got := b.selfKey("a/town/townsfolk-12/town/townsfolk-1/town/townsfolk-120"); got != "a/town/townsfolk-1/town/townsfolk-12/town/townsfolk-120" {
+		t.Error(got)
 	}
 }

@@ -121,6 +121,7 @@ func (b *Town) grewUp(id string) string {
 	if id == "" {
 		return town
 	}
+	id = b.selfOf(id) // carry_on.go
 	if id == b.playerID() {
 		return cmp.Or(b.PlayerGrewUp, town)
 	}
