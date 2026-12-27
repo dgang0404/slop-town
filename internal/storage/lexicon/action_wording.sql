@@ -1663,6 +1663,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('leave the gang','stop being one of them: they will think a good bit less of you'),
  ('put my name down','box somebody here tonight: agreed, so nobody minds'),
  ('give in','stop the bout: it goes to the other one'),
+ ('ready','get it out: a weapon hits harder, a shield helps you defend. People notice a weapon'),
+ ('put away','out of your hand, and out of sight'),
  ('bet','back one of them: before it starts, and once a bout'),
  ('lean on','ask for money so nothing happens to the shop'),
  ('pay up','hand it over from the till'),

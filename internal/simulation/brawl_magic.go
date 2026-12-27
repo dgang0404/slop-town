@@ -230,7 +230,7 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 	if blow.Flanked {
 		bonus += flankAdds
 	}
-	defence := b.brawlDefence(target, them.Magic)
+	defence := b.brawlDefence(target, them.Magic) + b.covered(target, true, blow.Flanked) // brawl_arms.go
 	if them.HiddenBehind != "" {
 		defence += flankAdds // Some of them is behind something.
 	}
@@ -631,6 +631,9 @@ func (b *Town) brawlWitness(viewer string, sees bool, e Event) string {
 	case e.Kind == "actor_grabbed":
 		vars["thing"] = b.handyName(e.Payload.Body)
 		return fillVars(b.packLine("brawl-grab-seen", "{Name} snatches up {thing}."), vars)
+	case e.Kind == "arm_readied":
+		vars["thing"] = withArticle(b.Entities[e.Payload.Target].Name)
+		return fillVars(b.packLine("brawl-ready-seen", "{Name} gets {thing} out."), vars) // brawl_arms.go
 	case e.Kind == "magic_power":
 		return fillVars(b.packLine("brawl-power-seen-"+e.Payload.Body, "{Name} does something with {kind}."), vars)
 	case e.Kind == "magic_changed" && e.Payload.Body == ActionLandBody:

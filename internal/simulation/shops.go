@@ -304,6 +304,9 @@ func (b *Town) shoppersBuy(tick int64) {
 			} else if bugTool(name) {
 				continue
 			}
+			if _, weapon := armOf(name); weapon && name != needed {
+				continue // Not bought on a whim (brawl_arms.go).
+			}
 			if !needPet && name == petFood {
 				continue
 			}

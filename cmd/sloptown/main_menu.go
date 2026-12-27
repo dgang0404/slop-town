@@ -90,7 +90,7 @@ func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 			} else {
 				others = append(others, sureToAttack(c, targets[0].Name))
 			}
-		case simulation.ActionDefend, simulation.ActionGrab, simulation.ActionPower, simulation.ActionLand, simulation.ActionSwitch:
+		case simulation.ActionDefend, simulation.ActionReady, simulation.ActionGrab, simulation.ActionPower, simulation.ActionLand, simulation.ActionSwitch:
 			theirs = append(theirs, c)
 		case simulation.ActionShout, simulation.ActionGoOut, simulation.ActionGoHome:
 			rest = append(rest, c)

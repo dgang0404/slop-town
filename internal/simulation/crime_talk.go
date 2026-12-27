@@ -25,11 +25,11 @@ const (
 // lawMinds is how many days after a crime telling the law of it still sends them.
 var lawMinds = seededNumber{"law minds a crime", 1, 3}
 
-var crimeTalkIDs = []string{"words-crime_saw_who", "observed-robbery", "observed-pick", "observed-break-in", "observed-demand", "observed-smash"}
+var crimeTalkIDs = []string{"words-crime_saw_who", "observed-robbery", "observed-pick", "observed-break-in", "observed-demand", "observed-smash", "observed-armed"}
 
 func crimeSight(a ActionKind) bool {
 	switch a {
-	case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash:
+	case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash, SightArmed:
 		return true
 	}
 	return false
@@ -71,6 +71,11 @@ func (b *Town) crimePhrase(fact NotebookEntry, who, me, you, teller string) stri
 	if teller == "" {
 		teller = me
 	}
+	thing := ""
+	if fact.Action == SightArmed { // brawl_arms.go
+		id, line = "observed-armed", "{who} {verb:go_armed} {thing} in plain sight"
+		thing = withArticle(b.Entities[fact.Target].Name)
+	}
 	if fact.Action == SightBreakIn {
 		_, _, belong, shop := b.placeBehind(fact.Target)
 		switch {
@@ -90,7 +95,7 @@ func (b *Town) crimePhrase(fact NotebookEntry, who, me, you, teller string) stri
 	} else if fact.Target == you {
 		whose, whom = "your", "you"
 	}
-	vars := map[string]string{"who": who, "whom": whom, "whose": whose}
+	vars := map[string]string{"who": who, "whom": whom, "whose": whose, "thing": thing}
 	m := wordMoment{person: teller, key: you, tick: fact.Tick}
 	return b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, line), id, vars, m), vars), vars)
 }
@@ -103,7 +108,7 @@ func (b *Town) hearCrime(event Event) {
 	x := event.Payload.Dialogue
 	told := func(teller, hearer string, source uint64) {
 		fact, ok := b.firsthandAt(teller, source)
-		if source == 0 || !ok || !crimeSight(fact.Action) || hearer == fact.Subject || b.distrusts(hearer, teller) ||
+		if source == 0 || !ok || !crimeSight(fact.Action) || fact.Action == SightArmed || hearer == fact.Subject || b.distrusts(hearer, teller) ||
 			b.sameGang(hearer, fact.Subject) || b.isFamily(hearer, fact.Subject) {
 			return
 		}
@@ -149,6 +154,9 @@ func (b *Town) validCrimeSighting(owner string, e NotebookEntry) error {
 	want := Actor
 	if e.Action == SightBreakIn {
 		want = Door
+	}
+	if e.Action == SightArmed {
+		want = Item
 	}
 	if b.Entities[e.Subject].Kind != Actor || b.Entities[e.Target].Kind != want || e.Subject == e.Target || e.Subject == owner {
 		return fmt.Errorf("invalid crime sighting for %q at sequence %d", owner, e.SourceSequence)

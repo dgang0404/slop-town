@@ -880,7 +880,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if len(setup.Given) > 0 {
 			err = b.addGiven(setup.Given) // given.go
 		}
-		b.formGangs()  // brawl_gangs.go
+		b.formGangs() // brawl_gangs.go
+		b.stockArms() // brawl_arms.go
+		b.armGangs()
 		b.seedCrooks() // brawl_pockets.go
 	}
 	return b, err

@@ -92,10 +92,10 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string, heav
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-attack-down", capitalize(name)+" is down already.")
 	}
 	at, there := actor.Placement.Cell, them.Placement.Cell
-	if !view.hasTarget(target) || at.FloorID != there.FloorID || !inReach(at, there) {
+	if !view.hasTarget(target) || at.FloorID != there.FloorID || !inReach(at, there) && !b.shoots(view.ObserverID, target) {
 		return spatialEffect{}, b.walkOverFirst(view, target)
 	}
-	if b.flying(target) != b.flying(view.ObserverID) { // brawl_magic.go
+	if b.flying(target) != b.flying(view.ObserverID) && !b.shoots(view.ObserverID, target) { // brawl_magic.go
 		if b.flying(target) {
 			return spatialEffect{}, &actionFailure{"target_unavailable", fillVars(b.packLine("fail-attack-flying", "{Name} is up in the air, out of your reach. Cast at them, or wait for them to come down."), map[string]string{"Name": capitalize(name)})}
 		}
@@ -377,6 +377,18 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 	if cast, ok := b.castMove(id, foe, false); ok && !inReach(at, them.Placement.Cell) {
 		if effect := act(cast); effect.kind != "" {
 			return effect, true // From where they stand, if they can see them (brawl_magic.go).
+		}
+	}
+	if !inReach(at, them.Placement.Cell) { // brawl_arms.go
+		if a, ok := armOf(b.Entities[b.carriesArm(id)].wareName()); ok && a.far && b.brawls() {
+			if ready, ok := b.armsMove(id); ok {
+				return act(ready), true
+			}
+		}
+		if b.shoots(id, foe) {
+			if effect := act(Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe}}); effect.kind != "" {
+				return effect, true
+			}
 		}
 	}
 	if inReach(at, them.Placement.Cell) {

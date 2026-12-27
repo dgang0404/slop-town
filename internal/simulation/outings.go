@@ -331,6 +331,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
+	b.watchArms(clock.Tick())                              // brawl_arms.go
 	b.watchRing(clock.Tick())                              // brawl_ring.go
 	b.missMoney(clock.Tick())                              // brawl_pockets.go
 	b.watchHouses(clock.Tick())                            // brawl_burglars.go

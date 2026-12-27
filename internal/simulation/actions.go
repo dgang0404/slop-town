@@ -163,6 +163,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			if b.Entities[target.Ref].Placement.HolderID == actorID {
 				offer(ActionUse, args)
 				offer(ActionRead, args)
+				if b.brawls() {
+					offer(ActionReady, args) // brawl_arms.go
+					offer(ActionPutAway, args)
+				}
 			}
 			offer(ActionTake, args)
 			offer(ActionDiscreetTake, args)

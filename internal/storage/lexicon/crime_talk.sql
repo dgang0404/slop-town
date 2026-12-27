@@ -13,7 +13,8 @@ INSERT INTO pattern VALUES
  ('observed-pick','{who} {verb:pick_pocket} {whose} pocket'),
  ('observed-break-in','{who} {verb:force_door} {whose}'),
  ('observed-demand','{who} {verb:demand_money} {whom} for money'),
- ('observed-smash','{who} {verb:smash_shop} the shop with {whom} at the counter');
+ ('observed-smash','{who} {verb:smash_shop} the shop with {whom} at the counter'),
+ ('observed-armed','{who} {verb:go_armed} {thing} in plain sight');
 INSERT INTO slot_word(role,list,word) VALUES
  ('verb','rob_pockets','go through'),
  ('verb','rob_pockets','empty'),
@@ -29,7 +30,10 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('verb','demand_money','threaten'),
  ('verb','smash_shop','smash up'),
  ('verb','smash_shop','break things in'),
- ('verb','smash_shop','wreck');
+ ('verb','smash_shop','wreck'),
+ ('verb','go_armed','carry'),
+ ('verb','go_armed','go about with'),
+ ('verb','go_armed','walk around with');
 INSERT INTO slot_word(role,list,word,tags) VALUES
  ('verb','rob_pockets','clean out','{"register":"slang","setting":"twenties"}'),
  ('verb','rob_pockets','frisk','{"register":"slang","setting":"fifties"}'),
@@ -47,6 +51,10 @@ INSERT INTO slot_word(role,list,word,tags) VALUES
  ('verb','demand_money','put the bite on','{"register":"slang","setting":"fifties"}'),
  ('verb','demand_money','shake down','{"register":"slang","era":"present"}'),
  ('verb','demand_money','wring','{"register":"slang","era":"future"}'),
+ ('verb','go_armed','pack','{"register":"slang","setting":"twenties"}'),
+ ('verb','go_armed','tote','{"register":"slang","setting":"fifties"}'),
+ ('verb','go_armed','flash','{"register":"slang","era":"present"}'),
+ ('verb','go_armed','sport','{"register":"slang","era":"future"}'),
  ('verb','smash_shop','bust up','{"register":"slang","setting":"twenties"}'),
  ('verb','smash_shop','rough up','{"register":"slang","setting":"fifties"}'),
  ('verb','smash_shop','trash','{"register":"slang","era":"present"}'),

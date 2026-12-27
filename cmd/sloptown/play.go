@@ -857,6 +857,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join up with " + option.Args.Target
 	case simulation.ActionLeaveGang:
 		return "leave the gang"
+	case simulation.ActionReady:
+		return "ready " + option.Args.Target
+	case simulation.ActionPutAway:
+		return "put away " + option.Args.Target
 	case simulation.ActionEnterRing:
 		return "put my name down"
 	case simulation.ActionGiveIn:
@@ -1336,6 +1340,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionLean, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "smash":
 		return simulation.ActionSmash, args, nil
+	case "ready":
+		// ready ITEM (brawl_arms.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use ready ITEM.")
+		}
+		return simulation.ActionReady, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "bet":
 		// bet SUM on NAME (brawl_ring.go).
 		if len(rest) < 3 || rest[1] != "on" || noun(rest[2:]) == "" {
@@ -1761,6 +1771,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	case "put":
 		if name := strings.Join(rest, " "); name == "my name down" || name == "your name down" {
 			return simulation.ActionEnterRing, args, nil // brawl_ring.go
+		}
+		if len(rest) > 1 && rest[0] == "away" {
+			return simulation.ActionPutAway, simulation.ActionArgs{Target: noun(rest[1:])}, nil // brawl_arms.go
 		}
 		i := slices.IndexFunc(rest, func(w string) bool { return w == "in" || w == "into" })
 		if i >= 0 {

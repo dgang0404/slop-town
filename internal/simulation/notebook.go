@@ -376,6 +376,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.fetchLaw(b.Entities[event.ActorID].Placement.Cell, event.ActorID, event.Tick)
 	}
 	b.witnessFight(*event)
+	defer b.noticeArms(*event) // Last, after anything else noted of it (brawl_arms.go).
 	b.refuseService(*event)
 	if event.Kind == "actor_went_home" {
 		b.eveningSighting(*event) // Seen arriving.
@@ -829,7 +830,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				if err := b.validKindnessSighting(owner, e); err != nil {
 					return err
 				}
-			case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash:
+			case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash, SightArmed:
 				if err := b.validCrimeSighting(owner, e); err != nil {
 					return err
 				}

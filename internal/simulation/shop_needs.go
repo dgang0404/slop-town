@@ -84,6 +84,10 @@ func (b *Town) wareNeed(id string, w catalog.Ware, day int64) int {
 		if e.Outgoing >= outgoingLevel {
 			return 1
 		}
+	case wareArms:
+		if b.wantsArm(id, w.Name) {
+			return armsNeed // brawl_arms.go
+		}
 	case wareUseful:
 		every := int64(b.numberOf(id, usefulEvery))
 		if e.Careful >= outgoingLevel && (day+int64(seededSample(b.Seed, "useful/day/"+id, 0)%uint64(every)))%every == 0 {
@@ -139,7 +143,7 @@ func (b *Town) boughtFor(id, item string, bz *Business, day int64) {
 // than taken straight home: food for home, a gift, and a hobby's things.
 func (b *Town) keptBought(bz *Business, name string) bool {
 	w, ok := b.wareNamed(bz, name)
-	return ok && (wareUse(w) == wareStaple || wareUse(w) == wareGift || wareUse(w) == wareHobby)
+	return ok && (wareUse(w) == wareStaple || wareUse(w) == wareGift || wareUse(w) == wareHobby || wareUse(w) == wareArms)
 }
 
 func (b *Town) carries(id, name string) bool {

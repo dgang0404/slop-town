@@ -52,11 +52,20 @@ type Fighter struct {
 	Hurt   int   // The town's wounds when it was last set: once they've healed or grown elsewhere, health follows them.
 	Guard  int64 `json:",omitempty"` // The tick they last put their guard up.
 
-	Thing      string `json:",omitempty"` // What they've snatched up (brawl_hand.go), and
-	ThingUntil int64  `json:",omitempty"` // how long until they'd look for another.
-	Leant      int    `json:",omitempty"` // What those beside them have taken (brawl_beside.go),
-	LeantUntil int64  `json:",omitempty"` // and until when it counts.
-	Robbed     bool   `json:",omitempty"` // Pockets gone through since they went down (brawl_town.go).
+	Thing      string   `json:",omitempty"` // What they've snatched up (brawl_hand.go), and
+	ThingUntil int64    `json:",omitempty"` // how long until they'd look for another.
+	Held       string   `json:",omitempty"` // The made weapon they have out (brawl_arms.go), by its item,
+	Board      string   `json:",omitempty"` // and the shield on their arm.
+	Noticed    []string `json:",omitempty"` // Who's seen it out on NoticedDay.
+	NoticedDay int64    `json:",omitempty"`
+	WarnedBy   string   `json:",omitempty"` // The officer who's told them to put it away,
+	WarnedAt   int64    `json:",omitempty"` // when,
+	TakenAt    int64    `json:",omitempty"` // and when it was taken,
+	Taken      string   `json:",omitempty"` // and what it was.
+
+	Leant      int   `json:",omitempty"` // What those beside them have taken (brawl_beside.go),
+	LeantUntil int64 `json:",omitempty"` // and until when it counts.
+	Robbed     bool  `json:",omitempty"` // Pockets gone through since they went down (brawl_town.go).
 
 	// With magic (brawl_magic.go).
 	Kind        string `json:",omitempty"` // Their kind of magic now.
@@ -80,6 +89,7 @@ type Blow struct {
 	Beside  int    `json:",omitempty"` // How much those beside them took (brawl_beside.go).
 	Thing   string `json:",omitempty"` // What was in the hand (brawl_hand.go),
 	Broke   bool   `json:",omitempty"` // and whether it broke.
+	Shot    bool   `json:",omitempty"` // From a distance (brawl_arms.go).
 }
 
 func (b *Town) brawls() bool { return b.allows(ThemeBrawl) }
@@ -132,6 +142,7 @@ func (b *Town) fighter(id string, e SpatialEntity) Fighter {
 	if f.ThingUntil > 0 && f.ThingUntil <= b.now || e.down() {
 		f.Thing, f.ThingUntil = "", 0
 	}
+	b.checkHands(id, e, &f) // brawl_arms.go
 	if f.LeantUntil > 0 && f.LeantUntil <= b.now {
 		f.Leant, f.LeantUntil = 0, 0
 	}
@@ -230,8 +241,19 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 		bonus += flankAdds
 	}
 	f, other := b.fighter(id, actor), b.fighter(target, them)
-	thing, _ := handyOf(f.Thing) // Nothing adds nothing.
-	blow.How = blowHow(die, bonus+thing.roll, b.brawlDefence(target, them.Fighting))
+	thing, _ := handyOf(f.Thing)                            // Nothing adds nothing.
+	if a, ok := b.inHand(id); ok && !b.boxing(id, target) { // brawl_arms.go
+		thing = handy{id: a.name, harm: a.harm, roll: a.roll}
+		blow.Thing, blow.Shot = a.name, a.far
+		if a.far && inReach(actor.Placement.Cell, them.Placement.Cell) {
+			thing.roll -= closeShot
+		}
+		if a.far {
+			blow.Heavy, heavy = false, false // The bow does the work, not the arm.
+		}
+	}
+	defence := b.brawlDefence(target, them.Fighting) + b.covered(target, blow.Shot, blow.Flanked)
+	blow.How = blowHow(die, bonus+thing.roll, defence)
 	b.swung(id, &f, &blow)
 	harm := blowHarm(2+thing.harm+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy)
 	f.Guard = 0 // Striking drops the guard.
@@ -353,6 +375,10 @@ func (b *Town) blowLine(blow Blow, who, whom string) string {
 	}
 	vars["Name"] = capitalize(vars["name"])
 	how := blow.How
+	if blow.Shot {
+		how = "shot-" + how
+		vars["thing"] = blow.Thing
+	}
 	if blow.Heavy {
 		how = "heavy-" + how
 	}
@@ -367,6 +393,12 @@ func (b *Town) blowLine(blow Blow, who, whom string) string {
 var brawlLines = map[string]string{
 	"you-miss": "You swing at {name} and miss.", "you-glance": "You catch {name} a glancing blow.",
 	"you-clean": "You hit {name} squarely.", "you-double": "You hit {name} as hard as you've ever hit anyone.",
+	"you-shot-miss": "You let fly at {name} with the {thing}, and miss.", "you-shot-glance": "It only grazes {name}.",
+	"you-shot-clean": "You catch {name} squarely with the {thing}.", "you-shot-double": "You couldn't have aimed the {thing} at {name} any better.",
+	"at-you-shot-miss": "{Name} lets fly at you with the {thing}, and misses.", "at-you-shot-glance": "{Name}'s {thing} only grazes you.",
+	"at-you-shot-clean": "{Name} catches you squarely with the {thing}.", "at-you-shot-double": "{Name}'s {thing} finds you, and it couldn't have been worse.",
+	"seen-shot-miss": "{Name} lets fly at {whom} with the {thing}, and misses.", "seen-shot-glance": "{Name}'s {thing} only grazes {whom}.",
+	"seen-shot-clean": "{Name} catches {whom} squarely with the {thing}.", "seen-shot-double": "{Name}'s {thing} finds {whom}, and it couldn't have been worse.",
 	"you-heavy-miss": "You put your weight into it, and {name} isn't there.", "you-heavy-glance": "Your heavy blow only clips {name}.",
 	"you-heavy-clean": "You put your weight behind it, and {name} feels it.", "you-heavy-double": "Your heavy blow lifts {name} off their feet.",
 	"at-you-miss": "{Name} swings at you and misses.", "at-you-glance": "{Name} catches you a glancing blow.",
@@ -407,6 +439,9 @@ func (b *Town) brawlMove(id, foe string) Proposal {
 	}
 	if cast, ok := b.castMove(id, foe, true); ok {
 		return cast // brawl_magic.go
+	}
+	if ready, ok := b.armsMove(id); ok {
+		return ready // brawl_arms.go
 	}
 	if b.canGrab(id) && int(roll("snatch")) < b.numberOf(id, snatches)*e.Quick()/10 {
 		return Proposal{Action: ActionGrab} // brawl_hand.go
@@ -471,6 +506,11 @@ func (b *Town) validFighter(id string, e SpatialEntity) error {
 	}
 	if f := e.Fighter; f != nil && (f.ThingUntil < 0 || f.Thing != "" && (f.ThingUntil == 0 || !slices.ContainsFunc(handies, func(h handy) bool { return h.id == f.Thing }))) {
 		return fmt.Errorf("invalid thing in hand for %q", id)
+	}
+	if e.Fighter != nil {
+		if err := b.validArms(id, e.Fighter); err != nil {
+			return err
+		}
 	}
 	return b.validMagic(id, e)
 }

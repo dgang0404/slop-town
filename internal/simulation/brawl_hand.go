@@ -62,7 +62,7 @@ func (b *Town) toHand(id string) handy {
 // already had the one thing within reach.
 func (b *Town) canGrab(id string) bool {
 	e := b.Entities[id]
-	return b.brawls() && !b.isOfficer(id) && e.aware() && b.underAttack(id) && e.HeldUntil == 0 && b.fighter(id, e).ThingUntil == 0
+	return b.brawls() && !b.isOfficer(id) && e.aware() && b.underAttack(id) && e.HeldUntil == 0 && b.fighter(id, e).ThingUntil == 0 && b.fighter(id, e).Held == ""
 }
 
 func (b *Town) planGrab(id string, actor SpatialEntity) (spatialEffect, *actionFailure) {
@@ -97,8 +97,14 @@ func (b *Town) swung(id string, f *Fighter, blow *Blow) {
 
 // handTold is what was in the hand that struck, after the blow's own line.
 func (b *Town) handTold(blow Blow, who string) string {
-	if blow.Thing == "" {
+	if blow.Thing == "" || blow.Shot {
 		return ""
+	}
+	if a, ok := armOf(blow.Thing); ok { // brawl_arms.go
+		if blow.How != blowClean && blow.How != blowDouble {
+			return ""
+		}
+		return " " + fillVars(b.packLine("brawl-arms-hit", "The {thing} makes it worse."), map[string]string{"thing": a.name})
 	}
 	id, whose := "swung", "your"
 	if blow.Broke {
