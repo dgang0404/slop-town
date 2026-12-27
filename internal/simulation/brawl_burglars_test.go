@@ -227,8 +227,8 @@ func TestABurglarsDay(t *testing.T) {
 			break
 		}
 		b.now++
-		if minute := b.ClockMinute(b.now); minute < 11*60 || minute > 16*60 || b.Entities[id].BrokeDay == townDay(b.now) && b.Entities[id].BrokeIn == "" && b.carriesHot(id) == "" {
-			b.now = tickAt(townDay(b.now)+1, 11*60) // It held, or the day's over: another day, the same door.
+		if minute := b.ClockMinute(b.now); minute < 11*60 || minute > 16*60 || b.Entities[id].BrokeIn == "" && b.carriesHot(id) == "" && (b.Entities[id].BrokeDay == townDay(b.now) || !b.freeForTrip(id)) {
+			b.now = tickAt(townDay(b.now)+1, 11*60) // It held, they're at work, or the day's over: another day, the same door.
 			withTraits(b, id, func(e *SpatialEntity) { e.Casing, e.CasedDay = door, townDay(b.now) })
 		}
 		effect, ok := b.burglarTurn(id, b.Entities[id], func(p Proposal) spatialEffect {

@@ -31,17 +31,19 @@ func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
 			added = append(added, room)
 		}
 	}
+	before := len(b.Businesses)
 	for i, kind := range added {
 		if err := b.addOwnPlot(kind, chosen, kinds, free[min(i, len(free)):]); err != nil {
 			return err
 		}
 	}
-	if last := max(len(added), len(free)-1); last <= len(free) { // The last is left for the gym.
-		if err := b.addTeachers(chosen, kinds, free[min(len(added), len(free)):last]); err != nil { // teaching_places.go
+	opened := len(b.Businesses) - before      // A smaller town opens few of them, and their hands are free for the rest.
+	if last := len(free) - 1; last > opened { // The last is left for the gym.
+		if err := b.addTeachers(chosen, kinds, free[opened:last]); err != nil { // teaching_places.go
 			return err
 		}
 	}
-	return b.addGym(chosen, kinds, free[min(len(added), len(free)):]) // brawl_gym.go
+	return b.addGym(chosen, kinds, free[min(opened, len(free)):]) // brawl_gym.go
 }
 
 func (b *Town) addOwnPlot(kind string, chosen int, kinds []BusinessKind, free []int) error {
