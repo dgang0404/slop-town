@@ -10,7 +10,7 @@ import (
 
 const ActionSport ActionKind = "sport"
 
-var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics", "rugby", "archery", "rounders", "hockey"}
+var sportNames = []string{"hide-and-seek", "marbles", "skipping", "hopscotch", "darts", "skittles", "chess", "draughts", "tag", "athletics", "rugby", "archery", "rounders", "hockey", "tennis", "badminton", "basketball"}
 
 func SportName(name string) bool { return slices.Contains(sportNames, name) }
 
@@ -23,8 +23,9 @@ type Contest struct {
 	Turn, Round int
 	Goal        int `json:",omitempty"`
 	Score       [2]int
-	Rugby       RugbySet `json:",omitzero"`
-	Best        [2]int   `json:",omitzero"`
+	Rugby       RugbySet  `json:",omitzero"`
+	Best        [2]int    `json:",omitzero"`
+	Court       CourtPlay `json:",omitzero"` // court_sports.go
 	Done, Quit  bool
 	Moves       []string `json:",omitempty"`
 	Page        int      `json:",omitempty"`
@@ -113,6 +114,12 @@ func (b *Town) validContests() error {
 }
 func (g Contest) validPosition() bool {
 	if g.Name != "rugby" && g.Rugby != (RugbySet{}) {
+		return false
+	}
+	if _, court := courtSportOf(g.Name); court {
+		return g.Best == [2]int{} && g.Page == 0 && len(g.Moves) == 0 && g.validCourt()
+	}
+	if g.Court != (CourtPlay{}) {
 		return false
 	}
 	if g.Name != "athletics" && g.Best != [2]int{} {
@@ -260,6 +267,9 @@ func (g Contest) ownChoices() []string {
 	if boardGame(g.Name) {
 		return g.boardChoices()
 	}
+	if _, court := courtSportOf(g.Name); court {
+		return g.courtChoices(0)
+	}
 	switch g.Name {
 	case "athletics":
 		return g.athleticsChoices()
@@ -300,6 +310,10 @@ func (b *Town) startContest(id, other, name string, t int64) (Contest, string) {
 		line = capitalized(b.theName(other)) + " joins the game of " + name + "."
 	}
 	switch name {
+	case "tennis", "badminton", "basketball":
+		g.Goal = b.fieldLength(name)
+		g.Court.Side = int(seededSample(b.Seed, name+"/first/"+id, uint64(t)) % 2)
+		line += " " + b.phrase("sport-"+name, "")
 	case "archery", "hockey", "rounders":
 		g.Goal = b.fieldLength(name)
 		line += " " + b.fillPhrase("sport-"+name, "", map[string]string{"count": fmt.Sprint(g.Goal)})
@@ -404,6 +418,8 @@ func (b *Town) playContest(g *Contest, move string) string {
 	switch g.Name {
 	case "athletics":
 		return b.athleticsTurn(g, move, salt)
+	case "tennis", "badminton", "basketball":
+		return b.courtTurn(g, move, salt)
 	case "archery", "hockey", "rounders":
 		return b.fieldTurn(g, move, salt)
 	case "rugby":
