@@ -197,3 +197,32 @@ func TestShadowSidesHaveTheirOwnBedTalk(t *testing.T) {
 		t.Fatal("consent lines changed")
 	}
 }
+
+// After an evening the pack's mood line replaces the ordinary one.
+func TestAfterAnEveningTheMoodLineIsThePacks(t *testing.T) {
+	var b *Town
+	var player, other string
+	for seed := int64(1); seed <= 40; seed++ {
+		b = townWith(t, seed, TownVillage, 0, -1, closeBodyPack(t)).town
+		player, other = b.playerID(), closePairSecond(b, b.playerID())
+		if other != "" {
+			break
+		}
+	}
+	if other == "" {
+		t.Fatal("no partner")
+	}
+	if b.now == 0 {
+		b.now = 18 * 60
+	}
+	withTraits(b, player, func(e *SpatialEntity) { e.Mood, e.Pleased = 3, 1 })
+	b.changeBond(player, other, func(r *Bond) { r.CloseAt, r.CloseWent = b.now, "close" })
+	b.changeBond(other, player, func(r *Bond) { r.CloseAt, r.CloseWent = b.now, "close" })
+	got, ok := b.closeMoodWords(player, b.now)
+	if !ok || !strings.Contains(got, "warm from") || strings.Contains(got, "{") {
+		t.Fatal(got, ok)
+	}
+	if me, ok := b.closeMoodRemembered(got); !ok || me == "" {
+		t.Fatal("journal", me, ok)
+	}
+}
