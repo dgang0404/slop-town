@@ -43,6 +43,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
 	if b.brawls() {
 		offer(ActionDefend, ActionArgs{}) // brawl.go
+		if b.canGrab(id) {
+			offer(ActionGrab, ActionArgs{}) // brawl_hand.go
+		}
 		b.magicOptions(view, b.underAttack(id), offer)
 	}
 	offer(ActionRun, ActionArgs{}) // running.go

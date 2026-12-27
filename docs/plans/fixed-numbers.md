@@ -109,6 +109,8 @@ Each is the least, the most or the spread of something the seed draws.
 | pocketShare | 15 | 45 | `brawl_town.go` |
 | punchOutOf | 40 | 90 | `brawl_town.go` |
 | robsUnder | 25 | 60 | `brawl_town.go` |
+| holdsOn | 10 | 20 | `brawl_hand.go` |
+| snatches | 10 | 30 | `brawl_hand.go` |
 | decisionMinute | 19 * 60 | 21*60 + 30 | `big_decision.go` |
 | bugLookChanceIn | 8 | 16 | `bugs.go` |
 | bugHides | 16 | 20 | `bugs.go` |

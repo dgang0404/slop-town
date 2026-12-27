@@ -52,7 +52,9 @@ type Fighter struct {
 	Hurt   int   // The town's wounds when it was last set: once they've healed or grown elsewhere, health follows them.
 	Guard  int64 `json:",omitempty"` // The tick they last put their guard up.
 
-	Robbed bool `json:",omitempty"` // Pockets gone through since they went down (brawl_town.go).
+	Thing      string `json:",omitempty"` // What they've snatched up (brawl_hand.go), and
+	ThingUntil int64  `json:",omitempty"` // how long until they'd look for another.
+	Robbed     bool   `json:",omitempty"` // Pockets gone through since they went down (brawl_town.go).
 
 	// With magic (brawl_magic.go).
 	Kind        string `json:",omitempty"` // Their kind of magic now.
@@ -73,6 +75,8 @@ type Blow struct {
 	Flanked bool   `json:",omitempty"`
 	Kind    string `json:",omitempty"` // A spell's kind, or empty for a blow.
 	Shield  int    `json:",omitempty"` // How much of it the shield took.
+	Thing   string `json:",omitempty"` // What was in the hand (brawl_hand.go),
+	Broke   bool   `json:",omitempty"` // and whether it broke.
 }
 
 func (b *Town) brawls() bool { return b.allows(ThemeBrawl) }
@@ -121,6 +125,9 @@ func (b *Town) fighter(id string, e SpatialEntity) Fighter {
 	f := *e.Fighter
 	if b.spells() {
 		b.recoverShield(&f)
+	}
+	if f.ThingUntil > 0 && f.ThingUntil <= b.now || e.down() {
+		f.Thing, f.ThingUntil = "", 0
 	}
 	if f.Hurt != e.Hurt {
 		f.Health, f.Hurt = healthFor(e.Hurt, most), e.Hurt
@@ -216,9 +223,11 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 	if blow.Flanked {
 		bonus += flankAdds
 	}
-	blow.How = blowHow(die, bonus, b.brawlDefence(target, them.Fighting))
-	harm := blowHarm(2+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy)
 	f, other := b.fighter(id, actor), b.fighter(target, them)
+	thing, _ := handyOf(f.Thing) // Nothing adds nothing.
+	blow.How = blowHow(die, bonus+thing.roll, b.brawlDefence(target, them.Fighting))
+	b.swung(id, &f, &blow)
+	harm := blowHarm(2+thing.harm+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy)
 	f.Guard = 0 // Striking drops the guard.
 	actor.Fighter = &f
 	harm = b.shielded(&blow, harm, other) // brawl_magic.go
@@ -242,7 +251,7 @@ func (b *Town) blowTold(blow Blow, who, whom string, through int, f Fighter) str
 	if blow.Kind != "" {
 		line = b.spellTold(blow, who, whom, through, f)
 	} else {
-		line = b.blowLine(blow, who, whom)
+		line = b.blowLine(blow, who, whom) + b.handTold(blow, who)
 	}
 	line += b.shieldTold(blow, whom, through, f)
 	if through > 0 {
@@ -386,6 +395,9 @@ func (b *Town) brawlMove(id, foe string) Proposal {
 	if cast, ok := b.castMove(id, foe, true); ok {
 		return cast // brawl_magic.go
 	}
+	if b.canGrab(id) && int(roll("snatch")) < b.numberOf(id, snatches)*e.Quick()/10 {
+		return Proposal{Action: ActionGrab} // brawl_hand.go
+	}
 	if roll("heavy") < uint64(3*atLeastOne(b.strengthNow(e))+2*e.Quick()) {
 		return Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe, Body: heavyBlow}}
 	}
@@ -440,6 +452,9 @@ func (b *Town) shakenOffLine(e Event, viewer string) string {
 func (b *Town) validFighter(id string, e SpatialEntity) error {
 	if f := e.Fighter; f != nil && (!b.brawls() || e.Kind != Actor || f.Health < 0 || f.Health > b.mostHealth() || f.Hurt < 0 || f.Hurt > mostHurt || f.Guard < 0) {
 		return fmt.Errorf("invalid fighter %q", id)
+	}
+	if f := e.Fighter; f != nil && (f.ThingUntil < 0 || f.Thing != "" && (f.ThingUntil == 0 || !slices.ContainsFunc(handies, func(h handy) bool { return h.id == f.Thing }))) {
+		return fmt.Errorf("invalid thing in hand for %q", id)
 	}
 	return b.validMagic(id, e)
 }

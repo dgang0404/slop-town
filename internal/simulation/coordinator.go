@@ -841,7 +841,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if d := nextTown.Entities[actorID].DateEvidence; d != nil && d.Tick == next.Tick() && d.Saw {
 			result.Message += "\n" + nextTown.dateWords(actorID, "noticed-date", d)
 		}
-		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
+		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
 		}
 		if news := nextTown.funeralNews(town, actorID); news != "" {

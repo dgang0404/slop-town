@@ -626,6 +626,9 @@ func (b *Town) brawlWitness(viewer string, sees bool, e Event) string {
 		return fillVars(b.packLine("brawl-blast-seen", "{Name} crouches, and slop bursts out of them all round."), vars)
 	case e.Kind == "actor_defended":
 		return fillVars(b.packLine("brawl-defend-seen", "{Name} covers up."), vars)
+	case e.Kind == "actor_grabbed":
+		vars["thing"] = b.handyName(e.Payload.Body)
+		return fillVars(b.packLine("brawl-grab-seen", "{Name} snatches up {thing}."), vars)
 	case e.Kind == "magic_power":
 		return fillVars(b.packLine("brawl-power-seen-"+e.Payload.Body, "{Name} does something with {kind}."), vars)
 	case e.Kind == "magic_changed" && e.Payload.Body == ActionLandBody:

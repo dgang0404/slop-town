@@ -480,6 +480,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planDefend(view.ObserverID, actor) // brawl.go
+	case ActionGrab:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
 	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)

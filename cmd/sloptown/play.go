@@ -851,6 +851,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "attack " + option.Args.Target
 	case simulation.ActionDefend:
 		return "defend"
+	case simulation.ActionGrab:
+		return "grab something"
 	case simulation.ActionRob:
 		return "rob " + option.Args.Target
 	case simulation.ActionCast:
@@ -1326,6 +1328,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Type land.")
 		}
 		return simulation.ActionLand, args, nil
+	case "grab", "snatch":
+		// grab something (brawl_hand.go).
+		return simulation.ActionGrab, args, nil
 	case "defend", "block", "guard":
 		// defend (brawl.go).
 		if len(rest) > 0 {
