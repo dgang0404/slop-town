@@ -857,6 +857,12 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join up with " + option.Args.Target
 	case simulation.ActionLeaveGang:
 		return "leave the gang"
+	case simulation.ActionEnterRing:
+		return "put my name down"
+	case simulation.ActionGiveIn:
+		return "give in"
+	case simulation.ActionBet:
+		return "bet " + option.Args.Body + " on " + option.Args.Target
 	case simulation.ActionLean:
 		return "lean on " + option.Args.Target
 	case simulation.ActionPayUp:
@@ -1330,6 +1336,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionLean, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "smash":
 		return simulation.ActionSmash, args, nil
+	case "bet":
+		// bet SUM on NAME (brawl_ring.go).
+		if len(rest) < 3 || rest[1] != "on" || noun(rest[2:]) == "" {
+			return "", args, errors.New("Use bet 2 on NAME.")
+		}
+		return simulation.ActionBet, simulation.ActionArgs{Target: noun(rest[2:]), Body: rest[0]}, nil
 	case "ransack":
 		return simulation.ActionRansack, args, nil
 	case "sell":
@@ -1603,6 +1615,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionMove, simulation.ActionArgs{Direction: direction(rest[0])}, nil
 	case "give", "hand":
+		if len(rest) == 1 && (rest[0] == "in" || rest[0] == "up") {
+			return simulation.ActionGiveIn, args, nil // brawl_ring.go
+		}
 		if len(rest) >= 3 && strings.Join(rest[:3], " ") == "my number to" {
 			if noun(rest[3:]) == "" {
 				return "", args, errors.New("Use give my number to NAME.")
@@ -1744,6 +1759,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionIntroduce, simulation.ActionArgs{Target: noun(rest[2:])}, nil
 	case "put":
+		if name := strings.Join(rest, " "); name == "my name down" || name == "your name down" {
+			return simulation.ActionEnterRing, args, nil // brawl_ring.go
+		}
 		i := slices.IndexFunc(rest, func(w string) bool { return w == "in" || w == "into" })
 		if i >= 0 {
 			args.Target, args.Container = noun(rest[:i]), noun(rest[i+1:])

@@ -12,6 +12,7 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - Bigger towns have gangs, each with a place of its own. Hit one of them and the others join in, and two gangs that meet may fight.
 - Find a gang on its own ground and you can ask in: `join up with NAME`. `leave the gang` gets you out.
 - Gangs take money from the shops near their place. In a gang, you can `lean on` whoever's serving; serving in a shop yourself, you may be asked to `pay up`.
+- One evening a week there are fights, at a gang's place or a corner. Word goes round that day. `bet 2 on NAME` before a bout starts, or `put my name down` and box somebody yourself: `attack` and `defend` as in any fight, and `give in` to stop. It's agreed, so nobody minds and the law isn't called.
 - Homes and shut shops can be broken into, yours included. What's stolen only sells to the right person, and somebody in the know can say who.
 - Mind your pockets: a few people in town are after them. `pickpocket NAME` tries somebody else's.
 - `rob NAME` goes through the pockets of someone who's down. It can happen to you too.

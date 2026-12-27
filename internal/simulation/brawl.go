@@ -236,8 +236,12 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 	harm := blowHarm(2+thing.harm+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy)
 	f.Guard = 0 // Striking drops the guard.
 	actor.Fighter = &f
+	kind := "actor_attacked"
+	if b.boxing(id, target) { // Agreed, so it's no crime (brawl_ring.go).
+		kind, harm = "bout_blow", (harm+ringSoft-1)/ringSoft
+	}
 	harm = b.shielded(&blow, harm, target, other) // brawl_magic.go
-	return spatialEffect{kind: "actor_attacked", payload: EventPayload{Target: target, Delta: int64(harm), Destination: them.Placement.Cell, Blow: &blow},
+	return spatialEffect{kind: kind, payload: EventPayload{Target: target, Delta: int64(harm), Destination: them.Placement.Cell, Blow: &blow},
 		message: b.blowTold(blow, "you", target, harm, other), entityID: id, entity: actor}
 }
 
@@ -296,7 +300,7 @@ func (b *Town) planDefend(id string, actor SpatialEntity) (spatialEffect, *actio
 	if !b.brawls() {
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
-	if now := b.fighter(id, actor); !b.underAttack(id) && (now.Kind != kindSlop || now.Health == b.mostHealth()) { // Slop mends by guarding, after a fight too.
+	if now := b.fighter(id, actor); !b.underAttack(id) && !b.inBout(id) && (now.Kind != kindSlop || now.Health == b.mostHealth()) { // Slop mends by guarding, after a fight too.
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-defend", "Nobody's at you just now.")}
 	}
 	f := b.fighter(id, actor)
@@ -321,7 +325,7 @@ func (b *Town) underAttack(id string) bool {
 // InABrawl reports whether whoever sees this scene is in a fight by these
 // rules: the last blow by them or at them was a few turns ago at most.
 func (s Scene) InABrawl(b *Town) bool {
-	return b.brawls() && slices.ContainsFunc(b.Fights, func(f Fight) bool {
+	return b.inBout(s.ObserverID) || b.brawls() && slices.ContainsFunc(b.Fights, func(f Fight) bool {
 		return (f.Attacker == s.ObserverID || f.Victim == s.ObserverID) && s.tick-f.Tick <= 3
 	})
 }

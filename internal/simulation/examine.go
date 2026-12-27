@@ -110,6 +110,9 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			if line := b.appearanceToday(ref); line != "" {
 				finding += " " + line
 			}
+			if line := b.ringLook(ref); line != "" {
+				finding += " " + line // brawl_ring.go
+			}
 			if line := b.gangLook(ref); line != "" {
 				finding += " " + line // brawl_gangs.go
 			}

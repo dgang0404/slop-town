@@ -96,6 +96,10 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.roughTurn(id, e, act); ok {
 		return effect // On a bad day (brawl_town.go).
 	}
+	e = b.Entities[id]
+	if effect, ok := b.ringTurn(id, e, tick, act); ok {
+		return effect // At the fights (brawl_ring.go).
+	}
 	if effect, ok := b.heldAnswerTurn(scope, id); ok {
 		return effect // An answer held back a moment ago (held_answer.go).
 	}
@@ -327,6 +331,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	saved := b.now
 	b.now = clock.Tick()
 	defer func() { b.now = saved }()
+	b.watchRing(clock.Tick())                              // brawl_ring.go
 	b.missMoney(clock.Tick())                              // brawl_pockets.go
 	b.watchHouses(clock.Tick())                            // brawl_burglars.go
 	b.shareOut(clock.Tick())                               // brawl_rackets.go

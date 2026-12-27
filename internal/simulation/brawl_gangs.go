@@ -220,27 +220,33 @@ func (b *Town) turfTurn(id string, e SpatialEntity, tick int64, act func(Proposa
 	if b.residentBusy(id, tick) {
 		return spatialEffect{}, true
 	}
-	if turf := b.Gangs[g].Turf; !b.onTurf(b.Gangs[g], at) {
-		if b.homeAt(at) != nil || b.businessAt(at) != nil {
-			return act(Proposal{Action: ActionGoOut}), true
-		}
-		if b.turfIndoors(turf) {
-			return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: turf}}), true
-		}
-		next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return b.onTurf(b.Gangs[g], c) })
-		if !ok {
-			e.TripKind, e.TripUntil = "", 0 // No way there: home instead.
-			b.Entities[id] = e
-			return act(Proposal{Action: ActionGoHome}), true
-		}
-		effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
-		return effect, failure == nil
+	if !b.onTurf(b.Gangs[g], at) {
+		return b.towardsTurf(id, e, b.Gangs[g], act)
 	}
 	if e.TripUntil == 0 {
 		e.TripUntil = tick + int64(b.rangeFor("turf/stay/"+id, tripStayMin, tripStayMax))
 		b.Entities[id] = e
 	}
 	return spatialEffect{}, true
+}
+
+// towardsTurf is a step on the way to a gang's place, out of wherever they are.
+func (b *Town) towardsTurf(id string, e SpatialEntity, g Gang, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	at := e.Placement.Cell
+	if b.homeAt(at) != nil || b.businessAt(at) != nil {
+		return act(Proposal{Action: ActionGoOut}), true
+	}
+	if b.turfIndoors(g.Turf) {
+		return act(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: g.Turf}}), true
+	}
+	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return b.onTurf(g, c) })
+	if !ok {
+		e.TripKind, e.TripUntil = "", 0 // No way there: home instead.
+		b.Entities[id] = e
+		return act(Proposal{Action: ActionGoHome}), true
+	}
+	effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
+	return effect, failure == nil
 }
 
 // gangLook is what looking at someone shows of it: at their place, with

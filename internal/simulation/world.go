@@ -302,6 +302,7 @@ type SpatialEntity struct {
 	Demand               *Demand             `json:",omitempty"` // Money they've been asked for, serving in a shop (brawl_rackets.go).
 	BrokeIn              string              `json:",omitempty"` // The floor they broke into and are still on (brawl_burglars.go),
 	Finds                int                 `json:",omitempty"` // what they've found there,
+	RingWins             int                 `json:",omitempty"` // Bouts won (brawl_ring.go).
 	LawTold              uint64              `json:",omitempty"` // The last crime of theirs the law was told of (crime_talk.go).
 	FoundOut             bool                `json:",omitempty"` // and whether they've been found at it.
 	BrokeDay             int64               `json:",omitempty"` // The town day they last forced a door.
@@ -539,6 +540,7 @@ type Town struct {
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
+	Ring                 *Ring                       `json:",omitempty"` // This week's fight night (brawl_ring.go).
 	Gangs                []Gang                      `json:",omitempty"` // With the brawler's pack (brawl_gangs.go).
 	Burglaries           []Burglary                  `json:",omitempty"` // With the brawler's pack (brawl_burglars.go).
 	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).
@@ -1151,6 +1153,9 @@ func (b *Town) Validate() error {
 		return fmt.Errorf("invalid prep bench cell")
 	}
 
+	if err := b.validRing(); err != nil {
+		return err
+	}
 	if err := b.validGangs(); err != nil {
 		return err
 	}

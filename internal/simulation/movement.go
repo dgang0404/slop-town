@@ -498,6 +498,18 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planRansack(view.ObserverID, actor) // brawl_burglars.go
+	case ActionEnterRing, ActionGiveIn: // brawl_ring.go
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		if action == ActionGiveIn {
+			return b.planGiveIn(view.ObserverID, actor)
+		}
+		return b.planEnterRing(view.ObserverID, actor)
+	case ActionBet:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
 	case ActionLeaveGang:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
@@ -559,6 +571,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionJoinGang {
 		return b.planJoinGang(view, actor, args.Target) // brawl_join.go
+	}
+	if action == ActionBet {
+		return b.planBet(view, actor, args.Target, args.Body) // brawl_ring.go
 	}
 	if action == ActionLean {
 		return b.planLean(view, actor, args.Target) // brawl_rackets.go

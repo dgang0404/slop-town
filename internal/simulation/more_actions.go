@@ -50,6 +50,12 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			offer(ActionPayUp, ActionArgs{})
 			offer(ActionRefuse, ActionArgs{})
 		}
+		if b.canEnterRing(id) {
+			offer(ActionEnterRing, ActionArgs{}) // brawl_ring.go
+		}
+		if b.inBout(id) {
+			offer(ActionGiveIn, ActionArgs{})
+		}
 		if b.canSmash(id) {
 			offer(ActionSmash, ActionArgs{}) // brawl_rackets.go
 		}
@@ -84,6 +90,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if b.canJoin(id, t.Ref) {
 			offer(ActionJoinGang, args) // brawl_join.go
 		}
+		if b.canBet(id, t.Ref) {
+			offer(ActionBet, ActionArgs{Target: t.Ref, Body: "1"}) // brawl_ring.go
+		}
 		if b.canLean(id, t.Ref) {
 			offer(ActionLean, args) // brawl_rackets.go
 		}
@@ -99,7 +108,7 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 				offer(ActionPower, args) // Beside them at once, for electric.
 			}
 		}
-		if b.brawls() && b.underAttack(id) {
+		if b.brawls() && (b.underAttack(id) || b.boxing(id, t.Ref)) {
 			offer(ActionAttack, ActionArgs{Target: t.Ref, Body: heavyBlow}) // Once there's a fight on (brawl.go).
 		}
 	}

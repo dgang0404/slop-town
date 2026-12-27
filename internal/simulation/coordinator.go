@@ -588,6 +588,17 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.seenFightMessage(e)
 				}
 			}
+			if e.Kind == "bout_blow" { // brawl_ring.go
+				switch {
+				case e.Payload.Target == actorID:
+					fought = true
+					result.Message += "\n" + nextTown.struckMessage(e)
+				case e.ActorID == actorID:
+					fought = true
+				case scene.hasTarget(e.ActorID) && scene.hasTarget(e.Payload.Target):
+					result.Message += "\n" + nextTown.seenFightMessage(e)
+				}
+			}
 			if line := nextTown.robbedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // brawl_town.go
 				if e.Payload.Target == actorID {
@@ -856,6 +867,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		}
 		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
+		}
+		if line := nextTown.ringTold(actorID, next.Tick()); line != "" {
+			interrupted = true
+			result.Message += "\n" + line // brawl_ring.go
+			stopped(StoppedByPerson, line)
 		}
 		if line := nextTown.racketTold(actorID, next.Tick()); line != "" {
 			interrupted = true

@@ -110,6 +110,8 @@ var helpSubjects = []helpSubject{
 		"attack NAME: start a fight",
 		"grab something: with the brawler's pack, snatch up whatever's near, in a fight",
 		"join up with NAME, leave the gang: with the brawler's pack, be one of a gang, or stop",
+		"put my name down, give in: with the brawler's pack, box at the weekly fights, or stop",
+		"bet 2 on NAME: with the brawler's pack, back one of the two who are up next",
 		"lean on NAME, smash the place up: with the brawler's pack, take a shop's money for your gang",
 		"pay up, refuse: with the brawler's pack, answer a gang asking for the till's money",
 		"break into DOOR, turn the place over: with the brawler's pack, burgle a home, or a shop that's shut",
