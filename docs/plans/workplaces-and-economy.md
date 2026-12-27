@@ -83,6 +83,11 @@ The rest, grouped by what each would give the town. Each would fit some settings
   - Allotments.
 - **Places to stay and gather.**
   - Inn or hotel, with a landlady or landlord, chambermaids and a porter.
+    **The owner's answers (27 December 2026, by the question tool):**
+    - Who stays: townsfolk with a reason (a row at home, no home but some money, a night away from everyone); couples, for a treat, fading to black; and one or two long-term lodgers who live there and everyone knows. No travellers from outside.
+    - A night there: good sleep, better than in a poor home, with breakfast included. A good house is just as good, so it's never a must.
+    - Evenings: supper and mild drinks by the fire, card and pub games at the tables, and stories and songs, the player's too, liked more or less.
+    - With the clubs pack on, its grown-up inn is a second, separate one.
   - Laundry or launderette.
    - Village hall, for dances, meetings and jumble sales. (Built 27 December 2026: the hall and its keeper, the weekly bingo, the weekly dance, the weekly jumble sale and the weekly evening class, with a notice by the door saying when each is next; village_hall.go, hall_dance.go, hall_jumble.go. Meetings of its own are still to come.)
   - Swimming baths. (Built 27 December 2026: swimming.go; see [pastimes](pastimes.md).)
