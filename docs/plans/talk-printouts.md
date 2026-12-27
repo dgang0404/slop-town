@@ -215,3 +215,16 @@ The owner, 26 December 2026: once the bugs are out, test more paths for grammar,
   - **Variety:** evenings that reached the bed differed by person, bodies (two vulvas, two cocks, mixed), likes, shadow sides, asks, and play kind (led, watched, held). Seeds 15 and 21 asked to stay and were told no.
   - **Left as they are:** staging failed on some seeds ("nobody there fits the scene"); night out still ends early when the other has gone or after the keeper; seed 101's inn has no keeper; seeds 7 and 55 shows stop after the act; a no to stay leaves the printout script asking for evening lines; ordinary "Bye, then. Bye. Bye."; the glad-of-the-people line after ordinary talk and the show.
   - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation` and `cmd/sloptown` were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2960 s, cmd/sloptown in 230 s. No failures needed a rerun.
+
+### Adult round 4 (27 December 2026)
+
+The owner: sex toys and a sex shop; townsfolk want toys and use them by their nature; redo the adult talk printouts. Hard limits stay. Stamina, public sex, and slotted sex-verb vocabulary were not started.
+
+- **Adult round 4 printed, 27 December 2026.** Adult scenes on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-4/` with a README. Made from `adult-words`.
+  - A pack can add wares. The toys pack adds a sex shop and four toys. A child is left out of the shop.
+  - Wanting and using toys follows nature: curious and outgoing lean toward it, careful away, and the seed varies the rest. Townsfolk who want a toy buy one. The same for the player.
+  - A full evening can bring a toy in from the hands onward, when someone there wants toys and has one. A mouth keeps the toy out of that beat. Settling leaves it.
+  - The evening and agreed-play scenes load the toys pack. A new scene, `xxx-the-sex-shop`, is a grown-up in the shop at 11:00.
+  - **Read and fixed on the printouts:** a toy taking over a mouth or a taste; a toy coming back while settling; a plug said to buzz, and coming "around" a toy that need not go in.
+  - **Left as they are:** seed 101 agreed play stopped at the check-in; night out, the show and rough talk were reprinted without the toys pack; a toy line is still one sentence for any of the four toys.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of the touched packages were clean. `packcheck` accepted all six adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 3191 s then 2090 s after the telling fix, cmd/sloptown in 222 s, content. The first simulation run failed `TestEveryConstantHasAReason` until `toyWantLevel` was listed; that was the change, not a stray bit. No unrelated failure needed a rerun.
