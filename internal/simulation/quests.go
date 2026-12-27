@@ -166,6 +166,9 @@ func (b *Town) helpReply(speaker, listener string) (reply, quest string) {
 	if reply, quest := b.carryAsk(speaker, listener); reply != "" {
 		return reply, quest // A supplier short of a carrier (trusted_carrier.go).
 	}
+	if reply, quest := b.yardAsk(speaker, listener); reply != "" {
+		return reply, quest // A late round (goods_yard.go).
+	}
 	i, ok := b.questBy(listener)
 	if !ok {
 		return b.phrase("help-no", "Not right now, thanks."), ""

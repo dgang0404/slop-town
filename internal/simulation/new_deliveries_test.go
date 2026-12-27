@@ -35,7 +35,7 @@ func TestTheNewPlacesDeliveries(t *testing.T) {
 			}
 			if b.townKept(bz) && b.budget() != nil {
 				total, budget, own := b.moneyTotal(), *b.budget(), bz.Money
-				b.restock(bz, 2)
+				b.restock(bz, 2, Delivery{})
 				if b.isHall(bz) {
 					own = bz.Money // The hall's money is the budget.
 				}

@@ -20,11 +20,12 @@ const (
 // ownPlotKind is whether a kind of place is one where people grow their own.
 func ownPlotKind(kind string) bool { return kind == allotmentsKind || kind == greenhouseKind }
 
-// addOwnPlots opens the allotments and then the greenhouse in a big town,
+// addOwnPlots opens the allotments, the greenhouse and then the goods yard
+// (goods_yard.go) in a big town,
 // each kept by the next grown-up still free. A town whose places the player
 // chose keeps to its number.
 func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
-	for i, kind := range []string{allotmentsKind, greenhouseKind} {
+	for i, kind := range []string{allotmentsKind, greenhouseKind, goodsYardKind} {
 		if err := b.addOwnPlot(kind, chosen, kinds, free[min(i, len(free)):]); err != nil {
 			return err
 		}

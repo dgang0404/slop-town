@@ -205,8 +205,8 @@ func (b *Town) seededBusinesses() int {
 func (b *Town) addBusinesses(chosen int) error {
 	// The sites at the edge of town are on the trail, by a draw of their own (trail_sites.go).
 	all := b.businessList()
-	// The allotments and the greenhouse are added on their own (allotments.go).
-	kinds := slices.DeleteFunc(slices.Clone(all), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) || ownPlotKind(k.ID) })
+	// The allotments, the greenhouse and the goods yard are added on their own (allotments.go).
+	kinds := slices.DeleteFunc(slices.Clone(all), func(k BusinessKind) bool { return slices.Contains(trailSiteKinds, k.ID) || addedApart(k.ID) })
 	var workers []int // Grown-ups only (family.go).
 	for i := 1; i <= b.townsfolkCount(); i++ {
 		if !b.isChild(b.TownsfolkID(i)) && !slices.Contains(b.lawOfficers, i) && !b.isStaffMember(b.TownsfolkID(i)) { // Not the law's (law.go), nor the workplace's (staff.go).

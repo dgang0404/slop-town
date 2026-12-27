@@ -149,6 +149,8 @@ WITH local(kind,first,second) AS (VALUES
  ('mill','a hopper dusted white','a pair of millstones leaning against the wall'),
  ('press','a wooden press with a great iron screw','a row of stone jars on a shelf'),
  ('allotments','rows of plots with canes and string','a rain butt by the shed'),
+ ('greenhouse','a row of seed trays under misted glass','a line of clay pots stacked by size'),
+ ('goods-yard','a row of handcarts with their handles in the air','a board of slips on little hooks'),
  ('locksmith','a ring of keys too big for any pocket','a board of brass handles'),
  ('print-shop','a stack of proofs','a tray of metal letters'),
  ('brewery','a barrel with a fresh hoop','a sack of grain split at one seam'),

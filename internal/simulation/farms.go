@@ -283,6 +283,9 @@ func (b *Town) fieldLine(bz *Business, day int64) string {
 		}
 		return line
 	}
+	if bz != nil && bz.Kind == goodsYardKind {
+		return b.yardBoard(bz) // goods_yard.go
+	}
 	if bz == nil || !farmPlace(bz) {
 		return ""
 	}

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"net/url"
@@ -195,8 +196,9 @@ func (b *Town) shopRounds(tick int64) {
 	b.shoppersBuy(tick)
 }
 
-// restock adds a delivery's worth to a shop, and the shop pays its supplier.
-func (b *Town) restock(bz *Business, day int64) {
+// restock adds a delivery's worth to a shop, and the shop pays whoever sent
+// it, and the goods yard if its carter brought it.
+func (b *Town) restock(bz *Business, day int64, d Delivery) {
 	if !b.hasMoney() {
 		return
 	}
@@ -215,13 +217,14 @@ func (b *Town) restock(bz *Business, day int64) {
 		return
 	}
 	fund := &b.WorkplaceMoney
-	if s := b.businessOn(from.floor); s != nil {
+	if s := b.businessOn(cmp.Or(d.From, from.floor)); s != nil {
 		fund = &s.Money
 	}
 	payer := b.wageFund(bz) // A place the town keeps pays from the council's budget (public_pay.go).
 	price := min(*payer, b.coinsBetween("shop/delivery-price/"+bz.FloorID, 0, deliveryLeast, deliveryMost))
 	*payer -= price
 	*fund += price
+	b.payCarriage(d, payer, price) // goods_yard.go
 }
 
 // shoppersBuy lets townsfolk who are in an open shop, off work, buy
