@@ -18,7 +18,7 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - Homes and shut shops can be broken into, yours included. What's stolen only sells to the right person, and somebody in the know can say who.
 - Mind your pockets: a few people in town are after them. `pickpocket NAME` tries somebody else's.
 - `rob NAME` goes through the pockets of someone who's down. It can happen to you too.
-- From hard up, a fight can kill. Someone badly hurt needs the hospital within the hour or so: `care help to hospital` beside them, or `shout for help`. If you die, that's the end of that person, and there's a funeral.
+- From hard up, a fight can kill. Someone badly hurt needs the hospital within the hour or so: `care help to hospital` beside them, or `shout for help`. If you die, there's a funeral, and you carry on as somebody else who lives there: `carry on as NAME`.
 - The law can be shaken off, run from or beaten.
 
 Check it with `go run ./cmd/packcheck` from the game folder, after the pack is linked into `mods/`.

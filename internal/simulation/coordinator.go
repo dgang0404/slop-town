@@ -363,6 +363,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 	if town == nil && (p.Action != "fixture_step" || p.ByName || !validID(p.Args.Stream) || p.Args != (ActionArgs{Stream: p.Args.Stream})) {
 		return reject("invalid_request", "Expected a fixture step with a named stream."), nil
 	}
+	if town != nil && p.Action == ActionCarryOn {
+		return s.carryOn(scope, lastSequence, actorID, p, result) // carry_on.go
+	}
 	if town != nil && p.Action == ActionTurnBack {
 		return s.turnBack(scope, lastSequence, actorID, p, result) // rewind.go
 	}
@@ -554,7 +557,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.Message += "\n" + line // Days without food, in everything (famished.go).
 		}
 		for _, e := range events {
-			if e.Kind == BodyComeAcross && e.ActorID == actorID {
+			if d, _ := nextTown.deathOf(e.Payload.Target); e.Kind == BodyComeAcross && e.ActorID == actorID && d.CrimeTick != next.Tick() { // Not if they watched it happen.
 				result.Message += "\n" + nextTown.comeAcrossMessage(e.Payload.Target) // body_found.go
 			}
 			if e.Kind != "body_found" {
@@ -873,7 +876,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if line := nextTown.StandingInFight(actorID); (fought || slices.Contains([]string{"actor_defended", "actor_grabbed", "arm_readied", "slop_mended", "magic_changed", "magic_power"}, primary.kind)) && line != "" {
 			result.Message += "\n" + line // Their own health, in a fight (brawl.go).
 		}
-		if view, err := nextTown.sightOf(p.Scope, actorID); err == nil {
+		if d, ok := nextTown.deathOf(actorID); ok && d.CrimeTick == next.Tick() {
+			interrupted = true
+			result.Message += "\n" + nextTown.CarryOnAsk() // carry_on.go
+			stopped(StoppedByDanger, nextTown.CarryOnAsk())
+		} else if view, err := nextTown.sightOf(p.Scope, actorID); err == nil {
 			if line := nextTown.sinkingTold(actorID, view, next.Tick()); line != "" {
 				interrupted = true
 				result.Message += "\n" + line // brawl_dying.go

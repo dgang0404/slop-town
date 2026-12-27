@@ -532,6 +532,7 @@ type Town struct {
 	Deliveries           []Delivery                  `json:",omitempty"` // Deliveries under way between businesses (supply_chains.go).
 	Shortages            []Shortage                  `json:",omitempty"` // Today's deliveries that didn't come, and suppliers that ran short (supply_chains.go).
 	FirstSeen            map[string]map[string]int64 `json:",omitempty"` // When each observer first saw each thing, tick+1 (first_sight.go).
+	Lives                []string                    `json:",omitempty"` // The names that those the player used to be have now, oldest first (carry_on.go).
 	Deaths               []Passing                   `json:",omitempty"` // Everyone who has died, but for a mystery's victim (passing.go).
 	Mystery              *Mystery                    `json:",omitempty"` // What the seed decided for a mystery pack's town (mystery.go).
 	Closes               []CloseScene                `json:",omitempty"` // The private evenings under way, a pair each (close_company.go).

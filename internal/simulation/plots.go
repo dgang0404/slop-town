@@ -548,7 +548,7 @@ func (b *Town) plotWitness(id string, e Event) string {
 }
 
 func (b *Town) validPlot(id string, e SpatialEntity) error {
-	if e.PlotUntil < 0 || e.PlotUntil > 0 && !b.isTownsfolk(id) {
+	if e.PlotUntil < 0 || e.PlotUntil > 0 && !b.townsperson(id) {
 		return fmt.Errorf("invalid allotment visit for %s", id)
 	}
 	for _, glass := range []bool{false, true} {

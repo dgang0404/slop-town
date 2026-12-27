@@ -144,7 +144,7 @@ func (b *Town) validLaw(workers map[string]bool) error {
 		}
 	}
 	for _, id := range bz.Helpers {
-		if !b.isTownsfolk(id) || workers[id] || b.isChild(id) {
+		if !b.townsperson(id) || workers[id] || b.isChild(id) {
 			return fmt.Errorf("invalid officer %q", id)
 		}
 		workers[id] = true

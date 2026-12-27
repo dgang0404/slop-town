@@ -461,13 +461,13 @@ func (b *Town) validHome() error {
 		return nil
 	}
 	prefix := url.PathEscape(b.WorldID) + "/"
-	if h.Kind == "" || h.Kind != b.playerHome() || h.Owner != prefix+"player" || b.Entities[h.Owner].Kind != Actor ||
+	if h.Kind == "" || h.Kind != b.playerHome() || h.Owner != prefix+"player" && !b.livedBefore(h.Owner) || b.Entities[h.Owner].Kind != Actor ||
 		h.FloorID != prefix+h.Kind || h.FloorID == b.FloorID {
 		return fmt.Errorf("invalid home")
 	}
 	if homeStyles[h.Kind].hosted {
 		hostHome := b.homeOf(h.Host)
-		known := hostHome != nil && hostHome != h && hostHome.Outside == h.Outside && !b.isChild(h.Host) && b.isTownsfolk(h.Host)
+		known := hostHome != nil && hostHome != h && hostHome.Outside == h.Outside && !b.isChild(h.Host) && b.townsperson(h.Host)
 
 		if !known || b.Entities[h.Host].Kind != Actor || !slices.ContainsFunc(b.reasonList(), func(r HardLuck) bool { return r.ID == h.Reason }) {
 			return fmt.Errorf("invalid host for the home")
@@ -517,6 +517,8 @@ func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffe
 			bedWalk := b.headToBedMessage()
 			return b.walkTowards(actorID, actor, next, dir, bedWalk, bedWalk, false)
 		}
+	} else if h := b.ownHome(); len(b.Lives) > 0 && actorID == b.playerID() && h != nil && b.homeAt(actor.Placement.Cell) == h {
+		bed = b.livedBed(actor.Placement.Cell) // carry_on.go
 	} else if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
 		if z := b.publicPlace(shelterKind); z != nil {
 			name := b.kindOf(z).Name

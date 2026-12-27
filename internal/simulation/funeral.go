@@ -91,7 +91,7 @@ func (b *Town) fetchBearer(m Passing) string {
 	if id := m.PreparedBy; id != "" && id != b.playerID() && id != killer && b.freeForService(id) && b.Entities[id].WardUntil == 0 && !b.bearing(id) {
 		return id
 	}
-	if g := b.graveyard(); g != nil && g.Worker != killer && b.Entities[g.Worker].aware() && b.Entities[g.Worker].HeldUntil == 0 && !b.bearing(g.Worker) {
+	if g := b.graveyard(); g != nil && g.Worker != killer && g.Worker != b.playerID() && b.Entities[g.Worker].aware() && b.Entities[g.Worker].HeldUntil == 0 && !b.bearing(g.Worker) {
 		return g.Worker
 	}
 	return b.freeOfficer(m)
@@ -172,7 +172,7 @@ func (b *Town) funeralLead(p Passing, place string) string {
 	if id := p.PreparedBy; id != "" && id != b.playerID() && b.graveyard() != nil && b.atGraveyard(p) && b.mourner(id, p) && b.Entities[id].Placement.Cell.FloorID == place {
 		return id
 	}
-	if g := b.graveyard(); g != nil && b.Entities[g.Worker].aware() && b.Entities[g.Worker].Placement.Cell.FloorID == place && g.Worker != p.Victim {
+	if g := b.graveyard(); g != nil && g.Worker != b.playerID() && b.Entities[g.Worker].aware() && b.Entities[g.Worker].Placement.Cell.FloorID == place && g.Worker != p.Victim {
 		return g.Worker
 	}
 	for _, id := range b.sortedActors() {

@@ -100,10 +100,11 @@ func (b *Town) addFood() {
 
 // homeLarder is where the player's home keeps food (meals.go).
 func (b *Town) homeLarder() string {
-	if b.Home == nil {
+	h := b.ownHome()
+	if h == nil {
 		return ""
 	}
-	return b.larderOn(b.Home.FloorID)
+	return b.larderOn(h.FloorID)
 }
 
 // layEggs fills the coop up to what it holds, once each morning.

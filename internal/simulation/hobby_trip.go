@@ -113,7 +113,7 @@ func (b *Town) validHobbyTrip(id string, e SpatialEntity) error {
 	if e.TripDay == 0 && e.TripKind == "" && e.TripUntil == 0 {
 		return nil
 	}
-	if !b.isTownsfolk(id) || e.TripDay < 1 || e.TripUntil < 0 || e.TripKind == "" && e.TripUntil != 0 ||
+	if !b.townsperson(id) || e.TripDay < 1 || e.TripUntil < 0 || e.TripKind == "" && e.TripUntil != 0 ||
 		e.TripKind != "" && !b.hasHobby(id, e.TripKind) && !(e.TripKind == nightTripKind && b.wantsNight(id)) && !((e.TripKind == turfTripKind || e.TripKind == ringTripKind) && b.brawls()) {
 		return fmt.Errorf("invalid hobby trip for %q", id)
 	}

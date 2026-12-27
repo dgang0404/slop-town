@@ -589,7 +589,7 @@ func (b *Town) validOuting(id string, e SpatialEntity) error {
 	if e.VisitedDay == 0 && e.VisitUntil == 0 {
 		return nil
 	}
-	if !b.isTownsfolk(id) && !b.goesOutAfter(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
+	if !b.townsperson(id) && !b.goesOutAfter(id) || e.VisitedDay < 0 || e.VisitUntil < 0 {
 		return fmt.Errorf("invalid outing for %q", id)
 	}
 	return nil

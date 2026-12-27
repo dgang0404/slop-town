@@ -78,7 +78,7 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 	// from outside (given.go), and grows from there like anyone.
 	for n := 1; n <= b.townsfolkCount(); n++ {
 		id := b.TownsfolkID(n)
-		if b.isGiven(id) {
+		if b.isGiven(id) || b.livedBefore(id) {
 			starts[id] = b.Entities[id].Outgoing - b.Entities[id].Grown
 			continue
 		}

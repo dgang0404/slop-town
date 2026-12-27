@@ -842,6 +842,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "shout for help"
 	case simulation.ActionTurnBack:
 		return "turn back time"
+	case simulation.ActionCarryOn:
+		return "carry on as " + option.Args.Target
 	case simulation.ActionRefuse:
 		return "refuse"
 	case simulation.ActionAttack:
@@ -1454,6 +1456,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use attack NAME.")
 		}
 		return simulation.ActionAttack, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "carry":
+		// carry on as NAME, once you've died (carry_on.go).
+		if len(rest) < 3 || rest[0] != "on" || rest[1] != "as" {
+			return "", args, errors.New("Use carry on as NAME.")
+		}
+		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(rest[2:], " ")}, nil
 	case "turn", "accept":
 		if phrase := strings.Join(rest, " "); verb == "turn" && (phrase == "the place over" || phrase == "place over" || phrase == "it over") {
 			return simulation.ActionRansack, args, nil // brawl_burglars.go

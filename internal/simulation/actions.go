@@ -31,6 +31,9 @@ func (b *Town) AvailableActionsAt(scope Scope, actorID string, tick int64) ([]Ac
 // AvailableActions lists executable commands in stable order. The caller must
 // submit its choice against the scene that exists when the actor acts.
 func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, error) {
+	if b.Entities[actorID].Dead {
+		return b.carryOnOptions(), nil // carry_on.go
+	}
 	view, err := b.Observe(scope, actorID)
 	if err != nil {
 		return nil, err

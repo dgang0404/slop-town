@@ -58,6 +58,9 @@ func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actio
 
 func (b *Town) resolveStep(actorID string, p Proposal) (spatialEffect, *actionFailure) {
 	if b.Entities[actorID].Dead {
+		if ask := b.CarryOnAsk(); ask != "" && actorID == b.playerID() {
+			return spatialEffect{}, &actionFailure{"actor_unavailable", ask} // carry_on.go
+		}
 		return spatialEffect{}, b.actionFail("actor_unavailable", "fail-actor-dead", "You can't do anything now.")
 	}
 	if selfOnly(p.Action) { // Same checks as Observe, without building the scene (test-speed.md).

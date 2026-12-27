@@ -376,7 +376,7 @@ func (b *Town) validBusinesses() error {
 		}
 		k := b.kindOf(bz)
 		clerkless := b.isHall(bz) && bz.Worker == "" // Kept by the council itself (council.go).
-		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !clerkless && (bz.Service == nil || bz.Worker != "") && (!b.isTownsfolk(bz.Worker) || workers[bz.Worker]) || bz.Service != nil && (k.ID != bz.Kind || !validBusinessKind(k) || kinds[k.ID]) {
+		if k.ID == "" || bz.FloorID != b.shopFloorID(i, k.ID) || !clerkless && (bz.Service == nil || bz.Worker != "") && (!b.townsperson(bz.Worker) || workers[bz.Worker]) || bz.Service != nil && (k.ID != bz.Kind || !validBusinessKind(k) || kinds[k.ID]) {
 			return fmt.Errorf("invalid business %q", bz.Kind)
 		}
 		kinds[k.ID] = true

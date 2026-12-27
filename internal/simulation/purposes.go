@@ -609,7 +609,7 @@ func (b *Town) validPurposes() error {
 			return err
 		}
 		for _, id := range []string{p.Keeper, p.Other, p.Witness} {
-			if !b.isTownsfolk(id) || b.isChild(id) {
+			if !b.townsperson(id) || b.isChild(id) {
 				return fmt.Errorf("hidden purpose %q is about %q", p.Story, id)
 			}
 		}
