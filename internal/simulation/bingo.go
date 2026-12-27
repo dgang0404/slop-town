@@ -10,8 +10,8 @@ import (
 
 // Bingo, one evening a week (docs/plans/pastimes.md). Numbers 1 to 90, a
 // card of fifteen, a line, two lines, then a full house. You must claim.
-// The pub holds it when the town has one; otherwise the street table does,
-// until a hall is built.
+// The village hall holds it when it's open that evening, or else the pub, or
+// else the street table.
 
 const ActionBingo ActionKind = "bingo"
 
@@ -160,6 +160,9 @@ func (b *Town) bingoEvening(tick int64) bool {
 }
 
 func (b *Town) bingoPlace() (CellPosition, string, bool) {
+	if hall := b.hallOn(b.now - b.ClockMinute(b.now) + bingoFrom); hall != nil { // village_hall.go
+		return hall.Entry, hall.FloorID, true
+	}
 	for i := range b.Businesses {
 		bz := &b.Businesses[i]
 		if bz.Kind == "pub" && !bz.Shut {

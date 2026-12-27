@@ -154,6 +154,7 @@ WITH local(kind,first,second) AS (VALUES
  ('music-room','a stack of chairs with one pulled out','sheets of music held down with a stone'),
  ('dance-studio','a long bare floor scuffed pale in the middle','a row of odd shoes under a bench'),
  ('sports-club','a rail of drying shirts','a chalkboard covered in arrows'),
+ ('village-hall','stacks of chairs along one wall','a noticeboard three deep in notices'),
  ('goods-yard','a row of handcarts with their handles in the air','a board of slips on little hooks'),
  ('dining-room','a long table under a painted ceiling','a row of bells above the kitchen door'),
  ('park-pavilion','a stack of folding chairs by the steps','a row of small tables facing the grass'),
