@@ -65,6 +65,9 @@ func TestSeekersTalkWithWhomTheySought(t *testing.T) {
 				if e.ActorID == e.Payload.Target {
 					t.Fatal(seed, "someone talked to themselves", e.ActorID)
 				}
+				if e.Payload.Dialogue.Statement.Topic == heldTopic {
+					continue // A late answer to what was already asked (held_answer.go).
+				}
 				pair := [2]string{min(e.ActorID, e.Payload.Target), max(e.ActorID, e.Payload.Target)}
 				if !c.town.cameToSee(pair[0], pair[1], e.Tick) && !c.town.cameToSee(pair[1], pair[0], e.Tick) {
 					continue
