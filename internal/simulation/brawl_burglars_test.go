@@ -23,11 +23,14 @@ func TestBreakingIn(t *testing.T) {
 	if home.Door == "" {
 		t.Fatal("no home to try")
 	}
-	for _, id := range home.household() { // All of them out, with money put by.
-		withTraits(c.town, id, func(e *SpatialEntity) {
-			e.Placement, e.Money = Placement{Cell: c.town.Entities[other].Placement.Cell}, 5000
-		})
+	out := func(money func(int64) int64) { // All of them out.
+		for _, id := range home.household() {
+			withTraits(c.town, id, func(e *SpatialEntity) {
+				e.Placement, e.Money = Placement{Cell: c.town.Entities[other].Placement.Cell}, money(e.Money)
+			})
+		}
 	}
+	out(func(int64) int64 { return 5000 }) // With money put by.
 	ready := func(b *Town, fingers int) {
 		withTraits(b, player, func(e *SpatialEntity) {
 			e.Placement, e.Fingers, e.BrokeDay, e.Strength = Placement{Cell: home.Outside}, fingers, 0, 10
@@ -72,6 +75,7 @@ func TestBreakingIn(t *testing.T) {
 		if c.town.Entities[player].Finds == mostFinds {
 			break
 		}
+		out(func(has int64) int64 { return has }) // Nobody walks in on it.
 		if r := submit(ActionRansack, ActionArgs{}); r.Status != "accepted" {
 			t.Fatal(r.Message)
 		}
@@ -91,6 +95,7 @@ func TestBreakingIn(t *testing.T) {
 		t.Fatal("no end to it")
 	}
 	// Whoever lives there comes in, once the thief's away.
+	out(func(has int64) int64 { return has })
 	submit(ActionGoOut, ActionArgs{})
 	b = c.town
 	g := b.Burglaries[len(b.Burglaries)-1]
