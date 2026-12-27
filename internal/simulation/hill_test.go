@@ -46,18 +46,18 @@ func TestHillsWithSteepLanesAndSteps(t *testing.T) {
 		}
 		lanes++
 		walker := b.Entities["town/player"]
-		walker.Placement.Cell, walker.Fatigue, walker.Strides, walker.Seated, walker.EnduranceBouts = foot, 0, 0, false, 0
+		walker.Placement.Cell, walker.Fatigue, walker.Strides, walker.Seated, walker.WalkedCells = foot, 0, 0, false, 0
 		effect, failure := b.move("town/player", walker, South)
 		if failure != nil || !b.saidAs("spatial-climb-lane", effect.message) {
 			t.Fatal(seed, "up the hill:", effect.message, failure)
 		}
-		climbed := effect.entity.Fatigue*b.stridesPerLevel() + effect.entity.Strides
+		climbed := effect.entity.Fatigue*b.stridesOf(effect.entity) + effect.entity.Strides
 		walker.Placement.Cell = up
 		effect, failure = b.move("town/player", walker, North)
 		if failure != nil || !b.saidAs("spatial-descend-lane", effect.message) {
 			t.Fatal(seed, "down the hill:", effect.message, failure)
 		}
-		if flat := effect.entity.Fatigue*b.stridesPerLevel() + effect.entity.Strides; climbed <= flat {
+		if flat := effect.entity.Fatigue*b.stridesOf(effect.entity) + effect.entity.Strides; climbed <= flat {
 			t.Fatal(seed, "climbing tired no more than going down:", climbed, flat)
 		}
 		moveTo(c.town, "town/player", Placement{Cell: up})

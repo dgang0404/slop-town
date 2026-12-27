@@ -14,6 +14,9 @@ func walkBackAndForth(t *testing.T, c *Coordinator, from, steps int) SpatialEnti
 	t.Helper()
 	const player = "town/player"
 	dirs := walkLine(t, c)
+	if from == 0 && c.town.Entities[player].Walking > 0 {
+		withTraits(c.town, player, func(e *SpatialEntity) { e.Walking = middleWalking }) // Tired in sixty steps.
+	}
 	for i := range steps {
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("walk-", c.clock.Tick()), ActionMove, ActionArgs{Direction: dirs[(from+i)%len(dirs)]}))
 		if r.Status != "accepted" {
@@ -61,8 +64,8 @@ func TestFatigueBuildsOverAnHourOfWalking(t *testing.T) {
 	}
 	// Resting after the long walk still trains endurance and clears the steps.
 	r := c.Submit(player, spatialProposal(c, "rest", ActionRest, ActionArgs{}))
-	if me := c.town.Entities[player]; r.Status != "accepted" || me.EnduranceBouts != 1 || me.Fatigue != 0 || me.Strides != 0 {
-		t.Fatal(r, me.EnduranceBouts, me.Fatigue, me.Strides)
+	if me := c.town.Entities[player]; r.Status != "accepted" || me.WalkingPractice != 1 || me.Fatigue != 0 || me.Strides != 0 {
+		t.Fatal(r, me.WalkingPractice, me.Fatigue, me.Strides)
 	}
 	// Impossible step counts are rejected.
 	for _, damage := range []func(*SpatialEntity){

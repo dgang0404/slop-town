@@ -303,7 +303,7 @@ func (b *Town) stridesPerLevel() int {
 // stepsSinceRest is how many fatigue-building steps the actor has taken
 // since they last sat down, short of being tired.
 func (b *Town) stepsSinceRest(actor SpatialEntity) int {
-	return actor.Fatigue*b.stridesPerLevel() + actor.Strides
+	return actor.Fatigue*b.stridesOf(actor) + actor.Strides
 }
 
 // How long relief and a heavy answer last. On the 24-turn day they count

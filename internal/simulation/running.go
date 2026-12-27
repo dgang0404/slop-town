@@ -25,7 +25,7 @@ func (b *Town) runs(id string) bool {
 // strong, coordinated and used to walking.
 func (b *Town) keenRunner(id string) bool {
 	e := b.Entities[id]
-	return b.rangeFor("run/keen/"+id, 1, 10)+modifier(e.Strength)+modifier(e.Coordination)+e.EnduranceBouts >= 9
+	return b.rangeFor("run/keen/"+id, 1, 10)+modifier(e.Strength)+modifier(e.Coordination)+e.fitness() >= 9
 }
 
 // outForARun is a keen townsperson taking today's outing at a run, while
@@ -47,7 +47,7 @@ func (b *Town) famishedBody(e SpatialEntity) bool { return e.Hungry && b.hungerO
 // Being fit brings it down.
 func (b *Town) runCost(id string) int {
 	e := b.Entities[id]
-	return max(1, b.rangeFor("run/cost/"+id, 2, 3)-e.EnduranceBouts-max(0, modifier(e.Strength)))
+	return max(1, b.rangeFor("run/cost/"+id, 2, 3)-e.fitness()-max(0, modifier(e.Strength)))
 }
 
 // strideOn takes a runner's second square of the minute, and more for someone
@@ -129,7 +129,7 @@ func (b *Town) advanceRuns(primary Event, events []Event, tick int64) []Event {
 // feel about the company: the fit and the fresh say yes more easily.
 func (b *Town) runWelcome(id string) int {
 	e := b.Entities[id]
-	fit := modifier(e.Strength) + e.EnduranceBouts - e.Fatigue - b.rangeFor("run/reluctant/"+id, 0, 3)
+	fit := modifier(e.Strength) + e.fitness() - e.Fatigue - b.rangeFor("run/reluctant/"+id, 0, 3)
 	if b.keenRunner(id) {
 		fit += b.rangeFor("run/eager/"+id, 3, 5)
 	}

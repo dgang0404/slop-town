@@ -163,7 +163,7 @@ func selfChoices(packs []string) []newGameChoice {
 	}
 	several(foldNature, "shadow", "Shadow sides", len(shadows), func(s *simulation.Self) *[]string { return &s.Shadow }, shadows)
 
-	for _, a := range [][2]string{{"strength", "Strength"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
+	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
 		level(foldSkills, a[0], a[1], "not a strong point", "about average", "a strong point")
 	}
 

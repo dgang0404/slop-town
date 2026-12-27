@@ -25,7 +25,7 @@ func walkingCell(cell CellPosition) uint32 {
 
 func (actor *SpatialEntity) walkStep(version int, dest CellPosition, perLevel int) {
 	if version >= practiceContentVersion {
-		if actor.EnduranceBouts < trainedBouts {
+		if actor.Walking > 0 || actor.EnduranceBouts < trainedBouts {
 			actor.WalkedCells |= walkingCell(dest)
 		} else if actor.Seated {
 			return // The first step after recovery costs a trained walker no fatigue.
@@ -43,7 +43,7 @@ func (actor *SpatialEntity) walkStep(version int, dest CellPosition, perLevel in
 func (actor *SpatialEntity) recoverEndurance() bool {
 	qualified := actor.Fatigue == fatigueLimit && bits.OnesCount32(actor.WalkedCells) >= 4
 	actor.WalkedCells = 0
-	if qualified {
+	if qualified && actor.Walking == 0 {
 		actor.EnduranceBouts++
 	}
 	return qualified
@@ -62,7 +62,7 @@ func (b *Town) validatePractice(id string, actor SpatialEntity) error {
 	if actor.Hikes < 0 || actor.Hikes > hikesKnown || actor.LostUntil < 0 || actor.LostUntil != 0 && b.Trail == nil {
 		return fmt.Errorf("invalid hiking for %q", id) // hiking.go
 	}
-	perLevel := b.stridesPerLevel()
+	perLevel := b.stridesOf(actor)
 	if actor.Strides < 0 || actor.Strides >= perLevel || (actor.Strides != 0 && (perLevel == 1 || actor.Fatigue == fatigueLimit)) {
 		return fmt.Errorf("invalid strides for %q", id)
 	}

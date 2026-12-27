@@ -544,7 +544,7 @@ func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffe
 	}
 	recovery := EventPayload{
 		ReliefStarted:     actor.Fatigue == fatigueLimit,
-		EndurancePractice: actor.recoverEndurance(),
+		EndurancePractice: b.restLegs(&actor),
 	}
 	actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot, actor.HiddenBehind = 0, 0, false, false, ""
 	actor.Asleep = b.nightOn() // Asleep, as anyone is (night.go).

@@ -170,7 +170,10 @@ type SpatialEntity struct {
 	BusyUntil           int64            `json:",omitempty"` // The last tick of that action.
 	SeekingRestSpot     bool             `json:",omitempty"`
 	WalkedCells         uint32           `json:",omitempty"`
-	EnduranceBouts      int              `json:",omitempty"`
+	EnduranceBouts      int              `json:",omitempty"` // In a save from before the walking level.
+	Walking             int              `json:",omitempty"` // How far they walk before tiring, 1 to 10 (walking_level.go). Hidden.
+	WalkingPractice     int              `json:",omitempty"`
+	WalkingTick         int64            `json:",omitempty"`
 	MakingBouts         int              `json:",omitempty"`
 	MakingSessions      int              `json:",omitempty"`
 	WorkTask            string           `json:",omitempty"` // The task last worked at the workplace, by action (work.go).
@@ -686,7 +689,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 281 // 281: what may not be typed. 280: dominoes and the weekly bingo evening.
+	latestContentVersion = 282 // 282: the walking level. 281: what may not be typed. 280: dominoes and the weekly bingo evening.
 	// typedWordsVersion is from when typed words are checked: a save keeps the
 	// lines it has, since loading one goes through them again (typed_words.go).
 	typedWordsVersion = 281
@@ -841,6 +844,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.Difficulty = difficulty
 		b.giveEmotionalEndurance() // The player's level depends on the difficulty.
 		b.giveStrength()
+		b.giveWalking() // walking_level.go
 		b.giveIntellect()
 		b.giveCharm()
 		b.giveCoordination()
@@ -1528,6 +1532,9 @@ func (b *Town) Validate() error {
 		if err := b.validEmotionalEndurance(id, e); err != nil {
 			return err
 		}
+		if err := b.validWalking(id, e); err != nil {
+			return err
+		}
 		if err := b.validTraits(id, e); err != nil {
 			return err
 		}
@@ -1570,7 +1577,7 @@ func (b *Town) Validate() error {
 			return fmt.Errorf("unexpected rest state for %q", id)
 		}
 		if e.Fatigue < 0 || e.Fatigue > fatigueLimit || (e.Seated && (e.Fatigue != 0 || e.Strides != 0)) ||
-			e.Strides < 0 || e.Strides >= b.stridesPerLevel() || (e.Strides != 0 && (e.Kind != Actor || e.Fatigue == fatigueLimit)) {
+			e.Strides < 0 || e.Strides >= b.stridesOf(e) || (e.Strides != 0 && (e.Kind != Actor || e.Fatigue == fatigueLimit)) {
 			return fmt.Errorf("invalid fatigue for %q", id)
 		}
 	}

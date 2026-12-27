@@ -100,7 +100,7 @@ func TestHiking(t *testing.T) {
 			}
 			e = effect.entity
 		}
-		return e.Fatigue*b.stridesPerLevel() + e.Strides
+		return e.Fatigue*b.stridesOf(e) + e.Strides
 	}
 	if strides(wet) <= strides(dry) {
 		t.Fatal("heavy going costs no more:", strides(wet), strides(dry))
@@ -138,7 +138,7 @@ func TestGettingLostOnAHike(t *testing.T) {
 		b.now = start
 		moveTo(b, player, Placement{Cell: b.Trail.mouth()})
 		e := b.Entities[player]
-		e.Asleep, e.EnduranceBouts = false, trainedBouts
+		e.Asleep, e.Walking, e.WalkingPractice = false, maxWalking, 0
 		for i := 0; i < 300; i++ {
 			e.Fatigue, e.Strides, e.Exhausted, e.Hungry = 0, 0, false, false // Fresh legs: only the path is being tested.
 			b.Entities[player] = e
@@ -324,7 +324,7 @@ func TestHikingTogether(t *testing.T) {
 		moveTo(b, id, Placement{Cell: start})
 		withTraits(b, id, func(e *SpatialEntity) {
 			e.Asleep, e.WakeAt, e.Seated, e.Fatigue, e.Strides, e.Exhausted, e.Hungry = false, 0, false, 0, 0, false, false
-			e.Strength, e.EnduranceBouts, e.SocialWear = 10, trainedBouts, 0
+			e.Strength, e.Walking, e.WalkingPractice, e.SocialWear = 10, maxWalking, 0, 0
 		})
 		for range 2 * maxAffection {
 			b.warmTo(id, with)
@@ -345,7 +345,7 @@ func TestHikingTogether(t *testing.T) {
 	beside := 0
 	for i := 1; i <= 120 && c.town.Entities[me].Placement.Cell != c.town.Trail.far(); i++ {
 		walkTurnOf(t, c, me, i, ActionHike, ActionArgs{})
-		withTraits(c.town, me, func(e *SpatialEntity) { e.Fatigue, e.Strides = 0, 0 })
+		withTraits(c.town, me, func(e *SpatialEntity) { e.Fatigue, e.Strides, e.WalkedCells = 0, 0, 0 })
 		if manhattanDistance(c.town.Entities[me].Placement.Cell, c.town.Entities[other].Placement.Cell) <= 2 {
 			beside++
 		}

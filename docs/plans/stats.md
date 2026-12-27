@@ -29,7 +29,7 @@ Status: recorded 30 November 2026 from the owner's decisions, with a proposal fo
 | Stat | What it opens or improves | Grows by |
 | --- | --- | --- |
 | Strength | Lifting, carrying and moving heavier things; pushing a stuck door; holding your own in a scuffle | Hauling, kneading, moving furniture |
-| Endurance | How long before tiring; long shifts and long walks | Walking, working (already built) |
+| Endurance | How long before tiring; long shifts and long walks | Walking until tired, then resting ([the walking level](#the-walking-level-owner-27-december-2026-built-the-same-day)) |
 | Coordination | Careful handling, discreet moves, avoiding a blow | Fine work, practice |
 | Perception | Noticing details, hearing farther, seeing who's hiding | Looking and listening closely |
 | Intellect | More conversation lines, reading, working things out, learning skills faster | Reading, studying, puzzling things out |
@@ -93,15 +93,16 @@ Each end of a trait opens its own options, as introverted and outgoing already d
 
 Traits shift slowly with what a character does, so a player who spends weeks being prickly drifts that way, and can drift back.
 
-## The walking level (owner, 27 December 2026; not started)
+## The walking level (owner, 27 December 2026; built the same day)
 
-"Should it go off the strength so people can walk farther, since people can increase their emotional endurance?" Until now everyone tires after about 60 steps, however much they walk.
+"Should it go off the strength so people can walk farther, since people can increase their emotional endurance?" Before it, everyone tired after about 60 steps, however much they walk.
 
 - **One hidden level, 1 to 10,** for every character, the player and townsfolk alike, like emotional endurance.
 - **Where it starts:** a seeded level, with stronger people a bit higher. Strength only sets the start, so someone who lifts all day but never walks doesn't out-walk someone who walks for a living.
 - **How far:** about 60 steps at a middling level, as now; about 40 at a low one and 100 at the top. First guesses, to tune in play.
+- **Yours to pick:** the player's can be chosen on the new-game screen with the other stats, and shows in the mirror.
 - **Growing:** walking until tired and then resting properly raises it slowly, the same "wear out, recover, get stronger" rule as emotional endurance. Hiking, sport and jobs on foot count. Nothing announces it.
-- **It replaces** the two trained bouts of `endurance.go`, whose only gain is a free first step after a rest.
+- **Built** in `internal/simulation/walking_level.go`. It replaces the two trained bouts of `endurance.go`, whose only gain was a free first step after a rest; a save from before it keeps those.
 - **Later:** how long someone lasts in a fight, as the table above says.
 
 ## Emotional endurance

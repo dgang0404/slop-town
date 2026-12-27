@@ -292,7 +292,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 
 		recovery := EventPayload{
 			ReliefStarted:     actor.Fatigue == fatigueLimit,
-			EndurancePractice: actor.recoverEndurance(),
+			EndurancePractice: b.restLegs(&actor),
 		}
 		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
 		actor.HiddenBehind = ""
@@ -804,22 +804,22 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	actor.HiddenBehind = ""
 
 	if dest.FloorID == b.FloorID || b.onTrail(dest) { // Only the town's own floor and the trail out of it count: not a home or a shop.
-		actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // A few steps around your own room don't train or tire you.
+		actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // A few steps around your own room don't train or tire you.
 		if b.onTrail(dest) && b.heavyGoing(b.now) {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Mud, snow or frost underfoot (hiking.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Mud, snow or frost underfoot (hiking.go).
 		}
 		if from.FloorID == b.FloorID && b.cellAt(dest).Level > b.cellAt(from).Level {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Uphill, tiring sooner (street_plan.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Uphill, tiring sooner (street_plan.go).
 		}
 		if actor.Hungry && b.hungerOn() {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Hungry, tiring sooner (hunger.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Hungry, tiring sooner (hunger.go).
 		}
 		if b.exhausted(actor) {
-			actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // Exhausted, tiring sooner (sleep_length.go).
+			actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // Exhausted, tiring sooner (sleep_length.go).
 		}
 		if b.runs(actorID) {
 			for range b.runCost(actorID) {
-				actor.walkStep(b.ContentVersion, dest, b.stridesPerLevel()) // running.go
+				actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // running.go
 			}
 		}
 	}

@@ -102,7 +102,7 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 		}
 	}
 	add("Shadow sides, out of 10", shadow...)
-	add("Abilities, out of 10", level("strength", e.Strength), level("intellect", e.Intellect), level("charm", e.Charm), level("coordination", e.Coordination), level("perception", e.Perception), level("fighting", e.Fighting))
+	add("Abilities, out of 10", level("strength", e.Strength), level("walking", e.Walking), level("intellect", e.Intellect), level("charm", e.Charm), level("coordination", e.Coordination), level("perception", e.Perception), level("fighting", e.Fighting))
 	add("Feelings", fmt.Sprintf("mood %+d, from -3 to +3", e.Mood), fmt.Sprintf("tired %d of %d", e.Fatigue, fatigueLimit),
 		when(e.EmotionalEndurance > 0, fmt.Sprintf("strain from people %d of %d", e.SocialWear, e.EmotionalEndurance)),
 		when(e.SleepQuality > 0, fmt.Sprintf("slept %d of 5", e.SleepQuality)), when(e.Hurt > 0, fmt.Sprintf("hurt %d of 8", e.Hurt)), b.LossProfile(id))

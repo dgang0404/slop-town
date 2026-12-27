@@ -60,7 +60,7 @@ var (
 // SelfTraits and SelfAbilities are what Self.Nature takes, in order.
 func SelfTraits() []string { return append([]string{"outgoing"}, traitNames...) }
 func SelfAbilities() []string {
-	return []string{"strength", "intellect", "charm", "coordination", "perception", "endurance"}
+	return []string{"strength", "walking", "intellect", "charm", "coordination", "perception", "endurance"}
 }
 
 // ShadowSide is a shadow side's key, and how it's said in ordinary words.
@@ -198,7 +198,7 @@ func (b *Town) askedLevel(name string) int {
 // askNature gives the player the nature and abilities they asked for.
 func (b *Town) askNature(player *SpatialEntity) {
 	for name, level := range map[string]*int{"outgoing": &player.Outgoing, "curious": &player.Curious, "careful": &player.Careful, "warm": &player.Warm, "nerves": &player.Nerves,
-		"strength": &player.Strength, "intellect": &player.Intellect, "charm": &player.Charm, "coordination": &player.Coordination, "perception": &player.Perception, "endurance": &player.EmotionalEndurance} {
+		"strength": &player.Strength, "walking": &player.Walking, "intellect": &player.Intellect, "charm": &player.Charm, "coordination": &player.Coordination, "perception": &player.Perception, "endurance": &player.EmotionalEndurance} {
 		if asked := b.askedLevel(name); asked != 0 {
 			*level = asked
 		}
