@@ -68,6 +68,9 @@ The rest, grouped by what each would give the town. Each would fit some settings
   - Lamplighters and a town crier, in the historical settings.
 - **Health and care.**
   - Dentist's.
+    **The owner's answers (27 December 2026, by the question tool):**
+    - Check-ups and toothache: a check-up now and then lowers the chance of toothache, a light ailment that makes eating hard and people a bit grumpy until it's seen to. Nobody loses teeth in fights.
+    - Some people are scared of going, seeded by person. They put it off, and a friend who goes along makes it easier and brings the two closer.
   - Care home, with carers.
   - Nursery, with childminders: the town's children need somewhere while their parents work.
   - Undertaker's, for the funerals the town already has.
@@ -98,6 +101,12 @@ The rest, grouped by what each would give the town. Each would fit some settings
     - With the clubs pack on, its grown-up inn is a second, separate one.
     - **Built, 27 December 2026** (`inn.go`): five rooms, let until the next morning; lodgers, people at odds at home, people wanting quiet, and couples; a lodger keeps their own home, empty. **Stories and songs** (`fireside.go`): from six, `tell a story` or `sing a song`, once an evening each, by charm and practice; each listener likes it more or less for themselves, a good one is news, and a flat one is held against nobody. The lodgers and some of the town go along, and some take a turn. Checked: build, vet, the words, and the inn's and nearby short tests, 100 passed.
   - Laundry or launderette.
+    **The owner's answers (27 December 2026, by the question tool):**
+    - Clean and dirty clothes matter: clean ones add 1 to charm checks for the day, and very dirty ones take 1 off until they're washed. The same for townsfolk.
+    - Drop clothes off, pay a little, and collect them clean later in the day.
+    - Or wash them there yourself, cheaper, and wait on the bench, where whoever else is waiting chats.
+    - Or wash them at home at the sink, free: it takes longer, and they need drying.
+    - The inns, the hospital and the gym send their washing, so the laundry is part of a supply chain and gives delivery jobs.
    - Village hall, for dances, meetings and jumble sales. (Built 27 December 2026: the hall and its keeper, the weekly bingo, the weekly dance, the weekly jumble sale and the weekly evening class, with a notice by the door saying when each is next; village_hall.go, hall_dance.go, hall_jumble.go. Meetings of its own are still to come.)
   - Swimming baths. (Built 27 December 2026: swimming.go; see [pastimes](pastimes.md).)
 - **The harbour and the river,** for those flavours: dock workers, a harbourmaster, a boatbuilder, a ferryman and a lighthouse keeper.
