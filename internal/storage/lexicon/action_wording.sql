@@ -1658,6 +1658,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('attack','start a fight: people will see, and the law may come'),
  ('heavy attack','harder to land than an ordinary blow, and does more'),
  ('defend','guard yourself until your next turn: you are harder to hit'),
+ ('rob','go through the pockets of someone who is down: people will see'),
  ('cast at','throw a spell of your kind at them, for a point of mana'),
  ('switch to','change your kind of magic, and what you are weak and strong against'),
  ('power','use what your kind of magic can do'),

@@ -851,6 +851,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "attack " + option.Args.Target
 	case simulation.ActionDefend:
 		return "defend"
+	case simulation.ActionRob:
+		return "rob " + option.Args.Target
 	case simulation.ActionCast:
 		if option.Args.Body != "" {
 			return "cast " + option.Args.Body + " at " + option.Args.Target
@@ -1276,6 +1278,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use arrest NAME.")
 		}
 		return simulation.ActionArrest, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "rob":
+		// rob NAME (brawl_town.go).
+		if noun(rest) == "" {
+			return "", args, errors.New("Use rob NAME, for someone who's down.")
+		}
+		return simulation.ActionRob, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "cast":
 		// cast NAME, cast at NAME, cast fire at NAME (brawl_magic.go).
 		kind := ""

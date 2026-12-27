@@ -588,6 +588,13 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + nextTown.seenFightMessage(e)
 				}
 			}
+			if line := nextTown.robbedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
+				result.Message += "\n" + line // brawl_town.go
+				if e.Payload.Target == actorID {
+					interrupted = true
+					stopped(StoppedByDanger, line)
+				}
+			}
 			if line := nextTown.brawlWitness(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // A guard, a power or a mending spell (brawl_magic.go).
 			}

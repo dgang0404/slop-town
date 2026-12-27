@@ -52,6 +52,8 @@ type Fighter struct {
 	Hurt   int   // The town's wounds when it was last set: once they've healed or grown elsewhere, health follows them.
 	Guard  int64 `json:",omitempty"` // The tick they last put their guard up.
 
+	Robbed bool `json:",omitempty"` // Pockets gone through since they went down (brawl_town.go).
+
 	// With magic (brawl_magic.go).
 	Kind        string `json:",omitempty"` // Their kind of magic now.
 	Shield      int    `json:",omitempty"` // Shield and mana are one.
@@ -122,6 +124,7 @@ func (b *Town) fighter(id string, e SpatialEntity) Fighter {
 	}
 	if f.Hurt != e.Hurt {
 		f.Health, f.Hurt = healthFor(e.Hurt, most), e.Hurt
+		f.Robbed = f.Robbed && e.down()
 	}
 	return f
 }

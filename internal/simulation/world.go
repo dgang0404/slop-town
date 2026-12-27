@@ -290,6 +290,7 @@ type SpatialEntity struct {
 	CharmTick            int64               `json:",omitempty"` // Last session of charm practice, on town time.
 	Coordination         int                 `json:",omitempty"` // How deft this actor's hands are, 1 to 10. Hidden.
 	CoordinationPractice int                 `json:",omitempty"` // Sessions of fine work toward the next level.
+	LashedDay            int64               `json:",omitempty"` // The town day of their last bad-day punch (brawl_town.go).
 	Fighter              *Fighter            `json:",omitempty"` // How they stand in the brawler's fights (brawl.go).
 	Magic                int                 `json:",omitempty"` // Hidden stat, 1 to 10, with the brawler's pack and the magical mod (brawl_magic.go).
 	MagicPractice        int                 `json:",omitempty"`
@@ -518,6 +519,7 @@ type Town struct {
 	Words                map[string][]TaggedWord     `json:",omitempty"`
 	Era                  string                      `json:",omitempty"`
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
+	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
@@ -592,7 +594,10 @@ type TownSetup struct {
 	// TalkMix is talkLocal or talkMixed, and GrewUp the region the player
 	// grew up in, or empty for the town's (region.go).
 	TalkMix, GrewUp string
-	noPlaces        []string // The kinds of place it doesn't have.
+	// Rowdiness is calm, rowdy or wild with the brawler's pack, or empty for
+	// rowdy (brawl_town.go).
+	Rowdiness string
+	noPlaces  []string // The kinds of place it doesn't have.
 	// Content is the lists from content packs, made by ComposeContent. Nil
 	// keeps the base game's.
 	Content *TownContent
@@ -794,8 +799,14 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.giveCharm()
 		b.giveCoordination()
 		b.givePerception()
-		b.giveSpare()    // holdem.go
-		b.giveMoney()    // money.go
+		b.giveSpare() // holdem.go
+		b.giveMoney() // money.go
+		if err := validRowdiness(setup.Rowdiness); err != nil {
+			return nil, err
+		}
+		if b.brawls() {
+			b.Rowdiness = setup.Rowdiness // brawl_town.go
+		}
 		b.giveFighting() // master.go
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err

@@ -22,7 +22,7 @@ Every stat, trait and feeling runs on one scale, and its named steps (introverte
 
 The rules of a fight, agreed in the plan ([mods](mods.md), "Shared battle rules") and the same for everyone in every town, as the squares of a board are. What varies by the seed is the people: their hands, eyes, strength and practice, and the roll.
 
-`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`, `spellHealth`, `fullShield`, `steadyShield`, `shieldRests`, `shieldEvery`, `powerLasts`, `powerWaits`, `effectLasts`, `chillHarder`, `blastReach`, `teleportReach`, `mostMagic`, `untrainedMagic`.
+`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`, `spellHealth`, `fullShield`, `steadyShield`, `shieldRests`, `shieldEvery`, `powerLasts`, `powerWaits`, `effectLasts`, `chillHarder`, `blastReach`, `teleportReach`, `mostMagic`, `untrainedMagic`. How rough a town is, by the player's own choice at the start: `badDayCalm`, `badDayRowdy`, `badDayWild`, `middlingTemper`.
 
 ## Structural: the size of one step
 
@@ -105,6 +105,10 @@ Each is the least, the most or the spread of something the seed draws.
 | pursueFor | 2 * 60 | 4 * 60 | `arrest.go` |
 | mostServed | 8 * 60 | 16 * 60 | `arrest.go` |
 | lawDefence | 4 | 8 | `arrest.go` |
+| brawlerStarts | 4 | 6 | `brawl.go` |
+| pocketShare | 15 | 45 | `brawl_town.go` |
+| punchOutOf | 40 | 90 | `brawl_town.go` |
+| robsUnder | 25 | 60 | `brawl_town.go` |
 | decisionMinute | 19 * 60 | 21*60 + 30 | `big_decision.go` |
 | bugLookChanceIn | 8 | 16 | `bugs.go` |
 | bugHides | 16 | 20 | `bugs.go` |

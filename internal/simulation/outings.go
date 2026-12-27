@@ -82,6 +82,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
+	if effect, ok := b.roughTurn(id, e, act); ok {
+		return effect // On a bad day (brawl_town.go).
+	}
 	if effect, ok := b.heldAnswerTurn(scope, id); ok {
 		return effect // An answer held back a moment ago (held_answer.go).
 	}

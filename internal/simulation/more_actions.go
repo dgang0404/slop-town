@@ -62,6 +62,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			}
 		}
 		offer(ActionAttack, args)
+		if b.canRob(id, t.Ref) {
+			offer(ActionRob, args) // brawl_town.go
+		}
 		if b.spells() {
 			offer(ActionCast, args) // brawl_magic.go
 			if b.underAttack(id) {

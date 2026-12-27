@@ -98,6 +98,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		climatePick = choice
 		return nil
 	})
+	rowdy := flags.String("rowdiness", "", "how rough a new town is, with the brawler's pack: calm, rowdy or wild; rowdy if not given")
 	var regionPick string
 	flags.Func("region", "a new town's region: "+strings.Join(simulation.Regions(), " or ")+"; the seed picks if not given", func(choice string) error {
 		if !slices.Contains(simulation.Regions(), choice) {
@@ -166,6 +167,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	setup.Era, setup.Setting = splitEra(eraPick) // era_climate.go
 	setup.Region, setup.RegionPlaces = regionPick, lexicon.RegionPlaces
+	setup.Rowdiness = *rowdy
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
 		if err != nil {
@@ -281,7 +283,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	}
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, region: regionPick, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
+		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, region: regionPick, rowdy: *rowdy, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
 		*seed, session.firstLine, err = picks.newGame(scope, session.input, stdout, *echo) // The new-game menu (new_game.go), then the preview.
 		session.figurePick = picks.figure                                                  // Kept in the save once it's there (figure.go).
 		if errors.Is(err, errLeft) {

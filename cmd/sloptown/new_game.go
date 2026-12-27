@@ -30,6 +30,7 @@ type newGamePicks struct {
 	town                                 string // As -town takes it.
 	difficulty, food, background, reason string
 	era, climate, region                 string // A setting or an era, a climate and a region; "" for the seed's (era_climate.go).
+	rowdy                                string // How rough the town is, with the brawler's pack (rowdy_choice.go).
 	talk, grewUp                         string // Who talks the town's way, and where the player grew up; "" for the usual (era_climate.go).
 	figure                               string // The player's figure on the map, from 1, or "" for the seed's (figure.go).
 	businesses                           int    // -1 for the seed's.
@@ -192,7 +193,7 @@ func newGameChoices(packs ...string) []newGameChoice {
 				return nil
 			}},
 		eraChoice(), climateChoice(), regionChoice(), talkChoice(), grewUpChoice(), food, level, background, reason, figureChoice(),
-	}, selfChoices(packs)...)
+	}, append(rowdyChoices(packs), selfChoices(packs)...)...)
 }
 
 // newSeed is a fresh seed, short enough to read out to a friend.
@@ -537,6 +538,7 @@ func (p *newGamePicks) apply() error {
 	s.Era, s.Setting = splitEra(p.era) // era_climate.go
 	s.Climate, s.Region = p.climate, p.region
 	s.TalkMix, s.GrewUp = p.talk, p.grewUp
+	s.Rowdiness = p.rowdy
 	s.Background, s.Reason = p.background, p.reason
 	s.Businesses, s.BusinessesChosen = max(p.businesses, 0), p.businesses >= 0
 	s.StartingJob = 0

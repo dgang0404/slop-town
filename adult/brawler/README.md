@@ -6,6 +6,8 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - `attack NAME` is a blow: it can miss, glance, land or do double. `heavy attack NAME` is harder to land and does more. `defend` puts your guard up until your next turn.
 - Someone busy with another is easier to hit.
 - With the magical mod on too, everyone has 10 health and a shield that is also their mana. `cast at NAME` throws a spell of your kind, `cast water at NAME` changes kind first, `switch to ice` only changes, `power` uses your kind's power, and `teleport to NAME` is electric's. Ice beats water, water fire, fire gas, gas electric, and electric ice. Slop is free, has no shield, and mends whoever else is slop.
+- Choose how rough the town is when you start: calm, rowdy or wild. Townsfolk have bad days, and can take one out on you.
+- `rob NAME` goes through the pockets of someone who's down. It can happen to you too.
 - The law can be shaken off, run from or beaten.
 
 Check it with `go run ./cmd/packcheck` from the game folder, after the pack is linked into `mods/`.

@@ -360,6 +360,10 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 	}
 	foe := r.Attacker
 	them := b.Entities[foe]
+	if them.down() && b.robs(id, foe) {
+		b.endReaction(id)
+		return act(Proposal{Action: ActionRob, Args: ActionArgs{Target: foe}}), true // brawl_town.go
+	}
 	if them.down() || !them.aware() && foe != b.playerID() || them.Placement.Cell.FloorID != at.FloorID {
 		b.endReaction(id)
 		return spatialEffect{}, false
