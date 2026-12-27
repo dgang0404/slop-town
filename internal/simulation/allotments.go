@@ -32,8 +32,9 @@ func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
 		}
 	}
 	before := len(b.Businesses)
-	for i, kind := range added {
-		if err := b.addOwnPlot(kind, chosen, kinds, free[min(i, len(free)):]); err != nil {
+	for _, kind := range added {
+		// The next hand still free: a place this town leaves out uses none.
+		if err := b.addOwnPlot(kind, chosen, kinds, free[min(len(b.Businesses)-before, len(free)):]); err != nil {
 			return err
 		}
 	}
