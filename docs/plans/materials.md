@@ -76,6 +76,8 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
 ### Crafting
 
 - **At a bench that fits,** with the inputs in hand: `make a stool` at the carpenter's bench, `make a scarf` with wool and needles, `make a pot` at the wheel.
+- **Every ingredient has to be there** (owner, 27 December 2026, by the question tool). If one didn't come, the thing isn't made until it does; nothing is swapped in.
+- **Everything in town can be made** (owner, the same day), from a building down to a small thing. Each recipe leads back to raw materials that the town can gather, grow or be sent. Only special things, such as the Creep Sheet, can't be made. Test: walk every thing's recipe back, and fail on a dead end.
 - **It takes the recipe's minutes,** as a long action that can be interrupted, like kneading.
 - **The outcome:** the hidden skill for that craft and the stats that fit (coordination for the hand, strength for the heavy, intellect for the plan) give rough, plain or fine. Fine work is worth more, has nicer words, and is noticed.
 - **Practice** grows the craft skill, as the hobbies' skills do.

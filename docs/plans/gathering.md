@@ -7,6 +7,7 @@ Owner, 16 December 2026. Not built: the places (the wood, quarry, mine and clay 
 - **Base game,** not a pack. Crafting is base game, and it needs inputs from somewhere.
 - **What can be gathered:** wood, stone, clay, ore and coal, and any other materials that fit (the list below). The seed picks what fits the town's land, climate and era.
 - **Who gathers:** workers and anyone. Woodcutters, quarrymen and miners are jobs; anyone, the player included, can also gather a little for their own making, where it's allowed.
+- **What you do with it** (owner, 27 December 2026, by the question tool): make things with it at the right bench; sell it to a trade that uses it, or on a market stall; or bring it to a shop whose delivery didn't come, which pays and thinks better of you. Bare hands get a little; an axe, pick or spade gets more, and the tool wears and can be mended.
 - **When:** with the shared systems for mods (roadmap step 13), alongside materials and crafting recipes as data. The places themselves (a wood, a quarry, a mine, a clay pit) are added with new places (step 12).
 
 - **Step 12's part (owner, 25 December 2026, by the question tool):** the sites lie along a trail out of town, with workers, shifts and everyday work now; the gathering task and its materials stay step 13's. Why the town is cut off decides which sites it has ([travel](travel.md#hiking-owner-24-december-2026)).
