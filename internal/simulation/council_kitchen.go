@@ -9,7 +9,9 @@ import "slices"
 // meal for nothing. On a day a food chain breaks (the greengrocer's, the
 // butcher's or the fishmonger's deliveries go wrong), the kitchen hands out
 // rations instead: nobody goes hungry, but a ration isn't tasty, and whoever
-// eats one is a little lower for it. A meal there is eaten in company, as
+// eats one is a little lower for it. From hard up it bites harder (owner, 15
+// December 2026): some larders aren't filled that morning, there are only so
+// many rations, and some people go a day short. A meal there is eaten in company, as
 // any meal is. Townsfolk who are hungry with nothing at home, or have gone
 // a day without, go along when they're free; now and then someone who just
 // likes the company goes too. The same for the player, who eats there with
@@ -21,6 +23,8 @@ var (
 	kitchenNoon    = seededNumber{"kitchen noon", 11*60 + 30, 12*60 + 30} // When the midday meal is served, in minutes after midnight.
 	kitchenEvening = seededNumber{"kitchen evening", 17 * 60, 17*60 + 30} // When the evening meal is served.
 	kitchenOpenFor = seededNumber{"kitchen open for", 60, 90}             // Minutes each meal is served for.
+	larderShort    = seededNumber{"larder short", 25, 45}                 // Out of a hundred homes: larders not filled on a day a food chain breaks, from hard up.
+	rationsMade    = seededNumber{"rations made", 5, 10}                  // For every hundred people, the rations there are on such a day.
 	kitchenCompany = seededNumber{"kitchen company", 3, 10}               // Out of a hundred: how likely someone hungry with food at home goes for the company, before their nature.
 )
 
@@ -65,6 +69,34 @@ func (b *Town) rationDay(day int64) bool {
 	return false
 }
 
+// goesShort reports whether a break in a food chain leaves some people short:
+// from hard up. On easy and medium food is still found.
+func (b *Town) goesShort() bool {
+	switch b.difficulty() {
+	case "", Easy, Medium:
+		return false
+	}
+	return true
+}
+
+// larderMissed reports whether this home's larder isn't filled today.
+func (b *Town) larderMissed(floor string, day int64) bool {
+	return b.goesShort() && b.rationDay(day) && b.chance("larder/short/"+floor, uint64(day), 100, int64(b.number(larderShort)))
+}
+
+// rationsLeft is how many are still to be handed out today, or -1 when
+// there's no end to them.
+func (b *Town) rationsLeft(day int64) int {
+	if !b.goesShort() || !b.rationDay(day) {
+		return -1
+	}
+	made := max(1, b.townsfolkCount()*b.number(rationsMade)/100)
+	if b.RationsDay == day {
+		made -= b.RationsGiven
+	}
+	return max(0, made)
+}
+
 // kitchenOffered reports whether someone can sit down to a meal: at the hall
 // or the shelter (shelter.go) while it's served, grown, and not fed since it began.
 func (b *Town) kitchenOffered(id string) bool {
@@ -81,6 +113,9 @@ func (b *Town) planKitchen(id string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-kitchen", "The kitchen at the hall isn't serving just now.")}
 	}
 	ration := b.rationDay(townDay(b.now))
+	if b.rationsLeft(townDay(b.now)) == 0 {
+		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-kitchen-out", "The day's rations have all gone. There'll be more tomorrow.")}
+	}
 	line := b.phraseWith("kitchen-meal", "You're handed a bowl of soup and a heel of bread, and find a seat.", nil)
 	if ration {
 		line = b.phraseWith("kitchen-ration", "You're handed the day's ration. It fills you, and that's all it does.", nil)
@@ -102,6 +137,10 @@ func (b *Town) ateAtKitchen(event Event, eater *SpatialEntity) {
 	eater.Hungry, eater.DaysUnfed = false, 0
 	if event.Payload.Body == "ration" {
 		eater.Mood = max(eater.Mood-1, -maxMood)
+		if day := townDay(event.Tick); b.RationsDay != day {
+			b.RationsDay, b.RationsGiven = day, 0
+		}
+		b.RationsGiven++
 	}
 }
 
@@ -143,7 +182,7 @@ func (b *Town) foodAtHome(id string) bool {
 func (b *Town) kitchenTurn(scope Scope, id string, tick int64, planned spatialEffect) spatialEffect {
 	// Hunger with nothing at home comes before a visit or a stroll; work,
 	// company and being busy keep their place (footballFree).
-	if !b.kitchenSoon(tick) || !b.needsKitchen(id, tick) || b.Entities[id].WalkWith != nil || !b.footballFree(id, tick) {
+	if !b.kitchenSoon(tick) || !b.needsKitchen(id, tick) || b.rationsLeft(townDay(tick)) == 0 || b.Entities[id].WalkWith != nil || !b.footballFree(id, tick) {
 		return planned
 	}
 	h := b.hall()

@@ -231,6 +231,8 @@ Each is the least, the most or the spread of something the seed draws.
 | toiletTakes | 2 | 4 | `toilet.go` |
 | togetherWatchful | 45 | 75 | `trust_earned.go` |
 | visitWarmWarm | 15 | 25 | `visit_warmth.go` |
+| larderShort | 25 | 45 | `council_kitchen.go` |
+| rationsMade | 5 | 10 | `council_kitchen.go` |
 
 ## Short field games
 

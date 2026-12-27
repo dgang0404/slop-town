@@ -553,6 +553,8 @@ type Town struct {
 	Region               string                      `json:",omitempty"` // english or midwest; none is english (region.go).
 	Ring                 *Ring                       `json:",omitempty"` // This week's fight night (brawl_ring.go).
 	Gangs                []Gang                      `json:",omitempty"` // With the brawler's pack (brawl_gangs.go).
+	RationsDay           int64                       `json:",omitempty"` // The last day rations were handed out (council_kitchen.go),
+	RationsGiven         int                         `json:",omitempty"` // and how many were.
 	Trade                *Trade                      `json:",omitempty"` // With the brawler's and the grown-up pack (brawl_trade.go).
 	Burglaries           []Burglary                  `json:",omitempty"` // With the brawler's pack (brawl_burglars.go).
 	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).

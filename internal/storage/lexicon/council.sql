@@ -78,6 +78,7 @@ INSERT INTO pattern VALUES
  ('kitchen-ration','You''re handed the day''s ration: {~kitchen_ration}. It fills you, and that''s all it does.'),
  ('kitchen-seen','{name} sits down to a plate at the long table.'),
  ('fail-kitchen','The kitchen at the hall isn''t serving just now.'),
+ ('fail-kitchen-out','The day''s rations have all gone. There''ll be more tomorrow.'),
  ('fail-kitchen-fed','You''ve eaten here already.'),
  ('kitchen-command-note','sit down to the free kitchen''s meal at the hall, when it''s serving'),
  ('words-kitchen_meal','vegetable soup|lentil stew|barley broth|bean stew|leek and potato soup|pea soup'),

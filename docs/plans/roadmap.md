@@ -62,7 +62,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 12.4 | The restaurant | ✅ Completed |  |
 | 12.5 | The council's shelter | ✅ Completed |  |
 | 12.6 | The rest of the missing places | 🟡 Pending | the arcade, allotments and a few more are built; most of the two lists isn't |
-| 12.6a | Supply chains and money | 🟡 Pending | some people going a day short on hard, earning from hobbies |
+| 12.6a | Supply chains and money | 🟡 Pending | earning from hobbies |
 | 12.7 | Townsfolk going out in their free time | ⬜ Not started |  |
 | 12.8 | Base-game gaps: more sports, waiting, who was seen where, secrets | ⬜ Not started |  |
 | 13 | Shared systems for mods | ⬜ Not started |  |
