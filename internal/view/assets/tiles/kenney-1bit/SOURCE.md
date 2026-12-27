@@ -23,3 +23,5 @@ Added 22 December 2026, from the same archive, for the ground drawn under every 
 Added 22 December 2026, from the same archive: 15 more people for everyone's own figure, appended to `figures` in tileset.json (24,0 24,1 26,1 30,1 31,1 24,2 29,2 31,2 24,6 25,6 27,9 28,9 29,9 30,9 31,9), chosen as ordinary townsfolk: none holding a weapon or shield, and no witch's hat.
 
 Added 24 December 2026, from the same archive (its SHA-256 checked again), for the houses and shops drawn along a street: houses 0,19 1,19 0,20 1,20 0,21 1,21 2,21; flats 3,21; shopfronts 4,21 5,21 6,21 7,21; a public building 5,20; and the roof 1,17 for the squares behind and beside a front.
+
+Added 26 December 2026, from the same archive (its SHA-256 checked again), for how a town looks by its setting and climate (`lands` in tileset.json): 0,1 0,12 0,3 1,0 1,1 1,12 1,2 1,3 10,14 15,6 17,0 18,10 19,10 2,0 2,1 2,19 2,20 2,3 22,11 23,11 3,1 3,19 3,2 3,20 4,0 4,14 4,19 4,2 4,20 5,16 6,0 6,1 6,16 6,2 6,20 6,3 7,1 7,19 7,2 7,20 8,14 8,17 8,18 8,19 8,20 8,21 9,14.

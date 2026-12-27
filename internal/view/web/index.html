@@ -21,7 +21,7 @@
 <main data-panel="maps">
   <div id="maps">
   <section class="panel tiles" aria-label="Town map">
-    <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span class="zoom"><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="big-map" aria-pressed="false" title="Give the map most of the page">Big map</button><button id="all-commands" aria-haspopup="dialog" hidden title="Every command in the game, the same as the terminal's, each with a note on what it does">Commands</button><span id="beside" role="group" aria-label="Beside the big map" hidden><button id="beside-terminal" aria-pressed="true" title="The terminal beside the map">Terminal</button><button id="beside-menu" aria-pressed="false" title="The menu beside the map, instead of the terminal">Menu</button></span></span><span aria-hidden="true">↑ N</span></div>
+    <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span class="zoom"><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="big-map" aria-pressed="false" title="Give the map most of the page">Big map</button><button id="all-commands" aria-haspopup="dialog" hidden title="Every command in the game, the same as the terminal's, each with a note on what it does">Commands</button><span id="beside" role="group" aria-label="Beside the big map" hidden><button id="beside-terminal" aria-pressed="true" title="The terminal beside the map">Terminal</button><button id="beside-menu" aria-pressed="false" title="The menu beside the map, instead of the terminal">Menu</button><button id="beside-commands" aria-pressed="false" title="Every command beside the map, each with a note on what it does">Commands</button></span></span><span aria-hidden="true">↑ N</span></div>
     <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys or W, A, S and D to walk, and Space to wait. E opens what you can do here.">
       <div id="map" role="table" aria-label="Observed squares"></div>
       <div id="walk-bar"></div>
@@ -46,6 +46,7 @@
     <div id="game-board" role="tabpanel" aria-labelledby="tab-game"></div>
     <div id="things-board" role="tabpanel" aria-labelledby="tab-things" hidden></div>
   </section>
+  <section id="commands" class="panel" aria-label="Commands" hidden></section>
   <aside id="play">
     <section class="panel controls">
       <h2>Walk or wait</h2>

@@ -23,6 +23,11 @@ type SquareView struct {
 	Squares [][]ObservedSquare `json:"squares"` // Rows, north to south; squares west to east.
 	Carried []ObservedThing    `json:"carried,omitempty"`
 	Beyond  []BeyondBuilding   `json:"beyond,omitempty"` // Out of doors, buildings past the edge of these squares (building_fronts.go).
+	// Out of doors, what the town plainly is to anyone standing in it, for a
+	// client that draws its houses and its trees to suit.
+	Setting string `json:"setting,omitempty"`
+	Climate string `json:"climate,omitempty"`
+	Season  string `json:"season,omitempty"`
 }
 
 // ObservedSquare is one square of the character's floor.
@@ -101,6 +106,9 @@ func (b *Town) Squares(scope Scope, actorID string) (SquareView, error) {
 		here.Things = append([]ObservedThing{here.Things[0], held}, here.Things[1:]...)
 	}
 	seen.Place = b.placeKind(me.Placement.Cell)
+	if seen.Place == PlaceStreet && b.MinuteClock {
+		seen.Setting, seen.Climate, seen.Season = b.Setting, b.climate(), calendarDay(townDay(b.now)-1).Season
+	}
 	return seen, nil
 }
 

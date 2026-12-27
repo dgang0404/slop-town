@@ -106,30 +106,51 @@ function tileKey(thing) {
 // The ground under a square, by the kind of place: drawn beneath whatever
 // stands on it, so a floor doesn't vanish under a chair.
 function groundOf(place) {
-  return place === "graveyard" ? "graveyard.floor" : place === "street" ? "street.floor" : "floor";
+  if (place !== "street") return place === "graveyard" ? "graveyard.floor" : "floor";
+  const paved = tileset.lands?.streets?.[land.setting];
+  return paved ? landTile("street.floor", ...paved) : "street.floor";
+}
+
+// How the town looks from the street (tileset.json, "lands"): its houses,
+// shops and paving by its setting, and its trees, plants and paint by its
+// climate and the season. A town with neither gets the usual ones.
+let land = {setting: "", climate: "", season: ""};
+const spread = words => {
+  let n = 0;
+  for (const ch of words) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  n = Math.imul(n ^ (n >>> 15), 0x45d9f3b) >>> 0; // Neighbours' refs differ by one letter: mixed, so their looks don't follow in order.
+  return (n ^ (n >>> 13)) >>> 0;
+};
+function landTile(like, image, color) {
+  const key = "land." + like + "." + image + "." + color;
+  if (!Object.hasOwn(tileset.tiles, key)) tileset.tiles[key] = {label: tileset.tiles[like]?.label || "", image, color, figure: true};
+  return key;
 }
 
 // A house or shop seen from the street, behind its front door (owner, 23
-// December 2026): its picture on the square behind the door, roof on the
-// rest. Houses and shops each have a few looks, picked by the door.
-function buildingTile(building) {
-  if (!building.front) return "building.roof";
-  const looks = tileset.buildings?.[building.kind];
-  if (looks?.length) {
-    let n = 0;
-    for (const ch of building.door) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-    return "building." + building.kind + "." + (n % looks.length);
+// December 2026): its picture on the square behind the door, and its yard
+// beside and behind it, with what grows in this climate.
+function buildingTile(building, at) {
+  const kind = "building." + building.kind, usual = tileset.tiles[kind];
+  if (!building.front) {
+    const yard = tileset.lands?.yards?.[land.climate] || tileset.lands?.yards?.temperate;
+    if (!yard) return "building.roof";
+    const [image, color, evergreen] = yard[spread(building.door + "/" + at) % yard.length];
+    return landTile("building.roof", image, !evergreen && tileset.lands.seasons?.[land.season] || color);
   }
-  return tileset.tiles["building." + building.kind] ? "building." + building.kind : "building.roof";
+  const looks = tileset.lands?.buildings?.[land.setting]?.[building.kind] || tileset.buildings?.[building.kind];
+  if (!looks?.length) return usual ? kind : "building.roof";
+  const n = spread(building.door), paints = tileset.lands?.paint?.[land.climate]?.[building.kind];
+  return landTile(kind, looks[n % looks.length], paints?.length ? paints[(n >>> 8) % paints.length] : usual.color);
 }
 
-function square(observed, ground) {
+function square(observed, ground, at = "") {
   const cell = document.createElement("div");
   cell.className = "cell";
   cell.setAttribute("role", "cell");
   if (observed.void) { cell.className = "cell void"; cell.setAttribute("aria-hidden", "true"); return cell; } // Past the street, with nothing seen there.
   if (observed.building && !(observed.in_sight && observed.ground === "floor")) {
-    const key = buildingTile(observed.building);
+    const key = buildingTile(observed.building, at);
     const chip = document.createElement("span");
     chip.className = "chip";
     chip.setAttribute("aria-hidden", "true");
@@ -197,19 +218,24 @@ function remembered(view) {
   const key = "slop-seen:" + town + ":" + view.floor;
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(key) || "{}"); } catch { seen = {}; }
+  // A house front seen once stays: from further along, with its door out of
+  // sight, the square is only told of as its neighbour's yard.
+  const known = (at, now) => now && !now.front && (seen[at]?.building || seen[at])?.front ? seen[at].building || seen[at] : now;
   view.squares.forEach((row, y) => row.forEach((s, x) => {
-    if (s.in_sight) seen[x + "," + y] = {ground: s.ground, things: (s.things || []).filter(t => !moving.has(t.kind) && t.detail !== "you"), your_door: s.your_door, building: s.building};
-    else if (s.building) seen[x + "," + y] = {...seen[x + "," + y], building: s.building};
+    if (s.in_sight) seen[x + "," + y] = {ground: s.ground, things: (s.things || []).filter(t => !moving.has(t.kind) && t.detail !== "you"), your_door: s.your_door, building: known(x + "," + y, s.building)};
+    else if (s.building) seen[x + "," + y] = {...seen[x + "," + y], building: known(x + "," + y, s.building)};
   }));
   const beyond = new Map();
   for (const [at, old] of Object.entries(seen)) if (at.startsWith("b")) beyond.set(at.slice(1), {building: old, remembered: true});
   for (const b of view.beyond || []) {
-    seen["b" + b.x + "," + b.y] = b;
-    beyond.set(b.x + "," + b.y, {building: b});
+    const at = "b" + b.x + "," + b.y, shown = known(at, b);
+    seen[at] = shown;
+    beyond.set(b.x + "," + b.y, {building: shown, remembered: shown !== b});
   }
   try { localStorage.setItem(key, JSON.stringify(seen)); } catch { /* A full store only forgets. */ }
   const squares = view.squares.map((row, y) => row.map((s, x) => {
     const old = seen[x + "," + y];
+    if (s.building && !s.building.front && old?.building?.front) return {...s, building: old.building, remembered: !s.in_sight};
     if (s.in_sight || s.building || !old || old.x !== undefined) return s;
     return {...old, in_sight: !!old.ground, remembered: true};
   }));
@@ -360,7 +386,7 @@ function drawPlan(plan, location) {
 
 // A stray click can't spend the player's time: it asks before setting off.
 function askTravel(place) {
-  if (busy || actDialog.open) return;
+  if (busy || menuUpFront()) return;
   el("act-ask").hidden = true;
   actReply.textContent = "";
   actLevel(`Travel to ${place.name.replace(/^home: /, "")}?`, [{label: "Travel there", value: "travel to " + place.tag}]);
@@ -573,10 +599,17 @@ function drawGame(game) {
   el("game-board").replaceChildren(...parts);
 }
 
+let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
 function draw(view) {
   drawWindow(view);
   if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
   document.querySelector("main").classList.toggle("no-menu", !!view.no_menu && !!view.terminal);
+  applyBeside();
+  if (docked && view.turns !== listedAt) { // What can be done has changed; a reply just given stays.
+    listedAt = view.turns;
+    if (!replied && el("act-ask").hidden) showCommands(true);
+    replied = false;
+  }
   const location = view.text.split("\n", 1)[0];
   // A village observation may just say "the street". Its plan names that one street.
   const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
@@ -584,13 +617,14 @@ function draw(view) {
   const clock = el("clock");
   clock.textContent = [view.clock, view.time_of_day].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
+  land = {setting: view.setting || "", climate: view.climate || "", season: view.season || ""};
   const ground = groundOf(view.place);
   ownFigure = view.figure || 0;
-  const rows = remembered(view).map(squares => {
+  const rows = remembered(view).map((squares, y) => {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("role", "row");
-    for (const observed of squares) row.append(square(observed, ground));
+    squares.forEach((observed, x) => row.append(square(observed, ground, (x - pad.x) + "," + (y - pad.y))));
     return row;
   });
   el("map").replaceChildren(...rows); // Squares are found by cellAt, past any margin.
@@ -613,14 +647,14 @@ function draw(view) {
       // over to them (owner, 23 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to walk " + stairs.detail + " or over";
-      cell.onclick = () => { if (!blocked() && !actDialog.open) stairsChoice(x, y, stairs); };
+      cell.onclick = () => { if (!blocked() && !menuUpFront()) stairsChoice(x, y, stairs); };
       return;
     }
     if (stairs && hasTerminal && (observed.things || []).some(t => t.detail === "you")) {
       // Standing on the stairs, one click takes them: walk there, then click (owner, 22 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to take them";
-      cell.onclick = () => { if (!blocked() && !actDialog.open) run(stairs.detail); };
+      cell.onclick = () => { if (!blocked() && !menuUpFront()) run(stairs.detail); };
       return;
     }
     if (!hasTerminal) return;
@@ -630,7 +664,7 @@ function draw(view) {
       cell.classList.add("closer");
       cell.title = "Way out: click, then Enter, to go out";
       const look = (view.looks || []).find(l => l.x === x && l.y === y) || {things: []};
-      cell.onclick = () => { if (!blocked() && !actDialog.open) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
+      cell.onclick = () => { if (!blocked() && !menuUpFront()) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
     } else if (observed.building) buildingClick(view, cell, observed.building);
   }));
   for (const b of view.beyond || []) { // Fronts and roofs past the street's own squares.
@@ -662,7 +696,7 @@ function buildingClick(view, cell, building) {
   }));
   if (!look) return;
   cell.classList.add("closer");
-  cell.onclick = () => { if (!blocked() && !actDialog.open) fillCommand(look); };
+  cell.onclick = () => { if (!blocked() && !menuUpFront()) fillCommand(look); };
 }
 
 // The mouse: resting on a square says what's plainly there, in one line that's
@@ -685,7 +719,7 @@ function mouseOverMap(rows, looks) {
     cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
     if (hasTerminal && look.things?.length) {
       cell.classList.add("closer");
-      cell.onclick = () => { if (!actDialog.open) fillCommand(look); };
+      cell.onclick = () => { if (!menuUpFront()) fillCommand(look); };
       continue;
     }
     const closer = look.examine || []; // Without a terminal there's only looking closer.
@@ -693,7 +727,7 @@ function mouseOverMap(rows, looks) {
     cell.classList.add("closer");
     const examine = c => startTurn("examine", c.target, undefined, "examine " + c.label);
     cell.onclick = () => {
-      if (busy || pending || actDialog.open) return;
+      if (busy || pending || menuUpFront()) return;
       if (closer.length === 1) return examine(closer[0]);
       // Several things share the square, so ask which. Asking costs nothing.
       actReply.textContent = "";
@@ -1000,6 +1034,7 @@ function startTurn(key, target, line, label) {
 }
 
 async function submit(turn) {
+  replied = false; // A walk moves on from what a command said.
   if (busy) return;
   busy = true;
   stopWalking = false;
@@ -1047,7 +1082,7 @@ async function submit(turn) {
     el("keep-going").hidden = false;
     el("keep-going").onclick = () => { el("keep-going").hidden = true; startTurn(turn.key, turn.target, undefined, turn.label); };
   }
-  if (met && !actDialog.open) openAct(undefined, undefined, met.trim());
+  if (met && !menuUpFront()) openAct(undefined, undefined, met.trim());
 }
 
 // The square picked on the map, to walk to with Enter.
@@ -1087,7 +1122,7 @@ function likely(choice) {
 const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
 let fills = 0; // Of clicks close together, only the last fills the box.
 async function fillCommand(look, first = []) {
-  if (!el("command").offsetParent && document.querySelector("main").classList.contains("beside-menu")) {
+  if (!el("command").offsetParent && besideMap !== "terminal") {
     openAct(undefined, look); // The command box is away, so what can be done is listed instead.
     return;
   }
@@ -1161,7 +1196,7 @@ function stairsChoice(x, y, stairs) {
   }], ["Walk over", () => walkToSquare(x, y, "walk to the " + stairs.name)]]) {
     const button = document.createElement("button");
     button.textContent = label;
-    button.onclick = () => { actDialog.close(); press(); };
+    button.onclick = () => { closeMenu(); press(); };
     actList.append(button);
   }
   showMenu();
@@ -1219,18 +1254,26 @@ el("retry").onclick = () => { if (pending) submit(pending); };
 // Act reads the terminal menu on opening and after each choice. The next
 // prompt can be a reply, a clarification, or a fresh set of actions.
 const actDialog = el("act-dialog");
+// Beside the big map the commands stand in the page, docked: always there,
+// and never in the way of the map, so closing one goes back to the whole list.
+let docked = false;
+const menuUpFront = () => actDialog.open && !docked;
+function closeMenu() {
+  if (docked) showCommands();
+  else actDialog.close();
+}
 const actList = el("act-list");
 const actReply = el("act-reply");
 let actRevision = 0;
 el("act").onclick = () => openAct();
 const titleOf = item => plain(item.label).replace(/…$/, ""); // Without its hint.
 const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
-el("act-close").onclick = () => actDialog.close();
+el("act-close").onclick = () => closeMenu();
 // A click on the map, or anywhere outside the menu, closes it (owner, 22 December 2026).
 actDialog.addEventListener("click", event => {
-  if (event.target !== actDialog) return;
+  if (docked || event.target !== actDialog) return;
   const r = actDialog.getBoundingClientRect();
-  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) actDialog.close();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeMenu();
 });
 actDialog.onclose = () => {
   if (!actDialog.open) ++actRevision;
@@ -1255,6 +1298,12 @@ function showMenu() {
   document.querySelector("main").classList.add("menu-in-terminal");
 }
 actDialog.onkeydown = event => {
+  if (docked && event.key === "Escape") { // A dialog in the page doesn't do this by itself.
+    event.preventDefault();
+    if (el("act-back").hidden) closeMenu();
+    else el("act-back").click();
+    return;
+  }
   if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;
   event.preventDefault();
   const buttons = [...actDialog.querySelectorAll("button:enabled")];
@@ -1263,7 +1312,7 @@ actDialog.onkeydown = event => {
   buttons[(at + delta + buttons.length) % buttons.length].focus();
 };
 
-function actLevel(title, choices, back, path = []) {
+function actLevel(title, choices, back, path = [], quiet = false) {
   el("act-title").textContent = title;
   actList.replaceChildren();
   const add = (label, select) => actList.append(noteButton(label, select));
@@ -1274,13 +1323,13 @@ function actLevel(title, choices, back, path = []) {
       if (item.ask) askWords(item, here);
       else if (item.items) actLevel(item.sure || titleOf(item), item.items, here, [...path, titleOf(item)]);
       else if (item.value === "back" && back) back();
-      else if (walkFor(item.value)) { actDialog.close(); choose(item.value); } // To be watched on the map.
+      else if (walkFor(item.value)) { closeMenu(); choose(item.value); } // To be watched on the map.
       else openAct(item.value, actLook, "", item.stay ? path : []);
     });
   }
   actBack(back);
   actDialog.scrollTop = 0;
-  actList.firstElementChild?.focus({preventScroll:true});
+  if (!quiet) actList.firstElementChild?.focus({preventScroll:true}); // Quietly, the keys stay with the map.
 }
 
 // Only the player's own words are typed, such as a letter: a box opens for them.
@@ -1324,6 +1373,7 @@ async function openAct(line, look, said = "", path = []) {
     let tree;
     if (typeof line === "string") {
       busy = true;
+      replied = true;
       const done = await command(line).finally(() => { busy = false; });
       wake();
       lastReply = done.reply; // The panel beside the map keeps up.
@@ -1331,7 +1381,7 @@ async function openAct(line, look, said = "", path = []) {
       refreshMenu(true);
       if (revision !== actRevision) return;
       if (line === actEnds && !done.tree.some(item => item.ends)) {
-        actDialog.close();
+        closeMenu();
         el("status").textContent = done.reply;
         return;
       }
@@ -1372,6 +1422,7 @@ function showAct(tree, unasked, path = []) {
     }
     return;
   }
+  if (docked && !path.length) { actLevel("Commands", tree.filter(item => !item.act)); return; }
   const choices = local ? [...local.items, {label: "All commands…", items: tree.filter(item => !item.act)}] : tree;
   reopen(choices, path, actLevel, local ? "What's near me" : "Choose");
 }
@@ -1393,7 +1444,7 @@ function aboutThings(tree, things) {
 }
 
 document.addEventListener("keydown", event => {
-  if (el("act-dialog").open) return;
+  if (menuUpFront() || event.target.closest?.("#act-dialog")) return;
   if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key.toLowerCase() === "e" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
   if (event.key.toLowerCase() === "i" && !event.repeat) { event.preventDefault(); openThings(); return; }
@@ -1427,54 +1478,79 @@ function setBigMap(on) {
   el("big-map").textContent = on ? "Small map" : "Big map"; // Says which it would give (owner, 23 December 2026).
   el("big-map").title = on ? "Give the terminal its half of the page back" : "Give the map most of the page";
   localStorage.setItem("slop-big-map", on ? "1" : "");
+  applyBeside();
   centerPlayer();
 }
-// Beside the big map there's room for the terminal or the menu, and these two
-// buttons say which (owner, 26 December 2026: "how do i switch to the menu").
-function setBeside(menu) {
-  document.querySelector("main").classList.toggle("beside-menu", menu);
-  el("beside-menu").setAttribute("aria-pressed", String(menu));
-  el("beside-terminal").setAttribute("aria-pressed", String(!menu));
-  localStorage.setItem("slop-beside-menu", menu ? "1" : "");
-  if (!menu) el("scrollback").scrollTop = el("scrollback").scrollHeight;
+// Beside the big map there's room for one of three: the terminal, the menu or
+// every command. These buttons say which (owner, 26 December 2026: "it needs
+// to switch between all 3").
+const besides = ["terminal", "menu", "commands"];
+let besideMap = besides.includes(localStorage.getItem("slop-beside")) ? localStorage.getItem("slop-beside") : localStorage.getItem("slop-beside-menu") === "1" ? "menu" : "terminal";
+function setBeside(which) {
+  besideMap = which;
+  localStorage.setItem("slop-beside", which);
+  applyBeside();
+  if (which === "terminal") el("scrollback").scrollTop = el("scrollback").scrollHeight;
 }
-el("beside-terminal").onclick = () => { clearFill(); setBeside(false); };
-el("beside-menu").onclick = () => { clearFill(); setBeside(true); };
+function applyBeside() {
+  const main = document.querySelector("main");
+  for (const which of besides) {
+    main.classList.toggle("beside-" + which, besideMap === which);
+    el("beside-" + which).setAttribute("aria-pressed", String(besideMap === which));
+  }
+  // The commands stand in the page only where the buttons can be seen.
+  const dock = besideMap === "commands" && hasTerminal && main.classList.contains("big-map") && !main.classList.contains("no-menu") && matchMedia("(min-width: 901px)").matches;
+  if (dock === docked) return;
+  if (actDialog.open) actDialog.close();
+  docked = dock;
+  el("commands").hidden = !dock;
+  if (dock) {
+    el("commands").append(actDialog);
+    actDialog.show();
+    showCommands(true);
+  } else {
+    document.body.append(actDialog);
+  }
+}
+for (const which of besides) el("beside-" + which).onclick = () => { clearFill(); setBeside(which); };
+matchMedia("(min-width: 901px)").addEventListener("change", applyBeside);
 el("zoom-out").onclick = () => setZoom(-1);
 el("zoom-in").onclick = () => setZoom(1);
 el("big-map").onclick = () => setBigMap(el("big-map").getAttribute("aria-pressed") !== "true");
 // Every command from the map: the terminal's whole menu, as "All commands…"
 // in What's near me, opened in one press.
-el("all-commands").onclick = async () => {
-  if (blocked()) return;
+el("all-commands").onclick = () => { if (!blocked()) showCommands(); };
+async function showCommands(quiet = false) {
   const revision = ++actRevision;
   actLook = null;
-  actList.replaceChildren();
-  actBack(null);
-  el("act-ask").hidden = true;
-  el("act-title").textContent = "Commands";
-  actReply.textContent = "One moment…";
+  if (!quiet || !actList.childElementCount) {
+    actList.replaceChildren();
+    actBack(null);
+    el("act-ask").hidden = true;
+    el("act-title").textContent = "Commands";
+    actReply.textContent = "One moment…";
+  }
   if (!actDialog.open) showMenu();
   try {
     const tree = await (await request("/menu")).json();
     if (revision !== actRevision) return;
     actReply.textContent = "";
     if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
-    actLevel("Commands", tree.filter(item => !item.act));
+    actLevel("Commands", tree.filter(item => !item.act), undefined, [], quiet);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
-};
+}
 el("field").addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.target.closest("button")) return;
-  if (event.key === "Enter" && chosen && !blocked() && !actDialog.open) { event.preventDefault(); walkToSquare(chosen.x, chosen.y, "walk over there", true); return; }
+  if (event.key === "Enter" && chosen && !blocked() && !menuUpFront()) { event.preventDefault(); walkToSquare(chosen.x, chosen.y, "walk over there", true); return; }
   if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(-1); }
   if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(1); }
 });
 setZoom(0);
 setBigMap(localStorage.getItem("slop-big-map") === "1");
-setBeside(localStorage.getItem("slop-beside-menu") === "1");
+applyBeside();
 
 const main = document.querySelector("main");
 document.querySelector(".sections").onclick = event => {

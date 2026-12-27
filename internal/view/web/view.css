@@ -94,13 +94,21 @@ button:disabled { opacity: .5; cursor: default }
 .map-bar .zoom button { padding: 4px 10px }
 main.big-map { grid-template-columns: minmax(0, 5fr) minmax(200px, 1fr) }
 main.big-map.with-terminal { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr) }
-@media (min-width: 901px) { main.big-map.with-terminal:not(.beside-menu) #play, main.big-map.with-terminal.no-menu #play, main.big-map.with-terminal.beside-menu:not(.no-menu) #terminal { display: none } } /* One of them beside the big map, by the Terminal and Menu buttons. */
+@media (min-width: 901px) { /* One of three beside the big map, by its buttons; on hard, where there's no menu, the terminal. */
+  main.big-map.with-terminal:not(.beside-menu) #play, main.big-map.with-terminal.no-menu #play,
+  main.big-map.with-terminal:not(.beside-terminal):not(.no-menu) #terminal { display: none }
+  main.big-map.with-terminal:not(.no-menu) #all-commands { display: none } /* It's one of the three there. */
+}
 main:not(.big-map) #beside, main.no-menu #beside { display: none }
-#beside { display: flex; margin-left: 6px }
+#beside { display: flex }
 @media (max-width: 900px) { #beside { display: none } } /* There the panels are tabs. */
-#beside button:first-child { border-radius: 5px 0 0 5px }
-#beside button:last-child { border-radius: 0 5px 5px 0; border-left: 0 }
+#beside button { border-radius: 0; border-left-width: 0 }
+#beside button:first-child { border-radius: 5px 0 0 5px; border-left-width: 1px }
+#beside button:last-child { border-radius: 0 5px 5px 0 }
 #beside button[aria-pressed="true"] { background: var(--amber); color: var(--bg) }
+#commands { min-width: 0; min-height: 0; overflow: auto; scrollbar-width: thin }
+#commands #act-dialog { position: static; width: auto; max-width: none; max-height: none; margin: 0; border: 0; box-shadow: none; background: none }
+#commands #act-close { display: none } /* The buttons over the map switch. */
 main.big-map.with-game { grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr) minmax(180px, .8fr) }
 main.big-map.with-terminal.with-game { grid-template-columns: minmax(0, 2fr) minmax(220px, .9fr) minmax(0, 1fr) }
 main.big-map #maps { grid-template-rows: minmax(0, 1fr) }
