@@ -627,6 +627,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.forcedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // brawl_burglars.go
 			}
+			if line := nextTown.chestTold(actorID, e); line != "" {
+				result.Message += "\n" + line // brawl_chests.go
+			}
 			if line := nextTown.brawlWitness(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // A guard, a power or a mending spell (brawl_magic.go).
 			}

@@ -1690,6 +1690,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('smash the place up','break some stock: the law may come'),
  ('break into','force the door: others may see, or be in'),
  ('pick the lock of','the quiet way in: it takes a lockpick, and can snap it'),
+ ('force the chest','by strength, and it''s loud: somebody in the street may hear'),
+ ('pick the chest','the quiet way: it takes a lockpick, and can snap it'),
  ('buy lockpicks from','ask on the quiet'),
  ('turn the place over','look for money and things to sell'),
  ('go in with','ask to be part of their quiet trade: they will want to trust you'),

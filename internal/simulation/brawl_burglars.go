@@ -168,19 +168,78 @@ func (b *Town) lately(floor string) bool {
 
 // inTheTin is what a place has put by that a burglar would find: a shop's
 // till, or what those at home keep there.
-func (b *Town) inTheTin(floor string) (total int64) {
+func (b *Town) inTheTin(floor string) int64 { return b.keptAt(floor, b.numberOf(floor, tinShare)) }
+
+// keptAt is a share, out of a hundred, of the money at a place.
+func (b *Town) keptAt(floor string, share int) (total int64) {
 	if bz := b.businessOn(floor); bz != nil {
-		return max(0, bz.Money) * int64(b.numberOf(floor, tinShare)) / 100
+		return max(0, bz.Money) * int64(share) / 100
 	}
 	for _, id := range b.belongOn(floor) {
 		if e := b.Entities[id]; !b.isChild(id) && !e.Dead {
-			total += max(0, e.Money-b.inPockets(id)) * int64(b.numberOf(floor, tinShare)) / 100
+			total += max(0, e.Money-b.inPockets(id)) * int64(share) / 100
 		}
 	}
 	return total
 }
 
+// takeKept moves that share to a thief, from a shop no more than most, and
+// from each at home out of what they'd put by. It's how much was taken.
+func (b *Town) takeKept(floor, thief string, share int, most int64) (took int64) {
+	if bz := b.businessOn(floor); bz != nil {
+		took = min(most, max(0, bz.Money))
+		bz.Money -= took
+	} else {
+		for _, id := range b.belongOn(floor) {
+			e := b.Entities[id]
+			if b.isChild(id) || e.Dead {
+				continue
+			}
+			part := max(0, e.Money-b.inPockets(id)) * int64(share) / 100
+			e.Money -= part
+			took += part
+			b.Entities[id] = e
+		}
+	}
+	t := b.Entities[thief]
+	t.Money += took
+	b.Entities[thief] = t
+	return took
+}
+
+// takeLoot puts something stolen from a home in a thief's hands, and is its
+// name.
+func (b *Town) takeLoot(floor, thief, kind string) string {
+	b.WaresMade++
+	name := b.lootName(kind)
+	b.Entities[fmt.Sprintf("%s/ware-%d", url.PathEscape(b.WorldID), b.WaresMade)] = SpatialEntity{Name: name, Kind: Item, Portable: true, Weight: lootWeight,
+		Hot: floor, Worth: b.lootWorth(kind), Placement: Placement{HolderID: thief}}
+	return name
+}
+
+// burglaryBy is somebody's latest break-in at a place, or -1.
+func (b *Town) burglaryBy(thief, floor string) int {
+	for i := len(b.Burglaries) - 1; i >= 0; i-- {
+		if g := b.Burglaries[i]; g.Floor == floor && g.Thief == thief {
+			return i
+		}
+	}
+	return -1
+}
+
+// planRansack is turning the place over: money, then a thing, and with both
+// found, the chest if there is one (brawl_chests.go).
 func (b *Town) planRansack(id string, actor SpatialEntity) (spatialEffect, *actionFailure) {
+	effect, failure := b.planSearch(id, actor)
+	if failure == nil && effect.entity.Finds == mostFinds {
+		if chest := b.chestLook(actor.BrokeIn); chest != "" {
+			effect.message += " " + chest
+		}
+	}
+	return effect, failure
+}
+
+func (b *Town) planSearch(id string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	if !b.brawls() {
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
@@ -256,6 +315,7 @@ func (b *Town) lootWorth(id string) int64 {
 
 // burgled is a forced door or a ransacking, on the town.
 func (b *Town) burgled(event Event) {
+	b.chestHeard(event) // brawl_chests.go
 	thief, floor := event.ActorID, event.Payload.HolderID
 	switch event.Kind {
 	case "door_forced":
@@ -286,35 +346,15 @@ func (b *Town) burgled(event Event) {
 				Burglary{Floor: floor, Thief: thief, Tick: event.Tick})
 		}
 	case "place_ransacked":
-		i := -1
-		for j, g := range b.Burglaries {
-			if g.Floor == floor && g.Thief == thief {
-				i = j
-			}
-		}
+		i := b.burglaryBy(thief, floor)
 		if i < 0 {
 			return
 		}
 		next := slices.Clone(b.Burglaries)
-		t := b.Entities[thief]
-		if bz := b.businessOn(floor); bz != nil {
-			part := min(int64(event.Payload.Value), max(0, bz.Money))
-			bz.Money -= part
-			t.Money += part
-			next[i].Money += part
-		} else if event.Payload.Value > 0 {
-			for _, id := range b.belongOn(floor) { // From each what they'd put by.
-				e := b.Entities[id]
-				if b.isChild(id) || e.Dead {
-					continue
-				}
-				part := max(0, e.Money-b.inPockets(id)) * int64(b.numberOf(floor, tinShare)) / 100
-				e.Money -= part
-				t.Money += part
-				next[i].Money += part
-				b.Entities[id] = e
-			}
+		if event.Payload.Value > 0 {
+			next[i].Money += b.takeKept(floor, thief, b.numberOf(floor, tinShare), int64(event.Payload.Value))
 		}
+		t := b.Entities[thief]
 		t.WrongAt = event.Tick // Weighs on their night (sleep_quality.go).
 		b.Entities[thief] = t
 		if ware := event.Payload.Target; ware != "" {
@@ -327,11 +367,7 @@ func (b *Town) burgled(event Event) {
 			next[i].Thing = e.Name
 		}
 		if event.Payload.Body != "" {
-			b.WaresMade++
-			name := b.lootName(event.Payload.Body)
-			b.Entities[fmt.Sprintf("%s/ware-%d", url.PathEscape(b.WorldID), b.WaresMade)] = SpatialEntity{Name: name, Kind: Item, Portable: true, Weight: lootWeight,
-				Hot: floor, Worth: b.lootWorth(event.Payload.Body), Placement: Placement{HolderID: thief}}
-			next[i].Thing = name
+			next[i].Thing = b.takeLoot(floor, thief, event.Payload.Body)
 		}
 		b.Burglaries = next
 	}
@@ -581,6 +617,15 @@ func (b *Town) burglarTurn(id string, e SpatialEntity, act func(Proposal) spatia
 				return effect, true
 			}
 		}
+		if !e.FoundOut && b.canOpenChest(id) && !b.lostNerve(id, e) { // brawl_chests.go
+			how := chestForce
+			if b.lockpickOf(id) != "" {
+				how = chestPick
+			}
+			if effect, ok := done(Proposal{Action: ActionOpenChest, Args: ActionArgs{Body: how}}); ok {
+				return effect, true
+			}
+		}
 		return done(Proposal{Action: ActionGoOut})
 	}
 	day, minute := townDay(b.now), b.ClockMinute(b.now)
@@ -715,7 +760,7 @@ func (b *Town) toTheFence(id string, e SpatialEntity, hot string, done func(Prop
 }
 
 func (b *Town) validBurglary(id string, e SpatialEntity) error {
-	if (e.Hot != "" || e.Worth != 0) && (e.Kind != Item || !b.brawls() || e.Worth < 0) || (e.BrokeIn != "" || e.Casing != "" || e.Finds != 0) && (e.Kind != Actor || !b.brawls() || e.Finds < 0 || e.Finds > mostFinds) {
+	if (e.Hot != "" || e.Worth != 0) && (e.Kind != Item || !b.brawls() || e.Worth < 0) || (e.BrokeIn != "" || e.Casing != "" || e.Finds != 0) && (e.Kind != Actor || !b.brawls() || e.Finds < 0 || e.Finds > chestOpened) {
 		return fmt.Errorf("invalid burglary for %q", id)
 	}
 	return nil

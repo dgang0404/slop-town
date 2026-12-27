@@ -56,6 +56,12 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if e := b.Entities[id]; e.BrokeIn != "" && e.Finds < mostFinds {
 			offer(ActionRansack, ActionArgs{}) // brawl_burglars.go
 		}
+		if b.canOpenChest(id) { // brawl_chests.go
+			offer(ActionOpenChest, ActionArgs{Body: chestForce})
+			if b.lockpickOf(id) != "" {
+				offer(ActionOpenChest, ActionArgs{Body: chestPick})
+			}
+		}
 		if b.Entities[id].Demand != nil { // brawl_rackets.go
 			offer(ActionPayUp, ActionArgs{})
 			offer(ActionRefuse, ActionArgs{})

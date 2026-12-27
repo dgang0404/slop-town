@@ -85,7 +85,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 27 | Servers with their own mods, and multiplayer | ⬜ Not started |  |
 | 28 | Getting ready for release | 🟡 Pending | the playtest build and the first developer tools are built; the rest isn't |
 | 29 | The store release | ⬜ Not started |  |
-| Alongside | The adult packs | 🟡 Pending | the brawler's: what waits for materials, magic wands, and lock levels, lockpicks and town chests; the hard life pack isn't started |
+| Alongside | The adult packs | 🟡 Pending | the brawler's: what waits for materials, and magic wands; the hard life pack isn't started |
 
 ### The main line
 
