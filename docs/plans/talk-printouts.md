@@ -201,3 +201,17 @@ The owner, answering the round 1 questions: XXX should name genitals; nonbinary 
   - **Read and fixed on the printouts:** a telling that assumed who had which part ("You push your cunt into Yasmin Jovanovic"); two bodies named without saying whose ("shaft and cock"); a kink line "cunt in you" for someone with a vulva.
   - **Left as they are:** night out on 42 and 7 still ends early when the other has gone; seed 101's inn has no keeper; a friendship offer can break into a private evening; seed 101's private evening and seed 7's show stop when the printout script runs out; the glad-of-the-people line still shows after ordinary talk and after the show.
   - **Tests, 26 December 2026:** `go build` and `go vet` of the touched packages were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused the grown-up pack. The short tests passed: simulation in 4526 s, cmd/sloptown, storage, lexicon and content. No failures needed a rerun.
+
+### Adult round 3 (26–27 December 2026)
+
+The owner, 26 December 2026: once the bugs are out, test more paths for grammar, coherence, and nonsense, and keep the adult encounters varied. Hard limits stay. Stamina, public sex, and slotted sex-verb vocabulary were not started.
+
+- **Adult round 3 printed, 27 December 2026.** Adult scenes on seeds 42, 7, 101, 12, 19, 28, 55, 3, 9, 77, 4, 8, 15, 21, 33 and 64, in `outputs/talk-printouts/adult-round-3/` with a README. Made from `adult-words`.
+  - A telling follows a mouth, a hand, from behind, on top, or a pin, and whose mouth or hand. Led play follows hands or mouth. Watched play stays watching until touch is allowed.
+  - A showing shadow side's stay fits the step. A laugh is answered as a laugh. Praise and a slow like name readiness from the body. A mid-evening shadow clause is left off after coming or while settling.
+  - Once play is agreed for tonight, asking to stay is a yes. A no to the evening itself is still a no. Friendship is not offered in the middle of a private evening.
+  - Clubs "who's here" agrees in number. A few rough-talk oaths that broke the sentence frames were rewritten.
+  - **Read and fixed on the printouts:** a mouth ask answered with the wrong person's mouth or a hand; watched play offering a tongue and "take over"; doubled pace clauses; incomplete flare and sound lines; "You're so wet" and "is wet" for a body that is not; "not close" after coming; settling answered with mid-evening orders; "With hips meeting hard."; a generic coming that finished on a hand after sex; agreeing play for tonight and then refusing to stay.
+  - **Variety:** evenings that reached the bed differed by person, bodies (two vulvas, two cocks, mixed), likes, shadow sides, asks, and play kind (led, watched, held). Seeds 15 and 21 asked to stay and were told no.
+  - **Left as they are:** staging failed on some seeds ("nobody there fits the scene"); night out still ends early when the other has gone or after the keeper; seed 101's inn has no keeper; seeds 7 and 55 shows stop after the act; a no to stay leaves the printout script asking for evening lines; ordinary "Bye, then. Bye. Bye."; the glad-of-the-people line after ordinary talk and the show.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation` and `cmd/sloptown` were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2960 s, cmd/sloptown in 230 s. No failures needed a rerun.
