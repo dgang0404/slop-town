@@ -50,10 +50,10 @@ func TestSeveralBoxes(t *testing.T) {
 	}
 	out.Reset()
 	p = &newGamePicks{businesses: -1}
-	if err := p.choose(newLineInput(strings.NewReader(lines+"shadow flare\nshadow denial\nshadow done\nstrength high\nsee the town\n"), io.Discard, nil), &out, false); err != nil {
+	if err := p.choose(newLineInput(strings.NewReader(lines+"shadow flare\nshadow denial\nshadow done\nstrength high\nwalking low\nsee the town\n"), io.Discard, nil), &out, false); err != nil {
 		t.Fatal(err)
 	}
-	if len(p.self.Shadow) != 2 || p.self.Nature["strength"] != simulation.SelfHigh || p.step != at+2 {
+	if len(p.self.Shadow) != 2 || p.self.Nature["strength"] != simulation.SelfHigh || p.step != at+3 {
 		t.Fatal(p.self, p.step, at, out.String())
 	}
 }
@@ -268,5 +268,26 @@ func TestPickingSeveralLooks(t *testing.T) {
 	}
 	if err := pick(""); err != nil || p.self.Look != nil {
 		t.Fatal(err, p.self.Look)
+	}
+}
+
+// Picks that aren't fair don't start a game: it says why, and waits for a
+// change (simulation/fair_start.go).
+func TestAFairStartIsAsked(t *testing.T) {
+	for _, tc := range []struct{ before, after, says string }{
+		{"strength high\n", "charm low\n", "Each strong point"},
+		{"difficulty hard\nmoney high\nhome house\n", "money middle\n", "On hard and up"},
+	} {
+		p, q := &newGamePicks{businesses: -1}, &newGamePicks{businesses: -1}
+		var unfair, fair bytes.Buffer
+		for _, err := range []error{p.choose(newLineInput(strings.NewReader(tc.before+"see the town\n"+tc.after+"see the town\n"), io.Discard, nil), &unfair, false),
+			q.choose(newLineInput(strings.NewReader(tc.before+tc.after+"see the town\n"), io.Discard, nil), &fair, false)} {
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		if !strings.Contains(unfair.String(), tc.says) || strings.Contains(fair.String(), tc.says) || p.self.Fair(p.difficulty) != nil {
+			t.Error(tc.says, unfair.String())
+		}
 	}
 }
