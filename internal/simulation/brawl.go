@@ -51,6 +51,17 @@ type Fighter struct {
 	Health int
 	Hurt   int   // The town's wounds when it was last set: once they've healed or grown elsewhere, health follows them.
 	Guard  int64 `json:",omitempty"` // The tick they last put their guard up.
+
+	// With magic (brawl_magic.go).
+	Kind        string `json:",omitempty"` // Their kind of magic now.
+	Shield      int    `json:",omitempty"` // Shield and mana are one.
+	ShieldAt    int64  `json:",omitempty"` // When Shield was last brought up to date.
+	HitAt       int64  `json:",omitempty"` // Their last hit taken.
+	SwitchFrom  int64  `json:",omitempty"` // When they can change kind again.
+	PowerUntil  int64  `json:",omitempty"` // Pace or flight lasts until this tick.
+	PowerFrom   int64  `json:",omitempty"` // When their power is ready again.
+	Effect      string `json:",omitempty"` // The kind that soaks or chills them,
+	EffectUntil int64  `json:",omitempty"` // until this tick.
 }
 
 // Blow is one attack as the brawler's rules settle it.
@@ -58,11 +69,18 @@ type Blow struct {
 	How     string // miss, glance, clean or double.
 	Heavy   bool   `json:",omitempty"`
 	Flanked bool   `json:",omitempty"`
+	Kind    string `json:",omitempty"` // A spell's kind, or empty for a blow.
+	Shield  int    `json:",omitempty"` // How much of it the shield took.
 }
 
 func (b *Town) brawls() bool { return b.allows(ThemeBrawl) }
 
-func (b *Town) mostHealth() int { return brawlHealth }
+func (b *Town) mostHealth() int {
+	if b.spells() {
+		return spellHealth
+	}
+	return brawlHealth
+}
 
 // woundsFor are the town's wounds for the health left.
 func woundsFor(health, most int) int {
@@ -88,12 +106,20 @@ func healthFor(hurt, most int) int {
 }
 
 // fighter is how someone stands now.
-func (b *Town) fighter(e SpatialEntity) Fighter {
+func (b *Town) fighter(id string, e SpatialEntity) Fighter {
 	most := b.mostHealth()
 	if e.Fighter == nil {
-		return Fighter{Health: healthFor(e.Hurt, most), Hurt: e.Hurt}
+		f := Fighter{Health: healthFor(e.Hurt, most), Hurt: e.Hurt}
+		if b.spells() {
+			f.Kind = b.naturalKind(id)
+			f.Shield, f.ShieldAt = mostShield(f.Kind), b.now
+		}
+		return f
 	}
 	f := *e.Fighter
+	if b.spells() {
+		b.recoverShield(&f)
+	}
 	if f.Hurt != e.Hurt {
 		f.Health, f.Hurt = healthFor(e.Hurt, most), e.Hurt
 	}
@@ -120,7 +146,7 @@ func (b *Town) brawlDefence(id string, skill int) int {
 // others' blows until their next turn. The player moves first in a turn, so
 // theirs lasts the turn; a townsperson's lasts into the next.
 func (b *Town) guarding(id string) bool {
-	up := b.fighter(b.Entities[id]).Guard
+	up := b.fighter(id, b.Entities[id]).Guard
 	return up > 0 && (up == b.now || up == b.now-1 && id != b.playerID())
 }
 
@@ -180,7 +206,7 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 	them := b.Entities[target]
 	die := 1 + int(seededSample(b.Seed, "attack/"+id+"/"+target, uint64(b.now))%20)
 	blow := Blow{Heavy: heavy, Flanked: b.flanked(target, id)}
-	bonus := atLeastOne(actor.Coordination)/2 + practiceRoll(actor.Fighting)
+	bonus := b.rollBonus(id, actor, actor.Fighting)
 	if heavy {
 		bonus -= heavyHarder
 	}
@@ -189,21 +215,57 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 	}
 	blow.How = blowHow(die, bonus, b.brawlDefence(target, them.Fighting))
 	harm := blowHarm(2+(atLeastOne(b.strengthNow(actor))-1)/2+practiceHarm(actor.Fighting), blow.How, heavy)
-	f := b.fighter(actor)
+	f, other := b.fighter(id, actor), b.fighter(target, them)
 	f.Guard = 0 // Striking drops the guard.
 	actor.Fighter = &f
-	message := b.blowLine(blow, "you", target)
-	if harm > 0 {
-		message += " " + b.woundLine(target, woundsFor(b.fighter(them).Health-harm, b.mostHealth()))
-	}
+	harm = b.shielded(&blow, harm, other) // brawl_magic.go
 	return spatialEffect{kind: "actor_attacked", payload: EventPayload{Target: target, Delta: int64(harm), Destination: them.Placement.Cell, Blow: &blow},
-		message: message, entityID: id, entity: actor}
+		message: b.blowTold(blow, "you", target, harm, other), entityID: id, entity: actor}
+}
+
+// rollBonus is what someone adds to a blow or a spell.
+func (b *Town) rollBonus(id string, e SpatialEntity, skill int) int {
+	bonus := atLeastOne(e.Coordination)/2 + practiceRoll(skill)
+	if b.suffers(id, kindIce) {
+		bonus -= chillHarder
+	}
+	return bonus
+}
+
+// blowTold is a blow in words, what the shield made of it, and how it leaves
+// whoever it hit, who stood as f before it.
+func (b *Town) blowTold(blow Blow, who, whom string, through int, f Fighter) string {
+	line := ""
+	if blow.Kind != "" {
+		line = b.spellTold(blow, who, whom, through, f)
+	} else {
+		line = b.blowLine(blow, who, whom)
+	}
+	line += b.shieldTold(blow, whom, through, f)
+	if through > 0 {
+		hurt := woundsFor(f.Health-through, b.mostHealth())
+		if whom == "you" {
+			return line + " " + b.yourWound(hurt)
+		}
+		return line + " " + b.woundLine(whom, hurt)
+	}
+	return line
 }
 
 // takeBlow is the harm of a blow on whoever it hit.
-func (b *Town) takeBlow(e *SpatialEntity, harm int) {
-	f := b.fighter(*e)
+func (b *Town) takeBlow(id string, e *SpatialEntity, harm int, blow Blow, tick int64) {
+	f := b.fighter(id, *e)
 	f.Health = max(0, f.Health-harm)
+	if b.spells() && harm+blow.Shield > 0 {
+		f.Shield, f.ShieldAt, f.HitAt = max(0, f.Shield-blow.Shield), tick, tick
+		if blow.Kind == kindWater || blow.Kind == kindIce { // It has to get through to the skin or the shield alike.
+			f.Effect, f.EffectUntil = blow.Kind, tick+effectLasts
+		}
+		if blow.Kind == kindWater {
+			f.HitAt++ // Soaked: the shield is a turn longer coming back, and so is their power.
+			f.PowerFrom = max(f.PowerFrom, tick) + 1
+		}
+	}
 	f.Hurt = woundsFor(f.Health, b.mostHealth())
 	e.Hurt, e.Fighter = f.Hurt, &f
 }
@@ -213,13 +275,19 @@ func (b *Town) planDefend(id string, actor SpatialEntity) (spatialEffect, *actio
 	if !b.brawls() {
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
-	if !b.underAttack(id) {
+	if now := b.fighter(id, actor); !b.underAttack(id) && (now.Kind != kindSlop || now.Health == b.mostHealth()) { // Slop mends by guarding, after a fight too.
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-defend", "Nobody's at you just now.")}
 	}
-	f := b.fighter(actor)
+	f := b.fighter(id, actor)
 	f.Guard = b.now
+	message, body := b.packLine("brawl-defend", "You put your guard up."), ""
+	if b.guardMagic(&f) {
+		message, body = b.packLine("brawl-blast", "You crouch, and slop bursts out of you all round. Some of what hurt doesn't."), kindSlop
+	}
+	f.Hurt = woundsFor(f.Health, b.mostHealth())
+	actor.Hurt = f.Hurt
 	actor.Fighter, actor.Seated, actor.HiddenBehind = &f, false, ""
-	return spatialEffect{kind: "actor_defended", message: b.packLine("brawl-defend", "You put your guard up."), entityID: id, entity: actor}, nil
+	return spatialEffect{kind: "actor_defended", payload: EventPayload{Body: body}, message: message, entityID: id, entity: actor}, nil
 }
 
 // underAttack reports whether someone has been in a fight in the last few turns.
@@ -235,6 +303,13 @@ func (s Scene) InABrawl(b *Town) bool {
 	return b.brawls() && slices.ContainsFunc(b.Fights, func(f Fight) bool {
 		return (f.Attacker == s.ObserverID || f.Victim == s.ObserverID) && s.tick-f.Tick <= 3
 	})
+}
+
+// before is how whoever a blow hit stood before it, for telling it after.
+func (b *Town) before(e Event) Fighter {
+	f := b.fighter(e.Payload.Target, b.Entities[e.Payload.Target])
+	f.Health += int(e.Payload.Delta)
+	return f
 }
 
 // blowLine is a blow in words: from "you" at someone, from someone at "you",
@@ -285,18 +360,28 @@ func (b *Town) StandingInFight(id string) string {
 	if !b.brawls() {
 		return ""
 	}
-	return fillVars(b.packLine("brawl-standing", "Health {health} of {most}."),
-		map[string]string{"health": strconv.Itoa(b.fighter(b.Entities[id]).Health), "most": strconv.Itoa(b.mostHealth())})
+	f := b.fighter(id, b.Entities[id])
+	line := fillVars(b.packLine("brawl-standing", "Health {health} of {most}."), map[string]string{"health": strconv.Itoa(f.Health), "most": strconv.Itoa(b.mostHealth())})
+	if b.spells() && f.Kind != kindSlop {
+		line += " " + fillVars(b.packLine("brawl-standing-shield", "{Kind}, shield {shield} of {most}."),
+			map[string]string{"Kind": capitalize(f.Kind), "shield": strconv.Itoa(f.Shield), "most": strconv.Itoa(mostShield(f.Kind))})
+	} else if b.spells() {
+		line += " " + b.packLine("brawl-standing-slop", "Slop, no shield.")
+	}
+	return line
 }
 
 // brawlMove is what a townsperson does in a fight with a foe in reach, by
 // their nature and how they stand: the careful guard when they're worse off,
 // the strong and rash swing hard, now and then.
 func (b *Town) brawlMove(id, foe string) Proposal {
-	e, f := b.Entities[id], b.fighter(b.Entities[id])
+	e, f := b.Entities[id], b.fighter(id, b.Entities[id])
 	roll := func(what string) uint64 { return seededSample(b.Seed, "brawl/"+what+"/"+id, uint64(b.now)) % 100 }
 	if f.Health*5 <= b.mostHealth()*2 && f.Guard < b.now-1 && roll("guard") < uint64(20+4*e.Perception) {
 		return Proposal{Action: ActionDefend}
+	}
+	if cast, ok := b.castMove(id, foe, true); ok {
+		return cast // brawl_magic.go
 	}
 	if roll("heavy") < uint64(3*atLeastOne(b.strengthNow(e))+2*e.Quick()) {
 		return Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe, Body: heavyBlow}}
@@ -353,5 +438,5 @@ func (b *Town) validFighter(id string, e SpatialEntity) error {
 	if f := e.Fighter; f != nil && (!b.brawls() || e.Kind != Actor || f.Health < 0 || f.Health > b.mostHealth() || f.Hurt < 0 || f.Hurt > mostHurt || f.Guard < 0) {
 		return fmt.Errorf("invalid fighter %q", id)
 	}
-	return nil
+	return b.validMagic(id, e)
 }

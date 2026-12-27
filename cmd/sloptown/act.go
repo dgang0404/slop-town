@@ -43,7 +43,7 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 				continue
 			}
 			choice := menuChoice{label: noted(line, scene.WorkBench), value: line}
-			if o.Action == simulation.ActionAttack && (town == nil || !town.Fighting(scene.ObserverID, t.Ref)) {
+			if (o.Action == simulation.ActionAttack || o.Action == simulation.ActionCast) && (town == nil || !town.Fighting(scene.ObserverID, t.Ref)) {
 				choice = sureToAttack(choice, t.Name)
 			}
 			actions = append(actions, choice)

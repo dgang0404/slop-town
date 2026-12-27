@@ -95,6 +95,12 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string, heav
 	if !view.hasTarget(target) || at.FloorID != there.FloorID || !inReach(at, there) {
 		return spatialEffect{}, b.walkOverFirst(view, target)
 	}
+	if b.flying(target) != b.flying(view.ObserverID) { // brawl_magic.go
+		if b.flying(target) {
+			return spatialEffect{}, &actionFailure{"target_unavailable", fillVars(b.packLine("fail-attack-flying", "{Name} is up in the air, out of your reach. Cast at them, or wait for them to come down."), map[string]string{"Name": capitalize(name)})}
+		}
+		return spatialEffect{}, &actionFailure{"target_unavailable", b.packLine("fail-attack-from-air", "You're up in the air. Cast from here, or land first.")}
+	}
 	if b.brawls() {
 		return b.brawlAttack(view.ObserverID, actor, target, heavy), nil // brawl.go
 	}
@@ -156,11 +162,7 @@ func (b *Town) officerSeenMessage(e Event) string {
 func (b *Town) struckMessage(e Event) string {
 	name := capitalize(b.theName(e.ActorID))
 	if e.Payload.Blow != nil {
-		line := b.blowLine(*e.Payload.Blow, e.ActorID, "you")
-		if e.Payload.Delta > 0 {
-			line += " " + b.yourWound(b.Entities[e.Payload.Target].Hurt)
-		}
-		return line
+		return b.blowTold(*e.Payload.Blow, e.ActorID, "you", int(e.Payload.Delta), b.before(e))
 	}
 	if e.Payload.Delta == 0 {
 		return b.fillPhrase("fight-missed-you", name+" swings at you and misses.", map[string]string{"Name": name})
@@ -173,11 +175,7 @@ func (b *Town) seenFightMessage(e Event) string {
 	who, whom := capitalize(b.theName(e.ActorID)), b.theName(e.Payload.Target)
 	vars := map[string]string{"Name": who, "name": whom}
 	if e.Payload.Blow != nil {
-		line := b.blowLine(*e.Payload.Blow, e.ActorID, e.Payload.Target)
-		if e.Payload.Delta > 0 {
-			line += " " + b.woundLine(e.Payload.Target, b.Entities[e.Payload.Target].Hurt)
-		}
-		return line
+		return b.blowTold(*e.Payload.Blow, e.ActorID, e.Payload.Target, int(e.Payload.Delta), b.before(e))
 	}
 	if e.Payload.Delta == 0 {
 		return b.fillPhrase("fight-seen-miss", who+" swings at "+whom+" and misses.", vars)
@@ -193,9 +191,9 @@ func (b *Town) struck(event Event) {
 	}
 	victim, attacker := event.Payload.Target, event.ActorID
 	e := b.Entities[victim]
-	if event.Payload.Delta > 0 {
+	if event.Payload.Delta > 0 || event.Payload.Blow != nil && event.Payload.Blow.Shield > 0 {
 		if event.Payload.Blow != nil {
-			b.takeBlow(&e, int(event.Payload.Delta)) // brawl.go
+			b.takeBlow(victim, &e, int(event.Payload.Delta), *event.Payload.Blow, event.Tick) // brawl.go
 		} else {
 			e.Hurt = min(e.Hurt+int(event.Payload.Delta), mostHurt)
 		}
@@ -353,6 +351,11 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		case b.homeAt(at) != nil || b.businessAt(at) != nil:
 			return act(Proposal{Action: ActionGoOut}), true
 		}
+		if power, ok := b.escapeMove(id, home.Outside); ok {
+			if effect := act(power); effect.kind != "" {
+				return effect, true // brawl_magic.go
+			}
+		}
 		return act(Proposal{Action: ActionGoHome}), true
 	}
 	foe := r.Attacker
@@ -364,6 +367,11 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 	if !b.stillFighting(foe, tick) && tick > r.Since {
 		b.endReaction(id) // They've stopped: so does this one.
 		return spatialEffect{}, false
+	}
+	if cast, ok := b.castMove(id, foe, false); ok && !inReach(at, them.Placement.Cell) {
+		if effect := act(cast); effect.kind != "" {
+			return effect, true // From where they stand, if they can see them (brawl_magic.go).
+		}
 	}
 	if inReach(at, them.Placement.Cell) {
 		if b.brawls() {

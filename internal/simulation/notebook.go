@@ -352,6 +352,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.witnessGoodTurn(*event) // reputation.go
 	b.trustHelper(*event)     // trust_earned.go
 	b.struck(*event)          // fight.go
+	b.mendedBySlop(*event)    // brawl_magic.go
+	b.blasted(*event)         // brawl_magic.go
 	b.takenAway(*event)       // arrest.go
 	b.carried(*event)         // laying_out.go
 	b.toGraveyard(*event)     // funeral.go

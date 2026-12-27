@@ -43,6 +43,7 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
 	if b.brawls() {
 		offer(ActionDefend, ActionArgs{}) // brawl.go
+		b.magicOptions(view, b.underAttack(id), offer)
 	}
 	offer(ActionRun, ActionArgs{}) // running.go
 	offer(ActionRun, ActionArgs{Body: "stop"})
@@ -61,6 +62,12 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			}
 		}
 		offer(ActionAttack, args)
+		if b.spells() {
+			offer(ActionCast, args) // brawl_magic.go
+			if b.underAttack(id) {
+				offer(ActionPower, args) // Beside them at once, for electric.
+			}
+		}
 		if b.brawls() && b.underAttack(id) {
 			offer(ActionAttack, ActionArgs{Target: t.Ref, Body: heavyBlow}) // Once there's a fight on (brawl.go).
 		}

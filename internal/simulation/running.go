@@ -50,10 +50,25 @@ func (b *Town) runCost(id string) int {
 	return max(1, b.rangeFor("run/cost/"+id, 2, 3)-e.EnduranceBouts-max(0, modifier(e.Strength)))
 }
 
-// strideOn takes a runner's second square of the minute. Anything but more of
-// the same trip, such as a door or the way indoors, waits for the next.
+// strideOn takes a runner's second square of the minute, and more for someone
+// quickened (brawl_magic.go). Anything but more of the same trip, such as a
+// door or the way indoors, waits for the next.
 func (b *Town) strideOn(id string, p Proposal, first spatialEffect) spatialEffect {
-	if first.kind != "actor_moved" || first.entityID != id || p.Action == ActionWalkWith || !b.runs(id) || b.building(first.entity.Placement.Cell) != "" {
+	at := *b
+	for range b.strides(id) - 1 {
+		next := at.oneStride(id, p, first)
+		if next.entity.Placement == first.entity.Placement {
+			break
+		}
+		first = next
+		at.Entities = maps.Clone(at.Entities)
+		at.Entities[id] = first.entity
+	}
+	return first
+}
+
+func (b *Town) oneStride(id string, p Proposal, first spatialEffect) spatialEffect {
+	if first.kind != "actor_moved" || first.entityID != id || p.Action == ActionWalkWith || b.building(first.entity.Placement.Cell) != "" {
 		return first
 	}
 	ahead := *b

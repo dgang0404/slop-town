@@ -94,6 +94,12 @@ func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act fun
 	at, there := e.Placement.Cell, them.Placement.Cell
 	home := b.homeAt(there)
 	if at.FloorID == there.FloorID && inReach(at, there) {
+		if b.flying(c.Offender) && !b.flying(id) { // Up in the air, out of a hand's reach (brawl_magic.go).
+			if cast, ok := b.castMove(id, c.Offender, false); ok {
+				return act(cast), true
+			}
+			return spatialEffect{}, true
+		}
 		if effect, ok := b.lawsMove(id, e, c, act); ok {
 			return effect, true // Not come quietly (brawl.go).
 		}

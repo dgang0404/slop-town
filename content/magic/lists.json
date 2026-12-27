@@ -1,4 +1,5 @@
 {
+  "themes": ["magic"],
   "basement_reasons": {"mode": "replace", "entries": [
     {"id": "teapot-house", "story": "A charm you bought at a fair turned your house into a rather small teapot, and the {host} took you in until it wears off."},
     {"id": "lost-shadow", "story": "You lost your shadow at cards, and the {host} let you stay in the basement, where nobody minds a missing shadow."},

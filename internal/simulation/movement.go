@@ -456,6 +456,25 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Body != "" && (args.Body != heavyBlow || !b.brawls()) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
+	case ActionCast:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+	case ActionSwitch:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planSwitch(view.ObserverID, actor, args.Body) // brawl_magic.go
+	case ActionPower:
+		if args != (ActionArgs{Target: args.Target}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planPower(view, actor, args.Target, p.ByName) // brawl_magic.go
+	case ActionLand:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planLand(view.ObserverID, actor) // brawl_magic.go
 	case ActionDefend:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
@@ -509,6 +528,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionAttack {
 		return b.attack(view, actor, args.Target, args.Body == heavyBlow) // fight.go
+	}
+	if action == ActionCast {
+		return b.planCast(view, actor, args.Target, args.Body) // brawl_magic.go
 	}
 	if action == ActionArrest {
 		return b.arrestBy(view, actor, args.Target) // join_law.go

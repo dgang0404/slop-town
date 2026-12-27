@@ -851,6 +851,20 @@ func actionCommand(option simulation.ActionOption) string {
 		return "attack " + option.Args.Target
 	case simulation.ActionDefend:
 		return "defend"
+	case simulation.ActionCast:
+		if option.Args.Body != "" {
+			return "cast " + option.Args.Body + " at " + option.Args.Target
+		}
+		return "cast at " + option.Args.Target
+	case simulation.ActionSwitch:
+		return "switch to " + option.Args.Body
+	case simulation.ActionPower:
+		if option.Args.Target != "" {
+			return "teleport to " + option.Args.Target
+		}
+		return "power"
+	case simulation.ActionLand:
+		return "land"
 	case simulation.ActionArrest:
 		return "arrest " + option.Args.Target
 	case simulation.ActionJoinLaw:
@@ -1262,6 +1276,48 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use arrest NAME.")
 		}
 		return simulation.ActionArrest, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "cast":
+		// cast NAME, cast at NAME, cast fire at NAME (brawl_magic.go).
+		kind := ""
+		if len(rest) > 1 && magicKind(rest[0]) {
+			kind, rest = rest[0], rest[1:]
+		}
+		if len(rest) > 0 && rest[0] == "at" {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use cast at NAME, or cast fire at NAME.")
+		}
+		return simulation.ActionCast, simulation.ActionArgs{Target: noun(rest), Body: kind}, nil
+	case "switch":
+		// switch fire, switch to fire (brawl_magic.go).
+		if len(rest) > 0 && rest[0] == "to" {
+			rest = rest[1:]
+		}
+		if len(rest) != 1 || !magicKind(rest[0]) {
+			return "", args, errors.New("Type switch to fire, water, ice, electric, gas or slop.")
+		}
+		return simulation.ActionSwitch, simulation.ActionArgs{Body: rest[0]}, nil
+	case "power", "fly":
+		// power (brawl_magic.go).
+		if len(rest) > 0 {
+			return "", args, errors.New("Type power. To be somewhere else at once, type teleport to and where.")
+		}
+		return simulation.ActionPower, args, nil
+	case "teleport":
+		// teleport to NAME (brawl_magic.go).
+		if len(rest) > 0 && rest[0] == "to" {
+			rest = rest[1:]
+		}
+		if noun(rest) == "" {
+			return "", args, errors.New("Use teleport to, and someone or something you can see.")
+		}
+		return simulation.ActionPower, simulation.ActionArgs{Target: noun(rest)}, nil
+	case "land":
+		if len(rest) > 0 {
+			return "", args, errors.New("Type land.")
+		}
+		return simulation.ActionLand, args, nil
 	case "defend", "block", "guard":
 		// defend (brawl.go).
 		if len(rest) > 0 {
@@ -1831,4 +1887,9 @@ func enterPlace(place string) (simulation.ActionKind, simulation.ActionArgs, err
 		return simulation.ActionEnter, simulation.ActionArgs{}, nil
 	}
 	return parseTownAction(append([]string{"go", "into"}, strings.Fields(place)...))
+}
+
+// magicKind reports a kind of magic by its name (brawl_magic.go).
+func magicKind(word string) bool {
+	return slices.Contains([]string{"fire", "water", "ice", "electric", "gas", "slop"}, word)
 }

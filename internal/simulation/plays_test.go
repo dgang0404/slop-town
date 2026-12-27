@@ -107,7 +107,7 @@ func TestPacksAndBrokenPlays(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, change := range map[string]func(*Play){
-		"unknown theme":   func(p *Play) { p.Themes = []string{"magic"} },
+		"unknown theme":   func(p *Play) { p.Themes = []string{"no-such-theme"} },
 		"unknown beat":    func(p *Play) { p.Stages[0].Beats = []string{"duel"} },
 		"unknown feeling": func(p *Play) { p.Stages[1].Beats = []string{"felt:smug"} },
 		"no stages":       func(p *Play) { p.Stages = nil },

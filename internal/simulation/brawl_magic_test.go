@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func TestTheRing(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		from, to string
+		want     int
+	}{{kindWater, kindFire, 6}, {kindWater, kindGas, 4}, {kindFire, kindWater, 2}, {kindFire, kindFire, 1},
+		{kindIce, kindWater, 6}, {kindFire, kindGas, 6}, {kindGas, kindElectric, 6}, {kindElectric, kindIce, 6},
+		{kindSlop, kindFire, 4}, {kindFire, kindSlop, 4}} {
+		if got := ringed(4, c.from, c.to); got != c.want {
+			t.Error(c, got)
+		}
+	}
+	if ringed(1, kindFire, kindFire) != 1 || ringed(0, kindWater, kindFire) != 0 {
+		t.Error("the least that gets through is 1, and nothing is nothing")
+	}
+	for _, k := range magicKinds {
+		if ringed(4, beatenBy(k), k) != 6 {
+			t.Error(k, "isn't beaten by", beatenBy(k))
+		}
+	}
+}
+
+// magicTown is a brawlTown with the magical mod on too, its player and the
+// person beside them standing as given.
+func magicTown(t *testing.T, mine, theirs Fighter) (*Coordinator, func(ActionKind, ActionArgs) Result, string) {
+	t.Helper()
+	pack := brawlPack(t)
+	pack.Themes = append(pack.Themes, ThemeMagic)
+	const player = "town/player"
+	c := townWith(t, 42, TownTown, 0, -1, pack)
+	turn := 0
+	submit := func(action ActionKind, args ActionArgs) Result {
+		turn++
+		return c.Submit(player, spatialProposal(c, fmt.Sprint("turn-", turn), action, args))
+	}
+	for range 2*60 + 20 {
+		submit(ActionWait, ActionArgs{})
+	}
+	b := c.town
+	for n := 1; n <= b.townsfolkCount(); n++ {
+		id := b.TownsfolkID(n)
+		if e := b.Entities[id]; e.aware() && !b.isOfficer(id) {
+			street := b.homeOf(id).Outside
+			moveTo(b, id, Placement{Cell: street})
+			moveTo(b, player, Placement{Cell: street})
+			for who, f := range map[string]Fighter{player: mine, id: theirs} {
+				e, f := b.Entities[who], f
+				f.ShieldAt = c.clock.Tick()
+				e.Hurt, f.Hurt, e.Fighter = woundsFor(f.Health, spellHealth), woundsFor(f.Health, spellHealth), &f
+				b.Entities[who] = e
+			}
+			return c, submit, id
+		}
+	}
+	t.Fatal("nobody about")
+	return nil, nil, ""
+}
+
+// Casting costs a point of the shield, a change of kind can go with it, and
+// slop is free.
+func TestCasting(t *testing.T) {
+	t.Parallel()
+	const player = "town/player"
+	full := Fighter{Health: 10, Kind: kindFire, Shield: 10}
+	c, submit, other := magicTown(t, full, full)
+	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	r := submit(ActionCast, ActionArgs{Target: other})
+	if r.Status != "accepted" || strings.ContainsAny(r.Message, "{}~") || !strings.Contains(r.Message, "Health ") || !strings.Contains(r.Message, "Fire, shield ") {
+		t.Fatal(r.Status, r.Message)
+	}
+	t.Log(r.Message)
+	r = submit(ActionCast, ActionArgs{Target: other, Body: kindWater})
+	if c.town.Entities[player].Fighter.Kind != kindWater {
+		t.Fatal("no change of kind with a spell", r.Status, r.Message)
+	}
+	t.Log(r.Message)
+	if r := submit(ActionCast, ActionArgs{Target: other, Body: "cheese"}); r.Status == "accepted" {
+		t.Fatal("cast cheese")
+	}
+	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestChangingKind(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, func() *TownContent {
+		p := brawlPack(t)
+		p.Themes = append(p.Themes, ThemeMagic)
+		return p
+	}())
+	b := c.town
+	b.now = 100
+	for _, k := range []struct {
+		from   string
+		shield int
+		to     string
+		ok     bool
+		left   int
+		wait   int64
+	}{{kindFire, 10, kindIce, true, 10, 2}, {kindFire, 8, kindGas, true, 8, 1}, {kindFire, 7, kindGas, true, 7, 0}, {kindIce, 13, kindFire, true, 10, 2},
+		{kindFire, 9, kindSlop, false, 9, 0}, {kindFire, 10, kindSlop, true, 0, 2}, {kindSlop, 0, kindFire, true, 5, 0}, {kindFire, 10, kindFire, false, 10, 0}} {
+		f := Fighter{Health: 10, Kind: k.from, Shield: k.shield, ShieldAt: 100}
+		failure := b.changeKind(&f, k.to)
+		if (failure == nil) != k.ok || f.Shield != k.left || max(0, f.SwitchFrom-100) != k.wait {
+			t.Error(k, failure, f)
+		}
+	}
+	// The shield comes back three turns after a hit, a point every two.
+	for wait, want := range map[int64]int{1: 2, 3: 2, 5: 3, 7: 4, 40: 10} {
+		f := Fighter{Health: 10, Kind: kindFire, Shield: 2, ShieldAt: 100, HitAt: 100}
+		b.now = 100 + wait
+		if b.recoverShield(&f); f.Shield != want {
+			t.Error("after", wait, "turns the shield is", f.Shield, "not", want)
+		}
+	}
+	// Cutting a flight short starts the wait.
+	b.now = 100
+	f := Fighter{Health: 10, Kind: kindGas, Shield: 5, ShieldAt: 100, PowerUntil: 113, PowerFrom: 117}
+	if b.changeKind(&f, kindElectric); f.PowerUntil != 0 || f.PowerFrom != 104 {
+		t.Error("flight cut short", f)
+	}
+}
+
+func TestPowers(t *testing.T) {
+	t.Parallel()
+	const player = "town/player"
+	c, submit, other := magicTown(t, Fighter{Health: 10, Kind: kindGas, Shield: 10}, Fighter{Health: 10, Kind: kindWater, Shield: 13})
+	if r := submit(ActionPower, ActionArgs{}); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	c.town.now = c.clock.Tick()
+	if !c.town.flying(player) {
+		t.Fatal("not flying")
+	}
+	moveTo(c.town, player, Placement{Cell: c.town.Entities[other].Placement.Cell})
+	if r := submit(ActionAttack, ActionArgs{Target: other}); r.Status == "accepted" || !strings.Contains(r.Message, "in the air") {
+		t.Fatal("a blow from the air", r.Message)
+	}
+	if r := submit(ActionLand, ActionArgs{}); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	if r := submit(ActionPower, ActionArgs{}); r.Status == "accepted" {
+		t.Fatal("up again without a wait")
+	}
+	set := func(f Fighter) {
+		e := c.town.Entities[player]
+		f.ShieldAt = c.clock.Tick()
+		e.Hurt, f.Hurt, e.Fighter = woundsFor(f.Health, spellHealth), woundsFor(f.Health, spellHealth), &f
+		c.town.Entities[player] = e
+	}
+	set(Fighter{Health: 10, Kind: kindFire, Shield: 10})
+	if r := submit(ActionPower, ActionArgs{}); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	c.town.now = c.clock.Tick()
+	if n := c.town.strides(player); n != 2 {
+		t.Fatal("quick feet cover", n)
+	}
+	set(Fighter{Health: 10, Kind: kindElectric, Shield: 10})
+	c.town.now = c.clock.Tick()
+	from := c.town.Entities[player].Placement.Cell
+	far := from
+	for _, at := range c.town.landings(from) {
+		if manhattanDistance(at, from) > manhattanDistance(far, from) {
+			far = at
+		}
+	}
+	if r := submit(ActionPower, ActionArgs{Target: SquareRef(far.X, far.Y)}); r.Status != "accepted" || c.town.Entities[player].Placement.Cell != far {
+		t.Fatal("teleport", from, far, c.town.Entities[player].Placement.Cell, r.Message)
+	}
+	if manhattanDistance(from, far) < 3 {
+		t.Fatal("hardly a jump", from, far)
+	}
+	set(Fighter{Health: 5, Kind: kindSlop})
+	moveTo(c.town, player, Placement{Cell: c.town.Entities[other].Placement.Cell})
+	before := *c.town.Entities[other].Fighter
+	r := submit(ActionDefend, ActionArgs{})
+	if f := c.town.Entities[player].Fighter; r.Status != "accepted" || f.PowerFrom == 0 {
+		t.Fatal("no blast", r.Message)
+	}
+	if after := *c.town.Entities[other].Fighter; after.Shield >= before.Shield {
+		t.Fatal("the blast missed them", before, after, r.Message)
+	}
+	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Slop mends slop, and is no attack.
+func TestSlopMendsSlop(t *testing.T) {
+	t.Parallel()
+	c, submit, other := magicTown(t, Fighter{Health: 10, Kind: kindSlop}, Fighter{Health: 4, Kind: kindSlop})
+	for range 12 {
+		moveTo(c.town, "town/player", Placement{Cell: c.town.Entities[other].Placement.Cell})
+		submit(ActionCast, ActionArgs{Target: other})
+	}
+	if f := c.town.Entities[other].Fighter; f.Health <= 4 || len(c.town.Fights) > 0 {
+		t.Fatal("not mended, or a fight", *f, c.town.Fights)
+	}
+}

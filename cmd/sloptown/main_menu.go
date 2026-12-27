@@ -80,7 +80,7 @@ func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 		line := sceneCommand(o, scene)
 		c := menuChoice{label: noted(line, scene.WorkBench), value: line}
 		switch o.Action {
-		case simulation.ActionAttack:
+		case simulation.ActionAttack, simulation.ActionCast:
 			targets := scene.MatchingTargets(o.Args.Target)
 			if len(targets) == 0 {
 				continue
@@ -90,7 +90,7 @@ func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 			} else {
 				others = append(others, sureToAttack(c, targets[0].Name))
 			}
-		case simulation.ActionDefend:
+		case simulation.ActionDefend, simulation.ActionPower, simulation.ActionLand, simulation.ActionSwitch:
 			theirs = append(theirs, c)
 		case simulation.ActionShout, simulation.ActionGoOut, simulation.ActionGoHome:
 			rest = append(rest, c)

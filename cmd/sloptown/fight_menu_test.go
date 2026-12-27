@@ -23,3 +23,20 @@ func TestABrawlFromTheTerminal(t *testing.T) {
 		t.Fatal(out[max(0, len(out)-6000):])
 	}
 }
+
+// With the magical mod as well, every magic command is understood, and says
+// what it did or why not.
+func TestAMagicBrawlFromTheTerminal(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	save := filepath.Join(t.TempDir(), "magic.sqlite")
+	out := playSave(t, save, "yes\ngo out\nswitch to water\npower\nwait 3\nswitch gas\nwait 3\nfly\nland\nwait 3\nswitch to electric\nwait 6\nteleport to the street phone\ndefend\ncast fire at the street phone\n",
+		"-seed", "42", "-town", "village", "-difficulty", "medium", "-mod", "../../adult/brawler", "-mod", "../../content/magic")
+	for _, want := range []string{"You’re water. Health 10 of 10. Water, shield", "has no power to use", "hang in the air", "your heels find the ground", "standing somewhere else", "Nobody’s at you", "Cast at a person"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("no %q in %s", want, out[max(0, len(out)-6000):])
+		}
+	}
+	if strings.Contains(out, "don’t understand") {
+		t.Fatal(out[max(0, len(out)-6000):])
+	}
+}

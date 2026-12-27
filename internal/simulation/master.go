@@ -49,6 +49,7 @@ func init() {
 
 // giveFighting sets everyone's fighting in a new town, and picks the master.
 func (b *Town) giveFighting() {
+	b.giveMagic() // brawl_magic.go
 	var law []string
 	if bz := b.station(); bz != nil {
 		law = staffOf(bz)

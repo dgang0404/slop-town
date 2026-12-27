@@ -22,7 +22,7 @@ Every stat, trait and feeling runs on one scale, and its named steps (introverte
 
 The rules of a fight, agreed in the plan ([mods](mods.md), "Shared battle rules") and the same for everyone in every town, as the squares of a board are. What varies by the seed is the people: their hands, eyes, strength and practice, and the roll.
 
-`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`.
+`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`, `spellHealth`, `fullShield`, `steadyShield`, `shieldRests`, `shieldEvery`, `powerLasts`, `powerWaits`, `effectLasts`, `chillHarder`, `blastReach`, `teleportReach`, `mostMagic`, `untrainedMagic`.
 
 ## Structural: the size of one step
 
