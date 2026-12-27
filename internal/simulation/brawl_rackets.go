@@ -239,6 +239,17 @@ func (b *Town) leaned(event Event) {
 	if bz == nil {
 		return
 	}
+	if event.Kind == "shop_leaned_on" || event.Kind == "shop_smashed" { // Everyone in there sees it (crime_talk.go).
+		what, keeper := SightDemand, event.Payload.Target
+		if event.Kind == "shop_smashed" {
+			what, keeper = SightSmash, cmp.Or(keeper, bz.Worker)
+		}
+		for _, id := range b.sortedActors() {
+			if keeper != "" && keeper != who && b.Entities[id].aware() && b.Entities[id].Placement.Cell.FloorID == floor {
+				b.sawCrime(id, event, keeper, what)
+			}
+		}
+	}
 	switch event.Kind {
 	case "shop_leaned_on":
 		r := bz.Racket

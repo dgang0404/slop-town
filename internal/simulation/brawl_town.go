@@ -171,6 +171,7 @@ func (b *Town) robbed(event Event) {
 		if err != nil || !view.hasTarget(robber) || !view.hasTarget(victim) {
 			continue
 		}
+		b.sawCrime(id, event, victim, SightRobbery) // crime_talk.go
 		b.trustLess(id, robber, 2)
 		b.coolTo(id, robber)
 		b.reactToFight(id, robber, victim, event.Tick)

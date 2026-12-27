@@ -302,6 +302,7 @@ type SpatialEntity struct {
 	Demand               *Demand             `json:",omitempty"` // Money they've been asked for, serving in a shop (brawl_rackets.go).
 	BrokeIn              string              `json:",omitempty"` // The floor they broke into and are still on (brawl_burglars.go),
 	Finds                int                 `json:",omitempty"` // what they've found there,
+	LawTold              uint64              `json:",omitempty"` // The last crime of theirs the law was told of (crime_talk.go).
 	FoundOut             bool                `json:",omitempty"` // and whether they've been found at it.
 	BrokeDay             int64               `json:",omitempty"` // The town day they last forced a door.
 	Casing               string              `json:",omitempty"` // The front door a burglar has their eye on,

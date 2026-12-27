@@ -312,6 +312,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.askedThing(*event)   // follow_up_thing.go
 		b.hearGoodTurn(*event) // reputation.go
 		b.hearFight(*event)    // fight.go
+		b.hearCrime(*event)    // crime_talk.go
 		b.hearArrest(*event)   // arrest.go
 		if event.Payload.Dialogue.Statement.Intent == walkOutIntent {
 			b.declined(event.ActorID, event.Payload.Target, townDay(event.Tick))
@@ -825,6 +826,10 @@ func (b *Town) validateNotebooks(tick int64) error {
 				}
 			case SightKindness:
 				if err := b.validKindnessSighting(owner, e); err != nil {
+					return err
+				}
+			case SightRobbery, SightPick, SightBreakIn, SightDemand, SightSmash:
+				if err := b.validCrimeSighting(owner, e); err != nil {
 					return err
 				}
 			case SightAttack:

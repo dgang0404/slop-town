@@ -125,6 +125,7 @@ Each is the least, the most or the spread of something the seed draws.
 | racketShare | 6 | 14 | `brawl_rackets.go` |
 | racketWaits | 3 | 6 | `brawl_rackets.go` |
 | tellsAnyway | 12 | 16 | `brawl_rackets.go` |
+| lawMinds | 1 | 3 | `crime_talk.go` |
 | grownAge | 18 | 70 | `birthdays.go` |
 | peoplePerThief | 40 | 70 | `brawl_pockets.go` |
 | thiefFingers | 3 | 6 | `brawl_pockets.go` |

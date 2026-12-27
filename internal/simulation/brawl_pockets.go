@@ -165,6 +165,7 @@ func (b *Town) picked(event Event) {
 		b.Entities[thief], b.Entities[victim] = t, v
 	}
 	caught := func(who string) {
+		b.sawCrime(who, event, victim, SightPick) // crime_talk.go
 		b.trustLess(who, thief, 2)
 		b.coolTo(who, thief)
 		b.reactToFight(who, thief, victim, event.Tick)

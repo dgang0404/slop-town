@@ -30,6 +30,9 @@ func (b *Town) worthTelling(e NotebookEntry) bool {
 	if performKind(e.Action) != "" || sharedGame(e.Action) || e.Action.Hobby() != "" {
 		return true
 	}
+	if crimeSight(e.Action) {
+		return true // crime_talk.go
+	}
 	switch e.Action {
 	case SightFall, SightKindness, SightAttack, SightArrest, SightCarried, SightBurial, SightBody, ActionHide, SightBugCatch, SightCabinetBest:
 		return true

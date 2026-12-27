@@ -244,7 +244,11 @@ func (b *Town) burgled(event Event) {
 			return
 		}
 		for _, id := range b.sortedActors() {
-			if id == thief || id == b.playerID() || b.sameGang(id, thief) || b.isFamily(id, thief) || !b.seesBreak(id, event) {
+			if id == thief || !b.seesBreak(id, event) {
+				continue
+			}
+			b.sawCrime(id, event, event.Payload.Target, SightBreakIn) // crime_talk.go
+			if id == b.playerID() || b.sameGang(id, thief) || b.isFamily(id, thief) {
 				continue
 			}
 			b.trustLess(id, thief, 2)
