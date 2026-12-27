@@ -109,6 +109,7 @@ var helpSubjects = []helpSubject{
 		"shout for help, or raise the alarm: brings an officer who hears it",
 		"attack NAME: start a fight",
 		"grab something: with the brawler's pack, snatch up whatever's near, in a fight",
+		"join up with NAME, leave the gang: with the brawler's pack, be one of a gang, or stop",
 		"rob NAME: with the brawler's pack, go through the pockets of someone who's down",
 		"heavy attack NAME, defend: with the brawler's pack, a harder blow, or your guard up",
 		"cast at NAME, cast fire at NAME, switch to fire, power, teleport to NAME, land: with the magical mod as well, your magic",

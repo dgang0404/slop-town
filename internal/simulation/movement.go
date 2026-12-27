@@ -480,12 +480,17 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planDefend(view.ObserverID, actor) // brawl.go
+	case ActionLeaveGang:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+		}
+		return b.planLeaveGang(view.ObserverID, actor) // brawl_join.go
 	case ActionGrab:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
-	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionJoinGang, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -533,6 +538,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionAttack {
 		return b.attack(view, actor, args.Target, args.Body == heavyBlow) // fight.go
+	}
+	if action == ActionJoinGang {
+		return b.planJoinGang(view, actor, args.Target) // brawl_join.go
 	}
 	if action == ActionRob {
 		return b.planRob(view, actor, args.Target) // brawl_town.go

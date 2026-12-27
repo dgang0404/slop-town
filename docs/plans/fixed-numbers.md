@@ -22,7 +22,7 @@ Every stat, trait and feeling runs on one scale, and its named steps (introverte
 
 The rules of a fight, agreed in the plan ([mods](mods.md), "Shared battle rules") and the same for everyone in every town, as the squares of a board are. What varies by the seed is the people: their hands, eyes, strength and practice, and the roll.
 
-`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`, `spellHealth`, `fullShield`, `steadyShield`, `shieldRests`, `shieldEvery`, `powerLasts`, `powerWaits`, `effectLasts`, `chillHarder`, `blastReach`, `teleportReach`, `mostMagic`, `untrainedMagic`. How rough a town is, by the player's own choice at the start: `badDayCalm`, `badDayRowdy`, `badDayWild`, `middlingTemper`. The owner's notches for fighting beside someone: `friendAdds`, `closeAdds`, `dearAdds`, `closeFriend`, `dearFriend`, `besideReach`, `partyMost`. The scale of bad blood between gangs: `mostBlood`, `bloodPerBlow`; and `turfReach`, their corner's size.
+`brawlHealth`, `heavyHarder`, `guardAdds`, `flankAdds`, `glanceWithin`, `doubleFrom`, `spellHealth`, `fullShield`, `steadyShield`, `shieldRests`, `shieldEvery`, `powerLasts`, `powerWaits`, `effectLasts`, `chillHarder`, `blastReach`, `teleportReach`, `mostMagic`, `untrainedMagic`. How rough a town is, by the player's own choice at the start: `badDayCalm`, `badDayRowdy`, `badDayWild`, `middlingTemper`. The owner's notches for fighting beside someone: `friendAdds`, `closeAdds`, `dearAdds`, `closeFriend`, `dearFriend`, `besideReach`, `partyMost`. The scale of bad blood between gangs: `mostBlood`, `bloodPerBlow`; `turfReach`, their corner's size; and `mostInGang`, five and the player.
 
 ## Structural: the size of one step
 
@@ -112,6 +112,9 @@ Each is the least, the most or the spread of something the seed draws.
 | holdsOn | 10 | 20 | `brawl_hand.go` |
 | peoplePerGang | 45 | 75 | `brawl_gangs.go` |
 | gangSize | 3 | 5 | `brawl_gangs.go` |
+| letsIn | 11 | 16 | `brawl_join.go` |
+| takesUp | 15 | 40 | `brawl_join.go` |
+| hasEnough | 60 | 150 | `brawl_join.go` |
 | feudOutOf | 200 | 500 | `brawl_gangs.go` |
 | leansFor | 10 | 20 | `brawl_beside.go` |
 | snatches | 10 | 30 | `brawl_hand.go` |

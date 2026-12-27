@@ -853,6 +853,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "defend"
 	case simulation.ActionGrab:
 		return "grab something"
+	case simulation.ActionJoinGang:
+		return "join up with " + option.Args.Target
+	case simulation.ActionLeaveGang:
+		return "leave the gang"
 	case simulation.ActionRob:
 		return "rob " + option.Args.Target
 	case simulation.ActionCast:
@@ -1268,10 +1272,22 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use train with NAME, or practise forms.")
 		}
 		return simulation.ActionTrain, simulation.ActionArgs{Target: noun(rest[1:])}, nil
+	case "leave":
+		// leave the gang (brawl_join.go).
+		if phrase := strings.Join(rest, " "); phrase != "gang" && phrase != "the gang" && phrase != "my gang" {
+			return "", args, errors.New("Type leave the gang, go out or quit.")
+		}
+		return simulation.ActionLeaveGang, args, nil
 	case "join":
 		// join the law, join the police, or the law's own name (join_law.go).
 		if len(rest) == 0 {
 			return "", args, errors.New("Type join the law.")
+		}
+		if with := slices.Index(rest, "with"); with == 0 || with == 1 && rest[0] == "up" { // join up with NAME (brawl_join.go).
+			if noun(rest[with+1:]) == "" {
+				return "", args, errors.New("Use join up with NAME.")
+			}
+			return simulation.ActionJoinGang, simulation.ActionArgs{Target: noun(rest[with+1:])}, nil
 		}
 		return simulation.ActionJoinLaw, args, nil
 	case "arrest":

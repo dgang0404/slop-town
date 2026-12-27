@@ -43,6 +43,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 	offer(ActionWalkWith, ActionArgs{Body: "part"}) // walk_together.go
 	if b.brawls() {
 		offer(ActionDefend, ActionArgs{}) // brawl.go
+		if b.gangOf(id) >= 0 {
+			offer(ActionLeaveGang, ActionArgs{}) // brawl_join.go
+		}
 		if b.canGrab(id) {
 			offer(ActionGrab, ActionArgs{}) // brawl_hand.go
 		}
@@ -65,6 +68,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 			}
 		}
 		offer(ActionAttack, args)
+		if b.canJoin(id, t.Ref) {
+			offer(ActionJoinGang, args) // brawl_join.go
+		}
 		if b.canRob(id, t.Ref) {
 			offer(ActionRob, args) // brawl_town.go
 		}

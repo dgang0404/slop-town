@@ -39,6 +39,7 @@ type Gang struct {
 	Members  []string
 	Blood    map[string]int `json:",omitempty"` // Bad blood with another gang, by its turf,
 	BloodDay int64          `json:",omitempty"` // as it stood on this day.
+	AskedDay int64          `json:",omitempty"` // The last day the player asked to join (brawl_join.go).
 }
 
 // formGangs makes the town's gangs, once everyone is there.
@@ -248,7 +249,7 @@ func (b *Town) gangLook(id string) string {
 func (b *Town) validGangs() error {
 	seen := map[string]bool{}
 	for i, g := range b.Gangs {
-		if !b.brawls() || b.businessOn(g.Turf) == nil || seen[g.Turf] || len(g.Members) == 0 || g.BloodDay < 1 {
+		if !b.brawls() || b.businessOn(g.Turf) == nil || seen[g.Turf] || len(g.Members) < 2 || len(g.Members) > mostInGang || g.BloodDay < 1 || g.AskedDay < 0 {
 			return fmt.Errorf("invalid gang %d", i)
 		}
 		seen[g.Turf] = true

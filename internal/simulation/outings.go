@@ -324,6 +324,7 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 	faces := b.noticeRegulars(primary.Scope, clock.Tick()) // Faces seen at the same place (regulars.go).
 	if clock.Tick() == 1 || townDay(clock.Tick()) != townDay(clock.Tick()-1) {
 		b.fadeDrawn(clock.Tick())
+		b.gangDay(townDay(clock.Tick())) // brawl_join.go
 	}
 	b.spendTimeTogether(clock.Tick())                          // trust_earned.go
 	events, err := b.applyFaces(primary, events, clock, faces) // faces_met.go

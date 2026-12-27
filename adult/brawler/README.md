@@ -10,6 +10,7 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - `grab something` in a fight snatches up whatever's near: a bottle, a chair, a stick. Most of them break.
 - Fighting beside friends makes you harder to hurt, and the closer you are the more. Every one of them counts.
 - Bigger towns have gangs, each with a place of its own. Hit one of them and the others join in, and two gangs that meet may fight.
+- Find a gang on its own ground and you can ask in: `join up with NAME`. `leave the gang` gets you out.
 - `rob NAME` goes through the pockets of someone who's down. It can happen to you too.
 - The law can be shaken off, run from or beaten.
 
