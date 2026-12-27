@@ -294,7 +294,7 @@ Work in one stream touches the same files, so it goes one item at a time. Differ
 | D3 | Pets and small gardens as hobbies; wild animals in the base town (master design 30) | [pets](pets.md), [growing](growing.md), [supply chains](supply-chains.md) (owner's answers) | **[✅ Completed]** built (step 11) |
 | D4 | The casino: roulette, slots, the lucky item's quest | [casino](casino.md) | **[⬜ Not started]** after A6 (the casino as a place) |
 | D4b | Pastimes, in the plan's order: bingo, draughts and dominoes; skittles and bowls; the arcade's high-score tables; the fairground week; dance hall, boating lake, pier, baths; billiards, chess, the observatory, the gallery, classes | [pastimes](pastimes.md) | **[🟡 Pending]** bingo, draughts and dominoes built (step 11); the rest with their places |
-| D5 | Films and plays to watch, the gym | [gym and entertainment](gym-and-entertainment.md) | **[⬜ Not started]** after A6 |
+| D5 | Films, plays and opera to watch, the gym | [gym and entertainment](gym-and-entertainment.md) | **[⬜ Not started]** after A6 |
 | D6 | Town places: the barber's haircut noticed (moved to the [hair and nails pack](mods.md#a-hair-and-nails-pack-owner-20-december-2026), owner 20 December 2026), anyone shushing in the library | [town places](town-places.md) | **[⬜ Not started]** after A6 |
 | D7 | Clothes and furniture, noticed and raising charm and mood; placing and moving furniture, and townsfolk rearranging their homes over time (master design 9.7) | [clothes and furniture](clothes-and-furniture.md) | **[⬜ Not started]** after A8 |
 
