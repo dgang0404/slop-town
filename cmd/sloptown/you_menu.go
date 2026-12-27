@@ -151,6 +151,9 @@ func selfChoices(packs []string) []newGameChoice {
 	one(foldIdentity, "birthday", "Birthday: the day of it", func(s *simulation.Self) *string { return &s.BornDay }, bornOn)
 
 	out = append(out, lookChoices()...)
+	one(foldLooks, "eyesight", "Eyesight", func(s *simulation.Self) *string { return &s.Eyesight }, []newGameOption{
+		{"good eyes", simulation.EyesightGood},
+		{"weak eyes: you notice less till you buy glasses, and a bit brighter with them on", simulation.EyesightWeak}})
 
 	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
 	level(foldNature, "curious", "With new things", "set in your ways", "in between", "curious")

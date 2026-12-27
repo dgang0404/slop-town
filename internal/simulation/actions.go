@@ -314,6 +314,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, a := range b.bankOptions(actorID) {
 		add(ActionBank, a) // bank.go
 	}
+	for _, a := range b.eyeTestOptions(actorID) {
+		add(ActionEyeTest, a) // spectacles.go
+	}
+	if how := b.wearOption(actorID); how != "" {
+		add(ActionWearGlasses, ActionArgs{Body: how}) // glasses.go
+	}
 	if b.Entities[actorID].HandAsk != "" {
 		add(ActionPitchIn, ActionArgs{}) // shift_moments.go
 	}

@@ -82,6 +82,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
+	if effect, ok := b.glassesBack(id, e, act); ok {
+		return effect // glasses.go
+	}
 	if effect, ok := b.burglarTurn(id, e, act); ok {
 		return effect // brawl_burglars.go
 	}
@@ -691,6 +694,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		if effect, ok := b.bankTurn(id, e, place, tick, act); ok {
 			return effect // At the teller's counter (bank.go).
 		}
+		if effect, ok := b.eyesTurn(id, place, act); ok {
+			return effect // At the optician's (spectacles.go).
+		}
 		if effect, ok := b.errandBuy(id, e, place, tick, act); ok {
 			return effect // Something bought while they're there (lunch_out.go).
 		}
@@ -744,6 +750,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if place := b.bankErrand(id, tick); place != "" {
 		return place // To save, or take some out (bank.go).
+	}
+	if place := b.eyesErrand(id, tick); place != "" {
+		return place // For glasses (spectacles.go).
 	}
 	if place := b.petErrand(id, tick); place != "" {
 		return place

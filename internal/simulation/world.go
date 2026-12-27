@@ -353,6 +353,11 @@ type SpatialEntity struct {
 	HeldUntil            int64               `json:",omitempty"` // In the cell at the station until this tick (arrest.go).
 	PerceptionPractice   int                 `json:",omitempty"` // Sessions of looking and listening closely toward the next level.
 	PerceptionTick       int64               `json:",omitempty"` // Last session of looking and listening closely, on town time.
+	WeakEyes             int                 `json:",omitempty"` // How much less they notice with no glasses on (spectacles.go).
+	EyesTested           bool                `json:",omitempty"`
+	Glasses              bool                `json:",omitempty"` // They have a pair,
+	GlassesOff           bool                `json:",omitempty"` // and it's off for now (glasses.go).
+	GlassesHit           uint64              `json:",omitempty"` // The event that last knocked it off.
 	BakedDay             int64               `json:",omitempty"` // The town day this baker last baked a batch.
 	Batch                int                 `json:",omitempty"` // How that batch turned out, from dense (1) to excellent (4).
 	RestockedDay         int64               `json:",omitempty"` // The town day this porter last fetched in the workplace's stock.
@@ -870,6 +875,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
 		}
+		b.giveWeakEyes() // spectacles.go
 		b.addHome()      // Before the history: a basement's host knows the player.
 		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
 		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
@@ -1546,6 +1552,9 @@ func (b *Town) Validate() error {
 		}
 		if err := b.validCoordination(id, e); err != nil {
 			return err
+		}
+		if err := b.validEyes(id, e); err != nil {
+			return err // spectacles.go
 		}
 		if err := b.validPerception(id, e); err != nil {
 			return err

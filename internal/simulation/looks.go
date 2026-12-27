@@ -102,6 +102,9 @@ func (b *Town) lookPart(id, part string) string {
 	if part == "mark2" && b.manyLooksOn("mark") {
 		return "" // What people notice takes several lines instead.
 	}
+	if e := b.Entities[id]; part == "mark" && e.Kind == Actor && (e.GlassesOff || !e.Glasses) && b.looksGlasses(id) {
+		return strings.Join(b.marksBare(id), " ") // glasses.go
+	}
 	if b.selfOf(id) == b.playerID() {
 		if asked := b.asked().Look[part]; asked != "" {
 			return strings.Join(LookLines(asked), " ")

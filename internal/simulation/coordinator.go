@@ -621,6 +621,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByDanger, line)
 				}
 			}
+			if line := nextTown.glassesTold(actorID, e); line != "" {
+				result.Message += "\n" + line // glasses.go
+			}
 			if line := nextTown.leanedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // brawl_rackets.go
 			}
