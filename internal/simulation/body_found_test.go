@@ -161,7 +161,7 @@ func TestThePlayerSpeaksAtTheGraveside(t *testing.T) {
 	}
 	other := g.Worker // Always there.
 	b.now = tickAt(3, 11*60)
-	withMystery(b, func(m *Mystery) { m.FuneralTick = b.now })
+	withMystery(b, func(m *Mystery) { m.Done, m.CrimeTick, m.FuneralTick = true, tickAt(1, 22*60), b.now })
 	for _, id := range []string{player, other} {
 		withTraits(b, id, func(e *SpatialEntity) { e.Asleep = false })
 	}

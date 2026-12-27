@@ -209,7 +209,11 @@ func (b *Town) tailStep(id string, e SpatialEntity) (spatialEffect, *actionFailu
 	case mine != theirs && mine != "":
 		return b.goOut(id, e)
 	case mine != theirs && b.businessAt(there) != nil && b.placeOpen(b.businessAt(there).FloorID, b.now):
-		return b.enterBusiness(id, e, b.businessAt(there))
+		in, failure := b.enterBusiness(id, e, b.businessAt(there))
+		if failure != nil && failure.code == "locked" {
+			return spatialEffect{}, nil // Locked behind them: outside, till they come out.
+		}
+		return in, failure
 	case mine != theirs:
 		return spatialEffect{}, nil // Outside, till they come out.
 	}
