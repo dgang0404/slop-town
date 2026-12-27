@@ -172,7 +172,11 @@ func (b *Town) reached(id, goal string) bool {
 		}
 		return others > 0 && trusting*100 >= others*b.trustedShare(id)
 	case goalLearned:
-		return e.Intellect >= learnedLevel
+		head := e.Intellect
+		if e.WeakEyes > 0 && !e.squints() {
+			head -= glassesBonus // Glasses help, but learning is what they hope for (spectacles.go).
+		}
+		return head >= learnedLevel
 	}
 	return false
 }

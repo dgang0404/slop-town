@@ -111,6 +111,9 @@ func TestAskingAboutLastNight(t *testing.T) {
 			if w == m.Victim || w == m.Culprit || len(saw) == 0 || !b.Entities[w].aware() {
 				continue
 			}
+			if b.keepsToThemselves(w, "town/player") {
+				continue // They won't say, whatever they saw (values.go).
+			}
 			for i, fact := range saw {
 				r := ask(t, c, w, fmt.Sprint("ask-", i), LastNightLine)
 				want := "At " + b.spokenClock(b.ClockMinute(fact.Tick)) + ", I " + b.perceivedActTold(fact, w, "town/player") + "." // As said (spoken_time.go).
