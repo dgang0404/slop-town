@@ -948,6 +948,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.seedHobbies()
 		b.seedTeachers() // teaching_places.go
 		b.seedTrades()
+		b.seedCrafts() // condition.go
 		b.chooseGuide()
 		b.stockSundries() // shops.go
 		if err := b.seedPets(); err != nil {

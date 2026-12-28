@@ -136,6 +136,26 @@ func TestMending(t *testing.T) {
 	if !restores(t, b, c) {
 		t.Fatal(b.Validate())
 	}
+	craft := b.craftOf(b.Entities[id])
+	if b.skillOf(bz.Worker, craft) < 1 || len(b.Rules.Skills[craft].Stats) == 0 {
+		t.Error("the keeper has no craft", craft, b.skillOf(bz.Worker, craft))
+	}
+	for n := range int64(40) { // Mending things yourself makes you better at it.
+		thing := b.Entities[id]
+		thing.Condition = conditionWorn
+		b.Entities[id] = thing
+		actor := b.Entities[me]
+		b.mended(Event{Kind: thingMended, ActorID: me, Tick: tickAt(4+n, 600), Payload: EventPayload{Target: id}}, &actor)
+		b.Entities[me] = actor
+	}
+	skilled := b.skillOf(me, craft)
+	t.Log(craft, "after 40 mendings", skilled)
+	if skilled < 5 {
+		t.Error("no better for it")
+	}
+	forget := b.Entities[me]
+	forget.Record.Skills = nil
+	b.Entities[me] = forget
 	ends := map[uint64]int{}
 	for n := range int64(200) {
 		b.now = tickAt(3, 600) + n
@@ -256,4 +276,18 @@ func TestDroppingACupInPlay(t *testing.T) {
 		c.clock.tick++
 	}
 	t.Error("never broke")
+}
+
+// Every kind of thing's craft is a skill in the list, so it can be learned.
+func TestEveryCraftIsASkill(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 7, TownVillage, 0, -1, nil).town
+	for _, k := range thingKinds {
+		if k.Craft != "" && b.Rules.Skills[craftSkill(k.Craft)].Subject == "" {
+			t.Error(k.ID, "is made by", k.Craft, "which isn't a skill")
+		}
+		if k.Craft != "" && len(mendersOf[k.Craft]) == 0 {
+			t.Error("nobody mends", k.ID)
+		}
+	}
 }

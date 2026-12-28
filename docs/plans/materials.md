@@ -122,6 +122,7 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
 3. **Mending at the trades,** as paid work.
    - Test: a broken cup taken to the potter comes back whole, takes time, costs money, and the potter's skill shows.
 4. **Skills as data:** one skill rule, with the existing skills moved onto it without changing what they do.
+   - **Built, 27 December 2026.** The list of skills was already data (the `skill` table, from the mentors' work), read and grown in one place (`skills.go`), and packs could already add to it. The 21 crafts are now in it, from carpentry to candle making. Whoever keeps a shop starts skilled in what it mends. Mending a thing uses its craft's skill and grows it: a beginner who mends 40 things is at 8. The crafts have no lessons yet; those come with making things.
    - Test: the existing practice tests still pass, and a skill added by a test pack grows.
 5. **Crafting:** recipes, benches and rough-to-fine. Start with one craft from each family: a stool, a scarf, a pot.
    - Test: a skilled maker makes fine things more often, inputs are used up, and a townsperson of the trade stocks their shop.
