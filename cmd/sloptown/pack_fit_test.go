@@ -2,6 +2,7 @@
 package main
 
 import (
+	"github.com/dgang0404/slop-town/internal/simulation"
 	"os"
 	"path/filepath"
 	"slices"
@@ -108,4 +109,46 @@ func TestPacksFitTogether(t *testing.T) {
 		t.Fatal(err)
 	}
 	want(label("late"), "goes well with soil", "with soil, a secret")
+}
+
+// With speech mods ticked, the player picks how they talk; unticking the pack
+// gives it back to the seed.
+func TestThePlayerPicksHowTheyTalk(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	for id, name := range map[string]string{"dockside": "Dockside", "hill": "Hill country"} {
+		dir := filepath.Join("mods", id)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		for file, data := range map[string]string{
+			"manifest.json": `{"manifest_version":1,"content_api":1,"id":"` + id + `","version":1,"dependencies":[]}`,
+			"lists.json":    `{"speech":"` + name + `","voice":{"reply-no-news":"Nowt."}}`,
+		} {
+			if err := os.WriteFile(filepath.Join(dir, file), []byte(data), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if len(speechChoices(nil)) != 0 {
+		t.Fatal("asked with no speech mod")
+	}
+	p := &newGamePicks{businesses: -1, packs: []string{"dockside", "hill"}, setup: &simulation.TownSetup{}}
+	choices := speechChoices(p.packs)
+	if len(choices) != 1 || len(choices[0].options) != 3 {
+		t.Fatal(choices)
+	}
+	if err := choices[0].set(p, "hill"); err != nil || p.speechPick() != "hill" {
+		t.Fatal(err, p.speech)
+	}
+	if err := p.apply(); err != nil || p.setup.Speech != "hill" {
+		t.Fatal(err, p.setup.Speech)
+	}
+	if choices[0].set(p, "nobody") == nil {
+		t.Fatal("took a way of talking nobody brought")
+	}
+	p.packs = []string{"dockside"}
+	if got := p.speechPick(); got != "" {
+		t.Fatal("kept an unticked pack's", got)
+	}
 }

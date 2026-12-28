@@ -62,6 +62,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
   - gestures `gesture-ID~VOICE`, with VOICE `plain`, `curt`, `warm`, `chatty` or `brief`;
   - retold questions `retold-TOPIC`;
   - how talk is told: `dialogue-say-reply`, `dialogue-ask-reply`, `dialogue-say-gesture`, `dialogue-ask-gesture`, `dialogue-retold-reply` and `dialogue-retold-gesture`.
+- **A way of talking.** `"speech": "Dockside"` beside the `voice` makes it some people's way of talking, not everybody's. With one such pack, all the townsfolk talk that way; with several, each person talks in one, drawn by the seed, and about 2 in 100 use two. Where theirs has no line, they say the town's. The player picks theirs on the new-game screen. Give it only lines that somebody says out loud, and leave none empty.
 - **Lines of its own.** `"lines": {"plain-hello": "A quiet hello."}` brings lines the catalog does not already have. Each id follows the pack id rules, and each line is checked like a voice line: printable text, no leading or trailing space, at most 240 characters. An id the game already tells is an error; reword that line with `voice` instead. The town saves the lines, so a save reads the same without the pack files.
 - **Order.** Packs apply in dependency order, each to the result of the ones before; packs that don't depend on each other apply in ID order.
 

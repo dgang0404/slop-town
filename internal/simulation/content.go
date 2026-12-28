@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -76,6 +77,7 @@ type Pack struct {
 	Shadow           *ShadowRates          `json:"shadow,omitempty"`
 	Words            []TaggedWord
 	Voice            map[string]string // How the pack tells catalog lines, by id (pack_voice.go).
+	Speech           string            // The name of a way of talking: its voice is some people's, not everybody's (speech_mods.go).
 	Lines            map[string]string // Lines the pack brings of its own (pack_lines.go).
 	Adult            bool              // The pack is for adults.
 }
@@ -113,6 +115,7 @@ type TownContent struct {
 	Words            []TaggedWord        `json:",omitempty"`
 	Voice            map[string]string   `json:",omitempty"` // The packs' voice, later packs' lines replacing earlier ones' (pack_voice.go).
 	VoiceFrom        map[string]string   `json:",omitempty"` // Which pack each voice line came from, for the marked printouts (trace.go).
+	Speech           []SpeechMod         `json:",omitempty"` // Ways some people talk, in the packs' order (speech_mods.go).
 	Lines            map[string]string   `json:",omitempty"` // Lines the packs brought of their own (pack_lines.go).
 	LinesFrom        map[string]string   `json:",omitempty"` // Which pack each of those lines came from.
 	AdultPacks       []string            `json:",omitempty"` // Packs marked for adults, sorted. The save names them.
@@ -250,6 +253,13 @@ func ComposeContentWithNames(packs []Pack, given, family []NameEntry) (*TownCont
 		if err := validVoice(p.Voice); err != nil {
 			return nil, fmt.Errorf("pack %s: %w", p.Ref.ID, err)
 		}
+		if p.Speech != "" {
+			m := SpeechMod{Pack: p.Ref.ID, Name: p.Speech, Lines: maps.Clone(p.Voice)}
+			if err := validSpeech(m); err != nil {
+				return nil, fmt.Errorf("pack %s: %w", p.Ref.ID, err)
+			}
+			c.Speech, p.Voice = append(c.Speech, m), nil
+		}
 		for id, line := range p.Voice {
 			if c.Voice == nil {
 				c.Voice, c.VoiceFrom = map[string]string{}, map[string]string{}
@@ -366,6 +376,11 @@ func (c *TownContent) validate() error {
 	}
 	if err := validVoice(c.Voice); err != nil {
 		return err
+	}
+	for _, m := range c.Speech {
+		if err := validSpeech(m); err != nil {
+			return err
+		}
 	}
 	if err := validPackLines(c.Lines); err != nil {
 		return err

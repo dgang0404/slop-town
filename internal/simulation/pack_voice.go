@@ -53,23 +53,37 @@ func validVoice(voice map[string]string) error {
 	return nil
 }
 
-// applyPackVoice tells the town's catalog lines in its packs' voice.
+// applyPackVoice tells the town's catalog lines in its packs' voice, and
+// checks the ways some people talk.
 func (b *Town) applyPackVoice() error {
-	if b.Content == nil || len(b.Content.Voice) == 0 || b.Phrases == nil {
+	if b.Content == nil || b.Phrases == nil {
 		return nil // Without the catalog there are no lines to tell another way.
 	}
-	for _, id := range slices.Sorted(maps.Keys(b.Content.Voice)) {
+	for _, m := range b.Content.Speech { // Said by whoever talks that way (speech_mods.go).
+		if err := b.fitsVoice(m.Lines); err != nil {
+			return fmt.Errorf("%s: %w", m.Pack, err)
+		}
+	}
+	if err := b.fitsVoice(b.Content.Voice); err != nil {
+		return err
+	}
+	maps.Copy(b.Phrases, b.Content.Voice)
+	return nil
+}
+
+// fitsVoice checks that each line is one the game tells, with only the slots
+// that line fills.
+func (b *Town) fitsVoice(voice map[string]string) error {
+	for _, id := range slices.Sorted(maps.Keys(voice)) {
 		base, ok := b.Phrases[id]
 		if !ok {
 			return fmt.Errorf("pack voice: %q isn't a line this game tells", id)
 		}
-		line := b.Content.Voice[id]
-		for _, p := range voicePlaceholder.FindAllString(line, -1) {
+		for _, p := range voicePlaceholder.FindAllString(voice[id], -1) {
 			if len(b.Words[p]) == 0 && !strings.Contains(base, p) {
 				return fmt.Errorf("pack voice: %q uses %s, which that line doesn't fill", id, p)
 			}
 		}
-		b.Phrases[id] = line
 	}
 	return nil
 }

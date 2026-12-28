@@ -99,7 +99,7 @@ func (b *Town) crimePhrase(fact NotebookEntry, who, me, you, teller string) stri
 	}
 	vars := map[string]string{"who": who, "whom": whom, "whose": whose, "thing": thing}
 	m := wordMoment{person: teller, key: you, tick: fact.Tick}
-	return b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBody(id, line), id, vars, m), vars), vars)
+	return b.dropTheBeforeNames(fillVars(b.wordsAt(b.phraseBodyBy(id, line, m.person), id, vars, m), vars), vars)
 }
 
 // hearCrime is what someone makes of being told of a crime by a person who

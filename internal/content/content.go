@@ -206,8 +206,9 @@ type lists struct {
 	Rules            simulation.ActivityRules                       `json:"rules"`
 	Shadow           *simulation.ShadowRates                        `json:"shadow"`
 	Words            []simulation.TaggedWord                        `json:"words"`
-	Voice            map[string]string                              `json:"voice"` // How the pack tells catalog lines, by id.
-	Lines            map[string]string                              `json:"lines"` // Lines the pack brings of its own, by id (pack_lines.go).
+	Voice            map[string]string                              `json:"voice"`  // How the pack tells catalog lines, by id.
+	Speech           string                                         `json:"speech"` // Names a way of talking: the voice is some people's, not everybody's.
+	Lines            map[string]string                              `json:"lines"`  // Lines the pack brings of its own, by id (pack_lines.go).
 }
 
 // parseLists reads the bytes of a pack's lists.json: one strict JSON object
@@ -260,6 +261,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		p.Materials, p.ThingKinds = l.Materials, l.ThingKinds
 		p.Wares = l.Wares
 		p.Lines = l.Lines
+		p.Speech = l.Speech
 	}
 	p.Species, err = readSpecies(root)
 	return m, p, err
@@ -469,6 +471,9 @@ func changedLists(p simulation.Pack) []string {
 	}
 	if len(p.Voice) > 0 {
 		names = append(names, "voice")
+	}
+	if p.Speech != "" {
+		names = append(names, "speech")
 	}
 	if len(p.Lines) > 0 {
 		names = append(names, "lines")
