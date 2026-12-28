@@ -330,29 +330,44 @@ func (r *Renderer) stroke(x0, y0, x1, y1, b0, b1 float64, c Colour) {
 	}
 	slope, dim := (y1-y0)/(x1-x0), (b1-b0)/(x1-x0)
 	half := r.thick / 2 * math.Sqrt(1+slope*slope)
-	red, green, blue := float64(c.R)-float64(ground.R), float64(c.G)-float64(ground.G), float64(c.B)-float64(ground.B)
+	// From here it's whole numbers, 65536 to a dot, since this runs for every
+	// dot of every line.
+	const one, middle = 1 << 16, 1 << 15
+	red, green, blue := int(c.R)-int(ground.R), int(c.G)-int(ground.G), int(c.B)-int(ground.B)
+	reach := int(half*one) + middle
 	for x := max(0, int(x0)); x <= min(wide-1, int(x1)); x++ {
 		m := max(x0, min(x1, float64(x)+.5)) - x0
-		y, b := y0+slope*m, b0+dim*m
-		for n := max(0, int(math.Floor(y-half-.5))); n <= min(tall-1, int(y+half+.5)); n++ {
-			cover := min(1, half+.5-math.Abs(float64(n)+.5-y)) * b
+		y, b := int((y0+slope*m)*one), int((b0+dim*m)*256)
+		at := x * along
+		for n := max(0, (y-reach)>>16); n <= min(tall-1, (y+reach)>>16); n++ {
+			gap := n*one + middle - y
+			if gap < 0 {
+				gap = -gap
+			}
+			cover := min(one, reach-gap) * b >> 8 // 65536 is full.
 			if cover <= 0 {
 				continue
 			}
-			dot := f.Dots[x*along+n*over:]
-			dot[0] = blend(dot[0], ground.R, red*cover)
-			dot[1] = blend(dot[1], ground.G, green*cover)
-			dot[2] = blend(dot[2], ground.B, blue*cover)
+			dot := f.Dots[at+n*over : at+n*over+3 : at+n*over+3]
+			dot[0] = blend(dot[0], ground.R, red*cover>>16)
+			dot[1] = blend(dot[1], ground.G, green*cover>>16)
+			dot[2] = blend(dot[2], ground.B, blue*cover>>16)
 		}
 	}
 }
 
 // blend keeps whichever is further from the ground colour, so lines that
 // cross or lie on each other don't dim or double.
-func blend(now, back uint8, add float64) uint8 {
-	v := float64(back) + add
-	if math.Abs(add) > math.Abs(float64(now)-float64(back)) {
-		return uint8(max(0, min(255, v)))
+func blend(now, back uint8, add int) uint8 {
+	was, will := int(now)-int(back), add
+	if was < 0 {
+		was = -was
+	}
+	if will < 0 {
+		will = -will
+	}
+	if will > was {
+		return uint8(int(back) + add)
 	}
 	return now
 }
