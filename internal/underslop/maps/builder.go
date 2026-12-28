@@ -96,7 +96,7 @@ func (b *builder) turned(x, y float64, quarters int, solids ...underslop.Solid) 
 // build makes an area from its plan.
 func build(p plan, first bool, r *rand.Rand) *builder {
 	b := &builder{plan: p, look: looks[p.kind], r: r}
-	b.m.Name = p.kind.String()
+	b.m.Name, b.m.Air = p.kind.String(), b.look.air
 	// Stairs are placed at random and can cut a corner off; if so, try again.
 	for try := 0; !b.layOut(try > 50); try++ {
 	}

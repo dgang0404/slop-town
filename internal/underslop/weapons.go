@@ -48,29 +48,52 @@ func (p *Fighter) Hold(w Weapon) {
 	p.Weapon, p.Reach = w, arms[w].reach
 }
 
-// inHand gives the lines of what's held, as it's drawn at the side of the view:
-// along it from the hand and across, from one end to the other.
-func (w Weapon) inHand() [][4]float64 {
+// pane is a filled shape with its own colour.
+type pane struct {
+	colour  Colour
+	corners []Point
+}
+
+// What weapons are made of, a light and a dark side of each.
+var (
+	steel, dull  = Colour{0xe6, 0xec, 0xf0}, Colour{0xa4, 0xb0, 0xba}
+	wood, dark   = Colour{0xa8, 0x70, 0x40}, Colour{0x78, 0x4c, 0x2c}
+	brass        = Colour{0xff, 0xcf, 0x80}
+	skinny, palm = Colour{0xd8, 0xa0, 0x78}, Colour{0xb0, 0x7a, 0x58}
+	wraps        = Colour{0xf0, 0xe8, 0xd8}
+)
+
+func bar(c Colour, from, low, to, high float64) pane {
+	return pane{c, []Point{{from, low}, {to, low}, {to, high}, {from, high}}}
+}
+
+// inHand gives the shapes of what's held, as it's drawn at the side of the view:
+// X goes along it from the hand and Y across.
+func (w Weapon) inHand() []pane {
 	switch w {
 	case Sword:
-		return [][4]float64{{.05, -.014, .4, -.012}, {.05, .014, .4, .012}, {.4, -.012, .45, 0}, {.4, .012, .45, 0},
-			{.05, -.05, .05, .05}, {-.05, -.008, .05, -.008}, {-.05, .008, .05, .008}}
+		return []pane{bar(wood, -.09, -.012, .05, .012), bar(dark, -.09, 0, .05, .012),
+			{steel, []Point{{.05, -.02}, {.4, -.018}, {.47, 0}, {.05, 0}}}, {dull, []Point{{.05, 0}, {.47, 0}, {.4, .018}, {.05, .02}}},
+			bar(brass, .035, -.065, .06, .065)}
 	case Spear:
-		return [][4]float64{{-.2, -.007, .5, -.007}, {-.2, .007, .5, .007}, {.5, -.03, .5, .03}, {.5, -.03, .62, 0}, {.5, .03, .62, 0}, {.5, 0, .62, 0}}
+		return []pane{bar(wood, -.3, -.01, .5, .002), bar(dark, -.3, .002, .5, .01), bar(brass, .47, -.016, .5, .016),
+			{steel, []Point{{.5, 0}, {.53, -.034}, {.64, 0}}}, {dull, []Point{{.5, 0}, {.64, 0}, {.53, .034}}}}
 	case Hammer:
-		return [][4]float64{{-.2, -.01, .36, -.01}, {-.2, .01, .36, .01}, {.36, -.09, .36, .09}, {.5, -.09, .5, .09}, {.36, -.09, .5, -.09}, {.36, .09, .5, .09},
-			{.36, -.06, .5, -.06}, {.36, .06, .5, .06}}
-	case BareHands: // A fist, seen from behind.
-		return [][4]float64{{-.2, -.035, .02, -.045}, {-.2, .045, .02, .05}, {.02, -.045, .06, -.06}, {.06, -.06, .13, -.055}, {.13, -.055, .145, -.03},
-			{.145, -.03, .13, -.005}, {.13, -.005, .145, .02}, {.145, .02, .125, .045}, {.125, .045, .06, .055}, {.06, .055, .02, .05},
-			{.13, -.03, .09, -.03}, {.13, -.005, .085, -.005}, {.13, .02, .085, .02}, {.05, -.06, .03, -.085}, {.03, -.085, .07, -.09}, {.07, -.09, .1, -.057}}
+		return []pane{bar(wood, -.3, -.014, .38, .002), bar(dark, -.3, .002, .38, .014),
+			bar(steel, .36, -.1, .51, .02), bar(dull, .36, .02, .51, .1), bar(brass, .35, -.105, .52, -.075), bar(brass, .35, .075, .52, .105)}
+	case BareHands: // A fist in wraps, seen from behind.
+		return []pane{{palm, []Point{{-.25, -.045}, {.02, -.05}, {.02, .055}, {-.25, .055}}}, bar(wraps, -.06, -.053, .025, .058),
+			{skinny, []Point{{.02, -.05}, {.06, -.066}, {.12, -.062}, {.13, .045}, {.06, .06}, {.02, .055}}},
+			{palm, []Point{{.03, -.06}, {.035, -.095}, {.085, -.098}, {.1, -.05}, {.06, -.045}}},
+			{skinny, []Point{{.11, -.06}, {.145, -.052}, {.145, -.034}, {.11, -.03}}}, {palm, []Point{{.11, -.03}, {.152, -.028}, {.152, -.006}, {.11, -.003}}},
+			{skinny, []Point{{.11, -.003}, {.148, 0}, {.148, .02}, {.11, .022}}}, {palm, []Point{{.11, .022}, {.138, .024}, {.138, .042}, {.11, .045}}}}
 	}
 	return nil
 }
 
 // weapon draws what's in hand: held low, raised as a heavy blow is readied,
 // across the view when guarding, and sweeping or thrusting when it strikes.
-func (r *Renderer) weapon(p *Fighter, line func(x0, y0, x1, y1, bright float64, c Colour)) {
+func (f *front) weapon(p *Fighter) {
 	// The hand's place, and which way the weapon points: 0 is up, a quarter turn
 	// is to the left.
 	x, y, lean := .38, .46, .35
@@ -96,18 +119,25 @@ func (r *Renderer) weapon(p *Fighter, line func(x0, y0, x1, y1, bright float64, 
 		}
 	}
 	sin, cos := math.Sincos(lean)
-	at := func(along, across float64) (float64, float64) {
-		return x - sin*along + cos*across, y - cos*along - sin*across
+	at := func(q Point) Point {
+		return Point{x - sin*q.X + cos*q.Y, y - cos*q.X - sin*q.Y}
 	}
-	for _, l := range p.Weapon.inHand() {
-		x0, y0 := at(l[0], l[1])
-		x1, y1 := at(l[2], l[3])
-		line(x0, y0, x1, y1, .9, Colour{0xe0, 0xe4, 0xd8})
+	parts := p.Weapon.inHand()
+	for i := range parts {
+		for k, q := range parts[i].corners {
+			parts[i].corners[k] = at(q)
+		}
+		f.edged(parts[i].corners)
 	}
-	// A ring of the magic in hand, by the hand.
-	c := p.Magic.Colour()
+	for _, q := range parts {
+		f.shape(q.colour, 1, q.corners...)
+	}
+	// A gem of the magic in hand, by the hand.
+	var gem []Point
 	for i := range 6 {
-		a, b := float64(i)*math.Pi/3, float64(i+1)*math.Pi/3
-		line(x+.022*math.Cos(a), y+.022*math.Sin(a), x+.022*math.Cos(b), y+.022*math.Sin(b), 1, c)
+		a := float64(i) * math.Pi / 3
+		gem = append(gem, Point{x + .024*math.Cos(a), y + .024*math.Sin(a)})
 	}
+	f.edged(gem)
+	f.shape(p.Magic.Colour(), 1, gem...)
 }

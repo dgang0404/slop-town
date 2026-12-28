@@ -4,7 +4,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const canvas = $("view"), paint = canvas.getContext("2d", { alpha: false });
+const canvas = $("view"), painter = makePainter(canvas); // draw.js
 const MOST_LINES = 1080; // The tallest picture drawn; a sharper screen stretches it.
 const TURN = 65536 / 360; // The game's units in a degree.
 
@@ -14,7 +14,7 @@ const ABOUT = {
   room: "A test room with a slop in it. Falling never hurts.",
 };
 
-let game = null, memory = null, picture = null, playing = false, begun = false, locked = false;
+let game = null, memory = null, playing = false, begun = false, locked = false;
 let last = 0, look = 0, tilt = 0, running = false, coming = 0, fresh = false;
 let state = null, shown = "", goes = 0, chosen = 0, ending = 0;
 const held = new Set(), tapped = new Set(); // Down now, and pressed since the last picture.
@@ -30,8 +30,6 @@ function fit() {
   const scale = Math.min(devicePixelRatio || 1, MOST_LINES / innerHeight);
   canvas.width = Math.max(2, Math.round(innerWidth * scale));
   canvas.height = Math.max(2, Math.round(innerHeight * scale));
-  picture = null;
-  if (memory) underslop.size(canvas.width, canvas.height);
   if (begun && !playing) draw(0);
 }
 
@@ -41,15 +39,10 @@ function draw(seconds) {
   look -= l; tilt -= t;
   let keys = 0;
   KEYS.forEach((names, n) => { if (names.some((k) => held.has(k) || tapped.has(k))) keys |= 1 << n; });
-  const at = underslop.frame(seconds, keys, chosen, l, t);
+  const at = underslop.frame(seconds, keys, chosen, l, t, canvas.width / canvas.height);
   tapped.clear();
   chosen = 0;
-  // The picture is read straight from the game's memory, which moves if it grows.
-  if (!picture || picture.data.buffer !== memory.buffer || picture.data.byteOffset !== at) {
-    const dots = new Uint8ClampedArray(memory.buffer, at, canvas.width * canvas.height * 4);
-    picture = new ImageData(dots, canvas.width, canvas.height);
-  }
-  paint.putImageData(picture, 0, 0);
+  painter.draw(memory.buffer, at, () => memory.buffer);
   if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 20);
   tell();
 }
@@ -182,7 +175,7 @@ function pause() {
 function leave() {
   begun = false;
   if (document.fullscreenElement) document.exitFullscreen();
-  paint.clearRect(0, 0, canvas.width, canvas.height);
+  painter.wipe();
   $("title").textContent = "The Underslop";
   $("about").textContent = "The game has ended. It's safe to close this tab.";
   $("play").textContent = "Play again";
@@ -298,7 +291,9 @@ globalThis.underslopReady = () => { // The game calls this once it has loaded.
   $("play").textContent = "Play";
   $("play").focus();
 };
-if (globalThis.WebAssembly && WebAssembly.instantiateStreaming) {
+if (!painter) {
+  failed("it can't draw in 3D: WebGL is off or missing");
+} else if (globalThis.WebAssembly && WebAssembly.instantiateStreaming) {
   const go = new Go();
   Promise.all([WebAssembly.instantiateStreaming(fetch("underslop.wasm"), go.importObject),
     fetch("game.json").then((r) => r.json())])

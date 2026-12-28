@@ -121,23 +121,19 @@ func (p *Fighter) Rush() float64 {
 	return max(0, min(1, (math.Hypot(p.Speed.X, p.Speed.Y)-sprintSpeed)/(raceSprint-sprintSpeed)))
 }
 
-// streaks are the lines that fly past at the edges of the picture at fire's
-// speed.
-func (r *Renderer) streaks(p *Fighter, steps int64, wide float64, line func(x0, y0, x1, y1, bright float64, c Colour)) {
+// streaks fly past at the edges of the picture at fire's speed.
+func (f *front) streaks(p *Fighter, steps int64) {
 	rush := p.Rush()
 	if rush <= 0 {
 		return
 	}
 	for i := range 44 {
 		a := (float64(i) + .7*jag(i)) * 2 * math.Pi / 44
-		sin, cos := math.Sincos(a)
 		// Each flies outwards from its own place, over and over.
 		k := math.Mod(float64(steps)*.045+float64(i)*.618, 1)
 		from := .72 + .5*k // 1 is the edge of the picture, at the middle of each side.
 		to := from + (.12+.3*k)*rush
-		for n := range 3 { // Each is a thin wedge.
-			b := a + float64(n-1)*.006
-			line(cos*from*wide, sin*from/2, math.Cos(b)*to*wide, math.Sin(b)*to/2, rush*(.55+.45*k), Fire.Colour())
-		}
+		at := func(a, far float64) Point { return Point{math.Cos(a) * far * f.wide, math.Sin(a) * far / 2} }
+		f.shape(Fire.Colour(), rush*(.35+.35*k), at(a, from), at(a-.007, to), at(a+.007, to))
 	}
 }

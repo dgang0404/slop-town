@@ -208,6 +208,7 @@ func (l *lines) eyesAt(c *Creature, at Vec) {
 	for _, s := range []float64{-1.4 * size, 1.4 * size} {
 		f := front + .1
 		v := Vec{at.X + sin*f + cos*s, at.Y + cos*f - sin*s, at.Z + up}
-		l.loop(v, Vec{cos, -sin, 0}, Vec{0, 0, 1}, size, 0, 4, 0, Colour{255, 255, 255})
+		l.disc(v, Vec{cos, -sin, 0}, Vec{0, 0, 1}, size*1.5, 0, 4, 0, rim, 1)
+		l.disc(v.add(Vec{sin * .03, cos * .03, 0}), Vec{cos, -sin, 0}, Vec{0, 0, 1}, size, 0, 4, 0, Colour{255, 255, 255}, 1)
 	}
 }

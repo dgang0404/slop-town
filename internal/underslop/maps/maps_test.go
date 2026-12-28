@@ -3,8 +3,6 @@ package maps
 
 import (
 	"fmt"
-	"image"
-	"image/png"
 	"math"
 	"math/rand/v2"
 	"os"
@@ -546,31 +544,41 @@ func biggest(b *testing.B, seeds int64, city bool) (*Underslop, int) {
 	return best, which
 }
 
-func benchmarkBiggest(b *testing.B, city bool, high float64) {
-	u, n := biggest(b, 30, city)
-	var ws []*underslop.World
-	for i := max(0, n-1); i <= n+1; i++ {
-		m, _ := u.Area(i)
-		w, err := underslop.NewWorld(m)
-		if err != nil {
-			b.Fatal(err)
-		}
-		ws = append(ws, w)
+func BenchmarkPaintBiggestCity(b *testing.B) {
+	u, n := biggest(b, 30, true)
+	m, _ := u.Area(n)
+	w, err := underslop.NewWorld(m)
+	if err != nil {
+		b.Fatal(err)
 	}
-	p := u.planOf(n)
-	f := underslop.NewFrame(1920, 1080)
-	var pen underslop.Renderer
-	i := 0
-	for b.Loop() { // From the middle of every square in turn, looking all ways.
-		i++
-		eye := underslop.Vec{X: p.at.X + (float64(i%p.wide)+.5)*square, Y: p.at.Y + (float64(i/p.wide%p.far)+.5)*square, Z: p.at.Z + high}
-		pen.Draw(ws, underslop.Scene{}, underslop.Camera{Eye: eye, Face: underslop.Turn(i * 7919 & 65535)}, f)
+	b.Logf("%d corners", len(w.Paint()))
+	for b.Loop() {
+		w.Paint()
 	}
 }
 
-func BenchmarkBiggest1080(b *testing.B)     { benchmarkBiggest(b, false, 8) }
-func BenchmarkBiggestCity1080(b *testing.B) { benchmarkBiggest(b, true, 5.5) }
-func BenchmarkOverBigCity1080(b *testing.B) { benchmarkBiggest(b, true, 45) }
+// Slops stand out by being brighter than anything in the places they live, and
+// the parts of a place differ from each other.
+func TestSlopsAreTheBrightest(t *testing.T) {
+	bright := func(c underslop.Colour) float64 { return .3*float64(c.R) + .59*float64(c.G) + .11*float64(c.B) }
+	for k, l := range looks {
+		all := []underslop.Colour{l.floor, l.wall, l.post, l.cover, l.ledge, l.rise}
+		for i, a := range all {
+			for m := underslop.Fire; m <= underslop.Slop; m++ {
+				// What leads up is gold, and next to it are a slop's rim and shape.
+				if a != l.rise && bright(a) >= bright(m.Colour()) {
+					t.Errorf("%s: %v is as bright as a slop of %s", Kind(k), a, m)
+				}
+			}
+			for _, b := range all[i+1:] {
+				if d := math.Abs(float64(a.R)-float64(b.R)) + math.Abs(float64(a.G)-float64(b.G)) + math.Abs(float64(a.B)-float64(b.B)); d < 40 {
+					t.Errorf("%s: %v and %v look the same", Kind(k), a, b)
+				}
+			}
+		}
+	}
+}
+
 func BenchmarkMakeBiggestCity(b *testing.B) {
 	u, n := biggest(b, 30, true)
 	for b.Loop() {
@@ -579,46 +587,6 @@ func BenchmarkMakeBiggestCity(b *testing.B) {
 			b.Fatal(err)
 		}
 	}
-}
-
-// TestPictures writes a few pictures to look at, when asked for a folder.
-func TestPictures(t *testing.T) {
-	dir := os.Getenv("UNDERSLOP_PICTURES")
-	if dir == "" {
-		t.Skip("set UNDERSLOP_PICTURES to a folder to write them")
-	}
-	draw := func(name string, m underslop.Map, c underslop.Camera) {
-		w, err := underslop.NewWorld(m)
-		if err != nil {
-			t.Fatal(err)
-		}
-		f := underslop.NewFrame(1280, 720)
-		new(underslop.Renderer).Draw([]*underslop.World{w}, underslop.Scene{}, c, f)
-		out, err := os.Create(dir + "/" + name + ".png")
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer out.Close()
-		if err := png.Encode(out, &image.NRGBA{Pix: f.Dots, Stride: f.Width * 4, Rect: image.Rect(0, 0, f.Width, f.Height)}); err != nil {
-			t.Fatal(err)
-		}
-	}
-	done := map[string]bool{}
-	for seed := range int64(40) {
-		u := NewUnderslop(seed)
-		p := u.planOf(0)
-		name := p.kind.String()
-		if p.storeys > 1 {
-			name += " cave"
-		}
-		if m, _ := u.Area(0); !done[name] {
-			done[name] = true
-			eye := m.Starts[0].At
-			eye.Z += 5.5
-			draw(name, m, underslop.Camera{Eye: eye, Face: underslop.Degrees(50)})
-		}
-	}
-	draw("street", Street(), underslop.Camera{Eye: underslop.Vec{X: 10, Y: 56, Z: 5.5}, Face: underslop.Degrees(80)})
 }
 
 // Every area has slops in it, the first the fewest, and the same seed always has

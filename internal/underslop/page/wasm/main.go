@@ -6,6 +6,7 @@
 package main
 
 import (
+	"slices"
 	"strconv"
 	"syscall/js"
 	"unsafe"
@@ -16,9 +17,17 @@ import (
 
 func main() {
 	var (
-		clock  *underslop.Clock
-		pen    underslop.Renderer
-		screen = underslop.NewFrame(1, 1)
+		clock *underslop.Clock
+		calm  bool
+		view  view
+		// The worlds have a number each, so that the page can keep what it has of
+		// them, and mesh is the last one it asked for.
+		numbers       = map[*underslop.World]int32{}
+		last          int32
+		mesh          []underslop.Dot
+		moving, front []underslop.Dot
+		homes         []underslop.Home
+		air           [3]float64
 	)
 	// begin(map, seed) starts a new go. The seed comes as words, since it can be
 	// a bigger number than the page can hold.
@@ -36,7 +45,9 @@ func main() {
 			panic(err)
 		}
 		clock = underslop.NewClock(game, 0)
-		clock.Calm = pen.Calm
+		clock.Calm = calm
+		clear(numbers)
+		air = [3]float64{}
 		return nil
 	})
 	// state is what the page shows round the picture, in the order below. The
@@ -59,15 +70,21 @@ func main() {
 		}
 	}
 	where := js.FuncOf(func(js.Value, []js.Value) any { return int(uintptr(unsafe.Pointer(&state))) })
-	// size(width, height) sets the picture's size in dots.
-	size := js.FuncOf(func(_ js.Value, a []js.Value) any {
-		screen = underslop.NewFrame(a[0].Int(), a[1].Int())
-		return nil
+	// paint(number) makes the triangles of a world, and says where they are and
+	// how many corners there are. They stay there until the next call.
+	paint := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		mesh = nil
+		for w, n := range numbers {
+			if int(n) == a[0].Int() {
+				mesh = w.Paint()
+			}
+		}
+		return []any{int(uintptr(unsafe.Pointer(unsafe.SliceData(mesh)))), len(mesh)}
 	})
-	// frame(seconds, keys, magic, look, tilt) plays on by that long, draws, and
-	// says where in the game's memory the picture is, so the page needn't copy
-	// it. Keys has a bit for each, in the page's order. Look and tilt are whole
-	// 65536ths of a turn.
+	// frame(seconds, keys, magic, look, tilt, aspect) plays on by that long, and
+	// says where in the game's memory the view is, so the page needn't copy it.
+	// Keys has a bit for each, in the page's order. Look and tilt are whole
+	// 65536ths of a turn, and aspect the picture's width over its height.
 	frame := js.FuncOf(func(_ js.Value, a []js.Value) any {
 		keys := a[1].Int()
 		key := func(n int) bool { return keys>>n&1 == 1 }
@@ -81,20 +98,83 @@ func main() {
 		if clock.Game.Err != nil {
 			panic(clock.Game.Err)
 		}
-		pen.Draw(clock.Game.Worlds(), clock.Scene(), clock.Camera(), screen)
-		pen.Overlay(&clock.Game.Players[clock.Me], clock.Game.Steps)
+		game, me, aspect := clock.Game, &clock.Game.Players[clock.Me], a[5].Float()
+		cam := clock.Camera()
+		view.matrix = cam.Matrix(aspect)
+		scene := clock.Scene()
+		moving = scene.Paint(moving[:0], cam.Eye)
+		front = me.Front(front[:0], game.Steps, aspect, calm)
+		view.moving, view.movingCount = place(moving)
+		view.front, view.frontCount = place(front)
+
+		worlds := game.Worlds()
+		view.worlds = int32(min(len(worlds), len(view.each)))
+		inside := game.Inside(clock.Me)
+		for i, w := range worlds[:view.worlds] {
+			if numbers[w] == 0 {
+				last++
+				numbers[w] = last
+			}
+			from := w.Origin()
+			view.each[i] = world{numbers[w], float32(from.X - cam.Eye.X), float32(from.Y - cam.Eye.Y), float32(from.Z - cam.Eye.Z)}
+			if w == inside {
+				c := w.Air()
+				for k, v := range [3]uint8{c.R, c.G, c.B} { // It changes over a moment from one area to the next.
+					if want := float64(v) / 255; air[k] == 0 {
+						air[k] = want
+					} else {
+						air[k] += (want - air[k]) * min(1, 2*a[0].Float())
+					}
+					view.air[k] = float32(air[k])
+				}
+			}
+		}
+		for w := range numbers {
+			if !slices.Contains(worlds, w) {
+				delete(numbers, w)
+			}
+		}
+		homes = game.Homes(homes, cam.Eye)
+		view.homes = int32(len(homes))
+		for i, h := range homes {
+			view.homeAt[i] = [4]float32{float32(h.At.X - cam.Eye.X), float32(h.At.Y - cam.Eye.Y), float32(h.At.Z - cam.Eye.Z), float32(h.Reach)}
+			view.homeColour[i] = [3]float32{float32(h.Colour.R) / 255, float32(h.Colour.G) / 255, float32(h.Colour.B) / 255}
+		}
 		tell()
-		return int(uintptr(unsafe.Pointer(unsafe.SliceData(screen.Dots))))
+		return int(uintptr(unsafe.Pointer(&view)))
 	})
 	// calm(yes) leaves out what's there only for the feeling of speed.
-	calm := js.FuncOf(func(_ js.Value, a []js.Value) any {
-		pen.Calm = a[0].Bool()
+	still := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		calm = a[0].Bool()
 		if clock != nil {
-			clock.Calm = pen.Calm
+			clock.Calm = calm
 		}
 		return nil
 	})
-	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": calm, "begin": begin, "state": where, "size": size, "frame": frame}))
+	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": still, "begin": begin, "state": where, "paint": paint, "frame": frame}))
 	js.Global().Call("underslopReady")
 	select {}
+}
+
+// view is what the page needs for one picture, read straight from memory by
+// web/draw.js, which has the same list in the same order. Every part is 4 bytes.
+type view struct {
+	matrix              [16]float32
+	air                 [3]float32
+	moving, movingCount int32
+	front, frontCount   int32
+	homes               int32
+	homeAt              [underslop.MostHomes][4]float32 // From the eye, and how far it reaches.
+	homeColour          [underslop.MostHomes][3]float32
+	worlds              int32
+	each                [64]world
+}
+
+type world struct {
+	number  int32
+	x, y, z float32 // From the eye to its origin.
+}
+
+func place(dots []underslop.Dot) (at, count int32) {
+	return int32(uintptr(unsafe.Pointer(unsafe.SliceData(dots)))), int32(len(dots))
 }

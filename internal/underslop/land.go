@@ -43,6 +43,9 @@ func (g *Game) Worlds() []*World {
 	return g.worlds
 }
 
+// Inside is the area a player is in, for drawing.
+func (g *Game) Inside(i int) *World { return g.area(g.Players[i].Area) }
+
 func (g *Game) area(n int) *World {
 	for _, l := range g.ground {
 		if l.n == n {

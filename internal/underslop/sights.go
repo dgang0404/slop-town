@@ -52,9 +52,23 @@ func (m Magic) Colour() Colour {
 		{0xff, 0xec, 0x60}, {0x80, 0xe8, 0x88}, {0xe8, 0x90, 0xf8}}[m]
 }
 
-// lines draws with loose lines, which nothing hides behind but which hide behind
-// everything solid.
-type lines struct{ out []Mark }
+// Fill is a flat triangle in the air, seen from both sides. Light is how bright
+// it is, up to 1.
+type Fill struct {
+	A, B, C Vec
+	Colour  Colour
+	Light   float64
+}
+
+// lines draws what isn't solid: loose lines, and flat shapes.
+type lines struct {
+	out   []Mark
+	fills []Fill
+}
+
+func (l *lines) fill(a, b, c Vec, colour Colour, light float64) {
+	l.fills = append(l.fills, Fill{a, b, c, colour, light})
+}
 
 func (l *lines) line(a, b Vec, c Colour) {
 	if a != b {
@@ -73,20 +87,44 @@ func frameOf(dir Vec) (side, up Vec) {
 	return side, Vec{side.Y*dir.Z - side.Z*dir.Y, side.Z*dir.X - side.X*dir.Z, side.X*dir.Y - side.Y*dir.X}
 }
 
-func (l *lines) loop(at, side, up Vec, radius, spin float64, corners int, wobble float64, c Colour) {
-	var first, last Vec
-	for i := range corners {
-		a := spin + 2*math.Pi*float64(i)/float64(corners)
+// round gives the corners of a ring, one at a time.
+func round(at, side, up Vec, radius, spin float64, corners int, wobble float64) func(int) Vec {
+	return func(i int) Vec {
+		a := spin + 2*math.Pi*float64(i%corners)/float64(corners)
 		r := radius * (1 + wobble*math.Sin(3*a+spin*2))
-		p := at.add(side.scale(r * math.Cos(a))).add(up.scale(r * math.Sin(a)))
-		if i == 0 {
-			first = p
-		} else {
-			l.line(last, p, c)
-		}
-		last = p
+		return at.add(side.scale(r * math.Cos(a))).add(up.scale(r * math.Sin(a)))
 	}
-	l.line(last, first, c)
+}
+
+func (l *lines) loop(at, side, up Vec, radius, spin float64, corners int, wobble float64, c Colour) {
+	p := round(at, side, up, radius, spin, corners, wobble)
+	for i := range corners {
+		l.line(p(i), p(i+1), c)
+	}
+}
+
+// disc is a loop filled in, and band the space between it and a smaller one.
+func (l *lines) disc(at, side, up Vec, radius, spin float64, corners int, wobble float64, c Colour, light float64) {
+	p := round(at, side, up, radius, spin, corners, wobble)
+	for i := range corners {
+		l.fill(at, p(i), p(i+1), c, light)
+	}
+}
+
+func (l *lines) band(at, side, up Vec, radius, thick, spin float64, corners int, wobble float64, c Colour, light float64) {
+	p, q := round(at, side, up, radius, spin, corners, wobble), round(at, side, up, max(0, radius-thick), spin, corners, wobble)
+	for i := range corners {
+		l.fill(p(i), p(i+1), q(i), c, light)
+		l.fill(q(i), p(i+1), q(i+1), c, light)
+	}
+}
+
+// cone joins a ring to a point, each side a little brighter or darker than the
+// next.
+func (l *lines) cone(tip Vec, ring func(int) Vec, corners int, c Colour) {
+	for i := range corners {
+		l.fill(tip, ring(i), ring(i+1), c, 1-.3*float64(i%2)-.1*float64(i%3))
+	}
 }
 
 // jag is a number from -1 to 1 that looks like chance but is always the same.
@@ -107,30 +145,27 @@ func (l *lines) shotLines(s *shot) {
 	switch s.magic {
 	case Fire: // A pointed spinning cone, shedding sparks.
 		tip := s.at.add(s.dir.scale(.7))
-		l.loop(s.at.sub(s.dir.scale(.5)), side, up, .45, turn, 5, 0, c)
+		l.cone(tip, round(s.at.sub(s.dir.scale(.5)), side, up, .45, turn, 5, 0), 5, c)
+		l.disc(s.at.sub(s.dir.scale(.5)), side, up, .45, turn, 5, 0, c, .6)
 		for i := range 5 {
 			a := turn + 2*math.Pi*float64(i)/5
-			l.line(tip, around(.5, .45, a), c)
 			l.line(around(.6+.2*float64(i%3), .3, a), around(1.1+.3*float64(i%3), .5, a+.8), c)
 		}
 	case Water: // A rolling hollow ball with drops behind.
-		roll := Vec{s.dir.X * math.Cos(turn), s.dir.Y * math.Cos(turn), math.Sin(turn)}
-		l.loop(s.at, side, up, .5, turn, 8, 0, c)
-		l.loop(s.at, side, roll, .5, 0, 8, 0, c)
+		ring := round(s.at, side, up, .5, turn, 8, 0)
+		l.cone(s.at.add(s.dir.scale(.45)), ring, 8, c)
+		l.cone(s.at.sub(s.dir.scale(.45)), ring, 8, c)
 		for i := range 3 {
-			l.loop(s.at.sub(s.dir.scale(1+.6*float64(i))), side, up, .22-.05*float64(i), 0, 4, 0, c)
+			l.disc(s.at.sub(s.dir.scale(1+.6*float64(i))), side, up, .22-.05*float64(i), 0, 4, 0, c, .8)
 		}
 	case Ice: // A long faceted spear.
 		tip, tail := s.at.add(s.dir.scale(1.1)), s.at.sub(s.dir.scale(1.6))
-		for i := range 4 {
-			a := turn/3 + math.Pi/2*float64(i)
-			l.line(tip, around(0, .3, a), c)
-			l.line(around(0, .3, a), tail, c)
-			l.line(around(0, .3, a), around(0, .3, a+math.Pi/2), c)
-		}
+		ring := round(s.at, side, up, .3, turn/3, 4, 0)
+		l.cone(tip, ring, 4, c)
+		l.cone(tail, ring, 4, c)
 	case Gas: // A small hoop; five leave together.
-		l.loop(s.at, side, up, .28, turn, 7, .15, c)
-		l.loop(s.at.sub(s.dir.scale(.35)), side, up, .18, -turn, 6, .15, c)
+		l.band(s.at, side, up, .28, .12, turn, 7, .15, c, 1)
+		l.band(s.at.sub(s.dir.scale(.35)), side, up, .18, .08, -turn, 6, .15, c, .75)
 	case Electric: // A forked bolt, never still.
 		last := s.at.sub(s.dir.scale(1.8))
 		for i := 1; i <= 5; i++ {
@@ -144,21 +179,27 @@ func (l *lines) shotLines(s *shot) {
 		}
 	case Slop: // A lopsided blob that stretches.
 		stretch := 1 + .3*math.Sin(turn)
-		l.loop(s.at, side, up, .45*stretch, turn/2, 9, .3, c)
-		l.loop(s.at, side, s.dir, .5/stretch, turn/2, 9, .3, c)
+		l.disc(s.at, side, up, .45*stretch, turn/2, 9, .3, c, 1)
+		l.disc(s.at, side, s.dir, .5/stretch, turn/2, 9, .3, c, .8)
+		l.disc(s.at, up, s.dir, .5/stretch, turn/2, 9, .3, c, .65)
 	}
 }
 
 func (l *lines) sightLines(s *sight) {
 	c := s.magic.Colour()
 	k := float64(s.age) / sightSteps // 0 as it begins, 1 as it goes.
-	c = Colour{fade(c.R, ground.R, k), fade(c.G, ground.G, k), fade(c.B, ground.B, k)}
+	light := 1 - .5*k
+	thin := .5 * (1 - k) // Rings and rays thin away to nothing.
 	flatA, flatB, tall := Vec{1, 0, 0}, Vec{0, 1, 0}, Vec{0, 0, 1}
 	rays := func(count int, from, to float64) {
 		for i := range count {
 			d := Vec{jag(i * 3), jag(i*3 + 1), jag(i*3+2)*.8 + .2}
 			if n := d.length(); n > .1 {
-				l.line(s.at.add(d.scale(from/n)), s.at.add(d.scale(to/n)), c)
+				a, b := s.at.add(d.scale(from/n)), s.at.add(d.scale(to/n))
+				side, _ := frameOf(d.scale(1 / n))
+				side = side.scale(.2 * thin)
+				l.fill(a.add(side), a.sub(side), b, c, light)
+				l.fill(a.add(Vec{0, 0, .2 * thin}), a.sub(Vec{0, 0, .2 * thin}), b, c, light)
 			}
 		}
 	}
@@ -166,27 +207,27 @@ func (l *lines) sightLines(s *sight) {
 	case sightHit:
 		switch s.magic {
 		case Water, Gas: // Rings spreading.
-			l.loop(s.at, flatA, flatB, .3+1.4*k, k, 10, .1, c)
-			l.loop(s.at, flatA, tall, .2+k, k, 10, .1, c)
+			l.band(s.at, flatA, flatB, .3+1.4*k, thin, k, 10, .1, c, light)
+			l.band(s.at, flatA, tall, .2+k, thin, k, 10, .1, c, light)
 		default:
 			rays(9, .2+.8*k, .5+1.6*k)
 		}
 	case sightHeal: // Lobes folding inward.
-		l.loop(s.at, flatA, tall, 1.4*(1-k), k*3, 9, .3, c)
-		l.loop(s.at, flatB, tall, 1.4*(1-k), -k*3, 9, .3, c)
+		l.band(s.at, flatA, tall, 1.4*(1-k), .2, k*3, 9, .3, c, 1)
+		l.band(s.at, flatB, tall, 1.4*(1-k), .2, -k*3, 9, .3, c, .8)
 	case sightMiss:
-		l.loop(s.at, flatA, tall, .3, 0, 4, 0, c)
+		l.band(s.at, flatA, tall, .3, .2*thin, 0, 4, 0, c, light)
 	case sightBlow:
 		rays(6, .3+.5*k, .6+k)
 	case sightBlast:
-		l.loop(s.at, flatA, flatB, blastReach*math.Sqrt(k), k, 24, .04, c)
-		l.loop(s.at.add(Vec{0, 0, 2}), flatA, flatB, blastReach*.8*math.Sqrt(k), -k, 20, .06, c)
+		l.band(s.at, flatA, flatB, blastReach*math.Sqrt(k), 4*thin, k, 24, .04, c, light)
+		l.band(s.at.add(Vec{0, 0, 2}), flatA, flatB, blastReach*.8*math.Sqrt(k), 3*thin, -k, 20, .06, c, light)
 	case sightCall:
-		l.loop(s.at, flatA, flatB, .5+3*k, k, 12, 0, c)
-		l.loop(s.at, flatA, flatB, .3+1.5*k, k, 12, 0, c)
+		l.band(s.at, flatA, flatB, .5+3*k, thin, k, 12, 0, c, light)
+		l.band(s.at, flatA, flatB, .3+1.5*k, thin/2, k, 12, 0, c, light)
 	case sightTeleport:
 		for i := range 4 {
-			l.loop(s.at.add(Vec{0, 0, float64(i)*1.5 - 2.5}), flatA, flatB, 1.2*(1-k), k*4+float64(i), 5, .2, c)
+			l.band(s.at.add(Vec{0, 0, float64(i)*1.5 - 2.5}), flatA, flatB, 1.2*(1-k), .3, k*4+float64(i), 5, .2, c, 1)
 		}
 	case sightBurst: // Blobs flying every way, and falling.
 		t := float64(s.age) * dt
@@ -194,18 +235,18 @@ func (l *lines) sightLines(s *sight) {
 			d := Vec{jag(i * 3), jag(i*3 + 1), jag(i*3+2) + .6}
 			p := s.at.add(d.scale(9 * t))
 			p.Z -= gravity / 2 * t * t
-			l.loop(p, flatA, tall, .3+.25*math.Abs(jag(i+50)), t*6, 6, .3, c)
+			big := (.3 + .25*math.Abs(jag(i+50))) * (1 - .6*k)
+			l.disc(p, flatA, tall, big, t*6, 6, .3, c, 1)
+			l.disc(p, flatB, tall, big, t*6, 6, .3, c, .75)
 		}
-		l.loop(s.at, flatA, flatB, 1+4*k, k, 14, .25, c)
+		l.band(s.at, flatA, flatB, 1+4*k, 2*thin, k, 14, .25, c, light)
 	}
 }
 
-func fade(from, to uint8, k float64) uint8 { return uint8(float64(from)*(1-k) + float64(to)*k) }
-
-// Scene is everything that moves about: solids to draw as the map is, and loose
-// lines.
+// Scene is everything that moves about.
 type Scene struct {
 	Solids []Solid
+	Fills  []Fill
 	Lines  []Mark
 }
 
@@ -238,7 +279,7 @@ func (c *Clock) Scene() Scene {
 			l.eyesAt(slop, at)
 		}
 		if p.Guarding {
-			l.loop(at.add(Vec{0, 0, p.Tall / 2}), Vec{1, 0, 0}, Vec{0, 1, 0}, p.Girth+.5, 0, 8, 0, p.Magic.Colour())
+			l.band(at.add(Vec{0, 0, p.Tall / 2}), Vec{1, 0, 0}, Vec{0, 1, 0}, p.Girth+.8, .3, 0, 8, 0, Colour{255, 255, 255}, 1)
 		}
 	}
 	for i := range g.shots {
@@ -258,12 +299,12 @@ func (c *Clock) Scene() Scene {
 		}
 		at := p.Landing.add(Vec{0, 0, .05})
 		spin := float64(g.Steps) * .05
-		l.loop(at, Vec{1, 0, 0}, Vec{0, 1, 0}, 1, spin, 6, 0, mark)
+		l.band(at, Vec{1, 0, 0}, Vec{0, 1, 0}, 1, .2, spin, 6, 0, mark, 1)
 		if p.CanLand {
-			l.loop(at, Vec{1, 0, 0}, Vec{0, 1, 0}, .6, -spin, 6, 0, mark)
+			l.disc(at, Vec{1, 0, 0}, Vec{0, 1, 0}, .6, -spin, 6, 0, mark, 1)
 			l.line(at, at.add(Vec{0, 0, 3}), mark)
 		}
 	}
-	s.Lines = l.out
+	s.Lines, s.Fills = l.out, l.fills
 	return s
 }

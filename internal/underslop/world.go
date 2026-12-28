@@ -11,7 +11,6 @@ import (
 type World struct {
 	Map    Map
 	shapes []shape
-	marks  []shape // One edge each and no faces, so they hide nothing.
 	lowest float64
 	// The ground is cut into squares, each listing what stands on it, so a big
 	// map costs no more than what's close by.
@@ -19,7 +18,6 @@ type World struct {
 	square         float64
 	across, down   int
 	solidsIn       [][]int32
-	marksIn        [][]int32
 	ways           *ways
 }
 
@@ -39,14 +37,12 @@ func NewWorld(m Map) (*World, error) {
 	return made.finish(), nil
 }
 
-// maker makes a map ready a bit at a time. Finding the joins that shouldn't show
-// is most of the work, and that's what is shared out.
+// maker makes a map ready a bit at a time. Surveying the ways through it is most
+// of the work, and that's what is shared out.
 type maker struct {
-	n       int
-	w       *World
-	find    finder
-	trimmed [][]edge
-	survey  *surveyor
+	n      int
+	w      *World
+	survey *surveyor
 }
 
 func newMaker(m Map) (*maker, error) {
@@ -71,16 +67,11 @@ func newMaker(m Map) (*maker, error) {
 		if !finite(k.From.X, k.From.Y, k.From.Z, k.To.X, k.To.Y, k.To.Z) || k.From == k.To {
 			return nil, fmt.Errorf("mark %d of the map %q isn't a line in range", i, m.Name)
 		}
-		w.marks = append(w.marks, shape{
-			colour: k.Colour, edges: []edge{{k.From, k.To, -1, -1}},
-			lo: Vec{min(k.From.X, k.To.X), min(k.From.Y, k.To.Y), min(k.From.Z, k.To.Z)},
-			hi: Vec{max(k.From.X, k.To.X), max(k.From.Y, k.To.Y), max(k.From.Z, k.To.Z)},
-		})
 	}
 	w.x0, w.y0, w.x1, w.y1 = x0, y0, x1, y1
 	w.square = max(squareSize, (x1-x0)/mostSquares, (y1-y0)/mostSquares)
 	w.across, w.down = int((x1-x0)/w.square)+1, int((y1-y0)/w.square)+1
-	w.solidsIn, w.marksIn = w.sortInto(w.shapes), w.sortInto(w.marks)
+	w.solidsIn = w.sortInto(w.shapes)
 
 	stands := append([]Start(nil), m.Starts...)
 	for _, l := range m.Lairs {
@@ -100,33 +91,16 @@ func newMaker(m Map) (*maker, error) {
 	return &maker{w: w}, nil
 }
 
-// work does the next few solids, and says when the world is ready.
+// work does a bit more, as much as for so many solids, and says when the world is
+// ready.
 func (k *maker) work(count int) bool {
-	w := k.w
-	for ; count > 0 && len(k.trimmed) < len(w.shapes); count-- {
-		s := &w.shapes[len(k.trimmed)]
-		var beside []*shape
-		for _, j := range k.find.solids(w, s.lo.X-1, s.lo.Y-1, s.hi.X+1, s.hi.Y+1) {
-			o := &w.shapes[j]
-			if o.lo.X <= s.hi.X+.1 && o.hi.X >= s.lo.X-.1 && o.lo.Y <= s.hi.Y+.1 && o.hi.Y >= s.lo.Y-.1 && o.lo.Z <= s.hi.Z+.1 && o.hi.Z >= s.lo.Z-.1 {
-				beside = append(beside, o)
-			}
-		}
-		k.trimmed = append(k.trimmed, dropSeams(s, beside))
-	}
-	if len(k.trimmed) < len(w.shapes) {
-		return false
-	}
 	if k.survey == nil {
-		for i := range k.trimmed {
-			w.shapes[i].edges = k.trimmed[i]
-		}
-		k.survey = newSurveyor(w)
+		k.survey = newSurveyor(k.w)
 	}
-	if count > 0 && k.survey.work(count*waysPerSolid) {
-		w.ways = k.survey.n
+	if k.survey.work(count * waysPerSolid) {
+		k.w.ways = k.survey.n
 	}
-	return w.ways != nil
+	return k.w.ways != nil
 }
 
 func (k *maker) finish() *World {

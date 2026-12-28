@@ -2,7 +2,7 @@
 
 // Package underslop is the engine for first-person play
 // (docs/plans/arcade-underslop.md). It walks one to four players round a map
-// in fixed steps and draws what each of them sees as a coloured wireframe. It
+// in fixed steps and draws what each of them sees in flat colour. It
 // knows nothing of the town, the page or saves: the map is handed to it, and
 // so is every step's input.
 //
@@ -28,7 +28,7 @@ func (a Vec) dot(b Vec) float64           { return a.X*b.X + a.Y*b.Y + a.Z*b.Z }
 func (a Vec) length() float64             { return math.Sqrt(a.dot(a)) }
 func (a Vec) toward(b Vec, t float64) Vec { return a.add(b.sub(a).scale(t)) }
 
-// Colour is the colour of a solid's edges.
+// Colour is the colour of a solid.
 type Colour struct{ R, G, B uint8 }
 
 // Solid is one solid piece of a map: a flat shape with corners, seen from
@@ -84,6 +84,8 @@ type Map struct {
 	Slopless bool
 	// Leans is the magic most of its slops have, if any.
 	Leans Magic
+	// Air is the colour that far things fade towards. None is a dark green.
+	Air Colour
 	// Inside is the space that counts as being in this area, when it's one of
 	// several. A passage that leads to it is best left out.
 	Inside Space
