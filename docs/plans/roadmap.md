@@ -71,8 +71,8 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 13a | Packs that fit together, on the new-game screen | 🟡 Pending | what a pack needs, what two packs open up, clashes, bundles |
 | 13b | The ghosts and ghouls pack, and the lore of slop | ⬜ Not started |  |
 | 13c | The building and construction pack | 🟡 Pending | breaking and mending, plots, building a house by hand or as a game, building days, plumbing, taking homes and shops down, empty buildings, sheds, porches, garden walls, extra rooms, roofs and chimneys, your own rooms, cellars, noise, talk of buildings, townsfolk building houses on their own, the town's own places coming down, taller houses by era and building all day built; how much of the building you see and hear, and slop material (with the packs that bring it) to go |
-| 13d | Getting through a day in blocks | 🟡 Pending | planning a day, its playing by itself and its pace are built; music in real time (with step 24), to go |
-| 13e | Music: your own songs | 🟡 Pending | brought forward from step 24 (owner, 28 December 2026); three songs, a player and real time first, then music around town |
+| 13d | Getting through a day in blocks | 🟡 Pending | planning a day, its playing by itself and its pace are built; tidying up in a block, townsfolk's plans being asked about and a line a day, to go |
+| 13e | Music: your own songs | 🟡 Pending | brought forward from step 24 (owner, 28 December 2026); three songs and a player are built; music around town next |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |
 | 15 | Clothes and furniture | ⬜ Not started |  |
 | 16 | The calendar | 🟡 Pending | birthdays and ages are built; the rest isn't |

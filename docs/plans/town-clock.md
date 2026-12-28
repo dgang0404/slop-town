@@ -226,11 +226,11 @@ The first part is built, 28 December 2026: `plan` in the terminal and the page's
 
 - **You pick a few blocks, then it plays.** The morning, the afternoon and the evening are each for something: building, work, friends, a hobby, rest. The character does it by the rules townsfolk already live by, and it stops when something needs the player. About 10 to 25 choices a day.
 - **Every tick is still played out.** A block is a run of ordinary actions, never a jump.
-- **Time slows down for** music and shows, for talking and friends, and for trouble (fights, fires, accidents, arrests).
+- **Time slows down for** shows, for talking and friends, and for trouble (fights, fires, accidents, arrests).
 - **An ordinary day is about 10 to 15 minutes** of the player's own time, when nothing big happens. That leaves about half a second for a minute of the town, so the largest towns have to be timed first.
 - **On a server the clock is steady.** Everyone's blocks play out side by side, and somebody is only asked when something needs them. When everyone's just passing time, it goes faster.
 - **A block and playing by hand change over at any time.** Stop one part way, do things yourself, then start another or carry on with the old one.
-- **Blocks stay blocks, with music or without** (owner, 28 December 2026, later the same day, in place of two earlier answers that music made a block real time until it stopped): a planned day keeps its pace, and the music plays at its own speed over it. With music on all day, a block would otherwise have lasted as long as the real day. **Going by hand is what's real time while there's music** ([sound](sound.md)).
+- **Blocks stay blocks, with music or without** (owner, 28 December 2026, later the same day, in place of two earlier answers that music made a block real time until it stopped): a planned day keeps its pace, and the music plays at its own speed over it. Going by hand is the same: music never makes time real (owner, 28 December 2026; [sound](sound.md)).
 - **What stops a block:** when it matters. Trouble, big moments, somebody you know wanting to talk, news about people you care about, a choice that's yours. Strangers' small talk is answered for you.
 - **What you see:** the good bits as they happen, a few lines a block, with the map moving all the while.
 - **Money: never spent** by the character on their own.
@@ -250,4 +250,4 @@ The first part is built, 28 December 2026: `plan` in the terminal and the page's
 - **Checked:** two days in a village of 15 through the terminal (a shift, meals, rest, bed), and a block played and stopped through the page. **Not yet timed:** the largest towns.
 - **Slower for talk:** a minute somebody speaks in lasts as long as it takes to read, up to four seconds. Trouble, a show, or somebody they know speaking stops the block altogether.
 - **A day off** is a book, a hobby or a while at the place they like best, changing from stretch to stretch by the seed, with a bath at the hour they'd have one.
-- **Still to do:** music in real time (step 24), tidying up in a block, townsfolk's own plans being asked about, and a line a day of how it went.
+- **Still to do:** tidying up in a block, townsfolk's own plans being asked about, and a line a day of how it went.

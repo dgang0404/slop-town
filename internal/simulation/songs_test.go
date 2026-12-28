@@ -61,7 +61,7 @@ func TestASongPlays(t *testing.T) {
 	}
 	b = c.town
 	at := c.clock.Tick()
-	if heard := b.musicNear(player, at); len(heard) != 1 || heard[0].ID != "piece-4" || heard[0].Near != MusicHere || heard[0].In < 0 || heard[0].In > 1 {
+	if heard := b.musicNear(player, at); len(heard) != 1 || heard[0].ID != "piece-4" || heard[0].Near != MusicHere || heard[0].In < 0 || heard[0].In > 1 || heard[0].Over {
 		t.Fatal(heard)
 	}
 	if !restores(t, b, c) {
@@ -85,7 +85,7 @@ func TestASongPlays(t *testing.T) {
 		t.Fatal("heard outside", close, off)
 	}
 	moveTo(b, player, Placement{Cell: home.Entry})
-	if heard := b.musicNear(player, at+mine[0].Minutes+1); len(heard) != 0 {
+	if heard := b.musicNear(player, at+mine[0].Minutes+1); len(heard) != 1 || !heard[0].Over {
 		t.Fatal("it never ends", heard)
 	}
 	if r, _ = untilDone(t, c, ActionStopSong, ActionArgs{}); strings.ContainsAny(r.Message, "{}") || len(c.town.musicNear(player, c.clock.Tick())) != 0 {

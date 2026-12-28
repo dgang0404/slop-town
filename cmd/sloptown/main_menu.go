@@ -52,7 +52,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}
 	out = append(out, opens("Look around", "where you are, and the town map", append(look, withoutNear(observationMenu(scene, options), out)...)))
 	out = append(out, quick(selfMenu(scene, town, options)))
-	out = append(out, songMenu(scene, town)...) // songs.go
+	out = append(out, songMenu(scene, town, s.stillSounding())...) // songs.go
 	if plot, rest := plotMenu(kinds["your time"]); len(plot) > 0 {
 		kinds["your time"] = rest
 		out = append(out, quick(opens("Your plot", "sow, water, weed and pick what you grow here", plot)))

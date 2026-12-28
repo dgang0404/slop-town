@@ -14,12 +14,9 @@ import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-// Your own songs, and what playing one does to time (docs/plans/sound.md). The
-// owner, 28 December 2026: while a song's heard "everything in real time", what's
-// typed or clicked too. A minute of the town's takes a real one, until the music
-// stops, whoever put it on. A planned day keeps its own pace all the same ("blocks
-// stay blocks", later that day), and a piece begun in one plays on to its end. The
-// town knows nothing of it.
+// Your own songs (docs/plans/sound.md). Music plays at its own speed over whatever
+// the player's doing, by hand or in a planned day, and never holds the town up. The
+// town can get to the end of a piece first: then the page plays the rest of it.
 
 // townSongs are the pieces there are, as the town takes them.
 var townSongs = func() []simulation.Song {
@@ -30,24 +27,19 @@ var townSongs = func() []simulation.Song {
 	return out
 }()
 
-const realMinute = time.Minute
-
-// realTime keeps the town's clock with the player's while there's music.
-type realTime struct {
-	next  time.Time   // When the minute that's passing ends, or zero with no music.
-	look  func() bool // Answers the page, and says whether anything's been typed.
-	stops func() bool // Whether that's to stop the music.
+// songsHeard is the music last told of.
+type songsHeard struct {
+	heard []simulation.HeardSong
+	since map[string]time.Time // When each piece was first heard, by where it plays.
 	now   func() time.Time
-	rest  func(time.Duration)
-	heard []simulation.HeardSong // Last told of.
 }
 
-func newRealTime() *realTime { return &realTime{now: time.Now, rest: time.Sleep} }
+func newSongsHeard() *songsHeard { return &songsHeard{since: map[string]time.Time{}, now: time.Now} }
 
 // musicNow is what's heard from where the player is.
 func (s townSession) musicNow() []simulation.HeardSong {
 	town := sessionTown(s)
-	if s.real == nil || town == nil || !town.MusicAbout() {
+	if s.songs == nil || town == nil || !town.MusicAbout() {
 		return nil
 	}
 	scene, err := s.observe()
@@ -57,77 +49,29 @@ func (s townSession) musicNow() []simulation.HeardSong {
 	return scene.Music
 }
 
-// left is how long until another minute can begin. What's done first in a minute
-// is done at once, and what's done next waits for the minute after.
-func (r *realTime) left() time.Duration {
-	if r == nil || r.next.IsZero() {
-		return 0
-	}
-	return max(0, r.next.Add(-realMinute).Sub(r.now()))
-}
-
-// spend waits for the minute, if there's music, and then takes it. It's false when
-// something was typed that shouldn't have to wait.
-func (r *realTime) spend(musicOn bool, out io.Writer, breaks func() bool) bool {
-	if r == nil {
-		return true
-	}
-	if !musicOn {
-		r.next = time.Time{}
-		return true
-	}
-	if r.next.IsZero() {
-		r.next = r.now().Add(realMinute)
-	}
-	if left := r.left(); left > 2*time.Second && out != nil {
-		fmt.Fprintf(out, "The music sets the pace: %d seconds.\n", int(left.Round(time.Second)/time.Second))
-	}
-	for {
-		if r.look != nil && r.look() && breaks != nil && breaks() {
-			return false
-		}
-		left := r.left()
-		if left <= 0 {
-			break
-		}
-		r.rest(min(left, lookEvery))
-	}
-	if now := r.now(); r.next.Before(now) {
-		r.next = now
-	}
-	r.next = r.next.Add(realMinute)
-	return true
-}
-
-// idle is how long until a minute has gone by with nothing done in it.
-func (r *realTime) idle(musicOn bool) time.Duration {
-	if r == nil || !musicOn {
-		return 0
-	}
-	if r.next.IsZero() {
-		r.next = r.now().Add(realMinute)
-	}
-	return max(time.Millisecond, r.next.Sub(r.now()))
-}
-
 // tellMusic says when somebody else's music comes within hearing, and when a piece
 // has played to its end.
 func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
-	if s.real == nil {
+	if s.songs == nil {
 		return
 	}
-	was := s.real.heard
-	s.real.heard = heard
-	on := func(all []simulation.HeardSong, h simulation.HeardSong) int {
-		return slices.IndexFunc(all, func(o simulation.HeardSong) bool { return o.Ref == h.Ref && o.ID == h.ID })
-	}
-	for _, h := range was {
-		if on(heard, h) < 0 && h.In+1 >= h.Minutes {
-			fmt.Fprintf(out, "%s comes to its end.\n", h.Title)
-		}
+	was := s.songs.heard
+	s.songs.heard = heard
+	on := func(h simulation.HeardSong) int {
+		return slices.IndexFunc(was, func(o simulation.HeardSong) bool { return o.Ref == h.Ref && o.ID == h.ID && (h.Over || !o.Over) })
 	}
 	for _, h := range heard {
-		if i := on(was, h); i >= 0 && was[i].Near == h.Near || i < 0 && h.Near == simulation.MusicHere && h.In == 0 {
+		i := on(h)
+		if h.Over {
+			if i >= 0 && !was[i].Over && !s.aloud() { // Aloud, the page is still playing it, or they heard it end.
+				fmt.Fprintf(out, "%s comes to its end.\n", h.Title)
+			}
+			continue
+		}
+		if i < 0 {
+			s.songs.since[h.Ref] = s.songs.now()
+		}
+		if i >= 0 && was[i].Near == h.Near || i < 0 && h.Near == simulation.MusicHere && h.In == 0 {
 			continue // Told already, or just put on.
 		}
 		switch h.Near {
@@ -139,6 +83,17 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 			fmt.Fprintf(out, "You can just hear music from somewhere near: %s.\n", h.Title)
 		}
 	}
+}
+
+// aloud is whether the page plays what's heard.
+func (s townSession) aloud() bool { return s.web != nil && readStyle().Sound == "on" }
+
+// stillSounding is whether a piece in this home that's over in the town could still
+// be playing on the page.
+func (s townSession) stillSounding() bool {
+	return s.songs != nil && s.aloud() && slices.ContainsFunc(s.songs.heard, func(h simulation.HeardSong) bool {
+		return h.Over && h.Near > simulation.MusicFaint && s.songs.now().Sub(s.songs.since[h.Ref]) < time.Duration(h.Minutes)*time.Minute
+	})
 }
 
 // songCommand reads the ways to put a song on and to stop it.
@@ -156,15 +111,16 @@ func songCommand(line string) (simulation.ActionKind, string, bool) {
 	return "", "", false
 }
 
-// songMenu is the songs there are to put on here, or stopping the one that's on.
-func songMenu(scene simulation.Scene, town *simulation.Town) []menuChoice {
+// songMenu is the songs there are to put on here, or stopping the one that's on, or
+// that can still be heard.
+func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []menuChoice {
 	if town == nil {
 		return nil
 	}
 	player, holds, songs, on := town.SongsHere(scene)
 	var items []menuChoice
-	if on != nil {
-		items = append(items, explained("Stop the music", "stop the music", "and time goes at its usual pace again"))
+	if on != nil || sounding {
+		items = append(items, explained("Stop the music", "stop the music", "turns off the "+player))
 	}
 	for _, s := range songs {
 		if on == nil || s.ID != on.ID {
@@ -177,7 +133,7 @@ func songMenu(scene simulation.Scene, town *simulation.Town) []menuChoice {
 	for i := range items {
 		items[i].of = player // Clicked on the map, it opens these.
 	}
-	about := "a " + holds + " of yours on the " + player + "; time goes at its real pace while it plays"
+	about := "a " + holds + " of yours on the " + player
 	if on != nil {
 		about = on.Title + " is playing"
 	}
@@ -205,16 +161,6 @@ func (s townSession) setSound(line string) string {
 		return "Sound is on: the page plays what you can hear, and any music. Type sound off for quiet."
 	}
 	return "Sound is off. Type sound on to hear the town and its music in the browser."
-}
-
-// minuteGoes is a minute of the town's with nothing done in it, told in few words.
-func (s townSession) minuteGoes() error {
-	if s.narrator != nil {
-		s.narrator.inBlock, s.narrator.walking = true, true
-		defer func() { s.narrator.inBlock = false }()
-	}
-	_, err := s.execute(townCommand{Proposal: simulation.Proposal{Action: simulation.ActionWait}, continuation: true})
-	return err
 }
 
 // Picking them in a new game: a kind and a mood narrow down what there is, and the

@@ -35,5 +35,5 @@ INSERT INTO slot_word VALUES
  ('phrase','song-off','The tune goes on in your head for a bit.','{}');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('sound','whether the page plays the town and its music aloud'),
- ('play song','one of yours, on what you have at home; everything takes its real time while it plays'),
- ('stop the music','turns off what''s playing, and time goes at its usual pace again');
+ ('play song','one of yours, on what you have at home; it plays at its own speed while you get on'),
+ ('stop the music','turns off what''s playing at home');

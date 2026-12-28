@@ -591,7 +591,7 @@ function drawGame(game) {
 let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
 function draw(view) {
   hush(); // A piece tried out while picking songs.
-  hearMusic(view.music, view.planned);
+  hearMusic(view.music);
   hearSounds(view.sounds, el("hearing"));
   if (!gameAnswered) gameReply = ""; // Moved on by something typed, and answered there.
   gameAnswered = false;
@@ -1047,14 +1047,6 @@ async function submit(turn) {
     while (true) {
       pending = turn;
       const response = await fetch("/turn", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(turn)});
-      if (response.status === 425) { // Music sets the pace: go on when the minute's up (cmd/sloptown/songs.go).
-        const seconds = Number(await response.text()) || 1;
-        el("status").textContent = `The music sets the pace: ${seconds} seconds.`;
-        el("stop").hidden = false;
-        for (let i = 0; i < seconds && !stopWalking; i++) await new Promise(done => setTimeout(done, 1000));
-        if (stopWalking) { pending = null; break; }
-        continue;
-      }
       if (!response.ok) {
         if (response.status < 500) pending = null;
         throw new Error((await response.text()).trim());

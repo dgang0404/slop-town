@@ -5,48 +5,39 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
-// With music on, the first thing in a minute is done at once and the next waits its
-// turn; a minute goes by with nothing done; and without music nothing waits.
-func TestMusicSetsThePace(t *testing.T) {
-	clock := time.Unix(1000, 0)
-	begun := clock
-	r := &realTime{now: func() time.Time { return clock }, rest: func(d time.Duration) { clock = clock.Add(d) }}
+// A piece is told of once, again when it's put on again, and at its end; and the
+// town getting there first leaves it playing on the page.
+func TestMusicIsToldOf(t *testing.T) {
 	var out strings.Builder
-	for range 5 {
-		if r.spend(false, &out, nil); clock != begun {
-			t.Fatal("waited with no music")
+	s := townSession{songs: newSongsHeard()}
+	song := simulation.HeardSong{Song: simulation.Song{ID: "a", Title: "Piece A", Composer: "Nobody", Minutes: 3}, Player: "gramophone", Ref: "home", In: 1, Near: simulation.MusicHere}
+	tell := func(all ...simulation.HeardSong) string {
+		out.Reset()
+		s.tellMusic(&out, all)
+		return out.String()
+	}
+	over, faint := song, song
+	over.In, over.Over, faint.Near = 3, true, simulation.MusicFaint
+	for i, step := range []struct {
+		heard []simulation.HeardSong
+		want  string
+	}{
+		{[]simulation.HeardSong{over}, ""}, // Over before they came in.
+		{[]simulation.HeardSong{song}, "The gramophone is playing Piece A, by Nobody.\n"},
+		{[]simulation.HeardSong{song}, ""},
+		{[]simulation.HeardSong{faint}, "You can just hear music from somewhere near: Piece A.\n"},
+		{[]simulation.HeardSong{over}, "Piece A comes to its end.\n"},
+		{[]simulation.HeardSong{over}, ""},
+		{[]simulation.HeardSong{song}, "The gramophone is playing Piece A, by Nobody.\n"},
+		{nil, ""}, // Turned off, or walked away from.
+	} {
+		if got := tell(step.heard...); got != step.want {
+			t.Error(i, got, "want", step.want)
 		}
-	}
-	for n := range 4 {
-		if !r.spend(true, &out, nil) || clock.Sub(begun) != time.Duration(n)*realMinute {
-			t.Fatal(n, clock.Sub(begun))
-		}
-	}
-	if strings.Count(out.String(), "The music sets the pace: 60 seconds.") != 3 {
-		t.Fatal(out.String())
-	}
-	if left := r.idle(true); left != 2*realMinute { // The one being done, and the one that was let go ahead.
-		t.Fatal(left)
-	}
-	clock = clock.Add(2 * realMinute)
-	if left := r.idle(true); left > time.Millisecond || r.left() != 0 {
-		t.Fatal("the minute isn't up", left)
-	}
-	r.spend(true, &out, nil)
-	r.spend(true, &out, nil)
-	at := clock
-	typed := false
-	r.look = func() bool { typed = clock.Sub(at) > 10*time.Second; return typed }
-	if r.spend(true, nil, func() bool { return typed }) || clock.Sub(at) > 11*time.Second {
-		t.Fatal("stopping the music had to wait", clock.Sub(at))
-	}
-	if r.spend(false, &out, nil); r.idle(false) != 0 || !r.next.IsZero() {
-		t.Fatal("it isn't over")
 	}
 }
 

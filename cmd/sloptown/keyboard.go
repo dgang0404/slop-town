@@ -205,12 +205,7 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 			continue
 		case ev, ok = <-keys:
 			hover = ""
-		case at := <-timeout:
-			if at.IsZero() { // Only a minute going by to music (songs.go): what's half typed is kept.
-				saved.draft = draft
-				wipe()
-				return "", nil, errTimedOut
-			}
+		case <-timeout:
 			fmt.Fprintln(out)
 			return "", nil, errTimedOut
 		}

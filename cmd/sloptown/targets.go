@@ -263,29 +263,8 @@ func (s townSession) execute(cmd townCommand) (result simulation.Result, err err
 		}()
 	}
 	steps := 0
-	var last simulation.Result
 	for {
-		if s.real != nil && cmd.Action != simulation.ActionStopSong { // songs.go
-			breaks := s.real.stops
-			if steps > 0 {
-				breaks = func() bool { return true }
-			}
-			var told io.Writer
-			if s.out != nil && steps == 0 && !s.day.playing() {
-				told = s.out
-			}
-			if !s.real.spend(!s.day.playing() && len(s.musicNow()) > 0, told, breaks) {
-				if steps > 0 {
-					s.waits.remember(cmd, last)
-					return last, nil
-				}
-			}
-		}
 		r, err := s.act(cmd)
-		last = r
-		if s.real != nil && cmd.Action == simulation.ActionStopSong {
-			s.real.heard = nil // It didn't come to its end.
-		}
 		if err == nil && r.Status == "accepted" && !r.ContinueWalk && s.anotherGo(&cmd) { // all_day.go
 			continue
 		}

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The music the character can hear, played aloud once sound's turned on
-// (cmd/sloptown/songs.go). Each piece starts where the town has got to in it, and is
-// quieter from the next room, and quieter still along the street.
+// (cmd/sloptown/songs.go). Each piece starts where the town has got to in it, then
+// plays at its own speed to its end however fast the town goes, and is quieter from
+// the next room, and quieter still along the street.
 
 const playing = new Map(); // Each player's piece by where it stands.
 const loud = [0, .12, .35, .9]; // By how near it is.
-const apart = 100; // Seconds the town may be from the piece before it's moved: an action can run a minute ahead.
 let on = false;
 let last = [];
 
@@ -15,30 +15,27 @@ export function setSound(wanted) {
   hearMusic(last);
 }
 
-export function hearMusic(heard, planned = false) {
+export function hearMusic(heard) {
   last = heard || [];
   const near = new Set();
   for (const h of on ? last : []) {
-    near.add(h.ref);
-    const at = h.in * 60;
     let one = playing.get(h.ref);
-    if (one?.id !== h.ID) {
+    if (one?.id !== h.ID || one.over && !h.over) { // Another piece, or the same one put on again.
+      if (h.over) continue; // It was over before anybody here heard it.
       one?.audio.pause();
       one = {id: h.ID, audio: new Audio("/music/" + encodeURIComponent(h.ID))};
-      if (at) one.audio.currentTime = at;
+      if (h.in) one.audio.currentTime = h.in * 60;
       playing.set(h.ref, one);
       // A page may not play until it's been clicked or typed in.
       one.audio.play().catch(() => addEventListener("pointerdown", () => playing.get(h.ref) === one && one.audio.play().catch(() => {}), {once: true}));
-    } else if (!one.audio.ended && !planned && Math.abs(one.audio.currentTime - at) > apart) {
-      one.audio.currentTime = at;
     }
-    one.ending = h.in + (planned ? 4 : 1) >= h.Minutes; // A planned day goes by faster than the music.
+    near.add(h.ref);
+    one.over = !!h.over; // Over in the town: what's left of it still plays.
     one.audio.volume = loud[h.near] || loud[1];
   }
   for (const [ref, one] of playing) {
     if (near.has(ref)) continue;
-    // The town can finish a little before the piece does: let the last of it play.
-    if (!on || !one.ending) one.audio.pause();
+    one.audio.pause();
     playing.delete(ref);
   }
 }
@@ -62,7 +59,7 @@ export function hearSounds(heard, says) {
   const sounds = on ? heard || [] : [];
   says.hidden = !sounds.length;
   says.textContent = sounds.length ? "You hear: " + sounds.map(h => h.words).join(" ") : "";
-  const music = playing.size ? .5 : 1;
+  const music = [...playing.values()].some(one => !one.audio.ended) ? .5 : 1;
   const now = new Set();
   for (const h of sounds) {
     const address = `/sound/${encodeURIComponent(h.kind)}?seed=${h.seed}`, loud = (under[h.near] || under[1]) * music;

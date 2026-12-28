@@ -44,7 +44,7 @@ type Song struct {
 type SongPlayer struct {
 	Holds       string // What the songs are on: "record".
 	Songs       []Song
-	On          string `json:",omitempty"` // The song's ID, from the minute it was put on until it ends.
+	On          string `json:",omitempty"` // The song's ID, from the minute it was put on until it's turned off or another is.
 	From, Until int64  `json:",omitempty"`
 }
 
@@ -60,8 +60,9 @@ type HeardSong struct {
 	Song
 	Player string `json:"player"` // What it's playing on, as it's said: "gramophone".
 	Ref    string `json:"ref"`
-	In     int64  `json:"in"`   // Minutes it's been going.
-	Near   int    `json:"near"` // MusicFaint, MusicNextRoom or MusicHere.
+	In     int64  `json:"in"`             // Minutes it's been going.
+	Over   bool   `json:"over,omitempty"` // The town's got to its end. Whoever plays the town quickly may still be hearing it.
+	Near   int    `json:"near"`           // MusicFaint, MusicNextRoom or MusicHere.
 }
 
 func songPlayerID(floor string) string { return floor + "/song-player" }
@@ -188,7 +189,7 @@ func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEff
 	}
 	now := machine.Songs.playing(b.now)
 	var next *Song
-	if song == "" && now == nil {
+	if song == "" && machine.Songs.On == "" {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-quiet", "There's no music on.")
 	}
 	if song != "" {
@@ -210,7 +211,7 @@ func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEff
 		music.On, music.From, music.Until = "", 0, 0
 		done.kind, done.message = songStopped, b.fillPhrase("song-off", "You turn off the {player}.", map[string]string{"player": machine.Name})
 	} else {
-		music.On, music.From, music.Until = next.ID, b.now, b.now+next.Minutes+1 // The town can run a minute ahead of what's heard.
+		music.On, music.From, music.Until = next.ID, b.now, b.now+next.Minutes
 		done.kind, done.message = songStarted, b.fillPhrase("song-on", "You put a {record} on the {player}: {title}, by {composer}.",
 			map[string]string{"record": music.Holds, "player": machine.Name, "title": next.Title, "composer": next.Composer})
 	}
@@ -233,8 +234,11 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 	listen := func(h *Home) {
 		ref := songPlayerID(h.FloorID)
 		e, ok := b.Entities[ref]
-		song := e.Songs.playing(tick)
-		if !ok || song == nil {
+		if !ok || e.Songs == nil || e.Songs.On == "" {
+			return
+		}
+		song, over := e.Songs.song(e.Songs.On), e.Songs.playing(tick) == nil
+		if song == nil {
 			return
 		}
 		near := 0
@@ -248,7 +252,7 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 		default:
 			return
 		}
-		heard = append(heard, HeardSong{Song: *song, Player: e.Name, Ref: ref, In: tick - e.Songs.From, Near: near})
+		heard = append(heard, HeardSong{Song: *song, Player: e.Name, Ref: ref, In: tick - e.Songs.From, Near: near, Over: over})
 	}
 	if b.Home != nil {
 		listen(b.Home)

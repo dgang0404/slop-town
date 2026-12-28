@@ -32,7 +32,6 @@ type lineInput struct {
 	lines     *bufio.Scanner
 	typed     <-chan string // Lines on a channel, once a prompt can end another way.
 	back      []string      // A line the new-game menu left for the preview.
-	idle      bool          // The time limit is a minute going by to music, not the player's (songs.go).
 	echoing   bool          // The terminal draws what's typed itself, beside the page.
 }
 
@@ -118,12 +117,6 @@ func (l *lineInput) read(menu menuSource, repeat bool, limit time.Duration) (str
 	var timeout <-chan time.Time
 	if limit > 0 {
 		timeout = time.After(limit)
-		if l.idle {
-			minute := make(chan time.Time, 1)
-			timer := time.AfterFunc(limit, func() { minute <- time.Time{} })
-			defer timer.Stop()
-			timeout = minute
-		}
 	}
 	if l.keys != nil {
 		line, scene, err := l.keys(menu, repeat, timeout)

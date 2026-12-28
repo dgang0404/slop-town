@@ -17,7 +17,7 @@ func TestPerceptionStarts(t *testing.T) {
 			if e.Kind != Actor {
 				continue
 			}
-			got := e.Perception // Evened out with the rest of what they can do (even_starts.go).
+			got := e.Perception                                                                  // Evened out with the rest of what they can do (even_starts.go).
 			if got < 1 || got > maxPerception || b.noticing(id) != max(2*(got+b.guard(id)), 1) { // Warmth shifts watchfulness (trait_effects.go).
 				t.Fatal(level, id, got)
 			}
