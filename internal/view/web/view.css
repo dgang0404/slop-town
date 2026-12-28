@@ -518,3 +518,5 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 #actions .back { border-style: dashed; position: sticky; top: 0; z-index: 1; background: var(--panel); min-height: 44px } /* In reach however long the list is. */
 #act-back, #act-close { min-height: 44px }
 #talk-reply:not(:empty) { margin-top: 10px }
+
+#hearing { margin: 4px 0; font-size: .9em; opacity: .85 }

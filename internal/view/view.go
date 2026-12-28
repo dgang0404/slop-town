@@ -63,6 +63,7 @@ type page struct {
 	Game      *simulation.GameBoard       `json:"game,omitempty"`    // The card game the character sits at, for the game window.
 	Things    []simulation.CollectedThing `json:"things,omitempty"`  // What the character has, for the collection viewer in the same window.
 	Figure    int                         `json:"figure,omitempty"`  // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
+	Sounds    []Sound                     `json:"sounds,omitempty"`  // What else can, while sound's on.
 	Planned   bool                        `json:"planned,omitempty"` // A planned day is playing, faster than the music.
 	Music     []simulation.HeardSong      `json:"music,omitempty"`   // What can be heard playing.
 	Saved     bool                        `json:"saved,omitempty"`   // The game is kept in a save file.
@@ -121,6 +122,10 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	if f, ok := src.(interface{ Figure() int }); ok {
 		figure = f.Figure()
 	}
+	var sounds []Sound
+	if h, ok := src.(interface{ Sounds() []Sound }); ok {
+		sounds = h.Sounds()
+	}
 	planned := false
 	if d, ok := src.(interface{ Planned() bool }); ok {
 		planned = d.Planned()
@@ -148,7 +153,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: bare.Replace(text), Marked: bare.Replace(marked), Clock: scene.Clock, TimeOfDay: scene.TimeOfDay, Weather: scene.Self.Weather, AboutYou: scene.You,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk, Paused: result.WalkPaused,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Music: scene.Music, Planned: planned, Mouse: mouse, Looks: looks, Figure: figure, Saved: terminal && joined.Terminal() != nil && joined.Terminal().Saved,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Music: scene.Music, Planned: planned, Sounds: sounds, Mouse: mouse, Looks: looks, Figure: figure, Saved: terminal && joined.Terminal() != nil && joined.Terminal().Saved,
 	})
 }
 
@@ -164,6 +169,7 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 	mux.Handle("GET /", http.FileServerFS(web))
 	mux.Handle("GET /assets/", http.FileServerFS(bundled))
 	mux.HandleFunc("GET /music/{id}", listen.Piece)
+	mux.HandleFunc("GET /sound/{id}", listen.Noise)
 	mux.HandleFunc("GET /view", func(w http.ResponseWriter, r *http.Request) {
 		turns.Lock()
 		defer turns.Unlock()
@@ -339,4 +345,11 @@ func FigureImage(n int) string {
 		return ""
 	}
 	return "/" + directory + figures[n-1]
+}
+
+// Sound is something heard, with the words that say it.
+type Sound struct {
+	simulation.HeardSound
+	Words string `json:"words"`
+	Loops bool   `json:"loops,omitempty"` // It goes on for as long as it's heard.
 }

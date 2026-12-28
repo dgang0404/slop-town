@@ -85,14 +85,17 @@ func Handler() http.Handler {
 		page.Execute(w, map[string]any{"Pieces": music.Pieces, "Kinds": sound.Kinds, "Sorts": slices.Compact(sorts), "Moods": slices.Compact(moods)})
 	})
 	mux.HandleFunc("GET /music/{id}", Piece)
-	mux.HandleFunc("GET /sound/{id}", func(w http.ResponseWriter, r *http.Request) {
-		k := sound.Named(r.PathValue("id"))
-		seed, err := strconv.ParseUint(r.FormValue("seed"), 10, 64)
-		if k == nil || err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		play(w, r, k.WAV(seed))
-	})
+	mux.HandleFunc("GET /sound/{id}", Noise)
 	return mux
+}
+
+// Noise serves the sound named in the path, made from its seed.
+func Noise(w http.ResponseWriter, r *http.Request) {
+	k := sound.Named(r.PathValue("id"))
+	seed, err := strconv.ParseUint(r.FormValue("seed"), 10, 64)
+	if k == nil || err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	play(w, r, k.WAV(seed))
 }

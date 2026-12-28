@@ -185,10 +185,10 @@ func songMenu(scene simulation.Scene, town *simulation.Town) []menuChoice {
 }
 
 // setSound answers "sound", "sound on" and "sound off": whether the page plays the
-// music aloud. It's off until it's asked for.
+// town and its music aloud. It's off until it's asked for.
 func (s townSession) setSound(line string) string {
 	if s.web == nil {
-		return "The music plays on the page in the browser, and this game hasn't one open."
+		return "Sounds and music play on the page in the browser, and this game hasn't one open."
 	}
 	style := readStyle()
 	if _, value, _ := strings.Cut(line, " "); value != "" {
@@ -202,9 +202,9 @@ func (s townSession) setSound(line string) string {
 		}
 	}
 	if style.Sound == "on" {
-		return "Sound is on: the page plays the music you can hear. Type sound off for quiet."
+		return "Sound is on: the page plays what you can hear, and any music. Type sound off for quiet."
 	}
-	return "Sound is off. Type sound on to hear the music in the browser."
+	return "Sound is off. Type sound on to hear the town and its music in the browser."
 }
 
 // minuteGoes is a minute of the town's with nothing done in it, told in few words.

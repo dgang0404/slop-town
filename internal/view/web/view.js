@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {drawStart, hush, waitStart} from "./start.js";
 import {gameParts, gameSaid} from "./games.js";
-import {hearMusic, setSound, silence} from "./sound.js";
+import {hearMusic, hearSounds, setSound, silence} from "./sound.js";
 
 const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
@@ -592,6 +592,7 @@ let listedAt = -1, replied = false; // The turn the docked commands were listed 
 function draw(view) {
   hush(); // A piece tried out while picking songs.
   hearMusic(view.music, view.planned);
+  hearSounds(view.sounds, el("hearing"));
   if (!gameAnswered) gameReply = ""; // Moved on by something typed, and answered there.
   gameAnswered = false;
   drawWindow(view);

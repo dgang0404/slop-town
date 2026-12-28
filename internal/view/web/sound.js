@@ -43,7 +43,51 @@ export function hearMusic(heard, planned = false) {
   }
 }
 
+// The town's own sounds (internal/simulation/sounds.go): what goes on does so until
+// it's out of hearing, fading in and out, and a bark is heard once. They're under any
+// music, and what's heard is said in words too.
+const around = new Map();
+const under = [0, .15, .35, .7];
+
+function fade(one, to, then) {
+  clearInterval(one.fading);
+  one.fading = setInterval(() => {
+    const by = to - one.audio.volume;
+    one.audio.volume = Math.min(1, Math.max(0, Math.abs(by) < .04 ? to : one.audio.volume + Math.sign(by) * .04));
+    if (one.audio.volume === to) { clearInterval(one.fading); then?.(); }
+  }, 50);
+}
+
+export function hearSounds(heard, says) {
+  const sounds = on ? heard || [] : [];
+  says.hidden = !sounds.length;
+  says.textContent = sounds.length ? "You hear: " + sounds.map(h => h.words).join(" ") : "";
+  const music = playing.size ? .5 : 1;
+  const now = new Set();
+  for (const h of sounds) {
+    const address = `/sound/${encodeURIComponent(h.kind)}?seed=${h.seed}`, loud = (under[h.near] || under[1]) * music;
+    now.add(h.kind);
+    let one = around.get(h.kind);
+    if (one?.address !== address) {
+      one?.audio.pause();
+      one = {address, audio: new Audio(address)};
+      one.audio.loop = !!h.loops;
+      one.audio.volume = h.loops ? 0 : loud;
+      around.set(h.kind, one);
+      one.audio.play().catch(() => h.loops && addEventListener("pointerdown", () => around.get(h.kind) === one && one.audio.play().catch(() => {}), {once: true}));
+    }
+    if (h.loops) fade(one, loud);
+  }
+  for (const [kind, one] of around) {
+    if (now.has(kind)) continue;
+    around.delete(kind);
+    if (one.audio.loop) fade(one, 0, () => one.audio.pause());
+  }
+}
+
 export function silence() {
+  for (const one of around.values()) { clearInterval(one.fading); one.audio.pause(); }
+  around.clear();
   for (const one of playing.values()) one.audio.pause();
   playing.clear();
 }

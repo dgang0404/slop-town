@@ -159,6 +159,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		if s.web != nil {
 			s.web.music, s.web.planned = s.musicNow, s.day.playing
+			s.web.sounds = (&ears{}).listen(s)
 			s.web.early = func() time.Duration {
 				if len(s.musicNow()) == 0 {
 					return 0

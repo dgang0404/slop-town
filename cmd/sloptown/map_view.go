@@ -38,6 +38,7 @@ type mapOutput struct {
 	turning  func()                        // Before a turn on the page, while the terminal waits for a line (play.go).
 	turned   func(simulation.Result)       // After one.
 	music    func() []simulation.HeardSong // What can be heard, or nil (songs.go).
+	sounds   func(int64) []view.Sound      // What else can be, or nil (town_sounds.go).
 	planned  func() bool                   // Whether a planned day is playing, or nil.
 	early    func() time.Duration          // How long the music has a turn wait, or nil (songs.go).
 	arcade   *jobArcade                    // The job arcade, while it's open: the page draws its game (job_arcade.go).
@@ -217,6 +218,14 @@ func (m mapSource) Figure() int {
 
 // Planned is whether a planned day is playing: music goes on at its own speed.
 func (m mapSource) Planned() bool { return m.web != nil && m.web.planned != nil && m.web.planned() }
+
+// Sounds is what can be heard round the player.
+func (m mapSource) Sounds() []view.Sound {
+	if m.web == nil || m.web.sounds == nil {
+		return nil
+	}
+	return m.web.sounds(*m.turns)
+}
 
 func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }
 

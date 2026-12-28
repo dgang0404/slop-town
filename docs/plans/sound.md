@@ -164,6 +164,12 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **`sound on`** has the page play it. It's off until then, and the words say what's playing either way.
 - **Not yet:** records as things to buy, give and swap; townsfolk's own music; a wind-up running down; how people feel about it; and any of it in a terminal with no page.
 
+**The town's own sounds, the first part built** (28 December 2026; `internal/simulation/sounds.go`, `cmd/sloptown/town_sounds.go`). With `sound on`, the page plays what the character can hear, and says it in words too ("You hear: …"), under any music:
+- rain and wind, faint indoors; birds by day, louder at first light in spring and summer and faint in winter, quiet in rain, fog and snow; crickets on summer nights;
+- footsteps of people who've just moved nearby, changed by snow, wet and the trail; talk, and a busy room; hammering where somebody's building; a bath running; a dog, now and then, where there is one;
+- all by the same rule of hearing as the words, so a closed door stops it. Which bird it is isn't said: that's for listening to find out.
+- **Not yet:** the town's bell or clock, what goes by in the street, doors, work inside shops and workshops, other animals, and sounds during a walk made in one go, where the page hears only where it ends.
+
 ### The library so far (28 December 2026)
 
 - **640 pieces** by 184 composers, counting "traditional" as one, in 2.6 MB (`internal/music/library.tsv` and `pieces.bin`), from the Mutopia Project's openly licensed scores. `internal/music/convert` adds more. Each says when it's from, how it feels, who's to be thanked, and **who it takes to play it**: a piano's two hands are one part, and a quartet is four. So pieces in parts are ready for townsfolk to play together.
