@@ -12,6 +12,7 @@ INSERT INTO pattern VALUES
  ('long-finish-playing-music','{phrase:piece-ends}'),
  ('long-stop-playing-music','You leave off in the middle.'),
  ('fail-piece-where','That needs {instruments}, and there isn''t one here.'),
+ ('take-walk','You go over to the {item}.'),
  ('fail-piece-home','Your {instrument} is at home. Fetch it, or play there.'),
  ('fail-piece-unknown','You haven''t got the music for that.'),
  ('fail-piece-args','Say play piece and its name.');

@@ -29,7 +29,7 @@ const (
 
 var sheetsToStart = seededNumber{"sheet music", 2, 4}
 
-var musicianPhraseIDs = []string{"instrument-detail", "piece-walk", "piece-begin", "piece-well", "piece-fair", "piece-badly", "piece-learned",
+var musicianPhraseIDs = []string{"instrument-detail", "piece-walk", "take-walk", "piece-begin", "piece-well", "piece-fair", "piece-badly", "piece-learned",
 	"fail-piece-where", "fail-piece-home", "fail-piece-unknown", "fail-piece-args", "long-keep-playing-music", "long-finish-playing-music", "long-stop-playing-music"}
 
 func init() {

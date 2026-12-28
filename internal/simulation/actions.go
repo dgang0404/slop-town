@@ -64,7 +64,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		}
 	}
 	offer := func(action ActionKind, args ActionArgs) {
-		if _, failure := b.planSpatial(view, Proposal{Action: action, Args: args}); failure == nil {
+		if effect, failure := b.planSpatial(view, Proposal{Action: action, Args: args}); failure == nil {
+			if (action == ActionTake || action == ActionDiscreetTake) && effect.kind != "item_taken" && effect.kind != "item_taken_discreetly" && b.outdoors(b.Entities[actorID].Placement.Cell) {
+				return // Anything lying along the street could be walked to: only what's near is listed.
+			}
 			add(action, args)
 		}
 	}
