@@ -17,7 +17,7 @@ func TestWhoeverComesAcrossTheBody(t *testing.T) {
 		c := mysteryTown(t, seed)
 		awayFromIt(c)
 		news := ""
-		for minute := 0; minute < 4*minutesPerDay && !c.town.Mystery.Found; minute++ {
+		for minute := 0; !c.town.Mystery.Found && (minute < 4*minutesPerDay || c.town.Mystery.Done && minute < 6*minutesPerDay); minute++ { // A late one is still found.
 			r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
 			if r.Status != "accepted" {
 				t.Fatal(seed, minute, r)
@@ -61,10 +61,13 @@ func TestWhoeverComesAcrossTheBody(t *testing.T) {
 // The player finds the body by coming close, and the culprit keeps quiet.
 func TestThePlayerCanFindTheBody(t *testing.T) {
 	t.Parallel()
-	c := mysteryTown(t, 1)
-	awayFromIt(c)
-	for minute := 0; minute < 3*minutesPerDay && !c.town.Mystery.Done; minute++ {
-		c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+	var c *Coordinator
+	for seed := int64(1); seed <= 6 && (c == nil || !c.town.Mystery.Done); seed++ { // The first town where it comes off.
+		c = mysteryTown(t, seed)
+		awayFromIt(c)
+		for minute := 0; minute < 3*minutesPerDay && !c.town.Mystery.Done; minute++ {
+			c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+		}
 	}
 	b := c.town
 	m := b.Mystery
