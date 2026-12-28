@@ -932,6 +932,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "rent a stall"
 	case simulation.ActionMoveIn:
 		return "move in"
+	case simulation.ActionTakeDown:
+		return map[string]string{"": "take down the house", "salvage": "salvage", "again": "build again"}[option.Args.Body]
 	case simulation.ActionBuild:
 		return strings.TrimSpace("build " + option.Args.Body)
 	case simulation.ActionMake:
@@ -1847,7 +1849,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			}
 			what = "with " + thing
 		}
+		if what == "again" {
+			return simulation.ActionTakeDown, simulation.ActionArgs{Body: what}, nil // building_ruin.go
+		}
 		return simulation.ActionBuild, simulation.ActionArgs{Body: what}, nil
+	case "salvage":
+		return simulation.ActionTakeDown, simulation.ActionArgs{Body: "salvage"}, nil
 	case "gather": // gathering.go
 		if len(rest) == 0 {
 			return "", args, errors.New("Gather what? Wood, bark, willow, stone, ore, copper, coal, clay, sand, flax or beeswax, where there is some.")
@@ -2177,6 +2184,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionDiscreetTake, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "open", "close", "take", "drop", "examine", "water", "harvest", "call":
+		if verb == "take" && len(rest) > 0 && (rest[0] == "down" || len(rest) < 4 && rest[len(rest)-1] == "down") {
+			return simulation.ActionTakeDown, args, nil // building_ruin.go
+		}
 		if verb == "take" && len(rest) > 1 && (rest[0] == "a" || rest[0] == "the") && rest[1] == "room" { // inn.go
 			if len(rest) == 2 {
 				return simulation.ActionInnRoom, args, nil

@@ -175,6 +175,9 @@ func (b *Town) workplaceOf(id string) *Business {
 
 // openAt reports whether a business is open at this tick.
 func (b *Town) openAt(bz *Business, tick int64) bool {
+	if b.shopDown(bz) {
+		return false // building_ruin.go
+	}
 	if b.isWorkplace(bz) {
 		return b.workplaceOpen(tick) // Its staff's hours (town_time.go).
 	}
@@ -270,6 +273,9 @@ func splitPlan(plan string) []string { return strings.Split(plan, "/") }
 func (b *Town) enterBusiness(actorID string, actor SpatialEntity, bz *Business) (spatialEffect, *actionFailure) {
 	name := "the " + b.shopName(bz)
 	at := actor.Placement.Cell
+	if b.shopDown(bz) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase("fail-ruin-shop-in", "There's only rubble where {place} was.", map[string]string{"place": name})} // building_ruin.go
+	}
 	switch {
 	case at.FloorID == bz.FloorID:
 		return spatialEffect{}, b.namedActionFail("already_in_state", "fail-already-in-place", "You are already in "+name+".", map[string]string{"place": name})

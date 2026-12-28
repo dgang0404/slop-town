@@ -173,6 +173,7 @@ function buildingTile(building, at) {
     return landTile("building.roof", image, !evergreen && tileset.lands.seasons?.[land.season] || color);
   }
   const looks = tileset.lands?.buildings?.[land.setting]?.[building.kind] || tileset.buildings?.[building.kind];
+  if (tileset.tiles["site." + building.state] && building.state !== "window") return "site." + building.state; // A plot, a house going up, or what's left of one.
   if (!looks?.length) return usual ? kind : "building.roof";
   const n = spread(building.door), paints = tileset.lands?.paint?.[land.climate]?.[building.kind];
   return landTile(kind, looks[n % looks.length], paints?.length ? paints[(n >>> 8) % paints.length] : usual.color);
@@ -189,11 +190,18 @@ function square(observed, ground, at = "") {
     chip.className = "chip";
     chip.setAttribute("aria-hidden", "true");
     chip.append(sprite(key));
+    const state = observed.building.front && tileset.tiles["site." + observed.building.state];
+    if (observed.building.front && observed.building.state === "window") {
+      const mark = sprite("site.window"); // A corner of it: the house is still a house.
+      mark.classList.add("mark");
+      chip.append(mark);
+    }
     cell.append(chip);
     cell.classList.add("building", "building-" + observed.building.kind);
     cell.classList.toggle("remembered", !!observed.remembered);
-    cell.title = observed.building.name;
-    cell.setAttribute("aria-label", (observed.remembered ? "Remembered: " : "") + observed.building.name);
+    const said = observed.building.name + (state ? ": " + state.label.toLowerCase() : "");
+    cell.title = said;
+    cell.setAttribute("aria-label", (observed.remembered ? "Remembered: " : "") + said);
     return cell;
   }
   const things = observed.in_sight ? observed.things || [] : [];

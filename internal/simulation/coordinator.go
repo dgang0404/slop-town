@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"net/url"
@@ -205,6 +206,7 @@ type EventPayload struct {
 	Dominoes          *DominoGame     `json:",omitempty"` // A game of dominoes after this step (dominoes.go).
 	Bingo             *BingoNight     `json:",omitempty"` // The bingo evening after this step (bingo.go).
 	Meeting           *CouncilMeeting `json:",omitempty"` // The council's meeting after this step (council_meeting.go).
+	Ruin              *Ruin           `json:",omitempty"` // A building being taken down, as this go leaves it (building_ruin.go).
 	Council           *Council        `json:",omitempty"` // The council, when a meeting has changed it.
 	Shift             *ShiftMoment    `json:",omitempty"` // Something that passed between two on shift (shift_moments.go).
 	Seat              *CouncilMatter  `json:",omitempty"` // A council seat just settled, who stood and who took it (council_seat.go).
@@ -630,7 +632,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.forcedTold(actorID, scene.hasTarget(e.ActorID), e); line != "" {
 				result.Message += "\n" + line // brawl_burglars.go
 			}
-			if line := nextTown.partTold(actorID, e); line != "" {
+			if line := cmp.Or(nextTown.partTold(actorID, e), nextTown.ruinSeen(actorID, e)); line != "" {
 				result.Message += "\n" + line // building_parts.go
 			}
 			if line := nextTown.chestTold(actorID, e); line != "" {

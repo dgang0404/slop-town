@@ -81,6 +81,8 @@ var helpSubjects = []helpSubject{
 		"build stove, build water, build drain: what your new house needs once it stands, a job each",
 		"build take over: carry on with a house somebody else has left half built",
 		"move in, at a house you've built: live there, and give the old place back",
+		"take down the house, take down the shop: at the front door, an hour a go; it's somebody's, and they'll mind",
+		"salvage, build again: save something from the rubble, or lend a hand putting the place back up",
 		"break the door, break the window, break the wall, and mend them: with the building pack, at a building or in it",
 		"see the dentist; go to the dentist with NAME: when somebody's too scared to go alone",
 		"wash my clothes, collect my clothes: at home, or at the laundry, where leave my clothes has it done for you",

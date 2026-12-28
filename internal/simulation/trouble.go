@@ -120,7 +120,7 @@ func (b *Town) reopenFromTrouble(bz *Business, low int64) {
 
 // closedForAWhile reports whether a business is closed for a while.
 func (b *Town) closedForAWhile(bz *Business) bool {
-	return bz != nil && bz.Trouble == troubleClosed
+	return bz != nil && bz.Trouble == troubleClosed || b.shopDown(bz) // Or it's down (building_ruin.go).
 }
 
 // shortTime reports whether a business is on short time.

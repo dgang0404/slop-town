@@ -100,7 +100,7 @@ func (b *Town) canBreakIn(id, door string) bool {
 	e := b.Entities[id]
 	floor, _, belong, shop := b.placeBehind(door)
 	at, err := b.PositionOf(door)
-	return b.brawls() && err == nil && floor != "" && !slices.Contains(belong, id) && (shop == nil || !b.openAt(shop, b.now)) &&
+	return b.brawls() && !b.ruined(door) && err == nil && floor != "" && !slices.Contains(belong, id) && (shop == nil || !b.openAt(shop, b.now)) &&
 		b.outdoors(e.Placement.Cell) && inReach(e.Placement.Cell, at) && e.BrokeDay != townDay(b.now) && e.HeldUntil == 0
 }
 

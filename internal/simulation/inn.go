@@ -64,7 +64,7 @@ var innIDs = []string{"inn-look", "inn-look-summer", "inn-full", "inn-lodger", "
 // townInn is the town's inn, or nil.
 func (b *Town) townInn() *Business {
 	for i := range b.Businesses {
-		if bz := &b.Businesses[i]; bz.Kind == townInnKind && !bz.Shut && bz.Upstairs != nil {
+		if bz := &b.Businesses[i]; bz.Kind == townInnKind && !bz.Shut && bz.Upstairs != nil && !b.shopDown(bz) {
 			return bz
 		}
 	}

@@ -70,3 +70,67 @@ func TestBuildingsAlongTheStreet(t *testing.T) {
 		}
 	}
 }
+
+// A plot, a house coming down and a broken window are each drawn as what they
+// are, where they are.
+func TestBuildingsLookAsTheyAre(t *testing.T) {
+	t.Parallel()
+	c, b, h := buildingTown(t, 42)
+	moveTo(b, player, Placement{Cell: h.Outside})
+	seen := func(door string) (string, bool) {
+		t.Helper()
+		view, err := b.Squares(c.scope, player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range view.Squares {
+			for _, sq := range row {
+				if sq.Building != nil && sq.Building.Front && sq.Building.Door == door {
+					return sq.Building.State, true
+				}
+			}
+		}
+		for _, o := range view.Beyond {
+			if o.Front && o.Door == door {
+				return o.State, true
+			}
+		}
+		return "", false
+	}
+	look := func(want string) {
+		t.Helper()
+		if got, ok := seen(h.Door); !ok || got != want {
+			t.Fatalf("drawn as %q (%v), not %q", got, ok, want)
+		}
+	}
+	look("")
+	b.keepPart(h.Door, "window", BrokenPart{Condition: conditionBroken, By: player, Tick: b.now})
+	look(LookWindow)
+	b.keepRuin(h.Door, &Ruin{By: player, Need: 8, Goes: 2, Last: 1})
+	look(LookPulled)
+	b.keepRuin(h.Door, &Ruin{By: player, Need: 8, Goes: 8, Last: 1, Down: 1, Left: 8})
+	look(LookRubble)
+	b.keepRuin(h.Door, &Ruin{By: player, Need: 8, Goes: 8, Last: 1, Down: 1, Up: 3})
+	look(LookWalls)
+	b.standAgain(h.Door)
+	look("")
+
+	plots := b.freePlots()
+	if len(plots) == 0 {
+		t.Fatal("no plots")
+	}
+	council := b.Council.clone()
+	council.Builds = append(council.Builds, Build{Asker: player, Door: plots[0].door, Given: 1, Plan: BuildPlan{Rooms: 1, Walls: "brick"}})
+	b.Council = council
+	x := &b.Council.Builds[len(b.Council.Builds)-1]
+	moveTo(b, player, Placement{Cell: plots[0].front})
+	for _, step := range []struct {
+		goes int
+		want string
+	}{{0, LookPlot}, {1, LookGround}, {5, LookWalls}, {11, LookRoof}, {15, LookFittings}, {houseGoes, ""}} {
+		x.Goes = step.goes
+		if got, ok := seen("site/" + player); !ok || got != step.want {
+			t.Fatalf("after %d goes the plot is drawn as %q (%v), not %q", step.goes, got, ok, step.want)
+		}
+	}
+}
