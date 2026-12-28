@@ -124,6 +124,12 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **More music comes from the town:** from the shop, as presents, and by borrowing and swapping. Townsfolk have their own, by taste.
 - **Putting a song on is how a player makes time real.** While it plays, the town's clock runs at the speed of the player's own, on every difficulty, until the piece ends or they turn it off. It never makes time go faster than that, and never skips any: every tick is played out, as with any wait.
 - **First person is real time too,** with or without music.
+- **A fight while a song is on** (owner, 27 December 2026, by the question tool):
+  - **Real time, with a turn timer.** The clock keeps running. Each turn has a set time to choose in, and whoever hasn't chosen by then defends. Without a song on, fights stay turn by turn with no timer.
+  - **A calm song can stop a fight:** before it starts, somebody who likes the song has a better roll to back down.
+  - **A lively song helps:** somebody who likes the one playing gets a small bonus to hit, player and townsfolk alike.
+  - **The player can get broken:** a fight in the same room can knock it over, by the wear and breaking already built.
+  - To settle when it's built: how long a turn is on each difficulty, and more time, or none, for anyone who needs it, such as with a screen reader.
 - To settle when sound is built: whether the clock runs in real time for anybody's music within earshot, or only for a song the player put on.
 
 ### Steps
