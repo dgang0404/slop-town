@@ -112,6 +112,45 @@ Taking a building down (building_ruin.go):
 - `downHalf` (2) is the owner's: half as many goes as putting one up.
 - `angerSteps` (3) is how much further those who lived there turn against whoever did it.
 
+Empty buildings (building_neglect.go):
+- `badWeatherWears` (2) is how many times sooner something goes at one on a day of rain, wind, snow or frost.
+
+Townsfolk building on their own (building_own.go):
+- `wantsAt` (14) is what somebody has to beat to make up their mind to build, with their need, their nature and their skill to help.
+- `needsBetter` (5) and `fullHouse` (3) are what sleeping at the shelter or the inn, and a home with children in it, add to that.
+
+Sheds, porches and walls (building_extras.go):
+- `wallHolds` (3) is what a garden wall adds to getting through the front door.
+- `shedSooner` (10) takes one part in ten off a garden's growing.
+- `behindWall` (1) and `pastTheWall` (2) are the steps from the door that a wall takes in, and how near somebody has to be to see or hear over it.
+- `wantsExtra` (14) is what a townsperson has to beat to begin one.
+
+Extra rooms (building_room.go):
+- `roomRows` (3) is the new room's two rows of floor and the wall beyond.
+- `studyHelps` (10) gives one minute more for every ten read in a study.
+
+Friends pulling a building down (building_down_help.go):
+- `downHandAt` (10) is what a friend beside you has to beat to join in, and `downMinded` (4) is what's taken off when it's somebody's home or work.
+- `downHandNear` (2) is how many squares off they can be.
+
+Talk of buildings (building_talk.go):
+- `buildingTalk` (10) makes one conversation thread in ten about a house going up or an empty one, while there is any.
+
+Building being heard (building_noise.go):
+- `hammerCarries` (6) is how many squares along the street an hour's hammering reaches somebody's front door.
+- `sleepsThrough` (11) is what a light sleeper has to beat to sleep through it, so about half of them wake.
+
+Cellars (building_cellar.go):
+- `cellarDeep` (2) is a cellar's rows of squares, under the whole width of the house.
+- `dampNear` (4) is how many squares from the river the ground is too wet to dig.
+
+Your own rooms (building_inside.go):
+- `insideWide` (4) and `insideDeep` (3) are a house's squares across and front to back, with one more of each for every room, so one room is 5 by 4 and five are 9 by 8.
+- `insideInRow` (3) keeps the rooms of a ready-made layout from being too narrow to turn round in.
+
+Roofs and chimneys (building_roof.go):
+- `oldHurts` (2) makes weather that many times likelier to get at a roof or a chimney that's worn already.
+
 Sites that stall (building_stall.go):
 - `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
 - `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.

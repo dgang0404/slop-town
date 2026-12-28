@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/url"
 	"slices"
+	"strings"
 )
 
 // Taking a building down by hand, the rubble, and putting it back (docs/plans/
@@ -243,6 +244,11 @@ func (b *Town) planTakeDown(id string, actor SpatialEntity, what string) (spatia
 			actor.Hurt, actor.HurtTick = actor.Hurt+1, b.now
 			line = b.phrase("ruin-hurt", "Something comes down that you weren't expecting, and some of it lands on you.")
 		}
+		if hands := b.downHands(id, homes, shop); len(hands) > 0 { // building_down_help.go
+			p.Hands = strings.Join(hands, " ")
+			r.Goes = min(r.Goes+len(hands), r.Need)
+			line += " " + b.downHandsSaid(hands)
+		}
 		if r.Goes >= r.Need {
 			r.Down, r.Left = today, r.Need
 			line += " " + b.phrase("ruin-down", "Then the rest of it goes, all together, and there's sky where there was a roof.")
@@ -290,9 +296,11 @@ func (b *Town) workedOnRuin(event Event, e *SpatialEntity) {
 		}
 		return
 	}
-	if owner := b.mindsRuin(homes, shop, id); owner != "" {
+	owner := b.mindsRuin(homes, shop, id)
+	if owner != "" {
 		b.buildingHarm(event, owner, nil)
 	}
+	b.lentHands(event, e, owner) // building_down_help.go
 	if keep.down() {
 		b.comeDown(homes, shop, id)
 	}

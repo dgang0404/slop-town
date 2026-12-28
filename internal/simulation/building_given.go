@@ -79,6 +79,7 @@ func (b *Town) giveHome(i int, household []string, today int64) {
 	}
 	keep.Members, keep.Vacant, keep.Given = household, false, today
 	b.addressesChanged()
+	b.leaveStuff(keep) // building_neglect.go
 	for _, id := range household {
 		b.warmTo(id, keep.Owner)
 		e := b.Entities[id]

@@ -32,11 +32,14 @@ func otherFloorOf(h *Home) string {
 
 // onFloor reports whether this floor is the home's, downstairs or up.
 func (h *Home) onFloor(floor string) bool {
-	return floor == h.FloorID || h.OtherFloorID != "" && floor == h.OtherFloorID
+	return floor == h.FloorID || h.OtherFloorID != "" && floor == h.OtherFloorID || h.Cellar != nil && floor == cellarID(h)
 }
 
 // floorCells is the home's plan for one of its floors.
 func (h *Home) floorCells(floor string) [][]TownCell {
+	if h.Cellar != nil && floor == cellarID(h) {
+		return h.Cellar // building_cellar.go
+	}
 	if h.OtherFloorID != "" && floor == h.OtherFloorID {
 		return h.OtherCells
 	}
@@ -173,8 +176,11 @@ func (b *Town) validHomeLayout(h *Home) error {
 			}
 		}
 	}
-	for _, floor := range []string{h.FloorID, h.OtherFloorID} {
-		if floor == "" {
+	if !b.validCellar(h) {
+		return fmt.Errorf("invalid cellar under %s", h.FloorID)
+	}
+	for _, floor := range []string{h.FloorID, h.OtherFloorID, cellarID(h)} {
+		if floor == "" || floor == cellarID(h) && h.Cellar == nil {
 			continue
 		}
 		for y, row := range h.floorCells(floor) {

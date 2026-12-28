@@ -132,6 +132,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	if event.Kind != "actor_went_home" {
 		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
+	b.woken(*event) // building_noise.go
 	switch event.Kind {
 	case "show_entered":
 		if err := b.installEntry(*event); err != nil { // allotment_show.go
@@ -194,11 +195,15 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.chainPartKept(*event) // chain_parts.go
 	case partHit, partMended:
 		b.buildingChanged(*event, &effect.entity) // building_parts.go
+	case insideWorked:
+		b.changeInside(event.Payload.Target, event.Payload.Body) // building_inside.go
+	case extraWorked:
+		b.workedOnExtra(*event, &effect.entity) // building_extras.go
 	case ruinWorked:
 		b.workedOnRuin(*event, &effect.entity) // building_ruin.go
 	case movedIn:
 		b.Entities[event.ActorID] = effect.entity
-		b.moveIn(event.ActorID) // building_home.go
+		b.moveIn(event.ActorID, event.Payload.HolderID) // building_home.go
 		effect.entity = b.Entities[event.ActorID]
 	case siteWorked:
 		b.workedOnSite(*event, &effect.entity) // building_site.go
@@ -540,6 +545,9 @@ func (b *Town) recordAside(event Event) {
 			continue
 		}
 		seesSpeaker := view.hasTarget(event.ActorID)
+		if b.overTheWall(id, event.ActorID) {
+			continue // Behind their own garden wall. Shouts and children's safety aren't this rule's (building_extras.go).
+		}
 		// A voice can carry past a corner as a fragment after the speaker is out of sight.
 		// Farther than that, the sound is only a murmur.
 		if !seesSpeaker && b.soundReaches(speaker, e.Placement.Cell, fragmentReach) {
@@ -749,7 +757,7 @@ func (b *Town) recordWitnesses(event Event) {
 			return // Only topping the board is worth a look.
 		}
 		entry.Action = SightCabinetBest // job_cabinet.go
-	case racedKind, dancedKind, swamKind, stargazedKind, firesideKind:
+	case racedKind, dancedKind, swamKind, stargazedKind, firesideKind, siteWorked, ruinWorked:
 		b.noteOuting(event) // outing_news.go
 		return
 	case "actor_hid":
@@ -1061,7 +1069,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				introduced[e.Subject] = true
 			case ActionGoOut, ActionGoHome, ActionMove:
 				// Checked by validClueNote.
-			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky, SightStory, SightSong:
+			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky, SightStory, SightSong, SightHouseUp, SightDown:
 				if err := b.validOutingSeen(e); err != nil {
 					return err
 				}

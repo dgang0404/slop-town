@@ -18,8 +18,13 @@ INSERT INTO pattern(id, body) VALUES
  ('part-fault-door','a broken door'),
  ('part-fault-window','a broken window'),
  ('part-fault-wall','a hole in a wall'),
+ ('part-fault-roof','a hole in a roof'),
+ ('part-fault-chimney','a fallen chimney'),
+ ('fail-part-high','The {part}''s well out of your reach.'),
+ ('roof-leaks','It''s raining, and some of it''s raining in here. There''s a hole in the roof.'),
+ ('roof-chimney','The chimney''s down, so there''s no lighting the stove.'),
  ('fail-part-where','Go up to a building first, or into it.'),
- ('fail-part-what','It''s a door, a window or a wall you can break, or mend.'),
+ ('fail-part-what','It''s a door, a window or a wall you can break. Those can be mended, and so can a roof or a chimney.'),
  ('fail-part-broken','The {part}''s broken already.'),
  ('fail-part-whole','There''s nothing wrong with the {part}.'),
  ('fail-part-stuff','You''d need a {stuff} to mend the {part} with.'),
@@ -28,5 +33,7 @@ INSERT INTO pattern(id, body) VALUES
 INSERT INTO command_hint(prefix,hint) VALUES
  ('break the','one blow at it: anyone near will hear, and whoever''s it is will mind'),
  ('mend the door','most of an hour, and a length of timber'),
+ ('mend the roof','most of an hour, and a length of timber: worse in bad weather'),
+ ('mend the chimney','most of an hour, and a block of stone, so the stove can be lit'),
  ('mend the window','most of an hour, and a sheet of glass'),
  ('mend the wall','most of an hour, and a block of stone');

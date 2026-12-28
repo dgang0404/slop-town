@@ -167,6 +167,9 @@ func (b *Town) finishStudy(id string, e *SpatialEntity, tick int64) {
 	}
 	salt := uint64(e.ReadingFrom)
 	e.ReadingFrom = 0
+	if b.roomHere(id) == roomStudy {
+		spent += spent / studyHelps // building_room.go
+	}
 	b.bankStudy(id, e, spent, salt)
 	b.readUp(e)                                                           // The books (learning_chain.go).
 	b.practice(&e.Magic, &e.MagicPractice, &e.MagicTick, mostMagic, tick) // Books teach magic too, where there is any (brawl_magic.go).

@@ -190,8 +190,11 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.HomeStory = s.Town.HomeStory(actorID)
 	scene.You = s.Town.aboutYou(actorID, s.Clock.Tick())
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
-	scene.TownMap = s.Town.townMap(actorID)   // town_map.go
-	scene.Game = s.Town.gameBoard(actorID)    // game_board.go
+	scene.TownMap = s.Town.townMap(actorID) // town_map.go
+	scene.Game = s.Town.gameBoard(actorID)  // game_board.go
+	if scene.Game == nil {
+		scene.Game = s.Town.insideBoard(actorID) // building_inside.go
+	}
 	scene.Things = s.Town.Collection(actorID) // collection.go
 	for _, h := range s.Town.Entities[actorID].Hobbies {
 		scene.Hobbies = append(scene.Hobbies, s.Town.phrase("hobby-"+h.Kind, h.Kind))
@@ -442,6 +445,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if len(b.Ruins) > 0 && b.outdoors(at) {
 		self.Sky = strings.TrimSpace(self.Sky + " " + b.ruinLook(b.buildingAt(actorID))) // building_ruin.go
 	}
+	if line := b.roomLook(at); line != "" {
+		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_room.go
+	}
+	if line := b.roofLook(actorID, now); line != "" {
+		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_roof.go
+	}
 	if line := b.fitLook(actorID, now); line != "" {
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_fit.go
 	}
@@ -610,6 +619,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			continue
 		}
 		e := b.Entities[id]
+		if e.Kind == Actor && b.overTheWall(actorID, id) {
+			continue // building_extras.go
+		}
 		if e.HiddenBehind != "" {
 			sight := b.withCover(opaque, e.HiddenBehind)
 			if !sight.canSee(at.X, at.Y, pos.X, pos.Y) && !b.spotsHidden(actorID, at, pos) {

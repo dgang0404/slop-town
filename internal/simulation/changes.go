@@ -101,9 +101,13 @@ func (b *Town) townChanges(tick int64) {
 	if today := townDay(tick); b.ErrandsDay < today && b.ClockMinute(tick) >= b.minutes(errandsMorning) {
 		b.ErrandsDay = today
 		b.morningErrands(today)
-		b.morningLoads(today) // building_site.go
-		b.giveHomes(today)    // building_given.go
-		b.ruinRounds(today)   // building_ruin.go
+		b.morningLoads(today)  // building_site.go
+		b.giveHomes(today)     // building_given.go
+		b.ruinRounds(today)    // building_ruin.go
+		b.neglectRounds(today) // building_neglect.go
+		b.weatherRounds(today) // building_roof.go
+		b.extraRounds(today)   // building_extras.go
+		b.ownRounds(today)     // building_own.go
 	}
 }
 

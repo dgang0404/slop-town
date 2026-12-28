@@ -13,16 +13,18 @@ import (
 // an evening for the same two people, so two who dance all night are one piece
 // of news. Nobody's own doings are their news about themselves.
 const (
-	SightRace    ActionKind = "raced_home"   // Subject won, and Target lost.
-	SightDive    ActionKind = "dived_well"   // Subject went in clean.
-	SightFlop    ActionKind = "dived_badly"  // Subject didn't.
-	SightDancing ActionKind = "danced_with"  // Subject and Target.
-	SightRareSky ActionKind = "saw_rare_sky" // Subject found Sky through the telescope.
-	SightStory   ActionKind = "told_story"   // Subject told a good one by the inn's fire (fireside.go),
-	SightSong    ActionKind = "sang_song"    // or sang one.
+	SightRace    ActionKind = "raced_home"      // Subject won, and Target lost.
+	SightDive    ActionKind = "dived_well"      // Subject went in clean.
+	SightFlop    ActionKind = "dived_badly"     // Subject didn't.
+	SightDancing ActionKind = "danced_with"     // Subject and Target.
+	SightRareSky ActionKind = "saw_rare_sky"    // Subject found Sky through the telescope.
+	SightStory   ActionKind = "told_story"      // Subject told a good one by the inn's fire (fireside.go),
+	SightSong    ActionKind = "sang_song"       // or sang one.
+	SightHouseUp ActionKind = "finished_house"  // Subject did the last of a new house (building_site.go),
+	SightDown    ActionKind = "brought_it_down" // or the last of taking a building down (building_ruin.go).
 )
 
-var outingNewsIDs = []string{"observed-race", "observed-dive", "observed-flop", "observed-dancing", "observed-rare-sky"}
+var outingNewsIDs = []string{"observed-race", "observed-dive", "observed-flop", "observed-dancing", "observed-rare-sky", "observed-house-up", "observed-brought-down"}
 
 // outingLines are the phrase for each, and what to say with no catalog.
 var outingLines = map[ActionKind][2]string{
@@ -33,6 +35,8 @@ var outingLines = map[ActionKind][2]string{
 	SightRareSky: {"observed-rare-sky", "{who} find {thing} through the telescope"},
 	SightStory:   {"observed-fireside-story", "{who} hold the whole inn still with a story"},
 	SightSong:    {"observed-fireside-song", "{who} sing at the inn, and sing well"},
+	SightHouseUp: {"observed-house-up", "{who} finish off a new house"},
+	SightDown:    {"observed-brought-down", "{who} bring the last of a building down"},
 }
 
 func outingSight(a ActionKind) bool { return outingLines[a][0] != "" }
@@ -71,6 +75,16 @@ func outingSeen(event Event) (NotebookEntry, bool) {
 		if ActionKind(p.Body) == ActionSong {
 			entry.Action = SightSong
 		}
+	case siteWorked:
+		if p.Council == nil || !slices.ContainsFunc(p.Council.Builds, func(x Build) bool { return x.Asker == p.Target && x.finished() && len(x.Fitted) == 0 }) {
+			return entry, false // The rest of the days it takes are nobody's news.
+		}
+		entry.Action = SightHouseUp
+	case ruinWorked:
+		if p.Ruin == nil || p.Ruin.By != event.ActorID || p.Ruin.Up > 0 || p.Ruin.Down != townDay(event.Tick) {
+			return entry, false
+		}
+		entry.Action = SightDown
 	default:
 		return entry, false
 	}

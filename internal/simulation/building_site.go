@@ -132,7 +132,7 @@ func (b *Town) stageAt(p BuildPlan, goes int) siteStage {
 // if they're at it.
 func (b *Town) siteAt(id string) *Build {
 	at := b.Entities[id].Placement
-	for _, x := range []*Build{b.buildOf(id), b.helpingAt(id)} {
+	for _, x := range []*Build{b.buildOf(id), b.helpingAt(id), b.openDayAt(id)} {
 		if b.builds() && x != nil && x.Given > 0 && at.HolderID == "" && b.outdoors(at.Cell) && inReach(at.Cell, x.Door) {
 			return x
 		}
@@ -197,7 +197,7 @@ func (b *Town) buildingWork(id string) (out []string) {
 		return []string{siteTakeOver} // building_stall.go
 	}
 	if x == nil || x.finished() {
-		return nil
+		return b.extraWork(id) // building_extras.go
 	}
 	if playingOnSite(b.Entities[id]) {
 		return siteGameOptions(b.Entities[id]) // building_game.go
@@ -239,6 +239,12 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	}
 	if what == siteTakeOver {
 		return b.planTakeOver(id, actor) // building_stall.go
+	}
+	if strings.HasPrefix(what, knockWork) || strings.HasPrefix(what, screenWork) {
+		return b.planInsideWork(id, actor, what) // building_inside.go
+	}
+	if extraByID(what) != nil {
+		return b.planExtra(id, actor, what) // building_extras.go
 	}
 	if slices.Contains(fittings, what) {
 		return b.planFit(id, actor, what) // building_fit.go
@@ -456,7 +462,7 @@ func (b *Town) morningLoads(today int64) {
 // siteLook is what's to be seen of any building going up close by.
 func (b *Town) siteLook(at CellPosition, viewer string) string {
 	if x, look := b.siteSeen(at); x != nil {
-		return strings.TrimSpace(look + " " + strings.TrimSpace(b.siteLeft(x)+" "+b.siteHands(x, viewer)))
+		return strings.TrimSpace(look + " " + strings.TrimSpace(b.siteLeft(x)+" "+b.siteHands(x, viewer)+" "+b.noteOfDay(x, viewer)))
 	}
 	return ""
 }

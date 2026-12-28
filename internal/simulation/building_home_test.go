@@ -47,6 +47,9 @@ func TestMovingIntoAHouse(t *testing.T) {
 		}
 		h := b.builtBy(player)
 		t.Log(h.Kind, h.Number, b.Entities[h.Door].Name, b.buildingLook(h.Door))
+		if b.unlookedAfter(h.Door) {
+			t.Fatal("a house just built is neglected")
+		}
 		if !restores(t, b, c) {
 			t.Fatal("the finished house doesn't save", b.Validate())
 		}
@@ -61,7 +64,7 @@ func TestMovingIntoAHouse(t *testing.T) {
 		}
 		t.Log(effect.message)
 		b.Entities[player] = effect.entity
-		b.moveIn(player)
+		b.moveIn(player, "")
 		h = b.builtBy(player)
 		if b.homeOf(player) != h || b.ownHome() != h || b.homeAt(b.Entities[player].Placement.Cell) != h || b.canMoveIn(player) {
 			t.Fatal("not living there", b.homeOf(player))
@@ -109,7 +112,7 @@ func TestAHouseholdMoves(t *testing.T) {
 	cl.Builds = []Build{{Asker: id, Door: at.door, Plan: plan, Asked: 1, Given: 1, Goes: plan.goes(), Done: 3}}
 	b.Council = cl
 	b.raiseHouse(id)
-	b.moveIn(id)
+	b.moveIn(id, "")
 	for _, m := range family {
 		if h := b.homeOf(m); h == nil || h.FloorID != id+"-built" {
 			t.Fatal(m, "was left behind")

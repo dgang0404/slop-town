@@ -44,18 +44,21 @@ type TalkThread struct {
 
 var threadIDs = []string{"thread-kinds"}
 
+// threadParts are the lines of a thread, each with its own list of words.
+var threadParts = []string{"open", "reply_warm", "reply_cool", "on_curious", "on_shrug", "last_warm", "last_cool", "back_open", "back_done", "back_not"}
+
 // threadLists are the word lists the threads draw on, for laterPhraseIDs.
 func threadLists() []string {
 	ids := []string{"words-thread_place", "words-thread_fixture", "words-thread_object", "words-thread_when", "words-thread_plan", "words-thread_old", "words-thread_news_thing", "words-thread_work_thing", "words-thread_dish", "words-thread_us_place", "words-thread_us_heard", "words-thread_us_who"}
 	for _, kind := range []string{"news", "plans", "remember", "work", "food", "underslop"} {
-		for _, part := range []string{"open", "reply_warm", "reply_cool", "on_curious", "on_shrug", "last_warm", "last_cool", "back_open", "back_done", "back_not"} {
+		for _, part := range threadParts {
 			ids = append(ids, "words-thread_"+kind+"_"+part)
 		}
 	}
 	for _, when := range []string{"morning", "midday", "afternoon", "evening"} {
 		ids = append(ids, "words-thread_food_open_"+when)
 	}
-	return ids
+	return append(ids, buildingThreadLists()...) // building_talk.go
 }
 
 // ThreadOnLine is the player's line that asks more, offered first after
@@ -130,6 +133,9 @@ func (b *Town) threadOpener(id, other string) (string, string, map[string]string
 		return "", "", nil
 	}
 	key := b.threadKey(id, other)
+	if kind, keep := b.buildingThread(id, other, key); kind != "" {
+		return kind, b.threadLine(kind, "open", key, keep), keep // building_talk.go
+	}
 	at := int(seededSample(b.Seed, "thread/kind/"+key, 0) % uint64(len(kinds)))
 	kind := kinds[at]
 	if kind == "underslop" && !b.speaksOfUnderslop(id) && len(kinds) > 1 {

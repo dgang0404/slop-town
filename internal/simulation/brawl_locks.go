@@ -52,6 +52,9 @@ func (b *Town) lockOf(door string) int {
 	if _, _, _, shop := b.placeBehind(door); shop != nil && slices.Contains(guardedKinds, shop.Kind) {
 		n += strongLock
 	}
+	if b.hasExtra(door, extraWall) {
+		n += wallHolds // building_extras.go
+	}
 	return n
 }
 

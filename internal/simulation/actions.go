@@ -347,6 +347,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, body := range b.ruinWork(actorID) {
 		add(ActionTakeDown, ActionArgs{Body: body}) // building_ruin.go
 	}
+	for _, body := range b.insideWork(actorID) {
+		add(ActionBuild, ActionArgs{Body: body}) // building_inside.go
+	}
 	for _, body := range b.buildingWork(actorID) {
 		add(ActionBuild, ActionArgs{Body: body}) // building_site.go
 	}
@@ -373,6 +376,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	for _, body := range b.buildOptions(actorID) {
 		add(ActionCouncil, ActionArgs{Body: body}) // building_plots.go
+	}
+	for _, body := range b.roomOptions(actorID) {
+		add(ActionCouncil, ActionArgs{Body: body}) // building_room.go
 	}
 	if b.standOffered(actorID) {
 		add(ActionCouncil, ActionArgs{Body: "stand"}) // council_seat.go

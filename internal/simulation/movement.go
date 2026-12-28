@@ -432,7 +432,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("part-args", "Say which part of the building: the door, the window or the wall.")
 		}
 		if action == ActionMendPart {
-			return b.planMendPart(view.ObserverID, actor, args.Body)
+			effect, no := b.planMendPart(view.ObserverID, actor, args.Body)
+			return b.hammering(view.ObserverID, effect), no // building_noise.go
 		}
 		return b.planBreakPart(view.ObserverID, actor, args.Body)
 	case ActionGather:
@@ -444,7 +445,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if args != (ActionArgs{Body: args.Body}) || !slices.Contains([]string{"", ruinSalvage, ruinAgain}, args.Body) {
 			return spatialEffect{}, b.invalidRequest("fail-ruin-where", "You'd need to be outside a house or a shop, at the door.") // building_ruin.go
 		}
-		return b.planTakeDown(view.ObserverID, actor, args.Body)
+		effect, no := b.planTakeDown(view.ObserverID, actor, args.Body)
+		return b.hammering(view.ObserverID, effect), no // building_noise.go
 	case ActionMoveIn:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-move-in-none", "You've no new house to move into.") // building_home.go
@@ -454,7 +456,8 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-build-site", "You'd need to be at a plot of your own. They're asked for at the hall.") // building_site.go
 		}
-		return b.planBuild(view.ObserverID, actor, args.Body)
+		effect, no := b.planBuild(view.ObserverID, actor, args.Body)
+		return b.hammering(view.ObserverID, effect), no // building_noise.go
 	case ActionMake:
 		if args.Body == "" || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-make-args", "Use make and what you want to make, at the bench for it.") // crafting.go

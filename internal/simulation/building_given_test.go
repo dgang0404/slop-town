@@ -29,7 +29,7 @@ func TestAnOldHomeIsGivenOut(t *testing.T) {
 	c.clock.tick = tickAt(3, 11*60)
 	b.now = c.clock.tick
 	b.raiseHouse(id)
-	b.moveIn(id)
+	b.moveIn(id, "")
 	was, fond := b.homeOf(needy).FloorID, b.Entities[needy].Affection[id]
 	beds := len(b.onFloor(Bed, was))
 	b.giveHomes(4)

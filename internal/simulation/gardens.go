@@ -119,6 +119,9 @@ func (b *Town) gardenAction(id, move string) (spatialEffect, *actionFailure) {
 	key := move
 	if crop, sow := strings.CutPrefix(move, "sow "); sow {
 		g = HomeGarden{Crop: crop, Sown: b.now, Watered: b.now, Ready: b.minutesOf(id+"/"+crop, seededNumber{"garden ready", 12 * 60, 30 * 60}), Picked: g.Picked, Spare: g.Spare}
+		if h := b.homeOf(id); h != nil && b.hasExtra(h.Door, extraShed) {
+			g.Ready -= g.Ready / shedSooner // building_extras.go
+		}
 		key = "sow"
 	}
 	crop := g.Crop

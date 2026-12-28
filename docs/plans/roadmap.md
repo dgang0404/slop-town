@@ -70,7 +70,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 13 | Shared systems for mods | 🟡 Pending | materials, wear and mending, gathering and making things are built |
 | 13a | Packs that fit together, on the new-game screen | 🟡 Pending | what a pack needs, what two packs open up, clashes, bundles |
 | 13b | The ghosts and ghouls pack, and the lore of slop | ⬜ Not started |  |
-| 13c | The building and construction pack | 🟡 Pending | breaking and mending, asking for a plot, putting a house up and moving in built; the mini-game and five more parts to go |
+| 13c | The building and construction pack | 🟡 Pending | breaking and mending, plots, building a house by hand or as a game, building days, plumbing, taking homes and shops down, empty buildings, sheds, porches, garden walls, extra rooms, roofs and chimneys, your own rooms, cellars, noise, talk of buildings and townsfolk building houses on their own built; the starting workplace and town-kept places coming down, taller houses by era, and slop material (with the packs that bring it) to go |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |
 | 15 | Clothes and furniture | ⬜ Not started |  |
 | 16 | The calendar | 🟡 Pending | birthdays and ages are built; the rest isn't |
