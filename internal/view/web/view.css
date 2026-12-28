@@ -447,7 +447,7 @@ body.starting .sections, body.starting #maps, body.starting #play { display: non
 body.starting main { display: none }
 body.starting.typing main { display: flex; flex-direction: column; flex: 0 0 34dvh }
 body.starting.typing #terminal { display: flex !important; flex: 1 }
-#start { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 1060px; margin: 0 auto 10px }
+#start { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; margin: 0 auto 10px } /* As wide as the page, so more is in sight (owner, 28 December 2026). */
 #start h1 { font: normal clamp(28px, 4vw, 42px) var(--headings); color: var(--amber); text-align: center; margin: 10px 0 18px; outline: none } /* It takes the focus so a reader starts there. */
 #start-body { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 6px 12px; scrollbar-width: thin }
 #start h2 { margin: 18px 0 8px; color: var(--muted); font-size: 19px }

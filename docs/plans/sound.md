@@ -153,6 +153,15 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Waiting for the owner's ear:** which sounds are wrong, too loud or too much alike.
 - **Not built:** any of it in the game. Next are what can be heard from where the character is, your three songs and the player, and time going real.
 
+### The library so far (28 December 2026)
+
+- **640 pieces** by 184 composers, counting "traditional" as one, in 2.6 MB (`internal/music/library.tsv` and `pieces.bin`), from the Mutopia Project's openly licensed scores. `internal/music/convert` adds more. Each says when it's from, how it feels, who's to be thanked, and **who it takes to play it**: a piano's two hands are one part, and a quartet is four. So pieces in parts are ready for townsfolk to play together.
+- Left out: hymns (for the [faith pack](mods.md)), exercises, anything perhaps still in copyright, and licences the game doesn't use.
+- The moods are worked out from how busy a piece is and whether its key is minor, and nobody has checked them by ear.
+- **Eleven instruments** now: harpsichord, organ, pipe, reed, brass, voice and music box besides the first four.
+- **58 town sounds**, 39 of them new: animals, weather, work, the house, and a few for future towns.
+- **Thin so far:** jazz (20) and folk (34), and hardly anything from outside Europe and America but Japan.
+
 ### Taking up music (owner, 28 December 2026)
 
 After hearing the listening page: "I love the sound. We need tons of music and a place to get more."

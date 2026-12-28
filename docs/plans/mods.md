@@ -1523,6 +1523,11 @@ Played in a village on seed 42 with the pack: the age question came first, the t
 
 The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nails are a pack: the [barber's or hair salon](town-places.md#a-barber-shop-or-hair-salon) (cuts, styling, colour, talk in the chair, a fresh cut noticed) and nail care, with townsfolk going by the same rules as the player. It builds on the base game's looks ([flipping a look's words](body-needs.md)): a cut or a colour changes the hair line everyone sees, and it grows out again in time. Nothing is built yet; it comes in roadmap step 20, with the other packs (owner, 27 December 2026). Until then the base game's looks stay as the seed and the new game set them.
 
+**More haircuts** (owner, 28 December 2026, looking at the new-game page: "I don't see the different forms of bald, like all the way bald, and some hair on the sides, and Japanese shogun haircut, or mohawks; we can add this with the hair and nail mod when we do it"). The base game has a head shaved smooth and going grey at the sides, and that's all. The pack brings:
+- **Going bald, by stages:** thinning on top, a bald patch, hair left at the sides and back only, all the way bald, and combed over.
+- **Cuts from many places and times:** a samurai's topknot with the front shaved, a mohawk, and others to be drawn up with the same care, each named for what it is.
+- **By era and place, never by rule:** what's usual where the town is comes up more often, and a player can pick any.
+
 ### Beyond the walls: two monster packs (owner, 21 December 2026)
 
 The owner's reason nobody leaves, and the base game's reasons all still hold: an island, a wall, a seaside with the rest walled, however a town is closed in ([why nobody leaves](procedural-towns.md#why-nobody-leaves-owner-request-14-december-2026)). These packs add what's outside: monsters and horrors. There are still gates. And the towns are linked by something underground that fits the era: a subway, catacombs, old tunnels. Roadmap step 25; not built yet.

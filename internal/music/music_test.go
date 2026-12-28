@@ -4,6 +4,7 @@ package music
 import (
 	"bytes"
 	"encoding/binary"
+	"math"
 	"os"
 	"slices"
 	"strings"
@@ -19,31 +20,59 @@ func TestPieces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sources, seen := strings.ToLower(string(b)), map[string]bool{}
+	if len(Pieces) < 600 {
+		t.Fatal("not many pieces:", len(Pieces))
+	}
+	seen, end := map[string]bool{}, 0
 	for i := range Pieces {
 		p := &Pieces[i]
-		if seen[p.ID] || p.Composer == "" || p.Source == "" || p.Credit == "" || len(p.Moods) == 0 || !slices.Contains(allowed, p.Licence) || Named(p.ID) != p {
+		if seen[p.ID] || p.ID == "" || p.Composer == "" || p.Title == "" || p.Source == "" || p.Credit == "" || len(p.Moods) == 0 || len(p.Parts) == 0 || p.Since > 1930 || !slices.Contains(allowed, p.Licence) || !strings.Contains(string(b), p.Licence) || Named(p.ID) != p {
 			t.Errorf("%+v", p)
 		}
-		seen[p.ID] = true
-		if title, _, _ := strings.Cut(strings.ToLower(p.Title), ","); !strings.Contains(sources, title) || !strings.Contains(sources, strings.ToLower(p.Licence)) {
-			t.Errorf("%s isn't in SOURCES.txt", p.Title)
+		if strings.Contains(p.Credit, "@") {
+			t.Error("somebody's address:", p.Credit)
 		}
-		notes, _, long, err := p.Notes()
-		if err != nil || len(notes) < 200 || p.Lasts() < 30*time.Second {
+		seen[p.ID] = true
+		notes, phrases, long, err := p.Notes()
+		if err != nil || len(notes) < 40 || len(phrases) == 0 || p.lasts != long || p.Lasts() < 15*time.Second || p.Lasts() > 11*time.Minute {
 			t.Fatal(p.ID, len(notes), p.Lasts(), err)
 		}
-		at := int32(0)
+		at, plays := int32(0), map[int32]bool{}
 		for _, n := range notes {
 			if n.At < at || n.At >= long || n.Pitch < 24 || n.Pitch > 105 || n.Loud < 1 || n.Loud > 127 || n.Long < 1 {
 				t.Fatalf("%s: %+v", p.ID, n)
 			}
-			at = n.At
+			at, plays[n.Part] = n.At, true
 		}
-		t.Log(p.ID, len(notes), p.Lasts())
+		if len(plays) != len(p.Parts) {
+			t.Errorf("%s: %d parts, and %d play", p.ID, len(p.Parts), len(plays))
+		}
+		if one := Pack(notes, phrases, long); !bytes.Equal(one, packed[p.from:p.to]) {
+			t.Fatal(p.ID, "packs differently")
+		}
+		end = p.to
+	}
+	if end != len(packed) {
+		t.Error("notes that are nobody's", end, len(packed))
 	}
 	if Named("nothing") != nil {
 		t.Error("a piece nobody wrote")
+	}
+}
+
+// Every instrument makes a sound, high and low, and none is far louder than another.
+func TestEveryInstrument(t *testing.T) {
+	for on := range Instrument(Instruments) {
+		for _, pitch := range []int{28, 60, 84, 100} {
+			sum := 0.0
+			got := strike(on, pitch, 1)
+			for _, v := range got {
+				sum += float64(v) * float64(v)
+			}
+			if loud := math.Sqrt(sum / float64(len(got))); loud < .005 || loud > .4 || math.IsNaN(loud) {
+				t.Errorf("%d at %d is %.4f loud", on, pitch, loud)
+			}
+		}
 	}
 }
 

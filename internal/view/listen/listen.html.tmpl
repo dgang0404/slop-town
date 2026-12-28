@@ -12,6 +12,9 @@ ol { list-style: none; padding: 0; }
 small { opacity: .75; display: block; }
 button { font: inherit; padding: .3rem .8rem; }
 button[aria-pressed=true] { background: #2a6; color: #fff; }
+li[hidden] { display: none }
+.find { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center }
+.find :is(input, select) { font: inherit }
 .bar { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; position: sticky; top: 0; background: Canvas; padding: .6rem 0; }
 </style>
 <h1>Have a listen</h1>
@@ -25,24 +28,31 @@ button[aria-pressed=true] { background: #2a6; color: #fff; }
   <button class="mix" data-ids="birds steps-stone voices-few">A spring morning</button>
   <button class="mix" data-ids="rain-hard wind">A wet night</button>
   <button class="mix" data-ids="voices-many blue-danube">Music in a busy room</button>
+  <button class="mix" data-ids="sea gulls foghorn">By the sea</button>
+  <button class="mix" data-ids="hens cow sheep birds">A farm in the morning</button>
+  <button class="mix" data-ids="fire clock rain gymnopedie-no-1">In by the fire</button>
+  <button class="mix" data-ids="hum glider chime">A street of the future</button>
   <button class="mix" data-ids="hammering birds steps-soft">A house going up</button>
 </p>
-<h2>Music</h2>
-<ol>{{range $i, $p := .Pieces}}
-  <li data-id="{{.ID}}" data-from="/music/{{.ID}}" data-size="5"><button aria-pressed="false" aria-label="Play {{.Title}}">Play</button><span>{{next $i}}. {{.Title}}<small>{{.Composer}}, {{lasts .}}. {{.Credit}} ({{.Licence}})</small></span><input type="range" min="0" max="10" value="5" aria-label="How loud {{.Title}} is"></li>{{end}}
-</ol>
 <h2>The town</h2>
-<ol>{{$n := len .Pieces}}{{range $i, $k := .Kinds}}
-  <li data-id="{{.ID}}" data-from="/sound/{{.ID}}" {{if .Loops}}data-loops{{end}}><button aria-pressed="false" aria-label="Play {{.Name}}">Play</button><span><span class="n"></span>{{.Name}}<small>In words: “{{.Words}}”</small></span><input type="range" min="0" max="10" value="5" aria-label="How loud {{.Name}} is"></li>{{end}}
+<ol>{{range $i, $k := .Kinds}}
+  <li data-id="{{.ID}}" data-from="/sound/{{.ID}}" {{if .Loops}}data-loops{{end}}><button aria-pressed="false" aria-label="Play {{.Name}}">Play</button><span>{{next $i}}. {{.Name}}<small>In words: “{{.Words}}”</small></span><input type="range" min="0" max="10" value="5" aria-label="How loud {{.Name}} is"></li>{{end}}
+</ol>
+<h2>Music</h2>
+<p class="find"><label>Find <input id="find" type="search" placeholder="a title, a composer, violin, merry…"></label>
+  <label>Sort <select id="kind"><option value="">any</option>{{range .Sorts}}<option>{{.}}</option>{{end}}</select></label>
+  <label>Mood <select id="mood"><option value="">any</option>{{range .Moods}}<option>{{.}}</option>{{end}}</select></label>
+  <button id="any">Play me one of these</button>
+  <output id="found"></output></p>
+<ol>{{$n := len .Kinds}}{{range $i, $p := .Pieces}}
+  <li data-id="{{.ID}}" data-from="/music/{{.ID}}" data-kind="{{.Kind}}" data-moods="{{moods .}}"><button aria-pressed="false" aria-label="Play {{.Title}}">Play</button><span>{{after $n $i}}. {{.Title}}<small>{{.Composer}}{{if .Since}}, {{.Since}}{{end}}, {{lasts .}}, {{.Kind}}, {{moods .}}. Played by {{players .}}. {{.Credit}} ({{.Licence}})</small></span><input type="range" min="0" max="10" value="5" aria-label="How loud {{.Title}} is"></li>{{end}}
 </ol>
 <p id="wrong" role="status"></p>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id), rows = [...document.querySelectorAll("li")];
 let ctx, all;
-rows.forEach((row, n) => {
-  const tag = row.querySelector(".n");
-  if (tag) tag.textContent = `${n + 1}. `;
+rows.forEach((row) => {
   row.button = row.querySelector("button");
   row.loud = row.querySelector("input");
   row.button.onclick = () => row.src ? stop(row) : play(row);
@@ -98,6 +108,25 @@ $("town").onclick = () => {
   $("seed").value = 1 + Math.floor(Math.random() * 9999);
   const on = rows.filter((row) => row.src && row.dataset.from.startsWith("/sound"));
   on.forEach((row) => { stop(row); play(row); });
+};
+const pieces = rows.filter((row) => row.dataset.kind);
+function look() {
+  const words = $("find").value.toLowerCase().split(/\s+/).filter(Boolean);
+  pieces.forEach((row) => {
+    row.words ||= row.querySelector("span").textContent.toLowerCase();
+    row.hidden = !(words.every((w) => row.words.includes(w)) && (!$("kind").value || row.dataset.kind === $("kind").value) && (!$("mood").value || row.dataset.moods.split(", ").includes($("mood").value)));
+  });
+  $("found").textContent = `${pieces.filter((row) => !row.hidden).length} pieces`;
+}
+$("find").oninput = $("kind").onchange = $("mood").onchange = look;
+look();
+$("any").onclick = () => {
+  const some = pieces.filter((row) => !row.hidden);
+  if (!some.length) return;
+  pieces.forEach((row) => row.src && stop(row));
+  const row = some[Math.floor(Math.random() * some.length)];
+  row.scrollIntoView({block: "center"});
+  play(row);
 };
 document.querySelectorAll(".mix").forEach((b) => b.onclick = () => {
   quiet();

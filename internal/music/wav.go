@@ -19,17 +19,24 @@ func (p *Piece) WAV() ([]byte, error) {
 		return nil, err
 	}
 	mix := make([]float64, int(float64(long)*Tick*Rate)+Rate) // A second for the last notes to die away.
-	type key struct{ on, pitch int32 }
-	struck := map[key][]float32{}
+	type key struct {
+		on    Instrument
+		pitch int32
+	}
+	const lets = Rate * 3 / 20 // How long a note takes to stop once it's let go.
+	longest, struck := map[key]int32{}, map[key][]float32{}
 	for _, n := range notes {
-		k := key{n.On, n.Pitch}
-		if struck[k] == nil {
-			struck[k] = strike(Instrument(n.On), int(n.Pitch))
-		}
+		k := key{p.Parts[n.Part].On, n.Pitch}
+		longest[k] = max(longest[k], n.Long)
+	}
+	for k, most := range longest {
+		struck[k] = strike(k.on, int(k.pitch), float64(most)*Tick+float64(lets)/Rate)
+	}
+	for _, n := range notes {
 		at := int(float64(n.At) * Tick * Rate)
-		held, lets := int(float64(n.Long)*Tick*Rate), Rate*3/20
+		held := int(float64(n.Long) * Tick * Rate)
 		loud := math.Pow(float64(n.Loud)/127, 1.4) * .5
-		for i, v := range struck[k] {
+		for i, v := range struck[key{p.Parts[n.Part].On, n.Pitch}] {
 			if i >= held+lets || at+i >= len(mix) {
 				break
 			}
