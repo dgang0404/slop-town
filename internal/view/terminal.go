@@ -32,9 +32,10 @@ type Terminal struct {
 // Style is how the player has chosen to have the page: its font, its text size
 // and whether its tips show.
 type Style struct {
-	Font string `json:"font"`
-	Size string `json:"size"`
-	Tips string `json:"tips,omitempty"` // "off" when they're hidden.
+	Font  string `json:"font"`
+	Size  string `json:"size"`
+	Tips  string `json:"tips,omitempty"`  // "off" when they're hidden.
+	Sound string `json:"sound,omitempty"` // "on" when the page plays the music.
 	// The page's colours, and its terminal's with them: "" for the usual
 	// kawaii, or kawaii-dark, dark, light, contrast, colour-blind or night.
 	Palette string `json:"palette,omitempty"`

@@ -64,6 +64,37 @@ function slotRow(field, slots, send) {
   return row;
 }
 
+// hearButton plays a piece of music before it's picked, one at a time.
+const sample = new Audio();
+let sampling = "";
+function hearButton(option) {
+  const button = make("button", {type: "button"});
+  const show = () => {
+    const on = sampling === option.hear;
+    button.textContent = on ? "■" : "▶";
+    button.setAttribute("aria-label", (on ? "Stop " : "Hear ") + option.label);
+  };
+  button.dataset.key = option.hear;
+  button.dataset.hear = "";
+  button.show = show;
+  button.onclick = () => {
+    if (sampling === option.hear) hush();
+    else {
+      sampling = option.hear;
+      sample.src = option.hear;
+      sample.play().catch(() => hush());
+    }
+    for (const other of document.querySelectorAll("[data-hear]")) other.show();
+  };
+  show();
+  return button;
+}
+export function hush() {
+  sampling = "";
+  sample.pause();
+}
+sample.onended = () => { hush(); for (const other of document.querySelectorAll("[data-hear]")) other.show(); };
+
 function fieldBox(field, send) {
   if (field.fields) { // Folded until it's wanted: there can be a lot in it.
     const fold = make("details", {className: "start-fold", open: open.has(field.title)});
@@ -97,7 +128,7 @@ function fieldBox(field, send) {
       label.append(picture);
     }
     label.append(option.label);
-    boxes.append(label);
+    boxes.append(option.hear ? make("div", {className: "start-hear"}, hearButton(option), label) : label);
     if (option.slots?.length) boxes.append(slotRow(field, option.slots, send));
   }
   set.append(boxes);

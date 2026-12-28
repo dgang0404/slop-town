@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/dgang0404/slop-town/internal/music"
@@ -36,6 +37,40 @@ var page = template.Must(template.New("listen").Funcs(template.FuncMap{
 	"lasts": func(p music.Piece) string { return p.Lasts().Round(time.Second).String() },
 }).Parse(source))
 
+func play(w http.ResponseWriter, r *http.Request, wav []byte) {
+	w.Header().Set("Content-Type", "audio/wav")
+	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(wav))
+}
+
+// made is the last piece made: a browser asks for one in several parts.
+var made struct {
+	sync.Mutex
+	id  string
+	wav []byte
+}
+
+// Piece serves the piece of music named in the path, for this page and the game's.
+func Piece(w http.ResponseWriter, r *http.Request) {
+	p := music.Named(r.PathValue("id"))
+	if p == nil {
+		http.NotFound(w, r)
+		return
+	}
+	made.Lock()
+	if made.id != p.ID {
+		wav, err := p.WAV()
+		if err != nil {
+			made.Unlock()
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		made.id, made.wav = p.ID, wav
+	}
+	wav := made.wav
+	made.Unlock()
+	play(w, r, wav)
+}
+
 // Handler serves the page and what's on it.
 func Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -49,31 +84,18 @@ func Handler() http.Handler {
 		slices.Sort(moods)
 		page.Execute(w, map[string]any{"Pieces": music.Pieces, "Kinds": sound.Kinds, "Sorts": slices.Compact(sorts), "Moods": slices.Compact(moods)})
 	})
-	play := func(w http.ResponseWriter, r *http.Request, wav []byte) {
-		w.Header().Set("Content-Type", "audio/wav")
-		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(wav))
-	}
-	mux.HandleFunc("GET /music/{id}", func(w http.ResponseWriter, r *http.Request) {
-		p := music.Named(r.PathValue("id"))
-		if p == nil {
-			http.NotFound(w, r)
-			return
-		}
-		wav, err := p.WAV()
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		play(w, r, wav)
-	})
-	mux.HandleFunc("GET /sound/{id}", func(w http.ResponseWriter, r *http.Request) {
-		k := sound.Named(r.PathValue("id"))
-		seed, err := strconv.ParseUint(r.FormValue("seed"), 10, 64)
-		if k == nil || err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		play(w, r, k.WAV(seed))
-	})
+	mux.HandleFunc("GET /music/{id}", Piece)
+	mux.HandleFunc("GET /sound/{id}", Noise)
 	return mux
+}
+
+// Noise serves the sound named in the path, made from its seed.
+func Noise(w http.ResponseWriter, r *http.Request) {
+	k := sound.Named(r.PathValue("id"))
+	seed, err := strconv.ParseUint(r.FormValue("seed"), 10, 64)
+	if k == nil || err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	play(w, r, k.WAV(seed))
 }

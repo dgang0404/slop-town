@@ -22,9 +22,10 @@ type Scene struct {
 	MailBook      ContactBook
 	PhoneBook     ContactBook
 	UnreadLetters int
-	ActionTarget  string // Resolved object of the observer's action. Empty on a look.
-	tick          int64  // The timeline's time it was seen at.
-	Purse         string // The observer's money, counted, or "" without money (money.go).
+	ActionTarget  string      // Resolved object of the observer's action. Empty on a look.
+	tick          int64       // The timeline's time it was seen at.
+	Music         []HeardSong // What can be heard playing from where the observer is, nearest first (songs.go).
+	Purse         string      // The observer's money, counted, or "" without money (money.go).
 	Date          TownDate
 	TimeOfDay     string           // A rough time of day on the minute clock, such as “early morning”.
 	You           AboutYou         // Who the observer is: name, age, birthday and address (birthdays.go).
@@ -188,6 +189,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	view, err := s.Town.observe(scope, actorID, &scene)
 	scene.Observation = view
 	scene.HomeStory = s.Town.HomeStory(actorID)
+	scene.Music = s.Town.musicNear(actorID, s.Clock.Tick())
 	scene.You = s.Town.aboutYou(actorID, s.Clock.Tick())
 	scene.Places, scene.FastTravel = s.Town.PlaceNames(actorID), s.Town.FastTravel()
 	scene.TownMap = s.Town.townMap(actorID) // town_map.go

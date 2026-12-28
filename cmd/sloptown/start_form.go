@@ -166,9 +166,14 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 		return f
 	}
 	f.Options = []view.StartOption{{Label: "Let the seed choose", Value: c.word + " " + seedsPick, Ticked: now == ""}}
+	if c.narrows {
+		f.Options[0].Label = "Any"
+	}
 	for _, o := range c.options {
 		if c.fits != nil && !c.fits(p, o.value) {
-			f.Note = "These are the ones that fit who you are."
+			if c.word != songWord {
+				f.Note = "These are the ones that fit who you are."
+			}
 			continue
 		}
 		option := view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now || c.ticked(p, o.value)}
@@ -177,11 +182,18 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 				option = view.StartOption{Label: capitalized(f.label), Value: c.word + " " + f.value, Ticked: true, Slots: f.slots}
 			}
 		}
+		if c.word == songWord {
+			option.Hear = "/music/" + o.value
+		}
 		if c.word == figureWord { // The page shows each figure as it looks on the map.
 			n, _ := strconv.Atoi(o.value)
 			option.Image = view.FigureImage(n)
 		}
 		f.Options = append(f.Options, option)
+	}
+	if c.word == songWord {
+		f.Options = append(f.Options, view.StartOption{Label: "Show me others", Value: songWord + " " + otherSongs, Action: true})
+		f.Text = &view.StartText{Command: songWord, Label: "Or one by its title:"}
 	}
 	if c.own {
 		f.Text = &view.StartText{Command: c.word, Label: c.ask + ":", Now: now}

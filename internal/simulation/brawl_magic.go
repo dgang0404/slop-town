@@ -16,8 +16,10 @@ import (
 //     The sixth, slop, sits outside it.
 //   - The shield is mana. Health is 10 and the shield 10 (13 for water and
 //     ice). A spell costs a point and a blow is free. A hit comes off the
-//     shield first, and only what gets through meets the ring. Three turns
-//     after the last hit it comes back, a point every two turns.
+//     shield first, and what gets through comes off the health. The ring counts
+//     for both. Two turns
+//     after the last hit it comes back, a point a turn, and three times as fast
+//     behind a guard.
 //   - Slop is free to cast and has no shield. It heals whoever is slop, and
 //     hurts everyone else. Guarding as slop gives back a little health and
 //     lets out a blast all round.
@@ -39,8 +41,9 @@ const (
 	spellHealth    = 10 // Health where people have a shield too.
 	fullShield     = 10
 	steadyShield   = 3  // More of it for water and ice, which have no power to use.
-	shieldRests    = 3  // Turns after a hit before the shield starts back.
-	shieldEvery    = 2  // Turns a point takes.
+	shieldRests    = 2  // Turns after a hit before the shield starts back.
+	shieldEvery    = 1  // Turns a point takes.
+	guardMends     = 2  // Points more for a turn on guard, which makes it three times as fast.
 	powerLasts     = 20 // Turns of pace or flight.
 	powerWaits     = 4  // Turns between powers.
 	effectLasts    = 3  // Turns someone is soaked or chilled.
@@ -56,8 +59,8 @@ var magicKinds = []string{kindIce, kindWater, kindFire, kindGas, kindElectric}
 
 func (b *Town) spells() bool { return b.brawls() && b.allows(ThemeMagic) }
 
-// ringed is the harm that reaches someone's health, by the ring: half as much
-// again from the kind they're weak to, half from the one they beat, a quarter
+// ringed is the harm a spell does, by the ring, to the shield and the health
+// alike: half as much again from the kind they're weak to (twice for electric on ice), half from the one they beat, a quarter
 // from their own. Slop has no part in it.
 func ringed(harm int, from, to string) int {
 	if harm <= 0 {
@@ -68,6 +71,8 @@ func ringed(harm int, from, to string) int {
 	case i < 0 || j < 0:
 	case i == j:
 		harm /= 4
+	case from == kindElectric && to == kindIce:
+		harm *= 2 // Ice has more of a shield to get through (owner, 28 December 2026).
 	case (i+1)%len(magicKinds) == j:
 		harm = harm * 3 / 2
 	case (j+1)%len(magicKinds) == i:
@@ -249,22 +254,23 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 		message: b.blowTold(blow, "you", target, through, other), entityID: id, entity: actor}, nil
 }
 
-// shielded takes a blow's harm off the shield first, notes how much, and is
-// what reaches the health by the ring.
+// shielded takes a blow's harm off the shield first, notes how much, and is what
+// reaches the health. The ring has its say before either (owner, 28 December 2026:
+// it "needs to still work on the shields"), but not over a fist or a shot.
 func (b *Town) shielded(blow *Blow, harm int, id string, f Fighter) int {
 	blow.Beside = min(max(0, harm), b.besideLeft(id, f)) // brawl_beside.go
 	harm -= blow.Beside
 	if !b.spells() || harm <= 0 {
 		return harm
 	}
+	if blow.Kind != "" && !blow.Shot {
+		harm = ringed(harm, blow.Kind, f.Kind)
+	}
 	blow.Shield = min(harm, f.Shield)
 	if harm -= blow.Shield; harm > 0 && blow.Shot {
 		return shotThrough(harm, blow.Thing, f.Kind) // brawl_arms.go
 	}
-	if harm <= 0 || blow.Kind == "" {
-		return harm // All of it stopped, or a fist, which the ring has no say in.
-	}
-	return ringed(harm, blow.Kind, f.Kind)
+	return harm
 }
 
 // planSwitch is changing kind and nothing else.
@@ -399,7 +405,7 @@ func (b *Town) planLand(id string, actor SpatialEntity) (spatialEffect, *actionF
 // ActionLandBody marks a change that is a landing.
 const ActionLandBody = "land"
 
-// guardMagic is what guarding does besides: a point of the shield, or for
+// guardMagic is what guarding does besides: more of the shield back, or for
 // slop a point of health and a blast all round.
 func (b *Town) guardMagic(f *Fighter) (blast bool) {
 	if !b.spells() {
@@ -407,7 +413,7 @@ func (b *Town) guardMagic(f *Fighter) (blast bool) {
 	}
 	if f.Kind != kindSlop {
 		if f.HitAt == 0 || b.now-f.HitAt >= shieldRests {
-			f.Shield = min(mostShield(f.Kind), f.Shield+1)
+			f.Shield = min(mostShield(f.Kind), f.Shield+guardMends)
 		}
 		return false
 	}
@@ -602,7 +608,7 @@ func (b *Town) shieldTold(blow Blow, whom string, through int, f Fighter) string
 	case blow.Shield > 0:
 		line = b.packLine("shield-broke", "The last of {whose} shield goes, and the rest gets through.")
 	}
-	if through > 0 {
+	if through > 0 || blow.Shield > 0 {
 		switch {
 		case beatenBy(f.Kind) == blow.Kind && blow.Kind != "":
 			line += " " + b.packLine("ring-"+blow.Kind, "It's just what {kind} can't stand.")

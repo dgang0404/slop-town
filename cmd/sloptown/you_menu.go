@@ -17,17 +17,19 @@ import (
 
 // Who the player is, for the new-game menu (owner, 19 December 2026: "let the
 // user have the choice to pick" everything that could be seeded). There are a
-// lot of these, so they fold away under five headings. A nature is picked in
+// lot of these, so they fold away under six headings. A nature is picked in
 // words, never as a number.
 const (
 	foldIdentity = "Name and identity"
 	foldLooks    = "How you look"
+	foldBody     = "Tattoos, piercings and other changes" // Owner, 28 December 2026.
 	foldNature   = "Your nature"
 	foldSkills   = "What you're good at"
 	foldLife     = "Your life"
+	foldSongs    = "Your three songs"
 )
 
-var selfFolds = []string{foldIdentity, foldLooks, foldNature, foldSkills, foldLife}
+var selfFolds = []string{foldIdentity, foldLooks, foldBody, foldNature, foldSkills, foldLife, foldSongs}
 
 const nextWord = "done" // Goes on from a choice with several boxes, in “choose everything”.
 
@@ -200,6 +202,8 @@ func selfChoices(packs []string) []newGameChoice {
 
 	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
 		level(foldSkills, a[0], a[1], "not a strong point", "about average", "a strong point")
+		c := &out[len(out)-1]
+		c.set = pickSkill(a[0], c.set)
 	}
 
 	var hobbies, hopes []newGameOption
@@ -226,7 +230,7 @@ func selfChoices(packs []string) []newGameChoice {
 	for i := range out {
 		out[i].explain = selfExplained[out[i].word]
 	}
-	return out
+	return append(out, songChoices()...) // songs.go
 }
 
 // lookChoices are the parts of how the player looks, and a whole look at once.
@@ -266,7 +270,7 @@ func lookChoices() []newGameChoice {
 			return nil
 		}}}
 	titles := map[string]string{"height": "Height", "build": "Build", "hair": "Hair", "face": "Face", "eyes": "Eyes", "skin": "Skin", "voice": "Voice",
-		"hands": "Hands", "limbs": "Arms and legs", "mark": "What people notice", "mark2": "Something else people notice", "carriage": "How you carry yourself"}
+		"hands": "Hands", "limbs": "Arms and legs", "mark": "What people notice", "mark2": "Something else people notice", "tattoo": "Tattoos", "piercing": "Piercings", "bodymod": "Other changes", "carriage": "How you carry yourself"}
 	for _, part := range simulation.LookParts() {
 		if !book.Offered(part) {
 			continue
@@ -335,7 +339,11 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 		want := book.Line(part, line)
 		return slices.IndexFunc(lines, func(l string) bool { return want >= 0 && book.Line(part, l) == want }), lines
 	}
-	return newGameChoice{word: part, title: title + fmt.Sprintf(" (up to %d)", simulation.LookMost()), fold: foldLooks, many: true, options: options,
+	fold, none := foldLooks, simulation.NoBodyArt(part)
+	if none != "" {
+		fold = foldBody
+	}
+	return newGameChoice{word: part, title: title + fmt.Sprintf(" (up to %d)", simulation.LookMost(part)), fold: fold, many: true, options: options,
 		now: func(p *newGamePicks) string { return p.self.Look[part] },
 		flips: func(p *newGamePicks, line string) *flipped {
 			at, lines := mine(p, line)
@@ -366,6 +374,12 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 					return errors.New("Choose one from the list.")
 				}
 				at, lines := mine(p, said)
+				if none != "" && at < 0 { // None goes when one's ticked, and all of them go for none.
+					if said == none {
+						lines = nil
+					}
+					lines = slices.DeleteFunc(lines, func(l string) bool { return l == none })
+				}
 				switch {
 				case at >= 0 && strings.EqualFold(lines[at], said): // Ticked again: taken back.
 					lines = slices.Delete(lines, at, at+1)
@@ -375,8 +389,8 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 					feature := book.Feature(part, said)
 					if same := slices.IndexFunc(lines, func(l string) bool { return book.Feature(part, l) == feature }); same >= 0 {
 						lines[same] = said // About the same thing: it takes that one's place.
-					} else if len(lines) >= simulation.LookMost() {
-						return fmt.Errorf("That's %d already. Untick one first.", simulation.LookMost())
+					} else if len(lines) >= simulation.LookMost(part) {
+						return fmt.Errorf("That's %d already. Untick one first.", simulation.LookMost(part))
 					} else {
 						lines = append(lines, said)
 					}
@@ -443,11 +457,46 @@ func (p *newGamePicks) askYou(asked []string) error {
 	return nil
 }
 
+const evenedOut = "The others are filled in to even it out, so you have all your points. Change any you like."
+
+// pickSkill sets one skill as the player picked it, and fills in the ones they
+// haven't picked (owner, 28 December 2026), so nobody has to work out what's left
+// to tick or starts weaker than they need to. Giving the last of them back to the
+// seed gives them all back.
+func pickSkill(name string, set func(*newGamePicks, string) error) func(*newGamePicks, string) error {
+	return func(p *newGamePicks, v string) error {
+		was, hand := maps.Clone(p.self.Nature), maps.Clone(p.skills)
+		if err := set(p, v); err != nil {
+			return err
+		}
+		if p.skills == nil {
+			p.skills = map[string]bool{}
+		}
+		if p.skills[name] = true; v == "" {
+			delete(p.skills, name)
+		}
+		if len(p.skills) == 0 {
+			for _, one := range simulation.SelfAbilities() {
+				delete(p.self.Nature, one)
+			}
+			return nil
+		}
+		if p.self.EvenSkills(p.skills, name) {
+			return nil
+		}
+		p.self.Nature, p.skills = was, hand
+		if v == simulation.SelfHigh {
+			return errors.New("That's as many strong points as you can have: each needs one that isn't. Change one of them first.")
+		}
+		return errors.New("That's as many as you can have that aren't strong points. Change one of them first.")
+	}
+}
+
 // foldSays is how much under a heading the player has picked.
 func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	n := 0
 	for _, c := range choices {
-		if c.fold == fold && c.word != "look" && c.now(p) != "" { // The whole look is counted by its parts.
+		if c.fold == fold && c.word != "look" && !c.narrows && c.now(p) != "" { // The whole look is counted by its parts.
 			n++
 		}
 	}
@@ -455,10 +504,18 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 		return "the seed's choice"
 	}
 	says := fmt.Sprintf("%d chosen, the rest by the seed", n)
+	if fold == foldSongs {
+		if n = len(p.self.Songs); n == simulation.SongsOfYourOwn {
+			return "all three chosen"
+		}
+		return fmt.Sprintf("%d chosen, the rest by the seed", n)
+	}
 	if strong, weak := p.self.SkillsPicked(); fold == foldSkills && strong > 0 {
 		says = fmt.Sprintf("strong points %d, not strong %d", strong, weak)
 		if strong > weak {
 			says += fmt.Sprintf(": pick %d more that you're not strong at", strong-weak) // simulation/fair_start.go
+		} else if strong == weak {
+			says += ": all evened out"
 		}
 	}
 	return says

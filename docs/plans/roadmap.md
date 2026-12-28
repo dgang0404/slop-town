@@ -71,8 +71,8 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 13a | Packs that fit together, on the new-game screen | 🟡 Pending | what a pack needs, what two packs open up, clashes, bundles |
 | 13b | The ghosts and ghouls pack, and the lore of slop | ⬜ Not started |  |
 | 13c | The building and construction pack | 🟡 Pending | breaking and mending, plots, building a house by hand or as a game, building days, plumbing, taking homes and shops down, empty buildings, sheds, porches, garden walls, extra rooms, roofs and chimneys, your own rooms, cellars, noise, talk of buildings, townsfolk building houses on their own, the town's own places coming down, taller houses by era and building all day built; how much of the building you see and hear, and slop material (with the packs that bring it) to go |
-| 13d | Getting through a day in blocks | 🟡 Pending | planning a day, its playing by itself and its pace are built; music in real time (with step 24), to go |
-| 13e | Music: your own songs | 🟡 Pending | brought forward from step 24 (owner, 28 December 2026); three songs, a player and real time first, then music around town |
+| 13d | Getting through a day in blocks | 🟡 Pending | planning a day, its playing by itself and its pace are built; tidying up in a block, townsfolk's plans being asked about and a line a day, to go |
+| 13e | Music: your own songs | 🟡 Pending | brought forward from step 24 (owner, 28 December 2026); three songs and a player are built; music around town next |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |
 | 15 | Clothes and furniture | ⬜ Not started |  |
 | 16 | The calendar | 🟡 Pending | birthdays and ages are built; the rest isn't |
@@ -203,7 +203,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 
 15. **[⬜ Not started]** **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16). Dyes come from flowers, and making things uses the [building and materials pack](mods.md#a-building-and-construction-pack) (owner, 20 December 2026), which is built in step 13 (13c).
     **Done when:** the plan's steps are marked built.
-16. **[🟡 Pending]** **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays.
+16. **[🟡 Pending]** **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays. With six weeks of [paid time off](town-calendar.md#paid-time-off-owner-28-december-2026) for everyone, trading shifts, and up to three jobs at once (owner, 28 December 2026): the season length, those three and [how much people work](town-calendar.md#how-much-people-work-is-up-to-them-owner-28-december-2026) are brought forward to right after step 13's music and building pack, before 13b.
     **Done when:** the plan's steps are marked built.
         
 17. **[⬜ Not started]** **Fighting as a choice** (A14, [law and combat](law-and-combat.md)). The brawler's pack follows on the adult track.

@@ -89,6 +89,7 @@ type townSession struct {
 	tell    func(string) // A line of its own after a turn, or nil (town.go).
 	day     *dayPlan     // What the day's been planned for (day_blocks.go).
 	piped   bool         // Nobody is at a keyboard or the page.
+	songs   *songsHeard  // The music last told of, or nil in a transcript (songs.go).
 	waits   *waitLeft    // The rest of a wait that stopped early, to keep waiting (keep_waiting.go).
 }
 
@@ -143,6 +144,12 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	}
 	s.piped = input.keys == nil && s.web == nil
 	s.day.asked = func() bool { return input.look(menu) || !s.day.on }
+	if s.songs == nil && !s.piped {
+		s.songs = newSongsHeard()
+	}
+	if s.web != nil {
+		s.web.music, s.web.sounds = s.musicNow, (&ears{}).listen(s)
+	}
 	for {
 		if s.day.playing() {
 			if s.day.handedBack() {
@@ -168,6 +175,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		var typed string
 		var selectedScene *simulation.Scene
 		timedOut := false
+		s.tellMusic(out, s.musicNow())
 		if s.firstLine != "" {
 			typed, s.firstLine = strings.TrimRight(s.firstLine, "\r\n"), ""
 		} else {
@@ -548,6 +556,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		case paceWord, "pace easy", "pace steady", "pace quick", "pace flat out":
 			fmt.Fprintln(out, s.setPace(line)) // day_pace.go
+			continue
+		case "sound", "sound on", "sound off":
+			fmt.Fprintln(out, s.setSound(line)) // songs.go
 			continue
 		case "tips", "tips on", "tips off":
 			fmt.Fprintln(out, s.setTips(line))
@@ -1212,6 +1223,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "wash"
 	case simulation.ActionBathe:
 		return "have a bath"
+	case simulation.ActionPlaySong:
+		return "play song " + option.Args.Body
+	case simulation.ActionStopSong:
+		return "stop the music"
 	case simulation.ActionMirror:
 		if option.Args.Body == "tidy" {
 			return "tidy my hair"
@@ -1367,6 +1382,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	}
 	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
 		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if action, song, ok := songCommand(strings.Join(words, " ")); ok { // songs.go
+		return action, simulation.ActionArgs{Body: song}, nil
 	}
 	if words[0] == "play" { // “play chess”, “play a game of darts”: the game's own command.
 		game := strings.Fields(strings.TrimPrefix(strings.Join(words[1:], " "), "a game of "))

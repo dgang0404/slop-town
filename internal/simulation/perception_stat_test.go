@@ -17,12 +17,9 @@ func TestPerceptionStarts(t *testing.T) {
 			if e.Kind != Actor {
 				continue
 			}
-			got, from := e.Perception, min(max(perceptionAptitude(b.Seed, id)/2, 1), maxPerception)
-			if b.experiencedAt(id, "perception") {
-				from = min(maxPerception, from+1)
-			}
-			if got < from || got > max(from, 8) || b.noticing(id) != max(2*(got+b.guard(id)), 1) { // Warmth shifts watchfulness (trait_effects.go).
-				t.Fatal(level, id, got, from)
+			got := e.Perception                                                                  // Evened out with the rest of what they can do (even_starts.go).
+			if got < 1 || got > maxPerception || b.noticing(id) != max(2*(got+b.guard(id)), 1) { // Warmth shifts watchfulness (trait_effects.go).
+				t.Fatal(level, id, got)
 			}
 		}
 	}

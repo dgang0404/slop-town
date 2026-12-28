@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {drawStart, waitStart} from "./start.js";
+import {drawStart, hush, waitStart} from "./start.js";
 import {gameParts, gameSaid} from "./games.js";
+import {hearMusic, hearSounds, setSound, silence} from "./sound.js";
 
 const el = id => document.getElementById(id);
 const controls = document.querySelector(".pad");
@@ -29,6 +30,7 @@ async function request(path, options) {
 function endGame(message) {
   if (gameEnded) return;
   gameEnded = true;
+  silence();
   el("act").disabled = true;
   el("act-dialog").close();
   el("status").textContent = message;
@@ -588,6 +590,9 @@ function drawGame(game) {
 
 let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
 function draw(view) {
+  hush(); // A piece tried out while picking songs.
+  hearMusic(view.music);
+  hearSounds(view.sounds, el("hearing"));
   if (!gameAnswered) gameReply = ""; // Moved on by something typed, and answered there.
   gameAnswered = false;
   drawWindow(view);
@@ -1580,6 +1585,7 @@ const tipped = [...document.querySelectorAll("[title]")].map(button => [button, 
 async function applyStyle() {
   try {
     const style = await (await request("/style")).json();
+    setSound(style.sound === "on");
     document.documentElement.dataset.font = style.font || "usual";
     document.documentElement.dataset.size = style.size || "normal";
     document.documentElement.dataset.palette = style.palette || "kawaii"; // view.css

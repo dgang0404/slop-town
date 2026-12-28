@@ -34,10 +34,12 @@ type mapOutput struct {
 	plain    bool // The terminal takes no colours, though the page does (paint.go).
 	hold     bool
 	pending  bytes.Buffer
-	turning  func()                  // Before a turn on the page, while the terminal waits for a line (play.go).
-	turned   func(simulation.Result) // After one.
-	arcade   *jobArcade              // The job arcade, while it's open: the page draws its game (job_arcade.go).
-	drawn    int64                   // Moves made in it. They take no turn, but the page has to draw them.
+	turning  func()                        // Before a turn on the page, while the terminal waits for a line (play.go).
+	turned   func(simulation.Result)       // After one.
+	music    func() []simulation.HeardSong // What can be heard, or nil (songs.go).
+	sounds   func(int64) []view.Sound      // What else can be, or nil (town_sounds.go).
+	arcade   *jobArcade                    // The job arcade, while it's open: the page draws its game (job_arcade.go).
+	drawn    int64                         // Moves made in it. They take no turn, but the page has to draw them.
 }
 
 func (o *mapOutput) Write(p []byte) (int, error) {
@@ -120,9 +122,13 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 	if m.web != nil && m.web.arcade != nil {
 		game = m.web.arcade.board()
 	}
+	var music []simulation.HeardSong
+	if m.web != nil && m.web.music != nil {
+		music = m.web.music()
+	}
 	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay, Game: game,
 		Self: simulation.ObserverDetail{Weather: m.scene.Self.Weather}, You: m.scene.You, // The top line of the page.
-		Things: b.Collection(m.player)}, err
+		Things: b.Collection(m.player), Music: music}, err
 }
 
 func (m mapSource) Squares() (simulation.SquareView, error) {
@@ -200,6 +206,14 @@ func (m mapSource) Figure() int {
 		return 0
 	}
 	return m.figure()
+}
+
+// Sounds is what can be heard round the player.
+func (m mapSource) Sounds() []view.Sound {
+	if m.web == nil || m.web.sounds == nil {
+		return nil
+	}
+	return m.web.sounds(*m.turns)
 }
 
 func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }

@@ -25,6 +25,19 @@ func untilFound(t *testing.T, seed int64) (*Coordinator, bool) {
 	return c, false
 }
 
+// foundSomewhere is untilFound in the first town where the crime comes off, so that
+// a test about what follows doesn't hang on one town's people.
+func foundSomewhere(t *testing.T) *Coordinator {
+	t.Helper()
+	for seed := range int64(6) {
+		if c, found := untilFound(t, seed+1); found {
+			return c
+		}
+	}
+	t.Fatal("no crime in six towns")
+	return nil
+}
+
 // ask has the player, beside them, ask someone a line, and returns the reply.
 func ask(t *testing.T, c *Coordinator, id, request string, line SpeechLine) Result {
 	t.Helper()
@@ -192,7 +205,7 @@ func TestTheCulpritLies(t *testing.T) {
 // and an evening sighting in a town without a mystery.
 func TestBrokenCluesAreRejected(t *testing.T) {
 	t.Parallel()
-	c, _ := untilFound(t, 1)
+	c := foundSomewhere(t)
 	b := c.town
 	m := b.Mystery
 	b.Notebooks["town/player"] = append(b.Notebooks["town/player"], NotebookEntry{Tick: c.clock.Tick(), SourceSequence: 1 << 40,

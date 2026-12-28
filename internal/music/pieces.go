@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Piece is one piece of music, with who is to be thanked for it.
@@ -111,6 +112,26 @@ func Named(id string) *Piece {
 		return nil
 	}
 	return &Pieces[i]
+}
+
+// Find is a piece by its ID, or by its title or some of it, or nil.
+func Find(said string) *Piece {
+	if p := Named(said); p != nil {
+		return p
+	}
+	plain := func(s string) string {
+		return " " + strings.Join(strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) }), " ")
+	}
+	want := plain(said)
+	if want == " " {
+		return nil
+	}
+	for _, is := range []func(string) bool{func(t string) bool { return t == want }, func(t string) bool { return strings.Contains(t, want) }} {
+		if i := slices.IndexFunc(Pieces, func(p Piece) bool { return is(plain(p.Title)) }); i >= 0 {
+			return &Pieces[i]
+		}
+	}
+	return nil
 }
 
 // Tick is the smallest step of time in a piece, in seconds.

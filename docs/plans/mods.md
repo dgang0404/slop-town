@@ -717,7 +717,7 @@ On a roll of 9 the ordinary attack totals 11 and glances. From the side it total
 - At levels 2, 5 and 8 add 1 to the attack roll each time.
 - At levels 3, 6 and 9 add 1 to defence each time.
 - For a clean hit, start at 2 damage. Add 1 for each full pair of stat points above 1, then add the skill damage bonus. At strength 5 and fighting 0 a blow does 4. At intellect 5 and magic 4 a spell does 6. Round a glance down. A critical doubles the clean hit.
-- Take damage off shield first. Apply the ring only to what reaches health. A neutral hit for 4 against 3 shield takes the shield and 1 health.
+- Apply the ring to the whole hit, then take it off the shield, and what's left off health (owner, 28 December 2026: "effectiveness needs to still work on the shields"; until then it counted only on health). A neutral hit for 4 against 3 shield takes the shield and 1 health.
 - Try a potion limit of 5 plus half strength rounded down, capped at 10 even with boosts and still subject to weight. Strength 1, 6 and 10 allow up to 5, 8 and 10 potions respectively. Only the six grade 5 slops start with potions.
 
 #### Starting health and town wounds
@@ -797,7 +797,7 @@ Try a weight allowance equal to the bottle limit and two standard bottles per bo
 | Weak, fire against water | ×0.5 | 2 |
 | Same kind, fire against fire | ×0.25 | 1 |
 
-Apply the ring only to damage reaching health. Try rounding down with a minimum of 1 if damage got through. Water hitting fire for 4 against 2 shield removes 2 shield and 3 health. A fully blocked shot does nothing. Melee ignores the ring. Slop magic follows its healing rule.
+Apply the ring to the whole hit before the shield, rounded down with a minimum of 1 (owner, 28 December 2026). Water hitting fire for 4 is 6: against 2 shield it removes 2 shield and 4 health. A hit the shield takes whole does nothing to health. Melee ignores the ring. Slop magic follows its healing rule.
 
 #### Slop materials and town recipes
 
@@ -921,7 +921,7 @@ Unmarked ingredients can be any ordinary portion of the right type. Use the [dri
 | Companion’s hit for 4 against its own kind | 1 more |
 | Fire and gas explosion | 2 more |
 
-The pair deal 45 damage, leaving a full-health boss with 3 out of 48. Against a full 48 shield, those same shots and explosion remove 34 shield and leave 14. Neither the critical nor the ring multiplies the companion’s hit or the explosion. When the brew ends, intellect falls to 11. Removing the armour brings it back to 10.
+The pair deal 45 damage, leaving a full-health boss with 3 out of 48. Against a full 48 shield, those same shots and explosion remove 45 shield and leave 3, now that the ring counts on shields. Neither the critical nor the ring multiplies the companion’s hit or the explosion. When the brew ends, intellect falls to 11. Removing the armour brings it back to 10.
 
 #### A fight from start to finish
 
@@ -1485,6 +1485,20 @@ The following are design proposals and open questions for playtesting. No combat
 - **Magic fights are samey:** about 2 different things done in each, against 3 to 5 in fights with fists. Townsfolk only use their powers to get away, never to fight, and hardly ever guard.
 - **The lead changes about once in two fights.**
 - **Not in it yet:** weapons and shields, friends beside each other, the arcade, and a player's own cleverness.
+- **Built: the right magic counts on shields too** (owner, 28 December 2026: "effectiveness needs to still work on the shields"). The ring's amounts are the same as ever. 720 fights of each on three towns' dice, out of 100 won by the right kind, before (1,500 of each) and after:
+
+  | | Before | After |
+  | --- | --- | --- |
+  | Fire against fire (even) | 50 | 51 |
+  | Ice against water | 60 | 74 |
+  | Water against fire | 58 | 75 |
+  | Fire against gas | 51 | 68 |
+  | Gas against electric | 51 | 68 |
+  | Electric against ice | 38 | 54 |
+
+  - **Tried and left out:** twice the harm from the right kind won hardly more often and made fights a round shorter; half of the hit going past the shield made the right kind matter less.
+  - **Electric does double to ice,** not half as much again, since ice has 3 more shield (owner, the same day: "just make electric do more damage to ice"): 64 in 100 with it. Ice and water keep their extra shield.
+  - **Shields come back faster** (owner, the same day): 2 turns after a hit, not 3, then a point a turn, not one every two, and three times as fast behind a guard, as in the arcade. No match-up moved by more than 2 in 100 for it. Townsfolk hardly guard for their shield's sake yet.
 - **What to do about it** (owner, the same day): make the right magic matter first, by trying a few ways and showing the numbers. **Two on one stays as hard as it is:** "that is how it is in real life; you've got to be way stronger to beat up two people at one time". And the player's character and townsfolk keep the same rules, since a character you've left becomes an ordinary townsperson.
 
 **Balance check for step 13.** Compare time to win, attacks taken and XP per minute in both views, solo and in a party. Include misses, potion use, switching, armour and the ring. Check how often a boss takes someone down before they can respond and whether a beginner can skip most training by following an experienced party.
@@ -1527,6 +1541,12 @@ The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nail
 - **Going bald, by stages:** thinning on top, a bald patch, hair left at the sides and back only, all the way bald, and combed over.
 - **Cuts from many places and times:** a samurai's topknot with the front shaved, a mohawk, and others to be drawn up with the same care, each named for what it is.
 - **By era and place, never by rule:** what's usual where the town is comes up more often, and a player can pick any.
+
+**Tattoo parlours, piercing studios and pedicures** (owner, 28 December 2026) are this pack's too: somewhere to get a new tattoo or piercing, have one taken out or covered over, or have your feet seen to, for the player and townsfolk alike. **The tattoos and piercings themselves are in the base game**, as a section of their own in making a character ("we need more choices than one ear is pierced"). Built the same day (`internal/simulation/body_art.go`, `internal/storage/lexicon/body_art.sql`):
+- **Tattoos:** 15 places on the body, about 80 things for one to be of, and up to ten each. **Piercings:** 15 places, up to ten. **Other changes** (raised scars, a split tongue, a gold tooth and so on): 11, up to five. Or none, said plainly.
+- **Townsfolk have them by the seed:** each town has its own share, from 15 to 40 in 100 for tattoos, 30 to 60 for piercings and 2 to 8 for the rest. Never children.
+- **What's under the clothes** is told to whoever it belongs to, and a stranger doesn't see it.
+- Left out on purpose: marks that belong to a people, a faith or a gang, and anything for grown-ups only, which is the adult packs'.
 
 ### Beyond the walls: two monster packs (owner, 21 December 2026)
 

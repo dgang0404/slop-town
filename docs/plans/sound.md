@@ -13,7 +13,7 @@ A town that sounds like itself: birds, footsteps, murmuring, animals, transport 
 
 ## Music
 
-**Music plays in real time on every difficulty** (owner, 27 December 2026): a piece lasts as long as it lasts, whether or not the game waits for you between actions.
+**Music plays at its own speed over everything, and never holds the town up** (owner, 28 December 2026: "ok, let's drop it", of the town waiting for the music). By hand, in a block and on a server alike, a piece lasts as long as it lasts while the game goes on as usual. If the town gets to its end first, the rest still plays. This takes the place of every earlier answer about music making time real: it made players wait for nothing, needed an exception for blocks, for servers and for neighbours' music, and changed nothing in the town.
 
 - **Sheet music as MIDI**, played well or badly by whoever plays it, the player or townsfolk: the arts pack ([mods](mods.md)).
 - **The player's own sound files** as records, tapes or CDs: the arts pack.
@@ -122,10 +122,10 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 
 - **Three songs in a new game.** The player picks three out of a great many openly licensed classical pieces, all MIDI, or leaves them to the seed. They start with the three, and with something of the town's era to play them on, from the table above: a wind-up gramophone, a record player, a CD player.
 - **More music comes from the town:** from the shop, as presents, and by borrowing and swapping. Townsfolk have their own, by taste.
-- **Putting a song on is how a player makes time real.** While it plays, the town's clock runs at the speed of the player's own, on every difficulty, until the piece ends or they turn it off. It never makes time go faster than that, and never skips any: every tick is played out, as with any wait.
+- **Putting a song on doesn't change time** (dropped, owner, 28 December 2026; above).
 - **First person is real time too,** with or without music.
 - **A fight while a song is on** (owner, 27 December 2026, by the question tool):
-  - **Real time, with a turn timer.** The clock keeps running. Each turn has a set time to choose in, and whoever hasn't chosen by then defends. Without a song on, fights stay turn by turn with no timer.
+  - Fights stay turn by turn with a song on. A turn timer was to come with real time, and went with it (ours: it only made sense together).
   - **A calm song can stop a fight:** before it starts, somebody who likes the song has a better roll to back down.
   - **A lively song helps:** somebody who likes the one playing gets a small bonus to hit, player and townsfolk alike.
   - **The player can get broken:** a fight in the same room can knock it over, by the wear and breaking already built.
@@ -138,10 +138,10 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 
 "We should add music now to figure out the bugs now." Brought forward from step 24; the ambience stays there. The owner's picks, by the question tool:
 
-- **Your own songs and player first:** three songs picked in a new game, something of the era to play them on, and time going real while one plays. Music around town comes after.
-- **While there's music near you a block is real time until it stops,** however long that is: one town minute takes one real minute. Walk away or stop the block to have the pace back.
+- **Your own songs and player first:** three songs picked in a new game, something of the era to play them on, and something to hear while getting on. Music around town comes after.
+- **Music plays at its own speed** by hand and in a block (owner, 28 December 2026; above).
 - **Off until it's turned on.** The words say what's playing either way.
-- **On a server** (the owner's idea, 28 December 2026, not settled): the whole server in real time, so that nobody's music has to change anybody's clock. It would replace the steady day of 10 to 15 minutes there. A song is only its piece, place and starting time, and each player's own computer plays it from the right point.
+- **On a server** the clock is steady and music doesn't slow it (owner, 28 December 2026, settled; [town clock](town-clock.md)). It plays at its own speed for whoever's near. A song is only its piece, place and starting time, and each player's own computer plays it.
 - **Shared with the arcade:** its instruments, its six pieces and its way of turning scores into notes ([arcade Underslop](arcade-underslop.md), step 8), so there's one music maker and one list of pieces.
 
 **Sounds too, now** (owner, 28 December 2026): "we should do sounds now so I have time to test it while we build other stuff. Music needs to be tested in real time, it's hard to write a unit test for it, you kinda have to feel it."
@@ -152,6 +152,23 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - `sloptown listen`: a page with all of them on it, each numbered, alone or together, with a button for another town's sounds.
 - **Waiting for the owner's ear:** which sounds are wrong, too loud or too much alike.
 - **Not built:** any of it in the game. Next are what can be heard from where the character is, your three songs and the player, and time going real.
+
+**Real time while a song plays was built and taken out the same day** (owner, 28 December 2026; above). It was never in a version pushed to the game.
+
+**Built** (28 December 2026; `internal/simulation/songs.go`, `cmd/sloptown/songs.go`, `internal/view/web/sound.js`):
+- **Three songs in a new game,** with a button to hear each first. A kind and a mood narrow the list, it shows 20 at a time, and any title can be typed. What isn't picked is the seed's.
+- **Something of the time to play them on,** in the player's own home: a wind-up gramophone, a record player or radiogram, a CD player, a chip player, a hand-cranked one. In a van it stands on the box.
+- **`play song NAME` and `stop the music`,** and a Music choice in the menu while there's something here to play. A song ends by itself.
+- **Heard** in the same room, from the next room, and along the street within three squares of the door.
+- **The clock** takes no notice. The page plays a piece to its end even when the town has got there first, and stops it when it's turned off or out of hearing.
+- **`sound on`** has the page play it. It's off until then, and the words say what's playing either way.
+- **Not yet:** records as things to buy, give and swap; townsfolk's own music; a wind-up running down; how people feel about it; and any of it in a terminal with no page.
+
+**The town's own sounds, the first part built** (28 December 2026; `internal/simulation/sounds.go`, `cmd/sloptown/town_sounds.go`). With `sound on`, the page plays what the character can hear, and says it in words too ("You hear: …"), under any music:
+- rain and wind, faint indoors; birds by day, louder at first light in spring and summer and faint in winter, quiet in rain, fog and snow; crickets on summer nights;
+- footsteps of people who've just moved nearby, changed by snow, wet and the trail; talk, and a busy room; hammering where somebody's building; a bath running; a dog, now and then, where there is one;
+- all by the same rule of hearing as the words, so a closed door stops it. Which bird it is isn't said: that's for listening to find out.
+- **Not yet:** the town's bell or clock, what goes by in the street, doors, work inside shops and workshops, other animals, and sounds during a walk made in one go, where the page hears only where it ends.
 
 ### The library so far (28 December 2026)
 
@@ -172,7 +189,7 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **Pieces in parts:** a piece for more than one instrument needs somebody for each part. You can ask townsfolk who know theirs, and play it together.
 - **Where to play:** busking, the town square, a bar.
 - **Townsfolk too:** they take up instruments, practise and get good, and play together without you. Same rules for both.
-- **Music in a fight:** somebody can play while others fight, or set a music box going, which keeps the fight in real time. Perhaps a street gang that does just that. Goes with "A fight while a song is on", above, and [the brawler's pack](mods.md).
+- **Music in a fight:** somebody can play while others fight, or set a music box going. Perhaps a street gang that does just that. Goes with "A fight while a song is on", above, and [the brawler's pack](mods.md).
 - **They half notice:** now and then a townsperson says something like "time goes differently when there's music on", in their own way by their nature. A small wink at the player, never an explanation of the game.
 
 ### Steps

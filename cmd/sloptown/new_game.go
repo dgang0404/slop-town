@@ -39,9 +39,14 @@ type newGamePicks struct {
 	businesses                           int           // -1 for the seed's.
 	packs                                []string
 	self                                 simulation.Self // Who the player asked to be (you_menu.go).
+	skills                               map[string]bool // The skills they picked by hand; the rest even them out.
 	setup                                *simulation.TownSetup
 	step                                 int    // Where “Choose everything” has got to, or -1.
 	asking                               string // The adult pack waiting for an answer.
+	songKind, songMood                   string // What the list of songs shows (songs.go).
+	songPage                             int
+	songKey                              string
+	songShown                            []string
 	note                                 string // What the last pick came to, for the form.
 }
 
@@ -50,6 +55,7 @@ type newGameOption struct{ label, value string }
 // newGameChoice is one line of the menu. Its word begins the command that
 // makes the pick, such as “size village”.
 type newGameChoice struct {
+	narrows     bool                                     // It only narrows another choice's list, and isn't a pick of its own.
 	fits        func(p *newGamePicks, value string) bool // Whether an option goes with the other picks, or nil if they all do.
 	word, title string
 	options     []newGameOption
@@ -219,10 +225,13 @@ func (c newGameChoice) says(p *newGamePicks) string {
 	if c.word == "seed" {
 		return c.title + ": " + now
 	}
+	if now == "" && c.narrows {
+		return c.title + ": any"
+	}
 	if now == "" {
 		return c.title + ": the seed's choice"
 	}
-	if c.own || c.flips != nil && c.fold == foldLooks { // A look's pick is its line, or its lines.
+	if c.own || c.flips != nil && (c.fold == foldLooks || c.fold == foldBody) { // A look's pick is its line, or its lines.
 		return c.title + ": " + strings.TrimSuffix(strings.Join(simulation.LookLines(now), " "), ".")
 	}
 	var labels []string
@@ -240,7 +249,7 @@ func (c newGameChoice) says(p *newGamePicks) string {
 
 // ticked reports whether a value is among several picked.
 func (c newGameChoice) ticked(p *newGamePicks, value string) bool {
-	if c.many && c.fold == foldLooks {
+	if c.many && (c.fold == foldLooks || c.fold == foldBody) {
 		return c.flips(p, value) != nil
 	}
 	return c.many && slices.Contains(strings.Split(c.now(p), ", "), value)
@@ -251,8 +260,16 @@ func (c newGameChoice) menu() []menuChoice {
 	if c.word == "seed" {
 		first = "A new one"
 	}
+	if c.narrows {
+		first = "Any"
+	}
 	out := []menuChoice{{label: first, value: c.word + " " + seedsPick}}
-	for _, o := range c.options {
+	options := c.options
+	if c.word == songWord {
+		options = options[:0:0] // Too many to list: they're typed by name, or picked on the form (songs.go).
+		out = append(out, menuChoice{label: "One by its title…", value: songWord + " ", ask: "The title, or some of it"})
+	}
+	for _, o := range options {
 		out = append(out, menuChoice{label: capitalized(o.label), value: c.word + " " + o.value})
 	}
 	if c.ask != "" {
@@ -537,6 +554,9 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			}
 			say(choices[at].says(p) + ".")
 			p.note = "" // The form shows the pick itself.
+			if choices[at].fold == foldSkills && value != "" {
+				say(evenedOut)
+			}
 			if p.step == at && (!choices[at].many || value == "") {
 				if p.step++; !in.quiet() {
 					p.asks(choices, out)

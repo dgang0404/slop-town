@@ -226,17 +226,17 @@ The first part is built, 28 December 2026: `plan` in the terminal and the page's
 
 - **You pick a few blocks, then it plays.** The morning, the afternoon and the evening are each for something: building, work, friends, a hobby, rest. The character does it by the rules townsfolk already live by, and it stops when something needs the player. About 10 to 25 choices a day.
 - **Every tick is still played out.** A block is a run of ordinary actions, never a jump.
-- **Time slows down for** music and shows, for talking and friends, and for trouble (fights, fires, accidents, arrests).
+- **Time slows down for** shows, for talking and friends, and for trouble (fights, fires, accidents, arrests).
 - **An ordinary day is about 10 to 15 minutes** of the player's own time, when nothing big happens. That leaves about half a second for a minute of the town, so the largest towns have to be timed first.
 - **On a server the clock is steady.** Everyone's blocks play out side by side, and somebody is only asked when something needs them. When everyone's just passing time, it goes faster.
 - **A block and playing by hand change over at any time.** Stop one part way, do things yourself, then start another or carry on with the old one.
-- **Music you can hear makes a block real time, whoever's playing it,** townsfolk too (owner, 28 December 2026: "music needs to be real time, so if you hear it your block is real time until there is no more music"). It runs at the music's own speed until the piece ends or they're out of earshot, then goes on as fast as before. The same by hand. It comes with the town's sound (step 24), since until then there's nothing to hear; meanwhile a stage show in front of them stops the block.
-- **Long music is real time too,** until it stops or they're out of hearing (owner, by the question tool, 28 December 2026: an evening's piano isn't cut to one song).
+- **Blocks stay blocks, with music or without** (owner, 28 December 2026, later the same day, in place of two earlier answers that music made a block real time until it stopped): a planned day keeps its pace, and the music plays at its own speed over it. Going by hand is the same: music never makes time real (owner, 28 December 2026; [sound](sound.md)).
 - **What stops a block:** when it matters. Trouble, big moments, somebody you know wanting to talk, news about people you care about, a choice that's yours. Strangers' small talk is answered for you.
 - **What you see:** the good bits as they happen, a few lines a block, with the map moving all the while.
 - **Money: never spent** by the character on their own.
 - **Needs** (ours, for want of an answer): they eat what they have, wash, rest and use the toilet on their own. Hungry with nothing to eat, the block stops and asks, since they can't buy anything.
 - **Will blocks work with many players?** The owner chose them on that condition. Yes: nobody waits for anybody, and a block needs only the autopilot that [multiplayer](multiplayer.md) already plans.
+- **Settled: a steady shared clock** (owner, 28 December 2026: "yes, in multiplayer we should do a steady shared clock"): a town day takes about 10 to 15 minutes for everybody, blocks are for the long parts such as work and sleep, and music plays at its own speed for whoever's near without slowing the town. This takes the place of the idea of a whole server in real time.
 - **What doesn't carry over as it is: slow moments.** With one player the clock can slow for a talk or a song. With one clock for everybody it can't slow for two people without slowing the whole town, and at a 15-minute day a three-minute song would last nearly five hours of the town's. So a busy server's day has to be longer than 15 minutes, or its songs and talks have to take less of the town's time than they seem to. To settle at multiplayer, step 27.
 
 **What's built** (`internal/simulation/day_blocks.go` chooses, `cmd/sloptown/day_blocks.go` plays it, 28 December 2026):
@@ -250,4 +250,4 @@ The first part is built, 28 December 2026: `plan` in the terminal and the page's
 - **Checked:** two days in a village of 15 through the terminal (a shift, meals, rest, bed), and a block played and stopped through the page. **Not yet timed:** the largest towns.
 - **Slower for talk:** a minute somebody speaks in lasts as long as it takes to read, up to four seconds. Trouble, a show, or somebody they know speaking stops the block altogether.
 - **A day off** is a book, a hobby or a while at the place they like best, changing from stretch to stretch by the seed, with a bath at the hour they'd have one.
-- **Still to do:** music in real time (step 24), tidying up in a block, townsfolk's own plans being asked about, and a line a day of how it went.
+- **Still to do:** tidying up in a block, townsfolk's own plans being asked about, and a line a day of how it went.

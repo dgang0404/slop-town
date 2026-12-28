@@ -152,6 +152,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"animations off",
 		"tips on",
 		"tips off",
+		"sound", "sound on", "sound off", "play song winter", "stop the music",
 		"colours",
 		"colours on",
 		"colours off",

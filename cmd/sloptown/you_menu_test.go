@@ -271,11 +271,44 @@ func TestPickingSeveralLooks(t *testing.T) {
 	}
 }
 
+// Picking a skill fills in the rest, so nothing's left to work out and no points
+// go begging (owner, 28 December 2026).
+func TestSkillsFillThemselvesIn(t *testing.T) {
+	p := &newGamePicks{businesses: -1}
+	choices := selfChoices(nil)
+	pick := func(word, value string) error {
+		return choices[slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == word })].set(p, value)
+	}
+	for i, word := range []string{"strength", "walking", "intellect"} {
+		if err := pick(word, "high"); err != nil {
+			t.Fatal(err)
+		}
+		if strong, weak := p.self.SkillsPicked(); strong != i+1 || weak != i+1 || p.self.Fair("") != nil || !strings.Contains(foldSays(p, choices, foldSkills), "all evened out") {
+			t.Fatal(p.self.Nature, foldSays(p, choices, foldSkills))
+		}
+	}
+	if err := pick("charm", "high"); err == nil || p.self.Nature["charm"] == "high" {
+		t.Fatal("a fourth strong point", p.self.Nature)
+	}
+	if err := pick("walking", "low"); err != nil || p.self.Nature["walking"] != "low" {
+		t.Fatal(err, p.self.Nature)
+	} else if strong, weak := p.self.SkillsPicked(); strong != weak {
+		t.Fatal(p.self.Nature)
+	}
+	for _, word := range []string{"strength", "walking", "intellect"} {
+		if err := pick(word, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(p.self.Nature) != 0 || p.skills["strength"] {
+		t.Fatal("not the seed's again", p.self.Nature)
+	}
+}
+
 // Picks that aren't fair don't start a game: it says why, and waits for a
 // change (simulation/fair_start.go).
 func TestAFairStartIsAsked(t *testing.T) {
 	for _, tc := range []struct{ before, after, says string }{
-		{"strength high\n", "charm low\n", "Each strong point"},
 		{"difficulty hard\nmoney high\nhome house\n", "money middle\n", "On hard and up"},
 	} {
 		p, q := &newGamePicks{businesses: -1}, &newGamePicks{businesses: -1}

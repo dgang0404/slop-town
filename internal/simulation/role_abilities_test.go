@@ -30,6 +30,7 @@ func TestPlayerRoleNudgesStartingAbilities(t *testing.T) {
 		for _, row := range deltas {
 			b.nudgePlayerAbility(&expect, row.Name, row.Delta)
 		}
+		b.evenOut(b.playerID(), abilitiesOf(&expect)) // The same total for everybody (even_starts.go).
 		if player.Strength != expect.Strength || player.Intellect != expect.Intellect || player.Charm != expect.Charm ||
 			player.Coordination != expect.Coordination || player.Perception != expect.Perception || player.EmotionalEndurance != expect.EmotionalEndurance ||
 			player.Outgoing != expect.Outgoing || player.Curious != expect.Curious || player.Careful != expect.Careful ||

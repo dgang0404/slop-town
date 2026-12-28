@@ -18,7 +18,7 @@ import (
 // came with maximum slots (owner, 20 December 2026); a town saved before has
 // no words for them, and they're left out of it.
 func LookParts() []string {
-	return []string{"height", "build", "hair", "face", "eyes", "skin", "voice", "hands", "limbs", "mark", "mark2", "carriage"}
+	return []string{"height", "build", "hair", "face", "eyes", "skin", "voice", "hands", "limbs", "mark", "mark2", "tattoo", "piercing", "bodymod", "carriage"}
 }
 
 // lookOf is the catalog's part a part draws on: the second thing people
@@ -42,7 +42,7 @@ func lookOf(part string) string {
 // part, and a second thing people notice.
 const lookMost = 3
 
-var manyLooks = []string{"face", "skin", "voice", "hands", "limbs", "mark", "carriage"}
+var manyLooks = []string{"face", "skin", "voice", "hands", "limbs", "mark", "tattoo", "piercing", "bodymod", "carriage"}
 
 const lookFeaturePrefix = "look-features-"
 
@@ -107,7 +107,7 @@ func (b *Town) lookPart(id, part string) string {
 	}
 	if b.selfOf(id) == b.playerID() {
 		if asked := b.asked().Look[part]; asked != "" {
-			return strings.Join(LookLines(asked), " ")
+			return strings.Join(b.artTold(part, LookLines(asked)), " ")
 		}
 	}
 	if b.manyLooksOn(part) && !b.isChild(id) {
@@ -123,6 +123,9 @@ var lookShares = map[string]string{"carriage": "limbs"}
 // someLooks are one to lookMost seeded lines of a part, each about a
 // different thing, the same for life.
 func (b *Town) someLooks(id, part string) []string {
+	if bodyArtMost[part] > 0 {
+		return b.bodyArt(id, part)
+	}
 	self := b.selfOf(id) // carry_on.go
 	n := 1 + int(seededSample(b.Seed, "look/many/"+part+"/"+self, 0)%lookMost)
 	var lines, about, said []string
@@ -402,9 +405,6 @@ func (k LookBook) Slots(part, said string) []LookSlot {
 // Many reports whether a part takes several lines, up to LookMost.
 func (k LookBook) Many(part string) bool { return k.b.manyLooksOn(part) }
 
-// LookMost is how many lines a part that takes several can have.
-func LookMost() int { return lookMost }
-
 // Offered reports whether the new game offers a part: a second thing people
 // notice only where what people notice takes one line.
 func (k LookBook) Offered(part string) bool {
@@ -427,10 +427,14 @@ func (k LookBook) Some(part string, draw func(int) int) string {
 		return k.Any(part, draw)
 	}
 	n := 1 + draw(lookMost)
+	none := bodyArtNone[part]
+	if none != "" && draw(2) == 0 {
+		return none
+	}
 	var lines, about []string
 	for try := 0; len(lines) < n && try < n*markTries; try++ {
 		line := k.Any(part, draw)
-		if feature := k.Feature(part, line); line != "" && !slices.Contains(about, feature) {
+		if feature := k.Feature(part, line); line != "" && line != none && !slices.Contains(about, feature) {
 			lines, about = append(lines, line), append(about, feature)
 		}
 	}
@@ -489,14 +493,22 @@ func LookWords(pattern func(string) (string, error)) (map[string][]string, error
 	return words, nil
 }
 
+// LookMost is how many lines a part that takes several can have.
+func LookMost(part string) int {
+	if most := bodyArtMost[part]; most > 0 {
+		return most
+	}
+	return lookMost
+}
+
 func validLook(look map[string]string) bool {
 	for part, said := range look {
 		lines := LookLines(said)
-		if !slices.Contains(LookParts(), part) || len(lines) == 0 || len(lines) > 1 && !LookMany(part) || len(lines) > lookMost {
+		if !slices.Contains(LookParts(), part) || len(lines) == 0 || len(lines) > 1 && !LookMany(part) || len(lines) > LookMost(part) {
 			return false
 		}
 		for _, line := range lines {
-			if strings.ContainsAny(line, "{}") || !plainText(line, 120) {
+			if strings.ContainsAny(line, "{}") || !plainText(line, 160) {
 				return false
 			}
 		}
