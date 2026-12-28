@@ -152,7 +152,7 @@ func (b *Town) tookShow(id string, e *SpatialEntity, action ActionKind) {
 	b.StageWell = b.showGoes(id)
 	b.StageDay, b.StageBy = day, id
 	if !b.StageWell {
-		e.Mood = max(e.Mood-1, -maxMood)
+		b.moveMood(id, e, -1)
 		return
 	}
 	b.gladden(id, e)

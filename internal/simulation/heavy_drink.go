@@ -58,7 +58,7 @@ func (b *Town) tookAle(id string, e *SpatialEntity) {
 	}
 	e.DrinkLoad++
 	if b.rangeFor("drink/turn/"+id+"/"+strconv.Itoa(e.DrinkLoad), 0, 19) == 0 {
-		e.Mood = max(e.Mood-1, -maxMood)
+		b.moveMood(id, e, -1)
 		e.LooseUntil = 0
 	}
 	if e.DrinkLoad >= b.rangeFor("drink/limit/"+id, 3, 5) {

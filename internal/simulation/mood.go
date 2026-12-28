@@ -111,6 +111,19 @@ func (b *Town) advanceMood(before *Town) map[string]int {
 	return tired
 }
 
+// moveMood lifts or lowers a mood for something that isn't a feeling of its
+// own, and starts it fading afresh, at that person's own pace.
+func (b *Town) moveMood(id string, e *SpatialEntity, by int) {
+	was := e.Mood
+	if e.Mood = min(max(e.Mood+by, -maxMood), maxMood); e.Mood == was {
+		return
+	}
+	e.MoodFade = 0
+	if e.Mood != 0 {
+		e.MoodFade = b.moodStepFor(id, e.Mood)
+	}
+}
+
 // MoodOf is a character's mood, for developer tools.
 func (b *Town) MoodOf(id string) int { return b.Entities[id].Mood }
 

@@ -578,7 +578,7 @@ func (b *Town) purposeRounds(tick int64) {
 		}
 		b.changePurpose(i, func(p *Purpose) { p.Came = true })
 		if e := b.Entities[p.Other]; !e.Dead {
-			e.Mood = min(e.Mood+2, maxFeeling)
+			b.moveMood(p.Other, &e, 2)
 			b.Entities[p.Other] = e
 		}
 	}

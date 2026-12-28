@@ -136,7 +136,7 @@ func (b *Town) ateAtKitchen(event Event, eater *SpatialEntity) {
 	eater.AteBy = event.Tick + 1
 	eater.Hungry, eater.DaysUnfed = false, 0
 	if event.Payload.Body == "ration" {
-		eater.Mood = max(eater.Mood-1, -maxMood)
+		b.moveMood(event.ActorID, eater, -1)
 		if day := townDay(event.Tick); b.RationsDay != day {
 			b.RationsDay, b.RationsGiven = day, 0
 		}
