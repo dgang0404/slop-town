@@ -11,41 +11,44 @@ import (
 // of somebody's are in one place.
 func TestSomeOfTheTownHasTattoos(t *testing.T) {
 	t.Parallel()
-	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
 	grown, have := 0, map[string]int{}
-	for _, id := range b.Residents() {
-		if b.isChild(id) {
-			for part := range bodyArtMost {
-				if b.lookPart(id, part) != "" || strings.Contains(strings.Join(b.looksSeen(id), " "), "tattoo") {
-					t.Fatal("a child's", b.looks(id))
+	for seed := range int64(40) { // The same people, as forty towns would have them.
+		b.Seed = seed
+		for _, id := range b.Residents() {
+			if b.isChild(id) {
+				for part := range bodyArtMost {
+					if b.lookPart(id, part) != "" || strings.Contains(strings.Join(b.looksSeen(id), " "), "tattoo") {
+						t.Fatal("a child's", b.looks(id))
+					}
 				}
+				continue
 			}
-			continue
-		}
-		grown++
-		seen := strings.Join(b.looksSeen(id), " ")
-		if strings.Contains(seen, "Under the") {
-			t.Fatal("seen through the clothes:", seen)
-		}
-		for part, most := range bodyArtMost {
-			lines, about := b.artLines(id, part), []string{}
-			if len(lines) > most || !slices.Equal(lines, b.artLines(id, part)) || b.lookPart(id, part) != strings.Join(lines, " ") {
-				t.Fatal(part, lines)
+			grown++
+			seen := strings.Join(b.looksSeen(id), " ")
+			if strings.Contains(seen, "Under the") {
+				t.Fatal("seen through the clothes:", seen)
 			}
-			if len(lines) > 0 {
-				have[part]++
-			}
-			for _, l := range lines {
-				f := b.lookFeature(part, l)
-				if l == bodyArtNone[part] || slices.Contains(about, f) {
-					t.Fatal(lines)
+			for part, most := range bodyArtMost {
+				lines, about := b.artLines(id, part), []string{}
+				if len(lines) > most || !slices.Equal(lines, b.artLines(id, part)) || b.lookPart(id, part) != strings.Join(lines, " ") {
+					t.Fatal(part, lines)
 				}
-				about = append(about, f)
+				if len(lines) > 0 {
+					have[part]++
+				}
+				for _, l := range lines {
+					f := b.lookFeature(part, l)
+					if l == bodyArtNone[part] || slices.Contains(about, f) {
+						t.Fatal(lines)
+					}
+					about = append(about, f)
+				}
 			}
 		}
 	}
 	for part, share := range bodyArtShare {
-		if in := have[part] * 100 / grown; in > share.most+12 || part != "bodymod" && in < share.least-12 {
+		if in := have[part] * 100 / grown; grown < 100 || in > share.most+10 || in < share.least-10 || have[part] == 0 {
 			t.Error(part, have[part], "of", grown)
 		}
 	}
