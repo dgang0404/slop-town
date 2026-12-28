@@ -42,6 +42,9 @@ func (s sight) hasTarget(id string) bool {
 	if err != nil || pos.FloorID != s.at.FloorID || !s.opaque.canSee(s.at.X, s.at.Y, pos.X, pos.Y) || !b.contentsVisible(id, s.actorID) {
 		return false
 	}
+	if b.Entities[id].Kind == Actor && b.overTheWall(s.actorID, id) {
+		return false // building_extras.go
+	}
 	if cover := b.Entities[id].HiddenBehind; cover != "" {
 		hidden := b.withCover(s.opaque, cover)
 		if !hidden.canSee(s.at.X, s.at.Y, pos.X, pos.Y) && !b.spotsHidden(s.actorID, s.at, pos) {

@@ -363,7 +363,7 @@ func (b *Town) partPutRight(door, part string) {
 
 // buildingLook is what's to be seen of a building's parts from its door.
 func (b *Town) buildingLook(door string) string {
-	out := b.emptyLook(door)
+	out := strings.TrimSpace(b.emptyLook(door) + " " + b.extrasLook(door))
 	for _, p := range buildingParts {
 		line, fallback := "", ""
 		switch b.partOf(door, p.id).Condition {

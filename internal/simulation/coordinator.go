@@ -207,6 +207,7 @@ type EventPayload struct {
 	Bingo             *BingoNight     `json:",omitempty"` // The bingo evening after this step (bingo.go).
 	Meeting           *CouncilMeeting `json:",omitempty"` // The council's meeting after this step (council_meeting.go).
 	Ruin              *Ruin           `json:",omitempty"` // A building being taken down, as this go leaves it (building_ruin.go).
+	Extras            *HomeExtras     `json:",omitempty"` // What's been added to a home, as this go leaves it (building_extras.go).
 	Council           *Council        `json:",omitempty"` // The council, when a meeting has changed it.
 	Shift             *ShiftMoment    `json:",omitempty"` // Something that passed between two on shift (shift_moments.go).
 	Seat              *CouncilMatter  `json:",omitempty"` // A council seat just settled, who stood and who took it (council_seat.go).

@@ -251,6 +251,9 @@ func (b *Town) makesAt(id string, r *Recipe) (here, open bool) {
 	if h := b.homeAt(at); h != nil && h == b.homeOf(id) && slices.Contains(homeCrafts, b.craftFor(r.Makes)) && !r.Stuff {
 		return true, true // crafting_home.go
 	}
+	if b.atOwnShed(id) || b.roomHere(id) == roomWorkshop {
+		return true, true // building_extras.go
+	}
 	bz := b.businessAt(at)
 	if bz == nil || !slices.Contains(mendersOf[b.craftFor(r.Makes)], bz.Kind) {
 		return false, false

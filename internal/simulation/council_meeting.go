@@ -183,6 +183,9 @@ func (b *Town) councilMattersFor(day int64) []CouncilMatter {
 	if x, ok := b.plotMatter(); ok { // Somebody wants to build (building_plots.go).
 		out = append(out, x)
 	}
+	if x, ok := b.roomMatter(); ok { // Or to build on (building_room.go).
+		out = append(out, x)
+	}
 	if x, ok := b.helpMatter(); ok { // A business that's asked for help (trouble.go).
 		out = append(out, x)
 	}
@@ -229,6 +232,8 @@ func (b *Town) matterWords(x CouncilMatter) string {
 		return b.seatWords(x)
 	case "plot":
 		return b.plotMatterWords(x.Subject)
+	case extraRoom:
+		return b.roomMatterWords(x.Subject)
 	case "help":
 		name := "a shop"
 		if bz := b.businessOn(x.Subject); bz != nil {
@@ -265,7 +270,7 @@ func (b *Town) matterLean(id string, x CouncilMatter, day int64) int {
 		lean += 1 + (e.Warm-5)/3 // Most want the shop's deliveries to come.
 	case "help":
 		lean += helpLean(e) // trouble.go
-	case "plot":
+	case "plot", extraRoom:
 		lean += b.plotLean(id, x.Subject)
 	case "taxes": // The warm want the public things paid for; the careful, their own money kept.
 		if x.Up {
@@ -435,6 +440,9 @@ func (b *Town) councilVote(primary Event, events []Event, clock *Timeline, g *Co
 	if x.Kind == "plot" && yes+no > 0 {
 		plotDecided(c, x.Subject, x.Passed, townDay(primary.Tick))
 	}
+	if x.Kind == extraRoom && yes+no > 0 {
+		b.roomDecided(c, x.Subject, x.Passed, townDay(primary.Tick))
+	}
 	if x.Passed {
 		switch x.Kind {
 		case "wages":
@@ -464,6 +472,9 @@ func (b *Town) councilVote(primary Event, events []Event, clock *Timeline, g *Co
 	}
 	if x.Kind == "plot" && yes+no > 0 {
 		line += " " + b.plotVoted(x.Subject, x.Passed) // building_plots.go
+	}
+	if x.Kind == extraRoom && yes+no > 0 {
+		line += " " + b.roomVoted(x.Subject, x.Passed) // building_room.go
 	}
 	if yes+no == 0 {
 		line = b.phrase("council-no-hands", "Too few of the council are here to decide it. It waits.")
@@ -543,6 +554,9 @@ func (b *Town) planCouncil(id, body string) (spatialEffect, *actionFailure) {
 	if what, _, _ := strings.Cut(body, " "); b.builds() && (what == "plot" || what == "plan") {
 		return b.planPlot(id, body) // building_plots.go
 	}
+	if what, _, _ := strings.Cut(body, " "); b.builds() && what == extraRoom {
+		return b.planExtraRoom(id, body) // building_room.go
+	}
 	if !b.councilOffered(id) {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-council", "There's no meeting here just now.")}
 	}
@@ -610,7 +624,7 @@ func (b *Town) validMeeting() error {
 		return fmt.Errorf("invalid meeting")
 	}
 	for _, x := range g.Matters {
-		if x.Kind != "wages" && x.Kind != "taxes" && x.Kind != "help" && x.Kind != "carrier" && x.Kind != "seat" && x.Kind != "plot" {
+		if x.Kind != "wages" && x.Kind != "taxes" && x.Kind != "help" && x.Kind != "carrier" && x.Kind != "seat" && x.Kind != "plot" && x.Kind != extraRoom {
 			return fmt.Errorf("invalid matter %q", x.Kind)
 		}
 		for _, id := range x.Candidates {

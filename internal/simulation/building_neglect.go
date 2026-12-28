@@ -106,7 +106,7 @@ func (b *Town) emptyFits(id string, h *Home) (line, fallback string) {
 	switch {
 	case slices.Contains(household, h.Owner):
 		return "fail-move-in-back", "You've lived there already, and given it up."
-	case len(household) > 2 && h.Kind != houseHome:
+	case len(household) > 2 && h.Kind != houseHome && h.Room != roomBedroom:
 		return "fail-move-in-room", "There isn't the room there for all of you."
 	}
 	return "", ""

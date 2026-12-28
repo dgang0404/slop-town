@@ -105,6 +105,7 @@ func (b *Town) townChanges(tick int64) {
 		b.giveHomes(today)     // building_given.go
 		b.ruinRounds(today)    // building_ruin.go
 		b.neglectRounds(today) // building_neglect.go
+		b.extraRounds(today)   // building_extras.go
 		b.ownRounds(today)     // building_own.go
 	}
 }

@@ -197,7 +197,7 @@ func (b *Town) buildingWork(id string) (out []string) {
 		return []string{siteTakeOver} // building_stall.go
 	}
 	if x == nil || x.finished() {
-		return nil
+		return b.extraWork(id) // building_extras.go
 	}
 	if playingOnSite(b.Entities[id]) {
 		return siteGameOptions(b.Entities[id]) // building_game.go
@@ -239,6 +239,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	}
 	if what == siteTakeOver {
 		return b.planTakeOver(id, actor) // building_stall.go
+	}
+	if extraByID(what) != nil {
+		return b.planExtra(id, actor, what) // building_extras.go
 	}
 	if slices.Contains(fittings, what) {
 		return b.planFit(id, actor, what) // building_fit.go

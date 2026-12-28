@@ -119,6 +119,16 @@ Townsfolk building on their own (building_own.go):
 - `wantsAt` (14) is what somebody has to beat to make up their mind to build, with their need, their nature and their skill to help.
 - `needsBetter` (5) and `fullHouse` (3) are what sleeping at the shelter or the inn, and a home with children in it, add to that.
 
+Sheds, porches and walls (building_extras.go):
+- `wallHolds` (3) is what a garden wall adds to getting through the front door.
+- `shedSooner` (10) takes one part in ten off a garden's growing.
+- `behindWall` (1) and `pastTheWall` (2) are the steps from the door that a wall takes in, and how near somebody has to be to see or hear over it.
+- `wantsExtra` (14) is what a townsperson has to beat to begin one.
+
+Extra rooms (building_room.go):
+- `roomRows` (3) is the new room's two rows of floor and the wall beyond.
+- `studyHelps` (10) gives one minute more for every ten read in a study.
+
 Sites that stall (building_stall.go):
 - `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
 - `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.

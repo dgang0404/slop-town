@@ -442,6 +442,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if len(b.Ruins) > 0 && b.outdoors(at) {
 		self.Sky = strings.TrimSpace(self.Sky + " " + b.ruinLook(b.buildingAt(actorID))) // building_ruin.go
 	}
+	if line := b.roomLook(at); line != "" {
+		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_room.go
+	}
 	if line := b.fitLook(actorID, now); line != "" {
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_fit.go
 	}
@@ -610,6 +613,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			continue
 		}
 		e := b.Entities[id]
+		if e.Kind == Actor && b.overTheWall(actorID, id) {
+			continue // building_extras.go
+		}
 		if e.HiddenBehind != "" {
 			sight := b.withCover(opaque, e.HiddenBehind)
 			if !sight.canSee(at.X, at.Y, pos.X, pos.Y) && !b.spotsHidden(actorID, at, pos) {

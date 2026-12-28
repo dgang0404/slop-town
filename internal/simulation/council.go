@@ -32,9 +32,10 @@ type Council struct {
 	Decided  []CouncilMatter `json:",omitempty"`
 	// Standing are those who've put their names down for the next seat
 	// that comes up (council_seat.go).
-	Standing []string `json:",omitempty"`
-	Builds   []Build  `json:",omitempty"` // Plots asked for and given, with the building pack (building_plots.go).
-	Wants    string   `json:",omitempty"` // Who among the townsfolk means to ask for one next (building_own.go).
+	Standing []string  `json:",omitempty"`
+	Builds   []Build   `json:",omitempty"` // Plots asked for and given, with the building pack (building_plots.go).
+	Rooms    []RoomAsk `json:",omitempty"` // Rooms asked for and given (building_room.go).
+	Wants    string    `json:",omitempty"` // Who among the townsfolk means to ask for one next (building_own.go).
 }
 
 // CouncilSeat is one member's seat, from the day they were chosen to the day
@@ -57,6 +58,7 @@ func (c *Council) clone() *Council {
 	}
 	next.Standing = slices.Clone(c.Standing)
 	next.Builds = slices.Clone(c.Builds)
+	next.Rooms = slices.Clone(c.Rooms)
 	return &next
 }
 

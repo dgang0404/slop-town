@@ -194,6 +194,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.chainPartKept(*event) // chain_parts.go
 	case partHit, partMended:
 		b.buildingChanged(*event, &effect.entity) // building_parts.go
+	case extraWorked:
+		b.workedOnExtra(*event, &effect.entity) // building_extras.go
 	case ruinWorked:
 		b.workedOnRuin(*event, &effect.entity) // building_ruin.go
 	case movedIn:
@@ -540,6 +542,9 @@ func (b *Town) recordAside(event Event) {
 			continue
 		}
 		seesSpeaker := view.hasTarget(event.ActorID)
+		if b.overTheWall(id, event.ActorID) {
+			continue // Behind their own garden wall. Shouts and children's safety aren't this rule's (building_extras.go).
+		}
 		// A voice can carry past a corner as a fragment after the speaker is out of sight.
 		// Farther than that, the sound is only a murmur.
 		if !seesSpeaker && b.soundReaches(speaker, e.Placement.Cell, fragmentReach) {

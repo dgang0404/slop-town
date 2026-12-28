@@ -115,6 +115,9 @@ func (b *Town) ownBuildTurn(id string, e SpatialEntity, tick int64, act func(Pro
 		if !b.atHallToAsk(id) {
 			return did(Proposal{Action: ActionGoInto, Args: ActionArgs{Target: z.FloorID}})
 		}
+		if h := b.homeOf(id); len(h.household()) > 2 && slices.Contains(b.roomOptions(id), extraRoom+" "+roomBedroom) {
+			return did(Proposal{Action: ActionCouncil, Args: ActionArgs{Body: extraRoom + " " + roomBedroom}}) // A growing family builds on (building_room.go).
+		}
 		n := 1 + b.rangeFor(fmt.Sprint("build/design/", id), 0, max(0, len(b.designs())-1))
 		return did(Proposal{Action: ActionCouncil, Args: ActionArgs{Body: "plot " + strconv.Itoa(n)}})
 	}

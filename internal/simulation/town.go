@@ -395,10 +395,10 @@ func (b *Town) validTown() error {
 		for _, m := range h.household() {
 			lives[m]++
 		}
-		if h.Kind != kind || !(b.townsperson(id) || cast || h.built()) || h.FloorID != id+"-home" && !b.livedIn(&h) && !h.built() || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
+		if h.Kind != kind || !(b.townsperson(id) || cast || h.built()) || h.FloorID != id+"-home" && !b.livedIn(&h) && !h.built() || h.Host != "" || h.Reason != "" || len(h.Cells) != len(h.planRows(kind)) {
 			return fmt.Errorf("invalid home for %q", id)
 		}
-		for y, line := range homeStyles[kind].plan {
+		for y, line := range h.planRows(kind) {
 			if len(h.Cells[y]) != len(line) {
 				return fmt.Errorf("invalid home for %q", id)
 			}
