@@ -45,7 +45,7 @@ func TestPuttingAHouseUp(t *testing.T) {
 	}
 	b.morningLoads(townDay(b.now))
 	b.Entities["town/test-log"] = SpatialEntity{Kind: Item, Name: "log", Portable: true, Placement: Placement{HolderID: player}}
-	if got := b.buildingWork(player); !slices.Equal(got, []string{"", siteGame, "with log", "day 1", "day 2", "day 3"}) {
+	if got := b.buildingWork(player); !slices.Equal(got, []string{"", "all day", siteGame, "with log", "day 1", "day 2", "day 3"}) {
 		t.Fatal(got)
 	}
 	t.Log(do("with log"))
