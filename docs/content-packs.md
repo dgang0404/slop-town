@@ -15,6 +15,9 @@ The checker reads one regular file named `manifest.json` from the chosen directo
 | `id` | Stable pack ID. Start with a lowercase ASCII letter. Use lowercase letters, digits and single hyphens between segments. |
 | `version` | Positive integer pack revision. Increment it when publishing changed content. |
 | `dependencies` | Array of other pack IDs. Use `[]` for a standalone pack. Each ID must be unique and different from this pack's ID. |
+| `goes_with` | Optional. IDs of packs yours is good with. The new-game screen says so; nothing is loaded for it. |
+| `clashes_with` | Optional. IDs of packs yours doesn't suit, such as another climate. The screen warns whoever ticks both, and lets them. Saying it in one of the two is enough. |
+| `opens` | Optional. What there is only when other packs are on too: `[{"with": ["other-pack"], "gives": "a few words"}]`. The screen says it beside the pack, and again when the last of them is ticked. |
 | `adult` | Optional. `true` marks the pack as for adults. Absent or `false` means it is not. It is never on by default. The game asks once to confirm the player is 18 or over, and asks again when a save that names the pack is opened on a new machine. `packcheck -release` refuses an adult pack, and so does a pack found in `content/`. |
 
 ## Lists

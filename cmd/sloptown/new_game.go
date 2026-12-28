@@ -263,12 +263,17 @@ func capitalized(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
 // unless the player ticks it.
 func (p *newGamePicks) packMenu() []menuChoice {
 	var out []menuChoice
-	for _, m := range offeredPacks() {
+	offered := offeredPacks()
+	for _, m := range offered {
 		state := "not ticked"
 		if slices.Contains(p.packs, m.ID) {
 			state = "ticked"
 		}
-		out = append(out, menuChoice{label: packLabel(m) + " (" + state + ")", value: "pack " + m.ID})
+		label := packLabel(m) + " (" + state + ")"
+		if fits := packFits(m, offered, p.packs); fits != "" { // pack_fit.go
+			label += ": " + fits
+		}
+		out = append(out, menuChoice{label: label, value: "pack " + m.ID})
 	}
 	return out
 }
@@ -303,12 +308,13 @@ func (p *newGamePicks) tick(id string) string {
 	name := strings.ReplaceAll(id, "-", " ")
 	if i := slices.Index(p.packs, id); i >= 0 {
 		p.packs = slices.Delete(slices.Clone(p.packs), i, i+1)
-		return capitalized(name) + " isn't ticked."
+		return capitalized(name) + " isn't ticked" + p.dropWithout(id) + "." // pack_fit.go
 	}
 	if _, err := content.Find(id); err != nil {
 		return "There's no pack called " + name + "."
 	}
-	packs := append(slices.Clone(p.packs), id)
+	added := packNeeds(id, p.packs) // pack_fit.go
+	packs := append(slices.Clone(p.packs), append(added, id)...)
 	lists, err := composePacks(packs)
 	if err != nil {
 		return "That pack can't be used with the ones you've ticked: " + err.Error() + "."
@@ -318,7 +324,7 @@ func (p *newGamePicks) tick(id string) string {
 		return adultQuestion
 	}
 	p.packs = packs
-	return capitalized(name) + " is ticked."
+	return capitalized(name) + " is ticked" + withWhatItNeeds(added) + "." + packNews(id, offeredPacks(), p.packs) // pack_fit.go
 }
 
 const adultQuestion = "This is for adults. Are you 18 or over?"
@@ -487,7 +493,9 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			had := len(p.packs)
 			say(p.tick(strings.ReplaceAll(value, " ", "-")))
 			if len(p.packs) != had {
-				p.note = ""
+				if p.packNote(had) { // The form shows the tick itself; anything more is said (pack_fit.go).
+					p.note = ""
+				}
 				p.settle()
 				choices = newGameChoices(p.packs...)
 			}
