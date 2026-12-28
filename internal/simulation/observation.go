@@ -30,6 +30,7 @@ type Scene struct {
 	You           AboutYou         // Who the observer is: name, age, birthday and address (birthdays.go).
 	Clock         string           // The time on the minute clock, as “3:40”, or "".
 	Difficulty    string           // The difficulty this timeline was started on.
+	Kinda         bool             // Whether it was chosen as a kinda level (difficulty.go).
 	KnownBefore   []ObservedTarget // People the observer knew before the story began.
 	HomeStory     string           // Why the observer lives where they do, if their home has a story.
 	HomeHost      string           // Whose place the observer stays in, if it isn't their own.
@@ -40,7 +41,6 @@ type Scene struct {
 	FastTravel    bool             // Whether this level allows fast travel.
 	Tasks         []string         // Requests the observer has heard and not yet done.
 	DoneTasks     []string         // Requests the observer brought what was asked for (everyday.go).
-	QuickCommands bool             // Whether this level keeps the action menu beside the map (difficulty.go).
 	Mods          []PackRef        // The content packs this town was made with.
 	Town          string           // The size of town the player chose, or "" when none was chosen.
 	Population    int              // How many residents live in town.
@@ -211,6 +211,7 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Town, scene.Population = s.Town.TownSize()
 	scene.Street = s.Town.StreetName()
 	scene.QuickGreetings = true
+	scene.Kinda = Kinda(s.Town.Difficulty)
 
 	scene.WorkBench = s.Town.prepBenchName()
 	scene.Work = s.Town.WorkCommands()
@@ -219,7 +220,6 @@ func (s State) Scene(scope Scope, actorID string) (Scene, error) {
 	scene.Townsfolk = s.Town.townsfolkNames()
 	scene.Businesses = s.Town.BusinessNames()
 	scene.Workplace = s.Town.Workplace()
-	scene.QuickCommands = QuickCommands(s.Town.difficulty()) || Kinda(s.Town.Difficulty)
 	if scene.HomeStory != "" {
 		scene.HomeHost = s.Town.Home.Host
 	}

@@ -324,6 +324,8 @@ The `go test ./...` suite and the seed-42 smoke command passed for this step. Th
 
 **And the action menu from hard up.** The owner: "you just lose the menu, but hard modes they can still click on the map and WASD and do actions that way, however they only get the terminal." From hard up the page shows no action menu beside the map and no "What's near me" button; the terminal is the menu. The map works as on easy: a click picks a square and Enter walks there, and a click on someone or something puts what you can do into the command box (`fillCommand`, see the [tile view](tile-view.md)). WASD and the arrow keys walk as before. The arrow-key menu in the command box stays at every level, for screen readers. A kinda level keeps the action menu, and that is now what kinda means. `difficulty` says which. Test: [TestNoMenuFromHardUp](../../internal/view/view_test.go). Short tests passed for `internal/view` and the terminal's level tests.
 
+**Changed on 27 December 2026: the action menu is on every level.** The owner: "on hard mode we decided that users can do whatever they want, terminal, command menu, small map, whatever; I don't think we should restrict people like that." So hard changes the game, never the controls: the menu beside the map, "What's near me" and the switch between the menu, the terminal and the small map are the same on every level. This replaces the answer above. A kinda level is now only a name, kept so saves and the flag still work. Test: [TestEveryLevelKeepsItsMenu](../../internal/view/view_test.go).
+
 ## The owner's answers (14 December 2026)
 
 Question 3, the timer and free commands: there's no journal hack, and looks can't be stacked.
