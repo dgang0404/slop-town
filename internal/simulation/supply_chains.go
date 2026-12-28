@@ -155,6 +155,10 @@ var supplyLinks = []SupplyLink{
 	{"park-pavilion-from-greengrocer", pavilionKind, "greengrocer", "basket of salad"},
 	{"park-pavilion-from-cafe", pavilionKind, "cafe", "box of sandwiches"},
 	{"park-pavilion-from-press", pavilionKind, pressKind, "jug of fruit juice"},
+	// The laundry's own work (laundry.go; owner, 27 December 2026).
+	{"town-inn-from-laundry", townInnKind, laundryKind, cleanSheets},
+	{"baths-from-laundry", bathsKind, laundryKind, "stack of clean towels"},
+	{"gym-from-laundry", gymKind, laundryKind, "stack of clean towels"}, // With the brawler's pack.
 }
 
 // workplaceSource stands for the town's own workplace,

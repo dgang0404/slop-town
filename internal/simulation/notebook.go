@@ -166,6 +166,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.banked(*event, &effect.entity) // bank.go
 	case innRoomLet:
 		b.innLet(*event, &effect.entity) // inn.go
+	case launderKind:
+		b.laundryPaid(*event, &effect.entity) // laundry.go
 	case eyesTested:
 		b.sawBetter(*event, &effect.entity) // spectacles.go
 	case "kitchen_meal":

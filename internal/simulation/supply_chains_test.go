@@ -89,6 +89,11 @@ func TestSupplyChainsBreak(t *testing.T) {
 			if ch.broken == breakDropped && (c.town.offWork(ch.carrier, 1) || others) {
 				continue
 			}
+			if c.town.offWork(ch.customer.Worker, 1) || slices.ContainsFunc(rounds, func(o supplyChain) bool {
+				return o.supplier.floor == ch.customer.FloorID && o.broken == breakShort
+			}) {
+				continue // Not there to notice, or short themselves, which they'd say first.
+			}
 			if ch.broken != "" && !found[ch.broken] && ch.minute < 14*60 {
 				chain = ch
 				break

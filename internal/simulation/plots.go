@@ -399,7 +399,8 @@ func (b *Town) plotAction(id, move string) (spatialEffect, *actionFailure) {
 	payload.Body = c.ID
 	message := b.plotLine(id, key, p, c)
 	if kind == "plot_tended" || kind == "plot_picked" {
-		e.HandsDirty = b.now + 1 // washing.go
+		e.HandsDirty = b.now + 1               // washing.go
+		b.soiled(&e, soiledByEarth, soilOfDay) // laundry.go
 	}
 	e.keepPlot(glass, &p)
 	if move == "give up" {

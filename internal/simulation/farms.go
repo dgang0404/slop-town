@@ -169,6 +169,9 @@ func (b *Town) cropDelivery(source, customer string, day int64) (string, bool) {
 // with nothing to send the greenhouse steps in. No goods means nobody has
 // any for them today.
 func (b *Town) supplierOn(bz *Business, day int64) (supplySource, string, bool) {
+	if from, ok := b.sheetsDay(bz, day); ok {
+		return from, cleanSheets, true // laundry.go
+	}
 	from, goods, ok := b.supplierOf(bz)
 	if !ok || !farmSource(from.kind) {
 		return from, goods, ok

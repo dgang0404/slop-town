@@ -162,7 +162,8 @@ func (b *Town) gardenAction(id, move string) (spatialEffect, *actionFailure) {
 		feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(id), FeltPleased, FeltMorePleased, FeltEased)
 	}
 	if kind != "garden_checked" {
-		e.HandsDirty = b.now + 1 // washing.go
+		e.HandsDirty = b.now + 1               // washing.go
+		b.soiled(&e, soiledByEarth, soilOfDay) // laundry.go
 	}
 	e.Garden = &g
 	return spatialEffect{kind: kind, entityID: id, entity: e, payload: payload, message: b.gardenLine(id, key, crop)}, nil

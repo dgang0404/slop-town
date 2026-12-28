@@ -59,7 +59,7 @@ func TestStaffRolesDontClashWithTheTable(t *testing.T) {
 // other roles, each with its task (hands are drawn from both, staff.go).
 func TestBigTownCareers(t *testing.T) {
 	kinds, err := StreetBusinesses()
-	if err != nil || len(kinds) != 71 || kinds[70].ID != "market-hall" || kinds[69].ID != "town-inn" || kinds[68].ID != "ice-cream-parlour" || kinds[67].ID != "observatory" || kinds[66].ID != "baths" || kinds[65].ID != "village-hall" || kinds[62].ID != "music-room" || kinds[64].ID != "sports-club" || kinds[59].ID != "goods-yard" || kinds[58].ID != "greenhouse" || kinds[53].ID != "farm" || kinds[56].ID != "press" || kinds[57].ID != "allotments" || kinds[46].ID != "fire-station" || kinds[47].ID != "builders-yard" || kinds[45].ID != "herb-shop" || kinds[48].ID != "arcade" || kinds[49].ID != "wood" || kinds[52].ID != "clay-pit" || kinds[9].ID != "library" || kinds[40].ID == "" {
+	if err != nil || len(kinds) != 72 || kinds[71].ID != "laundry" || kinds[70].ID != "market-hall" || kinds[69].ID != "town-inn" || kinds[68].ID != "ice-cream-parlour" || kinds[67].ID != "observatory" || kinds[66].ID != "baths" || kinds[65].ID != "village-hall" || kinds[62].ID != "music-room" || kinds[64].ID != "sports-club" || kinds[59].ID != "goods-yard" || kinds[58].ID != "greenhouse" || kinds[53].ID != "farm" || kinds[56].ID != "press" || kinds[57].ID != "allotments" || kinds[46].ID != "fire-station" || kinds[47].ID != "builders-yard" || kinds[45].ID != "herb-shop" || kinds[48].ID != "arcade" || kinds[49].ID != "wood" || kinds[52].ID != "clay-pit" || kinds[9].ID != "library" || kinds[40].ID == "" {
 		t.Fatal(len(kinds), err)
 	}
 	workplaces, err := WorkplaceKinds()

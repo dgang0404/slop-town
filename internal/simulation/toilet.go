@@ -80,7 +80,8 @@ func (b *Town) toiletAfterMeal(id string, e *SpatialEntity, drink bool, tick int
 func (b *Town) charmNow(e SpatialEntity) int {
 	charm := e.Charm
 	if charm > 0 {
-		charm = min(charm+b.glow(e), maxCharm) // presents.go
+		charm = min(charm+b.glow(e), maxCharm)                 // presents.go
+		charm = max(1, min(charm+b.clothesCharm(e), maxCharm)) // laundry.go
 	}
 	if e.holdingOn(b.now) && charm > 1 {
 		return charm - 1

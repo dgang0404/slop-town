@@ -107,6 +107,7 @@ The rest, grouped by what each would give the town. Each would fit some settings
     - Or wash them there yourself, cheaper, and wait on the bench, where whoever else is waiting chats.
     - Or wash them at home at the sink, free: it takes longer, and they need drying.
     - The inns, the hospital and the gym send their washing, so the laundry is part of a supply chain and gives delivery jobs.
+    - **Built, 27 December 2026** (`laundry.go`): the place, in every big town. Clothes get dirtier by a day's wear, rain, soil and pets, and most by messy work, each once a day; a look tells when they're very dirty or just washed. `wash my clothes` at home or there, `leave my clothes` there, and `collect my clothes`. Washing that's ready says so. Townsfolk wash theirs by how much they mind, some at home and some at the laundry. Sheets go to the inn, and to the hospital on some days in place of its bandages, and towels to the baths and the boxing gym. Checked: build, vet, the words, and its own tests.
    - Village hall, for dances, meetings and jumble sales. (Built 27 December 2026: the hall and its keeper, the weekly bingo, the weekly dance, the weekly jumble sale and the weekly evening class, with a notice by the door saying when each is next; village_hall.go, hall_dance.go, hall_jumble.go. Meetings of its own are still to come.)
   - Swimming baths. (Built 27 December 2026: swimming.go; see [pastimes](pastimes.md).)
 - **The harbour and the river,** for those flavours: dock workers, a harbourmaster, a boatbuilder, a ferryman and a lighthouse keeper.

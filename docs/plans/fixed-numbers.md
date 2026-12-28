@@ -81,6 +81,13 @@ A stall of your own (market_stall.go). These weigh the same for everyone; the pe
 - `stallHolds` (8) is how many things one stall has room for.
 - `stallPlain` (2) is a fair price for something no shop sells.
 
+Clean and dirty clothes (laundry.go). The same for everyone; what happens to them, and when they mind, is each person's own:
+- `freshCharm` (1) is the owner's: just-washed clothes add 1 to charm, and very dirty ones take 1 off.
+- `freshLasts` is a day, also the owner's.
+- `soilOfDay` (1) and `soilOfWork` (2) weigh a day's wear, rain or soil against messy work, and `soilMost` (20) is where dirt stops counting.
+- `soiledByWear`, `soiledByWork`, `soiledByRain` and `soiledByEarth` are names for the four causes, kept as one bit each.
+- `launderOwn` (1) is the coins to wash them there yourself, and `launderDone` (1) what leaving them adds.
+
 The evening class (hall_class.go): `classFrom` (seven o'clock), `classJoinTill` (a quarter to eight, the latest anyone's let in) and `classTill` (half past eight) are its hours.
 
 The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.

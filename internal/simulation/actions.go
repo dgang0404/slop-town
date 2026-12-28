@@ -331,6 +331,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, a := range b.eyeTestOptions(actorID) {
 		add(ActionEyeTest, a) // spectacles.go
 	}
+	for _, a := range b.launderOptions(actorID) {
+		add(ActionLaunder, a) // laundry.go
+	}
+	if b.canCollect(actorID) {
+		add(ActionCollect, ActionArgs{})
+	}
 	if how := b.wearOption(actorID); how != "" {
 		add(ActionWearGlasses, ActionArgs{Body: how}) // glasses.go
 	}

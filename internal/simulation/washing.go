@@ -52,6 +52,7 @@ func (b *Town) dirtyHands(e *SpatialEntity) {
 	}
 	if slices.Contains(messyKinds, kind) {
 		e.HandsDirty = b.now + 1
+		b.soiled(e, soiledByWork, soilOfWork) // laundry.go
 	}
 }
 

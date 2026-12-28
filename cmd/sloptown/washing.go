@@ -12,6 +12,12 @@ func washCommand(words []string) (simulation.ActionKind, string, bool) {
 	switch strings.NewReplacer(" the ", " ", " my ", " ", " your ", " ", " a ", " ").Replace(strings.Join(words, " ")) {
 	case "wash", "wash up", "wash hands", "use washstand", "use basin", "use sink":
 		return simulation.ActionWash, "", true
+	case "wash clothes", "do washing", "do laundry", "put washing on", "wash clothes yourself", "wash clothes myself": // laundry.go
+		return simulation.ActionLaunder, "", true
+	case "leave clothes", "leave washing", "leave laundry", "drop off clothes", "drop off washing", "drop off laundry":
+		return simulation.ActionLaunder, "leave", true
+	case "collect clothes", "collect washing", "collect laundry", "pick up clothes", "pick up washing", "pick up laundry", "get clothes", "get washing":
+		return simulation.ActionCollect, "", true
 	case "bath", "bathe", "shower", "have bath", "take bath", "have shower", "take shower", "wash all over":
 		return simulation.ActionBathe, "", true
 	case "mirror", "look at myself", "look at yourself", "look at me":

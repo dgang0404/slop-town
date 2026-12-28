@@ -375,6 +375,14 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-eyes-args", "Use eye test, or have glasses made.")
 		}
 		return b.planEyeTest(view.ObserverID, args.Body) // spectacles.go
+	case ActionLaunder, ActionCollect:
+		if args != (ActionArgs{Body: args.Body}) || action == ActionCollect && args.Body != "" {
+			return spatialEffect{}, b.invalidRequest("fail-laundry-where", "You can wash your clothes at home, or at the laundry while it's open.")
+		}
+		if action == ActionCollect {
+			return b.planCollect(view.ObserverID, actor)
+		}
+		return b.planLaunder(view.ObserverID, actor, args.Body) // laundry.go
 	case ActionWearGlasses:
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-glasses-args", "Use take off my glasses, or put on my glasses.")

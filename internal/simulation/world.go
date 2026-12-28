@@ -342,6 +342,11 @@ type SpatialEntity struct {
 	IceDay               int64               `json:",omitempty"` // The town day somebody last gave them the ice they like best (ice_cream.go).
 	SkyDay               int64               `json:",omitempty"` // The town day they last looked, and
 	SkySharedDay         int64               `json:",omitempty"` // last looked with somebody.
+	Soil                 int                 `json:",omitempty"` // How dirty their clothes are, what's dirtied them today, and until when they're just washed (laundry.go).
+	SoiledBy             uint8               `json:",omitempty"`
+	SoilDay              int64               `json:",omitempty"`
+	FreshUntil           int64               `json:",omitempty"`
+	Washing              *ClothesWash        `json:",omitempty"` // Their washing, while it's on.
 	StallDay             int64               `json:",omitempty"` // The town day they last looked over people's stalls at the market (market_stall.go).
 	StallUntil           int64               `json:",omitempty"` // Until when a townsperson minds a stall of their own there.
 	OnStall              string              `json:",omitempty"` // Whose stall it's out on, and for how much.
@@ -884,10 +889,11 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
 		}
-		b.giveWeakEyes() // spectacles.go
-		b.addHome()      // Before the history: a basement's host knows the player.
-		b.addCastHomes() // After the player's home, whose host is one of the townsfolk (cast_homes.go).
-		b.addGraveyard() // At the far end of the street, after everyone's homes (graveyard.go).
+		b.giveWeakEyes()    // spectacles.go
+		b.startingClothes() // laundry.go
+		b.addHome()         // Before the history: a basement's host knows the player.
+		b.addCastHomes()    // After the player's home, whose host is one of the townsfolk (cast_homes.go).
+		b.addGraveyard()    // At the far end of the street, after everyone's homes (graveyard.go).
 		if err := b.addServices(setup); err != nil {
 			return nil, err
 		}
@@ -1570,6 +1576,9 @@ func (b *Town) Validate() error {
 		}
 		if err := b.validEyes(id, e); err != nil {
 			return err // spectacles.go
+		}
+		if err := b.validClothes(id, e); err != nil {
+			return err // laundry.go
 		}
 		if err := b.validPerception(id, e); err != nil {
 			return err

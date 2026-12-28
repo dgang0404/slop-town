@@ -113,6 +113,9 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			if line := b.glassesLook(ref); line != "" {
 				finding += " " + line // spectacles.go
 			}
+			if line := b.clothesLook(ref); line != "" {
+				finding += " " + line // laundry.go
+			}
 			if line := b.armsLook(ref); line != "" {
 				finding += " " + strings.TrimSpace(line) // brawl_arms.go
 			}

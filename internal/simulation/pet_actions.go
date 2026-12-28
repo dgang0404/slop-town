@@ -270,7 +270,8 @@ func (b *Town) petAction(id, command string) (spatialEffect, *actionFailure) {
 		switch key {
 		case "pet-fed", "pet-kind", "pet-miss", "pet-bed":
 			if c.move != "watch" {
-				e.HandsDirty = b.now + 1 // washing.go
+				e.HandsDirty = b.now + 1               // washing.go
+				b.soiled(&e, soiledByEarth, soilOfDay) // laundry.go
 			}
 		}
 		line := b.petLine(key, p, id)

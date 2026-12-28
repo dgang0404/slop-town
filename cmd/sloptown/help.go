@@ -70,6 +70,7 @@ var helpSubjects = []helpSubject{
 	{"yourself", "food, sleep, washing and who you are", []string{
 		"eat NAME: food you carry or can reach",
 		"go to the toilet: when you need to, at home, at work, or as a customer where you can sit down to eat or drink",
+		"wash my clothes, collect my clothes: at home, or at the laundry, where leave my clothes has it done for you",
 		"wash, have a bath, look at myself: by a washstand, and the bath at home",
 		"sleep, or sleep 10: eight hours at home, or from 5 to 14",
 		"nap, or nap 2: a short sleep of 1 to 4 hours",

@@ -1041,6 +1041,13 @@ func actionCommand(option simulation.ActionOption) string {
 			return "have glasses made"
 		}
 		return "eye test"
+	case simulation.ActionLaunder:
+		if option.Args.Body != "" {
+			return "leave my clothes"
+		}
+		return "wash my clothes"
+	case simulation.ActionCollect:
+		return "collect my clothes"
 	case simulation.ActionWearGlasses:
 		if option.Args.Body == "off" {
 			return "take off my glasses"
