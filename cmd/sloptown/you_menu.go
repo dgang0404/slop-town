@@ -26,9 +26,10 @@ const (
 	foldNature   = "Your nature"
 	foldSkills   = "What you're good at"
 	foldLife     = "Your life"
+	foldSongs    = "Your three songs"
 )
 
-var selfFolds = []string{foldIdentity, foldLooks, foldBody, foldNature, foldSkills, foldLife}
+var selfFolds = []string{foldIdentity, foldLooks, foldBody, foldNature, foldSkills, foldLife, foldSongs}
 
 const nextWord = "done" // Goes on from a choice with several boxes, in “choose everything”.
 
@@ -229,7 +230,7 @@ func selfChoices(packs []string) []newGameChoice {
 	for i := range out {
 		out[i].explain = selfExplained[out[i].word]
 	}
-	return out
+	return append(out, songChoices()...) // songs.go
 }
 
 // lookChoices are the parts of how the player looks, and a whole look at once.
@@ -495,7 +496,7 @@ func pickSkill(name string, set func(*newGamePicks, string) error) func(*newGame
 func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	n := 0
 	for _, c := range choices {
-		if c.fold == fold && c.word != "look" && c.now(p) != "" { // The whole look is counted by its parts.
+		if c.fold == fold && c.word != "look" && !c.narrows && c.now(p) != "" { // The whole look is counted by its parts.
 			n++
 		}
 	}
@@ -503,6 +504,12 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 		return "the seed's choice"
 	}
 	says := fmt.Sprintf("%d chosen, the rest by the seed", n)
+	if fold == foldSongs {
+		if n = len(p.self.Songs); n == simulation.SongsOfYourOwn {
+			return "all three chosen"
+		}
+		return fmt.Sprintf("%d chosen, the rest by the seed", n)
+	}
 	if strong, weak := p.self.SkillsPicked(); fold == foldSkills && strong > 0 {
 		says = fmt.Sprintf("strong points %d, not strong %d", strong, weak)
 		if strong > weak {

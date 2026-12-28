@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // Three songs of your own, and something of the town's time to play them on
@@ -72,9 +73,19 @@ func (p *SongPlayer) playing(tick int64) *Song {
 	return p.song(p.On)
 }
 
-func (p *SongPlayer) song(id string) *Song {
-	if i := slices.IndexFunc(p.Songs, func(s Song) bool { return s.ID == id }); i >= 0 {
-		return &p.Songs[i]
+// song is one of them by its ID, or by its title or some of it.
+func (p *SongPlayer) song(said string) *Song {
+	plain := func(s string) string {
+		return strings.Join(strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) }), " ")
+	}
+	for _, is := range []func(Song) bool{
+		func(s Song) bool { return s.ID == said },
+		func(s Song) bool { return plain(s.Title) == plain(said) },
+		func(s Song) bool { return plain(said) != "" && strings.Contains(" "+plain(s.Title), " "+plain(said)) },
+	} {
+		if i := slices.IndexFunc(p.Songs, is); i >= 0 {
+			return &p.Songs[i]
+		}
 	}
 	return nil
 }
@@ -184,7 +195,7 @@ func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEff
 		if next = machine.Songs.song(song); next == nil {
 			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-unknown", "You haven't got that one.")
 		}
-		if now != nil && now.ID == song {
+		if now != nil && now.ID == next.ID {
 			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-same", "That's the one that's on.")
 		}
 	}
@@ -199,7 +210,7 @@ func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEff
 		music.On, music.From, music.Until = "", 0, 0
 		done.kind, done.message = songStopped, b.fillPhrase("song-off", "You turn off the {player}.", map[string]string{"player": machine.Name})
 	} else {
-		music.On, music.From, music.Until = next.ID, b.now, b.now+next.Minutes
+		music.On, music.From, music.Until = next.ID, b.now, b.now+next.Minutes+1 // The town can run a minute ahead of what's heard.
 		done.kind, done.message = songStarted, b.fillPhrase("song-on", "You put a {record} on the {player}: {title}, by {composer}.",
 			map[string]string{"record": music.Holds, "player": machine.Name, "title": next.Title, "composer": next.Composer})
 	}
@@ -247,6 +258,16 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 	}
 	slices.SortStableFunc(heard, func(x, y HeardSong) int { return y.Near - x.Near })
 	return heard
+}
+
+// MusicAbout is whether anything's been put on anywhere, to ask before looking
+// round for it.
+func (b *Town) MusicAbout() bool {
+	on := func(h *Home) bool {
+		e := b.Entities[songPlayerID(h.FloorID)]
+		return e.Songs != nil && e.Songs.On != ""
+	}
+	return b.Home != nil && on(b.Home) || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
 }
 
 // SongsHere are the songs by the machine where somebody is, what it's called, and

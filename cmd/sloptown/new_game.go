@@ -43,6 +43,10 @@ type newGamePicks struct {
 	setup                                *simulation.TownSetup
 	step                                 int    // Where “Choose everything” has got to, or -1.
 	asking                               string // The adult pack waiting for an answer.
+	songKind, songMood                   string // What the list of songs shows (songs.go).
+	songPage                             int
+	songKey                              string
+	songShown                            []string
 	note                                 string // What the last pick came to, for the form.
 }
 
@@ -51,6 +55,7 @@ type newGameOption struct{ label, value string }
 // newGameChoice is one line of the menu. Its word begins the command that
 // makes the pick, such as “size village”.
 type newGameChoice struct {
+	narrows     bool                                     // It only narrows another choice's list, and isn't a pick of its own.
 	fits        func(p *newGamePicks, value string) bool // Whether an option goes with the other picks, or nil if they all do.
 	word, title string
 	options     []newGameOption
@@ -220,6 +225,9 @@ func (c newGameChoice) says(p *newGamePicks) string {
 	if c.word == "seed" {
 		return c.title + ": " + now
 	}
+	if now == "" && c.narrows {
+		return c.title + ": any"
+	}
 	if now == "" {
 		return c.title + ": the seed's choice"
 	}
@@ -252,8 +260,16 @@ func (c newGameChoice) menu() []menuChoice {
 	if c.word == "seed" {
 		first = "A new one"
 	}
+	if c.narrows {
+		first = "Any"
+	}
 	out := []menuChoice{{label: first, value: c.word + " " + seedsPick}}
-	for _, o := range c.options {
+	options := c.options
+	if c.word == songWord {
+		options = options[:0:0] // Too many to list: they're typed by name, or picked on the form (songs.go).
+		out = append(out, menuChoice{label: "One by its title…", value: songWord + " ", ask: "The title, or some of it"})
+	}
+	for _, o := range options {
 		out = append(out, menuChoice{label: capitalized(o.label), value: c.word + " " + o.value})
 	}
 	if c.ask != "" {

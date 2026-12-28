@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
+	"github.com/dgang0404/slop-town/internal/view/listen"
 )
 
 //go:embed web assets
@@ -37,6 +38,10 @@ type Source interface {
 	Turns() int64
 }
 
+// TooSoon is the code of a turn on the page that has to wait for the music, with the
+// seconds in its message (cmd/sloptown/songs.go).
+const TooSoon = "too_soon"
+
 type page struct {
 	simulation.SquareView
 	Terminal  bool                        `json:"terminal,omitempty"`
@@ -55,10 +60,12 @@ type page struct {
 	Plan      simulation.TownPlan         `json:"plan"`
 	Mouse     bool                        `json:"mouse,omitempty"` // Resting on the map looks, and a click examines.
 	Looks     []SquareLook                `json:"looks,omitempty"`
-	Game      *simulation.GameBoard       `json:"game,omitempty"`   // The card game the character sits at, for the game window.
-	Things    []simulation.CollectedThing `json:"things,omitempty"` // What the character has, for the collection viewer in the same window.
-	Figure    int                         `json:"figure,omitempty"` // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
-	Saved     bool                        `json:"saved,omitempty"`  // The game is kept in a save file.
+	Game      *simulation.GameBoard       `json:"game,omitempty"`    // The card game the character sits at, for the game window.
+	Things    []simulation.CollectedThing `json:"things,omitempty"`  // What the character has, for the collection viewer in the same window.
+	Figure    int                         `json:"figure,omitempty"`  // The player's own figure on the map, from 1; 0 is the seed's (tile-view.md).
+	Planned   bool                        `json:"planned,omitempty"` // A planned day is playing, faster than the music.
+	Music     []simulation.HeardSong      `json:"music,omitempty"`   // What can be heard playing.
+	Saved     bool                        `json:"saved,omitempty"`   // The game is kept in a save file.
 }
 
 // bareNames drops the “the” a scene puts before everything it lists where it's
@@ -114,6 +121,10 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	if f, ok := src.(interface{ Figure() int }); ok {
 		figure = f.Figure()
 	}
+	planned := false
+	if d, ok := src.(interface{ Planned() bool }); ok {
+		planned = d.Planned()
+	}
 	if m, ok := src.(interface{ Mouse() bool }); ok {
 		mouse = m.Mouse()
 	}
@@ -137,7 +148,7 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	json.NewEncoder(w).Encode(page{
 		SquareView: squares, Text: bare.Replace(text), Marked: bare.Replace(marked), Clock: scene.Clock, TimeOfDay: scene.TimeOfDay, Weather: scene.Self.Weather, AboutYou: scene.You,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk, Paused: result.WalkPaused,
-		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Mouse: mouse, Looks: looks, Figure: figure, Saved: terminal && joined.Terminal() != nil && joined.Terminal().Saved,
+		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Music: scene.Music, Planned: planned, Mouse: mouse, Looks: looks, Figure: figure, Saved: terminal && joined.Terminal() != nil && joined.Terminal().Saved,
 	})
 }
 
@@ -152,6 +163,7 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 	}
 	mux.Handle("GET /", http.FileServerFS(web))
 	mux.Handle("GET /assets/", http.FileServerFS(bundled))
+	mux.HandleFunc("GET /music/{id}", listen.Piece)
 	mux.HandleFunc("GET /view", func(w http.ResponseWriter, r *http.Request) {
 		turns.Lock()
 		defer turns.Unlock()
@@ -192,6 +204,10 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 		turns.Lock()
 		defer turns.Unlock()
 		result := src.Submit(p, cleanLabel(input.Label, input.Key))
+		if result.Code == TooSoon {
+			http.Error(w, result.Message, http.StatusTooEarly) // The seconds to wait, and then the page asks again.
+			return
+		}
 		if result.Status != "accepted" {
 			http.Error(w, result.Message, 422)
 			return
@@ -220,6 +236,7 @@ func StartHandler(t *Terminal) http.Handler {
 	}
 	mux.Handle("GET /", http.FileServerFS(web))
 	mux.Handle("GET /assets/", http.FileServerFS(bundled))
+	mux.HandleFunc("GET /music/{id}", listen.Piece) // To hear one before picking it.
 	mux.HandleFunc("GET /view", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]bool{"starting": true, "terminal": true})

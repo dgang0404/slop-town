@@ -167,7 +167,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	setup.Era, setup.Setting = splitEra(eraPick) // era_climate.go
 	setup.Region, setup.RegionPlaces = regionPick, lexicon.RegionPlaces
-	setup.Rowdiness = *rowdy
+	setup.Rowdiness, setup.Songs = *rowdy, townSongs // songs.go
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
 		if err != nil {

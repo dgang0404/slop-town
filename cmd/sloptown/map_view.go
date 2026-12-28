@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os/exec"
 	"runtime"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -34,10 +35,13 @@ type mapOutput struct {
 	plain    bool // The terminal takes no colours, though the page does (paint.go).
 	hold     bool
 	pending  bytes.Buffer
-	turning  func()                  // Before a turn on the page, while the terminal waits for a line (play.go).
-	turned   func(simulation.Result) // After one.
-	arcade   *jobArcade              // The job arcade, while it's open: the page draws its game (job_arcade.go).
-	drawn    int64                   // Moves made in it. They take no turn, but the page has to draw them.
+	turning  func()                        // Before a turn on the page, while the terminal waits for a line (play.go).
+	turned   func(simulation.Result)       // After one.
+	music    func() []simulation.HeardSong // What can be heard, or nil (songs.go).
+	planned  func() bool                   // Whether a planned day is playing, or nil.
+	early    func() time.Duration          // How long the music has a turn wait, or nil (songs.go).
+	arcade   *jobArcade                    // The job arcade, while it's open: the page draws its game (job_arcade.go).
+	drawn    int64                         // Moves made in it. They take no turn, but the page has to draw them.
 }
 
 func (o *mapOutput) Write(p []byte) (int, error) {
@@ -120,9 +124,13 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 	if m.web != nil && m.web.arcade != nil {
 		game = m.web.arcade.board()
 	}
+	var music []simulation.HeardSong
+	if m.web != nil && m.web.music != nil {
+		music = m.web.music()
+	}
 	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay, Game: game,
 		Self: simulation.ObserverDetail{Weather: m.scene.Self.Weather}, You: m.scene.You, // The top line of the page.
-		Things: b.Collection(m.player)}, err
+		Things: b.Collection(m.player), Music: music}, err
 }
 
 func (m mapSource) Squares() (simulation.SquareView, error) {
@@ -164,6 +172,11 @@ func (m mapSource) Dialogue(listener string) ([]simulation.DialogueChoice, error
 
 // Submit plays the page's turn through the terminal, so it's narrated there.
 func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result {
+	if m.web != nil && m.web.early != nil {
+		if left := m.web.early(); left > 0 {
+			return simulation.Result{Status: "rejected", Code: view.TooSoon, Message: strconv.Itoa(int(left/time.Second) + 1)}
+		}
+	}
 	if m.web != nil && m.web.turning != nil {
 		m.web.turning()
 	}
@@ -201,6 +214,9 @@ func (m mapSource) Figure() int {
 	}
 	return m.figure()
 }
+
+// Planned is whether a planned day is playing: music goes on at its own speed.
+func (m mapSource) Planned() bool { return m.web != nil && m.web.planned != nil && m.web.planned() }
 
 func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }
 

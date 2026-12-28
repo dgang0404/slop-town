@@ -85,7 +85,7 @@ func TestASongPlays(t *testing.T) {
 		t.Fatal("heard outside", close, off)
 	}
 	moveTo(b, player, Placement{Cell: home.Entry})
-	if heard := b.musicNear(player, at+mine[0].Minutes); len(heard) != 0 {
+	if heard := b.musicNear(player, at+mine[0].Minutes+1); len(heard) != 0 {
 		t.Fatal("it never ends", heard)
 	}
 	if r, _ = untilDone(t, c, ActionStopSong, ActionArgs{}); strings.ContainsAny(r.Message, "{}") || len(c.town.musicNear(player, c.clock.Tick())) != 0 {

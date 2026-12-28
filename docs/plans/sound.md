@@ -139,9 +139,9 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 "We should add music now to figure out the bugs now." Brought forward from step 24; the ambience stays there. The owner's picks, by the question tool:
 
 - **Your own songs and player first:** three songs picked in a new game, something of the era to play them on, and time going real while one plays. Music around town comes after.
-- **While there's music near you a block is real time until it stops,** however long that is: one town minute takes one real minute. Walk away or stop the block to have the pace back.
+- **Going by hand is real time while there's music near you, and a block isn't:** "blocks stay blocks" (owner, 28 December 2026, in place of an answer earlier that day that slowed blocks too). One town minute takes one real minute. A planned day keeps its pace, and the piece plays on over it to its end.
 - **Off until it's turned on.** The words say what's playing either way.
-- **On a server** (the owner's idea, 28 December 2026, not settled): the whole server in real time, so that nobody's music has to change anybody's clock. It would replace the steady day of 10 to 15 minutes there. A song is only its piece, place and starting time, and each player's own computer plays it from the right point.
+- **On a server** the clock is steady and music doesn't slow it (owner, 28 December 2026, settled; [town clock](town-clock.md)). It plays at its own speed for whoever's near. A song is only its piece, place and starting time, and each player's own computer plays it.
 - **Shared with the arcade:** its instruments, its six pieces and its way of turning scores into notes ([arcade Underslop](arcade-underslop.md), step 8), so there's one music maker and one list of pieces.
 
 **Sounds too, now** (owner, 28 December 2026): "we should do sounds now so I have time to test it while we build other stuff. Music needs to be tested in real time, it's hard to write a unit test for it, you kinda have to feel it."
@@ -153,7 +153,16 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Waiting for the owner's ear:** which sounds are wrong, too loud or too much alike.
 - **Not built:** any of it in the game. Next are what can be heard from where the character is, your three songs and the player, and time going real.
 
-**While a song plays, everything is in real time** (owner, 28 December 2026, by the question tool, over my suggestion of only blocks and waiting): what you do by hand takes its real minutes too, until the song stops. Turning the song off goes back to the usual pace.
+**While a song plays, everything is in real time** (owner, 28 December 2026, by the question tool, over my suggestion of only blocks and waiting): what you do by hand takes its real minutes too, until the song stops. A block keeps its own pace (above). Turning the song off goes back to the usual pace.
+
+**Built** (28 December 2026; `internal/simulation/songs.go`, `cmd/sloptown/songs.go`, `internal/view/web/sound.js`):
+- **Three songs in a new game,** with a button to hear each first. A kind and a mood narrow the list, it shows 20 at a time, and any title can be typed. What isn't picked is the seed's.
+- **Something of the time to play them on,** in the player's own home: a wind-up gramophone, a record player or radiogram, a CD player, a chip player, a hand-cranked one. In a van it stands on the box.
+- **`play song NAME` and `stop the music`,** and a Music choice in the menu while there's something here to play. A song ends by itself.
+- **Heard** in the same room, from the next room, and along the street within three squares of the door.
+- **The clock:** the first thing done in a minute is done at once, and the next waits. With nothing done the town goes on a minute at a time, except while a question's open. `stop the music` never waits.
+- **`sound on`** has the page play it. It's off until then, and the words say what's playing either way.
+- **Not yet:** records as things to buy, give and swap; townsfolk's own music; a wind-up running down; how people feel about it; and any of it in a terminal with no page.
 
 ### The library so far (28 December 2026)
 

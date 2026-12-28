@@ -151,6 +151,13 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 		playing = append(playing, c)
 	}
+	if s.web != nil {
+		c := explained("Turn the sound on", "sound on", "the page plays the music you can hear")
+		if readStyle().Sound == "on" {
+			c = menuChoice{label: "Turn the sound off", value: "sound off"}
+		}
+		playing = append(playing, c)
+	}
 	if s.tips != nil {
 		c := explained("Hide the tips", "tips off", "these few words beside each choice, and the notes on the page's buttons")
 		if s.tips.hidden() {
