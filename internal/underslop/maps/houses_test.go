@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// Every era's house keeps to its plot, has its eyes, and can be got into.
+// Every era's house keeps to its plot, has something on its walls, and can be got into.
 // TestEveryAreaCanBeWalked goes round the insides.
 func TestHousesKeepToTheirPlots(t *testing.T) {
 	for i := range Eras {
@@ -15,8 +15,8 @@ func TestHousesKeepToTheirPlots(t *testing.T) {
 		for seed := range uint64(40) {
 			const half = 12
 			h := House(e, half, 0, looks[City], rand.New(rand.NewPCG(seed, 1)))
-			if len(h.Eyes) < 2 || len(h.Trim) == 0 {
-				t.Fatalf("%s: %d eyes and %d pieces of trim", e.Name, len(h.Eyes), len(h.Trim))
+			if len(h.Trim) < 20 {
+				t.Fatalf("%s: only %d pieces of trim", e.Name, len(h.Trim))
 			}
 			for _, s := range h.Solids {
 				in := false // In the doorway, from the ground to its top.

@@ -491,9 +491,4 @@ func (b *builder) house(r rect, z float64, front int) {
 		move(&f.C)
 		b.m.Trim = append(b.m.Trim, f)
 	}
-	for _, e := range h.Eyes {
-		move(&e.At)
-		e.Face -= underslop.Degrees(float64(front&3) * 90)
-		b.m.Eyes = append(b.m.Eyes, e)
-	}
 }

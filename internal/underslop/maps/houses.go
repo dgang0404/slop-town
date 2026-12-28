@@ -55,7 +55,7 @@ const (
 	Fins            // Tall thin ribs and a fan over the door.
 	Sign            // A zigzag and a mast.
 	Balconies       // One for each storey above the ground.
-	Ports           // Round panes.
+	Ports           // Slots in every wall.
 	Patches         // Odd pieces nailed on.
 )
 
@@ -79,11 +79,10 @@ var Eras = []Era{
 		Wall: c(0x88, 0x5c, 0x3c), Tiles: c(0x64, 0x70, 0x5c), Pieces: c(0x3c, 0x70, 0x70)},
 }
 
-// Built is a house: what's solid, what's only seen, and what watches.
+// Built is a house: what's solid, and what's only seen.
 type Built struct {
 	Solids []underslop.Solid
 	Trim   []underslop.Fill
-	Eyes   []underslop.Eye
 }
 
 const (
@@ -98,7 +97,6 @@ var (
 	bone  = c(0xc4, 0xb8, 0x98)
 	gloom = c(0x18, 0x10, 0x20)
 	ooze  = c(0x8c, 0x44, 0x9c)
-	glows = []underslop.Colour{c(0xd0, 0xb0, 0x38), c(0x98, 0xb8, 0x40), c(0xd0, 0x60, 0x38)}
 )
 
 // House builds one to walk into, standing round 0, 0 with its door to the east.
@@ -115,7 +113,7 @@ func House(e *Era, half, z float64, l look, r *rand.Rand) Built {
 	} else {
 		h.square()
 	}
-	h.watchful()
+	h.blind()
 	h.mouth()
 	return h.out
 }
@@ -388,15 +386,11 @@ func (h *houseMaker) round() {
 		default:
 			h.add(underslop.Wall(p, q, houseWall, h.z, h.top, h.Wall))
 			sin, cos := math.Sincos(2 * math.Pi * float64(i) / float64(n))
-			out := h.doorAt() + .1
-			spot := func(k int, r float64) underslop.Vec { // Round a pane.
-				up, s := math.Sincos(math.Pi * float64(k) / 4)
-				return at(out*cos-s*r*sin, out*sin+s*r*cos, h.z+5.5+up*r)
-			}
-			for k := range 8 {
-				h.four(spot(k, 1.7), spot(k+1, 1.7), spot(k+1, 1.2), spot(k, 1.2), h.Pieces, .9)
-				h.fill(spot(0, 0), spot(k, 1.2), spot(k+1, 1.2), gloom, 1)
-			}
+			// Slots with boards over them.
+			h.boarded(func(along, up, out float64) underslop.Vec {
+				d := h.doorAt() + out
+				return at(d*cos-along*sin, d*sin+along*cos, h.z+up)
+			}, h.between(-.5, .5), h.between(4.6, 6), h.between(1, 1.6), h.between(2.6, 4))
 		}
 	}
 	for _, k := range [][3]float64{{0, 2, 1.04}, {2, 4, .9}, {4, 5.5, .68}, {5.5, 6.6, .4}} {
@@ -445,34 +439,61 @@ func (h *houseMaker) claw(n int) {
 	}
 }
 
-// watchful gives it its eyes, and most of the time heavy brows.
-func (h *houseMaker) watchful() {
-	f := h.floors - 1
-	if f > 1 {
-		f = 1 + h.r.IntN(f)
-	}
-	x, y, w := h.storey(f)
-	x, w = x+w+.14, w*.55 // How far out, and how far apart they are.
-	up := h.z + float64(f)*houseStorey + 5.6
+// blind gives its bare walls crooked windows, nailed over with odd boards, and
+// cracks. The front never has two on a storey, since a pair of them over a
+// doorway would make a face.
+func (h *houseMaker) blind() {
 	if h.Round > 0 {
-		x, w, up = ((h.half-1)*1.04+.4)*math.Cos(math.Pi/float64(h.Round))+.14, 1.9, h.top+1
+		return // Its walls have their own.
 	}
-	wide, high, slant := min(h.between(2.6, 3.6), w*1.7), h.between(1, 1.7), h.between(.25, .5)
-	glow, brows := glows[h.r.IntN(len(glows))], h.Round == 0 && h.r.IntN(3) > 0
-	mid, _, half := h.storey(f)
-	for _, side := range []float64{-1, 1} { // Some have a pair on a side as well.
-		if h.Round > 0 || h.r.IntN(2) > 0 {
-			continue
-		}
-		for _, s := range []float64{-1, 1} {
-			h.out.Eyes = append(h.out.Eyes, underslop.Eye{At: at(mid-side*s*w, y+side*(half+.14), up), Face: underslop.Degrees(90 - side*90), Wide: wide, High: high, Slant: s * slant, Colour: glow})
+	for f := range h.floors {
+		cx, cy, w := h.storey(f)
+		lo := h.z + float64(f)*houseStorey
+		for side := range 3 { // East, which is the front, then north and south.
+			sin, cos := [3]float64{0, 1, -1}[side], [3]float64{1, 0, 0}[side]
+			// at is a place on this wall: how far along it, up it and out from it.
+			at := func(along, up, out float64) underslop.Vec {
+				d := w + out
+				return at(cx+cos*d-sin*along, cy+sin*d+cos*along, lo+up)
+			}
+			left := float64(1 - 2*h.r.IntN(2))
+			if h.r.IntN(4) > 0 {
+				h.boarded(at, left*w*h.between(.42, .6), h.between(4.6, 6), h.between(1.8, 2.8), h.between(2.6, 4))
+			}
+			if h.r.IntN(2) == 0 {
+				h.crack(at, -left*w*h.between(.4, .7), h.between(6, 9.4))
+			}
 		}
 	}
-	for _, s := range []float64{-1, 1} {
-		h.out.Eyes = append(h.out.Eyes, underslop.Eye{At: at(x, y+s*w, up), Face: underslop.Degrees(90), Wide: wide, High: high, Slant: s * slant, Colour: glow})
-		if brows {
-			in, out, tilt := y+s*(w-wide*.65), y+s*(w+wide*.7), slant*wide*.6
-			h.front(x+.12, h.Tiles, .8, in, up+high*.5-tilt, out, up+high*.6+tilt, out, up+high*.6+tilt+.9, in, up+high*.5-tilt+.9)
+}
+
+// boarded is a crooked window with boards across it, no two alike.
+func (h *houseMaker) boarded(at func(along, up, out float64) underslop.Vec, along, up, wide, high float64) {
+	a, b, lean := wide/2, high/2, h.between(-.4, .4)
+	quad := func(out float64, colour underslop.Colour, light float64, k ...float64) {
+		h.four(at(along+k[0], up+k[1], out), at(along+k[2], up+k[3], out), at(along+k[4], up+k[5], out), at(along+k[6], up+k[7], out), colour, light)
+	}
+	quad(.21, h.Pieces, .8, -a-.3, -b-.3, a+.3, -b-.3, a+.3+lean, b+.3, -a-.3+lean, b+.3+lean/2)
+	quad(.23, gloom, 1, -a, -b, a, -b, a+lean, b, -a+lean, b+lean/2)
+	boards := 2 + h.r.IntN(2)
+	for i := range boards {
+		mid := -b + high*(float64(i)+h.between(.3, .7))/float64(boards)
+		tip, reach := h.between(-.6, .6), a+h.between(.2, .7)
+		quad(.25+.02*float64(i), h.Tiles, .95-.1*float64(i%2), -reach, mid-tip-.25, reach, mid+tip-.25, reach, mid+tip+.3, -reach, mid-tip+.3)
+	}
+}
+
+// crack runs down a wall from a place on it, thinner as it goes.
+func (h *houseMaker) crack(at func(along, up, out float64) underslop.Vec, along, up float64) {
+	const parts, out = 5, .31
+	wide := h.between(.2, .4)
+	for i := range parts {
+		x, y := along+h.between(-.9, .9), max(.3, up-h.between(.6, 1.5))
+		thin := wide * (1 - float64(i+1)/parts)
+		h.four(at(along-wide, up, out), at(along+wide, up, out), at(x+thin, y, out), at(x-thin, y, out), gloom, 1)
+		along, up = x, y
+		if wide = thin; up <= .3 {
+			break
 		}
 	}
 }
@@ -504,7 +525,7 @@ func (h *houseMaker) mouth() {
 		long, middle = w, y
 		switch {
 		case h.Roof.flat():
-			edge = x + w + .21
+			edge = x + w + .34
 		case h.Roof == Slanting:
 			edge = x + w + 1.85
 		default:

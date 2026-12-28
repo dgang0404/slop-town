@@ -155,9 +155,6 @@ func (b *builder) done() {
 		move(&f.B)
 		move(&f.C)
 	}
-	for i := range b.m.Eyes {
-		move(&b.m.Eyes[i].At)
-	}
 	for i := range b.m.Starts {
 		move(&b.m.Starts[i].At)
 	}

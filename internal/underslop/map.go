@@ -59,18 +59,6 @@ type Mark struct {
 	Colour   Colour
 }
 
-// Eye is a dim glowing window that looks like a narrowed eye. Now and then it
-// opens and turns to whoever is near.
-type Eye struct {
-	At         Vec  // Its middle.
-	Face       Turn // The way it looks out.
-	Wide, High float64
-	// Slant is how much higher its right end is than its left for each foot, as
-	// it's seen from in front.
-	Slant  float64
-	Colour Colour
-}
-
 // Start is where a player begins, standing, and which way they face.
 type Start struct {
 	At   Vec
@@ -90,9 +78,8 @@ type Map struct {
 	Solids []Solid
 	Marks  []Mark
 	Starts []Start
-	// Trim is what's seen and never felt, and Eyes are what watches.
+	// Trim is what's seen and never felt.
 	Trim []Fill
-	Eyes []Eye
 	// Lairs are where groups of slops wait. The engine finds places for more of
 	// them if there's room, unless the map is to have none at all.
 	Lairs    []Lair
