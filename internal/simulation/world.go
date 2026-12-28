@@ -417,6 +417,7 @@ type SpatialEntity struct {
 	ToiletWent           int64               `json:",omitempty"` // The tick they last went, and one more.
 	HandsDirty           int64               `json:",omitempty"` // The tick their hands last wanted washing, and one more, and when they last washed them (washing.go).
 	HandsWashed          int64               `json:",omitempty"`
+	Songs                *SongPlayer         `json:",omitempty"` // What's by a gramophone or the like, and what's on it (songs.go).
 	BathedDay            int64               `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
 	MirrorDay            int64               `json:",omitempty"`
 	Drink                bool                `json:",omitempty"` // Food that's drunk, not eaten.
@@ -677,6 +678,8 @@ type TownSetup struct {
 	PlaceRoles          func() (map[string][]catalog.PlaceRole, error)                   `json:"-"`
 	LawOffices          func() ([]catalog.LawOffice, error)                              `json:"-"`
 	VeganFood           func() (catalog.VeganFood, error)                                `json:"-"`
+	// Songs are the pieces of music there are to have (songs.go).
+	Songs []Song `json:"-"`
 	// Difficulty is easy, medium, hard or super-hard. Empty means medium.
 	Difficulty string
 	// Background and Reason are who the player is and why they're in town, by
@@ -951,9 +954,12 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := b.addStreetFurniture(); err != nil {
 			return nil, err
 		}
-		b.addConveniences() // toilet.go
-		b.addScenery()      // scenery.go
-		b.addComforts()     // Last, on the squares left over (room_comforts.go).
+		b.addConveniences()                             // toilet.go
+		b.addScenery()                                  // scenery.go
+		b.addComforts()                                 // Last, on the squares left over (room_comforts.go).
+		if err := b.addSongs(setup.Songs); err != nil { // songs.go
+			return nil, err
+		}
 		b.listJobs()
 		if err := b.startJob(setup.StartingJob); err != nil {
 			return nil, err
@@ -1502,6 +1508,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validToilet(id, e); err != nil {
+			return err
+		}
+		if err := b.validSongs(id, e); err != nil {
 			return err
 		}
 		if err := b.validWashing(id, e); err != nil {

@@ -403,5 +403,11 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionBathe, ActionArgs{})
 	offer(ActionMirror, ActionArgs{})
 	offer(ActionMirror, ActionArgs{Body: "tidy"})
+	if _, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
+		for _, song := range machine.Songs.Songs {
+			offer(ActionPlaySong, ActionArgs{Body: song.ID})
+		}
+		offer(ActionStopSong, ActionArgs{})
+	}
 	return options, nil
 }

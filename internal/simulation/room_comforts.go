@@ -116,7 +116,7 @@ func (b *Town) comfort(floor string, cells [][]TownCell, entry CellPosition, tab
 // validComfort is whether a toilet or a table stands on the floor it's for.
 func (b *Town) validComfort(id string, e SpatialEntity) bool {
 	floor := e.Placement.Cell.FloorID
-	return (id == toiletID(floor) || id == washstandID(floor) || id == tableID(floor) && strings.Contains(strings.ToLower(e.Name), "table")) && b.isFloorCell(e.Placement.Cell)
+	return (id == songPlayerID(floor) && e.Songs != nil || id == toiletID(floor) || id == washstandID(floor) || id == tableID(floor) && strings.Contains(strings.ToLower(e.Name), "table")) && b.isFloorCell(e.Placement.Cell)
 }
 
 // toiletRoom is the toilet on the floor this square is on, or downstairs in a
