@@ -82,3 +82,43 @@ func TestSearchingARoomFindsSmallerDetails(t *testing.T) {
 	b = c.town
 
 }
+
+// Out of doors a search can turn up a bug or a wild animal, and looking for the one
+// thing finds more of it than a search does (owner, 28 December 2026).
+func TestSearchingOutdoorsTurnsUpAnything(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	b := c.town
+	moveTo(b, player, Placement{Cell: b.Home.Outside})
+	start := b.Entities[player]
+	count := func(action ActionKind) map[string]int {
+		found := map[string]int{}
+		for tick := range int64(1200) {
+			b.now = 9*60 + tick
+			b.Entities[player] = start
+			view, err := b.Observe(c.scope, player)
+			if err != nil {
+				t.Fatal(err)
+			}
+			effect, failure := b.planSpatial(view, Proposal{Scope: c.scope, Action: action})
+			if failure != nil {
+				t.Fatal(action, failure)
+			}
+			switch {
+			case effect.kind == "bugs_looked" && effect.payload.Body != "":
+				found["bug"]++
+			case effect.kind == "wildlife_seen":
+				found["animal"]++
+			}
+			if action == ActionSearch && (effect.kind == "bugs_looked" && effect.payload.Body == "" || !strings.HasPrefix(effect.message, "You take a good look around.")) {
+				t.Fatal(effect.kind, effect.message)
+			}
+		}
+		return found
+	}
+	search, bugs, animals := count(ActionSearch), count(ActionBugs), count(ActionWildlife)
+	t.Log("search", search, "bugs", bugs, "wildlife", animals)
+	if search["bug"] == 0 || search["animal"] == 0 || bugs["bug"] < 2*search["bug"] || animals["animal"] <= search["animal"] {
+		t.Fatal("search", search, "bugs", bugs, "wildlife", animals)
+	}
+}

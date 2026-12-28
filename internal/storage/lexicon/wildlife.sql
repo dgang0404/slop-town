@@ -164,4 +164,4 @@ INSERT INTO pattern VALUES
  ('words-wild_leaves_swift','races off, screaming, round|whirls away over|shoots off to'),
  ('words-wild_haunt_swift','the eaves of the old hall|the church tower|the gaps under the roof tiles|the sky above the square');
 INSERT INTO command_hint(prefix,hint) VALUES
- ('look for wildlife','watch for wild animals on this street');
+ ('look for wildlife','only wild animals, with better odds than a search');
