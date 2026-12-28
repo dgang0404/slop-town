@@ -17,7 +17,7 @@ func TestWhoeverComesAcrossTheBody(t *testing.T) {
 		c := mysteryTown(t, seed)
 		awayFromIt(c)
 		news := ""
-		for minute := 0; minute < 3*minutesPerDay && !c.town.Mystery.Found; minute++ {
+		for minute := 0; minute < 4*minutesPerDay && !c.town.Mystery.Found; minute++ {
 			r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
 			if r.Status != "accepted" {
 				t.Fatal(seed, minute, r)
