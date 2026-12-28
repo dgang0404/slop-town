@@ -129,6 +129,9 @@ Extra rooms (building_room.go):
 - `roomRows` (3) is the new room's two rows of floor and the wall beyond.
 - `studyHelps` (10) gives one minute more for every ten read in a study.
 
+Roofs and chimneys (building_roof.go):
+- `oldHurts` (2) makes weather that many times likelier to get at a roof or a chimney that's worn already.
+
 Sites that stall (building_stall.go):
 - `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
 - `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.

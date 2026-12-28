@@ -445,6 +445,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if line := b.roomLook(at); line != "" {
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_room.go
 	}
+	if line := b.roofLook(actorID, now); line != "" {
+		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_roof.go
+	}
 	if line := b.fitLook(actorID, now); line != "" {
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_fit.go
 	}

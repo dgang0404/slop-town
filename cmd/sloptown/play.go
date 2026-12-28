@@ -2416,7 +2416,7 @@ func magicKind(word string) bool {
 // buildingPart is the part of a building these words name, or "".
 func buildingPart(words []string) string {
 	part := strings.TrimPrefix(strings.Join(words, " "), "the ")
-	if part == "door" || part == "window" || part == "wall" {
+	if part == "door" || part == "window" || part == "wall" || part == "roof" || part == "chimney" {
 		return part
 	}
 	return ""

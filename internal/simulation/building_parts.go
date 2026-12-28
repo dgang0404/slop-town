@@ -47,12 +47,15 @@ const (
 // buildingPart is one of a building's parts: what mends it, and whose craft.
 type buildingPart struct {
 	id, stuff, craft, trade string // trade is the yard's hand who sees to it.
+	high                    bool   // Out of reach of a blow: only the weather gets at it (building_roof.go).
 }
 
 var buildingParts = []buildingPart{
-	{"door", "length of timber", "carpenter", "builder"},
-	{"window", "sheet of glass", "glazier", "glazier"},
-	{"wall", "block of stone", "mason", "builder"},
+	{"door", "length of timber", "carpenter", "builder", false},
+	{"window", "sheet of glass", "glazier", "glazier", false},
+	{"wall", "block of stone", "mason", "builder", false},
+	{"roof", "length of timber", "carpenter", "builder", true},
+	{"chimney", "block of stone", "mason", "builder", true},
 }
 
 // BrokenPart is a part of a building that's less than whole.
@@ -128,7 +131,10 @@ func (b *Town) buildingAt(id string) string {
 		}
 		return ""
 	}
-	best, near := "", 0
+	best, near, own := "", 0, ""
+	if h := b.homeOf(id); h != nil {
+		own = h.Door // As near as a neighbour's, it's their own they mean.
+	}
 	for _, door := range b.frontDoors() {
 		cell, err := b.PositionOf(door)
 		if err != nil || !inReach(at, cell) {
@@ -137,7 +143,7 @@ func (b *Town) buildingAt(id string) string {
 		if floor, _, _, _ := b.placeBehind(door); floor == "" {
 			continue
 		}
-		if d := chebyshev(at, cell); best == "" || d < near || d == near && door < best {
+		if d := chebyshev(at, cell); best == "" || d < near || d == near && (door == own || best != own && door < best) {
 			best, near = door, d
 		}
 	}
@@ -178,7 +184,7 @@ func (b *Town) partFail(id, part string) (string, *actionFailure) {
 		return "", b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
 	if partNamed(part) == nil {
-		return "", &actionFailure{"invalid_action", b.phrase("fail-part-what", "It's a door, a window or a wall you can break, or mend.")}
+		return "", &actionFailure{"invalid_action", b.phrase("fail-part-what", "It's a door, a window or a wall you can break. Those can be mended, and so can a roof or a chimney.")}
 	}
 	door := b.buildingAt(id)
 	if door == "" {
@@ -197,6 +203,9 @@ func (b *Town) planBreakPart(id string, actor SpatialEntity, part string) (spati
 		return spatialEffect{}, failure
 	}
 	was, vars := b.partOf(door, part), b.partVars(door, part)
+	if partNamed(part).high {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase("fail-part-high", "The {part}'s well out of your reach.", vars)}
+	}
 	if was.Condition == conditionBroken {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase("fail-part-broken", "The {part}'s broken already.", vars)}
 	}
@@ -246,7 +255,7 @@ func (b *Town) planMendPart(id string, actor SpatialEntity, part string) (spatia
 	}
 	payload := EventPayload{Target: door, Body: part, Value: uint64(was.Condition)}
 	line, fallback := "part-mend-slip", "You take it apart, and put it back, and it's no better. The {stuff} will do for another go."
-	if b.check("part/mend/"+id+"/"+door+"/"+part, uint64(b.now), mendAt+mendHarder*(was.Condition-conditionWorn), modifier(actor.Coordination), b.skillOf(id, craftSkill(p.craft))/2, b.BodyModifier(id, b.now)) {
+	if b.check("part/mend/"+id+"/"+door+"/"+part, uint64(b.now), mendAt+mendHarder*(was.Condition-conditionWorn), modifier(actor.Coordination), b.skillOf(id, craftSkill(p.craft))/2, b.BodyModifier(id, b.now), b.upThere(p)) {
 		payload.Value, payload.ItemID = conditionWhole, stuff
 		line, fallback = "part-mended", "It takes the best part of an hour, and the whole of the {stuff}. The {part}'s sound again."
 	}
@@ -387,7 +396,7 @@ func (b *Town) buildingLook(door string) string {
 // draughty reports whether somebody's sleeping behind a broken door or window.
 func (b *Town) draughty(id string) bool {
 	h := b.homeAt(b.Entities[id].Placement.Cell)
-	return h != nil && (b.partDown(h.Door, "door") || b.partDown(h.Door, "window"))
+	return h != nil && (b.partDown(h.Door, "door") || b.partDown(h.Door, "window") || b.leaking(h, b.now))
 }
 
 // canMendParts are the parts somebody could see to where they are.
