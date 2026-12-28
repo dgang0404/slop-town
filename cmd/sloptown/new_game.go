@@ -264,6 +264,9 @@ func capitalized(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
 func (p *newGamePicks) packMenu() []menuChoice {
 	var out []menuChoice
 	offered := offeredPacks()
+	for _, o := range bundleOptions() { // bundles.go
+		out = append(out, menuChoice{label: o.Label, value: o.Value})
+	}
 	for _, m := range offered {
 		state := "not ticked"
 		if slices.Contains(p.packs, m.ID) {
@@ -305,6 +308,9 @@ func (p *newGamePicks) packsSay() string {
 
 // tick turns a pack on or off and says so.
 func (p *newGamePicks) tick(id string) string {
+	if bundle, ok := strings.CutPrefix(id, bundleWord+" "); ok {
+		return p.tickBundle(bundle) // bundles.go
+	}
 	name := strings.ReplaceAll(id, "-", " ")
 	if i := slices.Index(p.packs, id); i >= 0 {
 		p.packs = slices.Delete(slices.Clone(p.packs), i, i+1)
@@ -459,7 +465,7 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 		said := strings.Join(strings.Fields(strings.ToLower(line)), " ")
 		word, value, _ := strings.Cut(said, " ")
 		at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == word && value != "" })
-		mine := p.asking != "" || at >= 0 || word == "pack" && value != "" || slices.Contains([]string{surpriseWord, everythingWord, makeTownWord}, said)
+		mine := p.asking != "" || at >= 0 || (word == "pack" || word == bundleWord) && value != "" || slices.Contains([]string{surpriseWord, everythingWord, makeTownWord}, said)
 		if mine && echo {
 			fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
 		}
@@ -489,9 +495,13 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 				continue
 			}
 			return nil
-		case word == "pack" && value != "":
+		case (word == "pack" || word == bundleWord) && value != "":
 			had := len(p.packs)
-			say(p.tick(strings.ReplaceAll(value, " ", "-")))
+			id := strings.ReplaceAll(value, " ", "-")
+			if word == bundleWord {
+				id = bundleWord + " " + id
+			}
+			say(p.tick(id))
 			if len(p.packs) != had {
 				if p.packNote(had) { // The form shows the tick itself; anything more is said (pack_fit.go).
 					p.note = ""

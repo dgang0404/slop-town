@@ -41,6 +41,7 @@ func runMods(args []string, stdout, stderr io.Writer) int {
 		}
 		fmt.Fprintln(stdout, line)
 	}
+	printBundles(stdout) // bundles.go
 	return 0
 }
 

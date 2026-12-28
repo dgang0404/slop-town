@@ -383,7 +383,7 @@ func Resolve(names []string) ([]string, error) {
 		return m.Dependencies, nil
 	}
 	var queue []string
-	for _, name := range names {
+	for _, name := range expand(names) { // bundle.go
 		deps, err := add(name, true)
 		if err != nil {
 			return nil, err

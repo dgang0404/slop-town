@@ -210,6 +210,7 @@ func (p *newGamePicks) form(choices []newGameChoice) *view.StartForm {
 	packs := view.StartField{Group: "How it plays", Title: "Packs", Many: true}
 	_, packs.Says, _ = strings.Cut(p.packsSay(), ": ")
 	offered := offeredPacks()
+	packs.Options = append(packs.Options, bundleOptions()...) // bundles.go
 	for _, a := range offered {
 		label := packLabel(a)
 		if fits := packFits(a, offered, p.packs); fits != "" { // pack_fit.go

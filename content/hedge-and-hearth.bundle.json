@@ -1,0 +1,7 @@
+{
+  "bundle_version": 1,
+  "id": "hedge-and-hearth",
+  "name": "Hedge and hearth",
+  "about": "Quiet magic behind the curtains, and a death nobody can explain.",
+  "packs": ["magic", "murder-mystery"]
+}

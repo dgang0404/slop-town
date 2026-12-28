@@ -76,6 +76,27 @@ func TestPacksFitTogether(t *testing.T) {
 			}
 		}
 	}
+	bundle := `{"bundle_version":1,"id":"good-year","name":"A good year","about":"Full barns.","packs":["soil","farm-tools"]}`
+	if err := os.WriteFile(filepath.Join("mods", "good-year.bundle.json"), []byte(bundle), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	night := `{"bundle_version":1,"id":"night","name":"Night","about":"A secret.","packs":["late"]}`
+	if err := os.WriteFile(filepath.Join("mods", "night.bundle.json"), []byte(night), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	labels := ""
+	for _, c := range p.packMenu() {
+		labels += c.value + " " + c.label + "\n"
+	}
+	want(labels, "bundle good-year A good year: Full barns. (soil and farm tools)", "bundle night Night, for adults\n")
+	want(p.tick("bundle good-year"), "A good year: soil and farm tools. Untick any you don't want.")
+	if !slices.Equal(p.packs, []string{"soil", "farm-tools"}) {
+		t.Fatal(p.packs)
+	}
+	if got := p.tick("bundle night"); got != adultQuestion || p.asking != "bundle night" || slices.Contains(p.packs, "late") {
+		t.Fatal("didn't ask", got, p.asking)
+	}
+	p.asking, p.packs = "", nil
 	want(p.tick("lonely"), "can't be used")
 	if slices.Contains(p.packs, "lonely") {
 		t.Error("ticked a pack with something missing")

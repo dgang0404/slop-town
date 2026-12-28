@@ -87,6 +87,10 @@ Built 1 December 2026, so that anyone can make a mod and mods stack neatly.
 
 **Stacking mods.**
 - **Several packs:** repeat `-mod` (`-mod a -mod b`).
+- **Bundles:** a bundle is one name for packs that go well together. `go run ./cmd/sloptown newbundle my-bundle` starts `mods/my-bundle.bundle.json`: its `name`, an `about` line for the kind of town it makes, and its `packs`, each after whatever it needs.
+  - `-mod my-bundle` starts a game with all of them, and the new-game screen offers it among the packs.
+  - `go run ./cmd/packcheck my-bundle` checks that every pack is there and loads, that none comes before what it needs, that no two say they clash, and that three towns made with it are sound and can be saved and opened. A bundle that passes can be shared.
+  - A shipped bundle holds no adult pack.
 - **Building on another pack:** put that pack's ID in your manifest's `dependencies`. It is found and loaded first, without being named.
 - **Load order:** packs load in dependency order, and otherwise in ID order. Each changes the lists as the ones before left them, so a pack can `change` an entry another pack added.
 - **Clashes:** two packs that add the same ID clash, and the game names the pack and the list rather than guessing. To build on another pack's entry, depend on it and use `change`.

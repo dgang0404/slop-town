@@ -1,0 +1,7 @@
+{
+  "bundle_version": 1,
+  "id": "a-whodunit",
+  "name": "A whodunit",
+  "about": "An ordinary town, until somebody's found dead.",
+  "packs": ["murder-mystery"]
+}
