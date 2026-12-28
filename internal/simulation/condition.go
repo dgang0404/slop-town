@@ -115,15 +115,14 @@ func (b *Town) afterDrop(event Event, e *SpatialEntity) {
 	if e.Condition == was || e.Condition < conditionBroken {
 		return
 	}
-	if owner := b.ownerOf(id, *e); owner != "" && owner != event.ActorID {
-		e.BrokenBy = event.ActorID
-		if slices.Contains(b.onlookers(event.ActorID), owner) {
-			b.mindsBroken(owner, event.ActorID, event.Tick)
-			e.Minded = b.minds(owner, event.ActorID)
+	if owner := b.ownerOf(id, *e); owner != "" && owner != event.ActorID && slices.Contains(b.onlookers(event.ActorID), owner) {
+		b.mindsBroken(owner, event.ActorID, event.Tick)
+		if b.minds(owner, event.ActorID) {
+			b.keepBreakage(owner, id, &Breakage{By: event.ActorID, Name: e.Name, Cost: b.mendPrice(*e)})
 		}
 	}
 	if b.lostWhenBroken(id, *e) {
-		e.Gone, e.Placement, e.Condition, e.BrokenBy, e.Minded = true, Placement{}, conditionWhole, "", false
+		e.Gone, e.Placement, e.Condition = true, Placement{}, conditionWhole
 	}
 }
 
@@ -256,6 +255,40 @@ func (b *Town) wornPrice(price int64, e SpatialEntity) int64 {
 	return max(1, price*int64(conditionBroken-e.Condition)/conditionBroken)
 }
 
+// craftSkill is the skill a craft grows (skills.go): its own name, as data in
+// the skill list, so a pack's craft grows the same way.
+func craftSkill(craft string) string { return strings.ReplaceAll(craft, " ", "-") }
+
+// craftOf is the skill that makes and mends a thing, or "".
+func (b *Town) craftOf(item SpatialEntity) string {
+	if kind := b.kindOfThing(item.Name); kind != nil {
+		return craftSkill(kind.Craft)
+	}
+	return ""
+}
+
+// tradeSkill is how good whoever keeps a trade already is at its craft.
+var tradeSkill = seededNumber{"trade skill", 4, 8}
+
+// seedCrafts gives whoever keeps a shop the skill of each craft it mends.
+func (b *Town) seedCrafts() {
+	for _, craft := range slices.Sorted(maps.Keys(mendersOf)) {
+		for i := range b.Businesses {
+			bz := &b.Businesses[i]
+			e, ok := b.Entities[bz.Worker]
+			if !ok || !slices.Contains(mendersOf[craft], bz.Kind) {
+				continue
+			}
+			e.Record.Skills = maps.Clone(e.Record.Skills)
+			if e.Record.Skills == nil {
+				e.Record.Skills = map[string]Proficiency{}
+			}
+			e.Record.Skills[craftSkill(craft)] = Proficiency{Skill: b.numberOf(bz.Worker, tradeSkill)}
+			b.Entities[bz.Worker] = e
+		}
+	}
+}
+
 // mendBench is whether somebody has somewhere to mend a thing: a bench of its
 // trade, their own work's tool where they work, or their own home, which is
 // harder.
@@ -329,7 +362,7 @@ func (b *Town) planMend(id string, actor SpatialEntity, itemID, how string) (spa
 			target += mendHarder
 		}
 		switch {
-		case b.check("mend/"+itemID+"/"+id, uint64(b.now), target, modifier(actor.Coordination)):
+		case b.check("mend/"+itemID+"/"+id, uint64(b.now), target, modifier(actor.Coordination), b.skillOf(id, b.craftOf(item))/2):
 			line, fallback = "mend-done", "It takes some patience, but the {thing} is sound again."
 		case item.Condition == conditionBroken || b.check("mend/slip/"+itemID+"/"+id, uint64(b.now), mendAt, modifier(actor.Coordination)):
 			line, fallback, payload.Value = "mend-better", "You try it three ways, and the {thing} is no better. It's no worse, either.", uint64(item.Condition)
@@ -339,8 +372,8 @@ func (b *Town) planMend(id string, actor SpatialEntity, itemID, how string) (spa
 	}
 	actor.BusyWith, actor.BusyUntil = ActionMend, b.now+b.minutesOf(id, mendTakes)-1
 	message := b.fillPhrase(line, fallback, vars)
-	if payload.Value == conditionWhole && item.BrokenBy == id && item.Minded {
-		if owner := b.ownerOf(itemID, item); owner != "" {
+	if payload.Value == conditionWhole {
+		if owner := b.ownerOf(itemID, item); owner != "" && b.Entities[owner].Breakages[itemID].By == id {
 			message += " " + b.fillPhrase("mend-put-right", "{Name} will be glad of that.", map[string]string{"Name": capitalize(b.theName(owner))})
 		}
 	}
@@ -356,19 +389,30 @@ func (b *Town) mended(event Event, e *SpatialEntity) {
 		b.takeSale(bz, event.Payload.Delta)
 		b.keepPokerPurse(event.ActorID, -event.Payload.Delta)
 	}
-	owner, by, minded := b.ownerOf(id, item), item.BrokenBy, item.Minded
+	owner := b.ownerOf(id, item)
 	item.Condition, item.MendDay = int(event.Payload.Value), townDay(event.Tick)
-	if item.Condition == conditionWhole {
-		item.BrokenBy, item.Minded = "", false
+	if craft := b.craftOf(item); craft != "" { // Whoever did the work is better at it for it.
+		if bz := b.businessOn(event.Payload.Shop); bz != nil {
+			b.practiseSkill(bz.Worker, craft, event.Tick, maxStat, false)
+		} else {
+			b.Entities[event.ActorID] = *e
+			b.practiseSkill(event.ActorID, craft, event.Tick, maxStat, false)
+			*e = b.Entities[event.ActorID]
+		}
 	}
 	if item.Condition == conditionBroken && b.lostWhenBroken(id, item) {
 		item.Gone, item.Placement, item.Condition = true, Placement{}, conditionWhole
 	}
 	b.Entities[id] = item
-	if item.Condition == conditionWhole && minded && owner != "" && by == event.ActorID {
-		b.Entities[event.ActorID] = *e
-		b.warmTo(owner, by) // Put right.
-		*e = b.Entities[event.ActorID]
+	if kept, ok := b.Entities[owner].Breakages[id]; ok && item.Condition == conditionWhole && !item.Gone {
+		b.keepBreakage(owner, id, nil)
+		if kept.By == event.ActorID && owner != event.ActorID {
+			b.Entities[event.ActorID] = *e
+			b.warmTo(owner, event.ActorID) // Put right.
+			*e = b.Entities[event.ActorID]
+		} else if owner == event.ActorID {
+			e.Breakages = b.Entities[owner].Breakages
+		}
 	}
 }
 
@@ -386,7 +430,7 @@ func (b *Town) mendTurn(id string, actor SpatialEntity) (spatialEffect, bool) {
 
 func (b *Town) validCondition(id string, e SpatialEntity) error {
 	if e.Condition < conditionWhole || e.Condition > conditionBroken || e.UsedDay < 0 || e.MendDay < 0 ||
-		e.Kind != Item && (e.Condition != 0 || e.UsedDay != 0 || e.MendDay != 0 || e.BrokenBy != "" || e.Minded) || e.BrokenBy != "" && b.Entities[e.BrokenBy].Kind != Actor {
+		e.Kind != Item && (e.Condition != 0 || e.UsedDay != 0 || e.MendDay != 0) {
 		return fmt.Errorf("invalid condition for %q", id)
 	}
 	return nil

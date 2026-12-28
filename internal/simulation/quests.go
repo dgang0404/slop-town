@@ -233,7 +233,7 @@ func (b *Town) give(actorID string, actor SpatialEntity, itemID, recipient strin
 	if crop := b.flowerKind(item.Name); crop != "" {
 		return b.flowerOffer(actorID, recipient, itemID, crop)
 	}
-	if failure := b.canCarryThing(recipient, itemID, item, false); failure != nil {
+	if failure := b.canCarryThing(recipient, itemID, item, false); failure != nil && !b.takesIn(recipient, itemID) {
 		return spatialEffect{}, failure
 	}
 	item.Placement = Placement{HolderID: recipient}

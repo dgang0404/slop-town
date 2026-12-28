@@ -9,6 +9,11 @@ INSERT INTO pattern(id, body) VALUES
  ('thing-chips','It lands badly, and the {thing} is the worse for it.'),
  ('broke-minded','{Name} looks at the pieces, and then at you.'),
  ('broke-laughed','{Name} laughs. “I never liked it.”'),
+ ('broke-sorry','I''m sorry about the {thing}.'),
+ ('broke-sorry-taken','It was only a {thing}. Thank you for saying so.'),
+ ('broke-sorry-later','I was fond of that {thing}. Give me a day.'),
+ ('broke-pay','Let me pay for the {thing}. Would {price} cover it?'),
+ ('broke-pay-taken','That''s fair of you. We''ll say no more about it.'),
  ('mend-done','It takes some patience, but the {thing} is sound again.'),
  ('mend-better','You try it three ways, and the {thing} is no better. It''s no worse, either.'),
  ('mend-worse','Something gives that shouldn''t. The {thing} is worse than it was.'),
@@ -26,3 +31,27 @@ INSERT INTO pattern(id, body) VALUES
 INSERT INTO command_hint(prefix,hint) VALUES
  ('mend','try to mend it yourself, at home or at the right bench: it can go wrong'),
  ('have the * mended','have it mended by somebody whose trade it is, for money');
+-- The crafts, as skills that grow with practice: whoever makes and mends each kind of thing.
+INSERT INTO skill VALUES
+ ('carpenter','carpentry','["coordination","strength"]'),
+ ('cooper','barrel making','["strength","coordination"]'),
+ ('basket-maker','basket making','["coordination"]'),
+ ('painter','mixing paint','["coordination","perception"]'),
+ ('smithy','smithing','["strength","coordination"]'),
+ ('mason','stonework','["strength","coordination"]'),
+ ('glazier','glasswork','["coordination","perception"]'),
+ ('pottery','pottery','["coordination"]'),
+ ('tailor','tailoring','["coordination","perception"]'),
+ ('haberdasher','needlework','["coordination"]'),
+ ('milliner','hat making','["coordination","perception"]'),
+ ('ropemaker','ropework','["strength","coordination"]'),
+ ('cobbler','shoemaking','["coordination","strength"]'),
+ ('saddler','leatherwork','["coordination","strength"]'),
+ ('watchmaker','clockwork','["coordination","intellect"]'),
+ ('jeweller','jewellery','["coordination","perception"]'),
+ ('optician','lens grinding','["coordination","perception"]'),
+ ('bindery','bookbinding','["coordination"]'),
+ ('printer','printing','["coordination","intellect"]'),
+ ('stationer','paper craft','["coordination"]'),
+ ('chandler','candle making','["coordination"]');
+UPDATE pattern SET body=json_patch(body,(SELECT json_group_object(id,json_object('Subject',subject,'Stats',json(stats))) FROM skill WHERE id IN ('carpenter','cooper','basket-maker','painter','smithy','mason','glazier','pottery','tailor','haberdasher','milliner','ropemaker','cobbler','saddler','watchmaker','jeweller','optician','bindery','printer','stationer','chandler'))) WHERE id='skill-data';
