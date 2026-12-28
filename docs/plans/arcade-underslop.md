@@ -68,4 +68,15 @@ These are proposals, not the owner's words:
 
 ## Results
 
-Nothing is built yet.
+**Step 1 is built (27 December 2026), in a test room; steps 2 to 8 aren't.** Nobody has played it by hand yet.
+
+- **To play:** `go run ./cmd/underslop`, then open the address it prints. It serves this computer only. The machine in the arcade comes at step 5.
+- **To rebuild the WebAssembly** after changing the engine: `go run ./internal/underslop/page/build`. The result is committed, so an ordinary `go build` needs nothing extra, and a short test fails if it's out of date.
+- **The engine** (`internal/underslop`): 60 fixed steps a second, for one to four players. A map is a list of solid pieces, each a flat shape of up to 16 corners at any angle, standing between any two heights, with a flat or sloping top (up to 45 degrees). Lines can be painted on floors and walls. Maps from outside are checked before they're used.
+- **Moving:** walking, running, jumping, ducking and bouncing by the numbers in mods.md. Steering works in the air. Dodging isn't built yet.
+- **Numbers the plan didn't give**, chosen here and easy to change (in `game.go` and `draw.go`): a body 2 feet wide and 6 feet tall, 3 feet when ducking; stairs up to 1½ feet walked without a jump; ducking goes at walking pace; things are drawn up to 300 feet away.
+- **Drawing:** each edge is worked out against the solids in front of it, so only what can be seen is drawn. Joins between pieces of the same colour in a flat wall don't show.
+- **Time to draw one picture at 1920 by 1080**, on the owner's laptop, as WebAssembly: about 3 ms for the test room, and 3 to 6 ms in a made-up spread of 2,500 blocks. In the browser, with the step and the reading of keys, the middle time was about 5 ms and the longest 13 ms. A picture has 16 ms at 60 a second.
+- **Checked by short tests:** the same inputs give the same game, whatever the frame rate; four players sent about at random for 40,000 steps never got inside a wall or each other; drops of 4 to 200 feet bounce by the table; a low ceiling shortens a bounce; the ramps, stairs and duck gap in the test room work.
+- **Checked in Chrome without a window, by a script:** the page loads, goes full screen, takes the mouse, walks, runs and jumps; Esc pauses and stops all drawing; Carry on and Leave work. Not checked: Firefox and other browsers, a slower computer, and how it feels to play.
+- **Still to come here:** more than one player on the page, controls that can be changed, and the way out saying the game is saved, which waits for the arcade's machine in step 5.
