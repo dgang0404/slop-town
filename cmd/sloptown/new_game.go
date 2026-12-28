@@ -289,8 +289,12 @@ func capitalized(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
 func (p *newGamePicks) packMenu() []menuChoice {
 	var out []menuChoice
 	offered := offeredPacks()
-	for _, o := range bundleOptions() { // bundles.go
-		out = append(out, menuChoice{label: o.Label, value: o.Value})
+	for _, o := range p.bundleOptions() { // bundles.go
+		state := " (not ticked)"
+		if o.Ticked {
+			state = " (ticked)"
+		}
+		out = append(out, menuChoice{label: o.Label + state, value: o.Value})
 	}
 	for _, m := range offered {
 		state := "not ticked"
