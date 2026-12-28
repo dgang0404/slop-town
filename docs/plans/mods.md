@@ -335,7 +335,10 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **What you see:** each go as it's done, and who's there when you look at the site.
 - **After an hour side by side** they like each other a little more, and the builder trusts them more.
 - A townsperson's plot works the same way once they ask for a day; townsfolk don't ask yet.
-- Still to come: food and talk, tired backs, tools, sites that stall.
+- **Lunch:** `build lunch` hands round whatever food the builder has on them, one each as far as it goes, once a day. Those who get some have eaten, enjoy the company, and like the builder more.
+- **Tools:** one of the craft's own in your hands or pockets helps with every go, and wears.
+- **Tired backs:** digging and heavy lifting tire anybody the way walking does, until they sit down.
+- Still to come: sites that stall, and townsfolk asking for a day themselves.
 - Checked by `TestABuildingDay`.
 
 Owner's answers, 15 December 2026. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).

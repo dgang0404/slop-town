@@ -11,8 +11,13 @@ INSERT INTO pattern(id, body) VALUES
  ('build-heard-sound','{Name} gets another piece in, straight and solid.'),
  ('build-heard-flawed','{Name} gets another piece in, and gives it a doubtful sort of pat.'),
  ('build-heard-undone','{Name} steps back just in time, and a whole load comes down where they''d been standing.'),
- ('fail-build-day','One building day at a time, and no more than three days off: “build day 1” is tomorrow.');
+ ('fail-build-day','One building day at a time, and no more than three days off: “build day 1” is tomorrow.'),
+ ('build-lunch','You hand the food round. For a while there''s only the sound of eating, and somebody laughs with their mouth full.'),
+ ('build-lunch-short','You hand round what you''ve got. It doesn''t stretch to everybody, and those who have some pretend not to notice.'),
+ ('fail-build-lunch','For that you''d want food on you, and somebody here helping who hasn''t had any.'),
+ ('build-tired','Your back would like you to sit down.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('build day 1','ask everybody to come and help, tomorrow from ten'),
  ('build day 2','ask everybody to come and help, the day after tomorrow'),
- ('build day 3','ask everybody to come and help, in three days');
+ ('build day 3','ask everybody to come and help, in three days'),
+ ('build lunch','hand your food round to everybody helping');

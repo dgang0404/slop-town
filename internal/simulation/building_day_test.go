@@ -94,6 +94,26 @@ func TestABuildingDay(t *testing.T) {
 			t.Error("an hour side by side did nothing for", id, c.town.Entities[id].Affection[player], c.town.Entities[player].Affection[id])
 		}
 	}
+	// Lunch, for as many as there's food for.
+	b = c.town
+	there := b.siteHelpers(x)
+	for i := range len(there) - 1 {
+		b.Entities[fmt.Sprintf("town/test-pie-%d", i)] = SpatialEntity{Kind: Item, Name: "pie", Food: true, Portable: true, Placement: Placement{HolderID: player}}
+	}
+	liked := b.Entities[there[0]].Affection[player]
+	if !slices.Contains(b.buildingWork(player), siteLunch) {
+		t.Fatal("no lunch to offer", b.buildingWork(player))
+	}
+	r := c.Submit(player, spatialProposal(c, "lunch", ActionBuild, ActionArgs{Body: siteLunch}))
+	t.Log(r.Message)
+	if e := c.town.Entities[there[0]]; r.Status != "accepted" || len(there) < 2 || e.Affection[player] <= liked && liked < maxAffection || len(c.town.siteFood(player)) != 0 || slices.Contains(c.town.buildingWork(player), siteLunch) {
+		t.Fatal("lunch did nothing", r, liked, e.Affection[player])
+	}
+	// The right tool helps, and only for its own craft.
+	c.town.Entities["town/test-saw"] = SpatialEntity{Kind: Item, Name: "saw", Portable: true, Placement: Placement{HolderID: player}}
+	if c.town.siteTool(player, "carpenter") != "town/test-saw" || c.town.siteTool(player, "mason") != "" {
+		t.Fatal("the wrong tool")
+	}
 	if err := c.town.Validate(); err != nil {
 		t.Fatal(err)
 	}

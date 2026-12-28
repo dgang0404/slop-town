@@ -14,7 +14,8 @@ import (
 //
 // They're the same goes as anybody's: each by their own hand, skill and luck, so
 // a clumsy friend leaves flaws like anyone. The council sends a load for each.
-// It's an hour side by side, and both think a little more of each other for it.
+// An hour side by side, and both think a little more of each other for it. If the
+// builder hands food round, once a day, they think a little more again.
 const (
 	dayOpens      = 10 // The hours people come for.
 	dayCloses     = 14
@@ -23,13 +24,15 @@ const (
 	comesAt       = 12 // To beat, to give up the morning for it.
 	handsSeen     = 3  // Names said before it's “and others”.
 
+	siteLunch = "lunch"
+
 	siteUndone = 0 // How a go went, in the event's Value.
 	siteFlawed = 1
 	siteSound  = 2
 	siteFirst  = 4 // Added for a helper's first.
 )
 
-var buildDayIDs = []string{"build-day-set", "build-day-tomorrow", "build-day-two", "build-day-three", "build-day-hands", "build-day-more", "build-day-alone", "build-heard-sound", "build-heard-flawed", "build-heard-undone", "fail-build-day"}
+var buildDayIDs = []string{"build-day-set", "build-day-tomorrow", "build-day-two", "build-day-three", "build-day-hands", "build-day-more", "build-day-alone", "build-heard-sound", "build-heard-flawed", "build-heard-undone", "fail-build-day", "build-lunch", "build-lunch-short", "fail-build-lunch"}
 
 // dayOptions are the days a builder could ask people for.
 func (b *Town) dayOptions(id string) []string {
@@ -132,6 +135,68 @@ func (b *Town) buildDayTurn(id string, e SpatialEntity, tick int64, act func(Pro
 	return effect, failure == nil
 }
 
+// siteHelpers is everybody who's come and is there now.
+func (b *Town) siteHelpers(x *Build) (out []string) {
+	if x.Day != townDay(b.now) {
+		return nil
+	}
+	for _, id := range x.Coming {
+		if e := b.Entities[id]; e.aware() && e.Placement.HolderID == "" && b.outdoors(e.Placement.Cell) && inReach(e.Placement.Cell, x.Door) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// siteFood is what somebody has on them to hand round.
+func (b *Town) siteFood(id string) (out []string) {
+	for _, item := range b.sortedHeld(id) {
+		if b.Entities[item].Food {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+func (b *Town) canFeed(id string, x *Build) bool {
+	return x.Asker == id && x.Fed != townDay(b.now) && len(b.siteFood(id)) > 0 && len(b.siteHelpers(x)) > 0
+}
+
+// planLunch is handing food round to those who've come, one each as far as it goes.
+func (b *Town) planLunch(id string, actor SpatialEntity, x *Build) (spatialEffect, *actionFailure) {
+	if !b.canFeed(id, x) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.phrase("fail-build-lunch", "For that you'd want food on you, and somebody here helping who hasn't had any.")}
+	}
+	c := b.Council.clone()
+	c.Builds[slices.IndexFunc(c.Builds, func(y Build) bool { return y.Asker == id })].Fed = townDay(b.now)
+	line, fallback := "build-lunch", "You hand the food round. For a while there's only the sound of eating, and somebody laughs with their mouth full."
+	if len(b.siteFood(id)) < len(b.siteHelpers(x)) {
+		line, fallback = "build-lunch-short", "You hand round what you've got. It doesn't stretch to everybody, and those who have some pretend not to notice."
+	}
+	return spatialEffect{kind: siteFed, payload: EventPayload{Council: c, Target: id}, entityID: id, entity: actor, message: b.phrase(line, fallback)}, nil
+}
+
+// fedOnSite is what lunch does: they've eaten, in company, and like the builder for it.
+func (b *Town) fedOnSite(event Event, e *SpatialEntity) {
+	x := b.buildOf(event.ActorID)
+	if x == nil {
+		return
+	}
+	food := b.siteFood(event.ActorID)
+	for i, id := range b.siteHelpers(x) {
+		if i == len(food) {
+			break
+		}
+		b.makeGone(food[i])
+		eater := b.Entities[id]
+		eater.AteBy, eater.Hungry, eater.DaysUnfed = event.Tick+1, false, 0
+		b.Entities[id] = eater
+		b.mealWith(id, []string{event.ActorID}, event.Tick)
+		b.warmTo(id, event.ActorID)
+	}
+	*e = b.Entities[event.ActorID]
+}
+
 // siteHands says who's there helping, for a look at the site.
 func (b *Town) siteHands(x *Build, viewer string) string {
 	minute := b.ClockMinute(b.now)
@@ -139,8 +204,8 @@ func (b *Town) siteHands(x *Build, viewer string) string {
 		return ""
 	}
 	var names []string
-	for _, id := range x.Coming {
-		if p := b.Entities[id].Placement; id != viewer && p.HolderID == "" && inReach(p.Cell, x.Door) {
+	for _, id := range b.siteHelpers(x) {
+		if id != viewer {
 			names = append(names, b.theName(id))
 		}
 	}

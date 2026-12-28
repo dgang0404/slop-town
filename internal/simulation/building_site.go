@@ -24,6 +24,7 @@ const (
 
 	siteWorked = "site_worked"
 	siteAsked  = "site_asked"
+	siteFed    = "site_fed" // Lunch handed round on a building day (building_day.go).
 
 	siteAuto = "auto" // Left to the character: no choice.
 
@@ -33,6 +34,7 @@ const (
 	buildAt     = 10 // To beat, for a course with nothing wrong with it.
 	buildBadAt  = 2  // To beat, on the same work, for it to stay up at all.
 	weatherSlip = 2  // What bad weather takes off.
+	siteToolFor = 3  // What the right tool adds.
 	siteLoads   = 2  // Loads the council sends of a morning.
 	mostLoads   = 6  // As many as a plot has room for.
 	siteOpens   = 6  // The hours there's light to build by.
@@ -47,6 +49,23 @@ func init() {
 
 // siteStuff is what can go into a house: gathered, or a trade's material.
 var siteStuff = []string{"log", "length of timber", "block of stone", "bucket of clay", "sheet of glass", "iron bar", "bag of nails", "bucket of sand"}
+
+// siteTools is what helps with each craft, by its last word.
+var siteTools = map[string][]string{
+	"mason":     {"trowel", "spade", "shovel", "pick", "hammer"},
+	"carpenter": {"hammer", "saw", "plane", "chisel", "mallet"},
+	"smithy":    {"hammer"},
+}
+
+// siteTool is a tool somebody carries for this craft, not broken, or "".
+func (b *Town) siteTool(id, craft string) string {
+	for _, tool := range siteTools[craft] {
+		if item := b.toolFor(id, Gathering{Tool: tool}); item != "" {
+			return item
+		}
+	}
+	return ""
+}
 
 // siteStage is a part of the work, and the craft it belongs to. until is how far
 // through the whole it goes, in sixteenths.
@@ -77,7 +96,7 @@ var siteStages = []siteStage{
 	}},
 }
 
-var siteIDs = []string{"build-asks", "build-flawed", "build-undone", "build-hurt", "build-put", "build-finished", "build-left", "build-look-empty", "build-look-ground", "build-look-walls", "build-look-roof", "build-look-fittings", "build-look-done",
+var siteIDs = []string{"build-asks", "build-flawed", "build-undone", "build-hurt", "build-tired", "build-put", "build-finished", "build-left", "build-look-empty", "build-look-ground", "build-look-walls", "build-look-roof", "build-look-fittings", "build-look-done",
 	"build-done-ground", "build-done-walls", "build-done-roof", "build-done-fittings", "fail-build-site", "fail-build-dark", "fail-build-loads", "fail-build-stuff", "fail-build-full", "fail-build-ready", "fail-build-choice"}
 
 // goes is how many turns at it a house takes.
@@ -184,6 +203,9 @@ func (b *Town) buildingWork(id string) (out []string) {
 		out = append(out, "with "+b.Entities[item].Name)
 	}
 	if x.Asker == id {
+		if b.canFeed(id, x) {
+			out = append(out, siteLunch)
+		}
 		out = append(out, b.dayOptions(id)...)
 	}
 	return out
@@ -213,6 +235,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	}
 	if strings.HasPrefix(what, "day") {
 		return b.planDay(id, what) // building_day.go
+	}
+	if what == siteLunch {
+		return b.planLunch(id, actor, x)
 	}
 	helper := x.Asker != id
 	if helper && what == "" {
@@ -270,6 +295,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		stat = b.strengthNow(actor)
 	}
 	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus}
+	if b.siteTool(id, stage.craft) != "" {
+		mods = append(mods, siteToolFor)
+	}
 	p := EventPayload{Body: stage.craft, Target: asker, Value: siteUndone}
 	key, tick := "build/go/"+id, uint64(b.now)
 	if !helper {
@@ -305,6 +333,11 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		vars["n"] = numberWords(left)
 		line += " " + b.fillPhrase("build-left", "By your reckoning, that leaves {n} more.", vars)
 	}
+	if stage.heavy && !actor.Seated { // Digging and lifting tire anybody (endurance.go).
+		if actor.Fatigue = min(actor.Fatigue+1, fatigueLimit); actor.Fatigue == fatigueLimit {
+			line += " " + b.phrase("build-tired", "Your back would like you to sit down.")
+		}
+	}
 	actor.BusyWith, actor.BusyUntil = ActionBuild, b.now+b.minutesOf(id, buildTakes)-1
 	return effect(siteWorked, said+line, p)
 }
@@ -329,6 +362,9 @@ func (b *Town) workedOnSite(event Event, e *SpatialEntity) {
 		return
 	}
 	b.Entities[event.ActorID] = *e
+	if tool := b.siteTool(event.ActorID, event.Payload.Body); tool != "" {
+		b.usedThing(tool, event.Tick) // It wears.
+	}
 	b.practiseSkill(event.ActorID, craftSkill(event.Payload.Body), event.Tick, maxStat, false)
 	*e = b.Entities[event.ActorID]
 	if event.Payload.Value >= siteFirst {
