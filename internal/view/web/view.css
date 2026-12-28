@@ -7,6 +7,7 @@
   font-family: var(--words);
   background: var(--bg);
   color: var(--fg);
+  scrollbar-color: var(--button-line) var(--bg); /* Every scroll bar, in the palette's own colours. */
   --bg: #19221f; --fg: #eeeadd; --deep: #111a17; --map: #1a2420; --panel: #232e29; --line: #49534b; --muted: #c0c8bb;
   --amber: #ffcf80; --on-accent: #19221f; --button: #323f37; --button-line: #617063; --button-hover: #465448;
   --cell: #303d33; --cell-line: #39463c; --fog: #222d28; --fog-out: #3b4440; --you-bg: #504933; --door: #5fb3e6;
@@ -42,20 +43,20 @@
   --reading-fg: #c6b294; --veil: #0d0806d9; --plan-street: #6b5643; --plan-name: #8a735c; --faint: #2b2018;
   --who: #e3b27d; --said: #b8c48a; --where: #c9a0a0; --type: #d6a3c2;
 }
-:root[data-palette="kawaii"] {
+:root[data-palette="kawaii"] { /* Softer and dimmer than white pink, which was hard on the eyes (owner, 28 December 2026). */
   color-scheme: light;
-  --bg: #fff0f6; --fg: #4a3a4f; --deep: #fff8fb; --map: #fbe6f0; --panel: #fde8f2; --line: #e2b8cf; --muted: #6e5a74;
-  --amber: #b8306f; --on-accent: #fff8fb; --button: #e7f7ef; --button-line: #9fd8bd; --button-hover: #d3f0e2;
-  --cell: #f3e0f5; --cell-line: #e0c6e8; --fog: #f6e6ee; --fog-out: #ece0ea; --you-bg: #ffd6e7; --door: #4a7fd0;
-  --reading-fg: #5a4a60; --veil: #fff0f6cc; --plan-street: #d9b8cc; --plan-name: #8a6e86; --faint: #f1dce8;
-  --who: #1f7a70; --said: #2f7a3a; --where: #4a4fb8; --type: #a0367f;
+  --bg: #e4d7de; --fg: #43364a; --deep: #ebe0e6; --map: #dfd0d9; --panel: #e0d1da; --line: #c3a5b6; --muted: #5d4c64;
+  --amber: #8f2f5e; --on-accent: #f6eef2; --button: #cfe0d7; --button-line: #93b8a5; --button-hover: #bfd4c8;
+  --cell: #d9cbdd; --cell-line: #c4b1cb; --fog: #d8cad2; --fog-out: #cec2cb; --you-bg: #e6bccd; --door: #2f5f9e;
+  --reading-fg: #4d3f54; --veil: #e4d7decc; --plan-street: #bda1b1; --plan-name: #66506a; --faint: #d2c1cb;
+  --who: #1c5f59; --said: #2b5f35; --where: #40459a; --type: #83306a;
 }
 * { box-sizing: border-box }
 body { margin: 0 auto; max-width: 1800px; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(12px, 2vw, 30px) 14px }
 header, .heading { display: flex; align-items: center; justify-content: space-between }
 header { flex: none; padding: 4px 0; gap: 8px; min-height: 28px } /* The game's name is the tab's title, not a banner. */
 .corner { display: flex; gap: 8px; margin-left: auto }
-#leave { padding: 3px 12px; font-size: 13px }
+#leave, #settings { padding: 3px 12px; font-size: 13px }
 #leave-dialog { padding: 20px 24px; max-width: min(28rem, 92vw) }
 #leave-dialog p { margin: 12px 0 0; line-height: 1.5 }
 .leave-choices { display: flex; gap: 10px; margin-top: 18px }
