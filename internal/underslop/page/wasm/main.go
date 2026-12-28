@@ -62,7 +62,7 @@ func main() {
 	})
 	// state is what the page shows round the picture, in the order below. The
 	// page reads it straight from the game's memory, as it does the picture.
-	var state [25]int32
+	var state [26]int32
 	tell := func() {
 		g := clock.Game
 		p := &g.Players[clock.Me]
@@ -89,7 +89,7 @@ func main() {
 			over = 1
 		}
 		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.ChangeWait(), p.PowerLeft(), p.PowerWait(),
-			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying, faces, struck, p.Dry} {
+			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying, faces, struck, p.Dry, clock.Named() + 1} {
 			state[i] = int32(v)
 		}
 	}
@@ -176,6 +176,35 @@ func main() {
 		tell()
 		return int(uintptr(unsafe.Pointer(&view)))
 	})
+	// slops() lists the thirty, for the page that shows them.
+	slops := js.FuncOf(func(js.Value, []js.Value) any {
+		var all []any
+		for i := range underslop.Breeds {
+			b := &underslop.Breeds[i]
+			all = append(all, map[string]any{"name": b.Name, "grade": b.Grade, "magic": int(b.Magic), "does": b.Does()})
+		}
+		return all
+	})
+	// gallery(steps, aspect, spots) is a picture of slops instead of the game, which
+	// waits. Spots has six numbers for each: which, where its feet are, how wide and
+	// high its room is, and how far round it's turned.
+	var spots []underslop.Spot
+	gallery := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		spots = spots[:0]
+		for i := 0; i+5 < a[2].Length(); i += 6 {
+			n := func(k int) float64 { return a[2].Index(i + k).Float() }
+			spots = append(spots, underslop.Spot{Breed: int(n(0)), X: n(1), Y: n(2), Wide: n(3), High: n(4), Face: underslop.Turn(n(5))})
+		}
+		cam, scene := underslop.Gallery(spots, int64(a[0].Int()), a[1].Float())
+		view.matrix = cam.Matrix(a[1].Float())
+		moving = scene.Paint(moving[:0], cam.Eye)
+		view.moving, view.movingCount = place(moving)
+		view.frontCount, view.homes, view.worlds = 0, 0, 0
+		poses = append(poses[:0], scene.Slops...)
+		view.slops, view.slopsCount = int32(uintptr(unsafe.Pointer(unsafe.SliceData(poses)))), int32(len(poses))
+		view.air = [3]float32{.09, .15, .13}
+		return int(uintptr(unsafe.Pointer(&view)))
+	})
 	// model(n) gives where the corners of one of the slops' models are, and how
 	// many, the first time it's needed.
 	model := js.FuncOf(func(_ js.Value, a []js.Value) any {
@@ -190,7 +219,7 @@ func main() {
 		}
 		return nil
 	})
-	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": still, "ready": ready, "begin": begin, "state": where, "paint": paint, "model": model, "frame": frame}))
+	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": still, "ready": ready, "begin": begin, "state": where, "paint": paint, "model": model, "frame": frame, "slops": slops, "gallery": gallery}))
 	js.Global().Call("underslopReady")
 	select {}
 }

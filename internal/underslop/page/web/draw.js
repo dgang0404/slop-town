@@ -76,7 +76,7 @@ uniform mat4 matrix;
 uniform vec4 turn[3];
 uniform vec2 flap;
 uniform vec3 slop, air;
-uniform float lit;
+uniform float lit, thick;
 uniform bool edge;
 varying vec3 colour, normal, at;
 varying float shine;
@@ -88,7 +88,7 @@ void main() {
   float far = length(at);
   float tone = outward.w;
   normal = normalize(turned(facing.xyz));
-  if (edge) at += normalize(turned(outward.xyz)) * (0.05 + 0.0035 * far);
+  if (edge) at += normalize(turned(outward.xyz)) * (0.05 + 0.0035 * far) * thick;
   float light = normal.z > 0.3 ? 0.8 + 0.2 * normal.z - 0.1 * abs(normal.x) : normal.z < -0.3 ? 0.62 : 0.84 + 0.13 * normal.x - 0.07 * normal.y;
   shine = 0.0;
   colour = slop * facing.w / 100.0 * (0.35 + 0.75 * light);
@@ -139,7 +139,7 @@ function makePainter(canvas) {
       return [made, spots];
     };
     [program, spot] = make(CORNERS, DOTS, ["place", "paint"], ["matrix", "from", "flat_", "map", "air", "homes", "homeAt", "homeColour"]);
-    [slops, slopSpot] = make(SLOP_CORNERS, SLOP_DOTS, ["place", "outward", "facing"], ["matrix", "turn", "flap", "slop", "air", "lit", "edge"]);
+    [slops, slopSpot] = make(SLOP_CORNERS, SLOP_DOTS, ["place", "outward", "facing"], ["matrix", "turn", "flap", "slop", "air", "lit", "edge", "thick"]);
     models = new Map();
     gl.enableVertexAttribArray(0);
     gl.enableVertexAttribArray(1);
@@ -167,8 +167,9 @@ function makePainter(canvas) {
   }
 
   // drawSlops draws every slop there's a pose for.
-  function drawSlops(poses, matrix, air) {
+  function drawSlops(poses, matrix, air, thick) {
     gl.useProgram(slops);
+    gl.uniform1f(slopSpot.thick, thick);
     gl.uniformMatrix4fv(slopSpot.matrix, false, matrix);
     gl.uniform3fv(slopSpot.air, air);
     gl.enableVertexAttribArray(2);
@@ -195,8 +196,9 @@ function makePainter(canvas) {
 
   return {
     // draw shows the picture whose list is at a place in the game's memory.
-    // Again gives the memory anew, since it can move while a map is made.
-    draw(memory, at, again) {
+    // Again gives the memory anew, since it can move while a map is made. Thick is
+    // how thick the slops' dark edges are, against a go's.
+    draw(memory, at, again, thick = 1) {
       if (gl.isContextLost()) return;
       const whole = new Int32Array(memory, at, AT.worlds + 1), part = new Float32Array(memory, at, AT.worlds + 1);
       const several = (from, count) => part.slice(from, from + count);
@@ -239,7 +241,7 @@ function makePainter(canvas) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
-      drawSlops(poses, matrix, air);
+      drawSlops(poses, matrix, air, thick);
       gl.uniformMatrix4fv(spot.matrix, false, matrix);
       gl.uniform3fv(spot.air, air);
       gl.uniform1i(spot.homes, homes);

@@ -14,6 +14,7 @@
   <p id="way-out" hidden>Press <kbd>Esc</kbd> to pause or leave</p>
   <div id="show" hidden>
     <i id="cross"></i>
+    <p id="named" hidden></p>
     <p id="score"></p>
     <p id="noticed"><svg id="eye" class="shut" viewBox="0 0 48 24" aria-hidden="true"><path class="lids" d="M2 12Q24-8 46 12Q24 32 2 12Z"/><path class="low" d="M2 12Q24 1 46 12Q24 23 2 12Z"/><path class="line" d="M2 12Q24 24 46 12M10 16L7 21M24 18V24M38 16L41 21"/><circle cx="24" cy="12" r="5"/></svg> <span id="eye-says"></span></p>
     <p id="hint" role="status" hidden></p>
@@ -43,7 +44,7 @@
       </div>
       <button id="play" disabled>Getting ready…</button>
       <p id="land"><label for="seed">Map</label> <input id="seed" inputmode="numeric" maxlength="19" spellcheck="false" autocomplete="off" title="Type a number to play that map again"> <button id="new">New map</button></p>
-      <p class="more"><button class="help">How to play</button> <button class="controls">Controls</button> <button class="settings">Settings</button></p>
+      <p class="more"><button class="help">How to play</button> <button class="slops">Slops</button> <button class="controls">Controls</button> <button class="settings">Settings</button></p>
     </section>
     <section id="paused" hidden>
       <h1>Paused</h1>
@@ -51,6 +52,7 @@
       <div class="stack">
         <button id="on">Carry on</button>
         <button class="help">How to play</button>
+        <button class="slops">Slops</button>
         <button class="controls">Controls</button>
         <button class="settings">Settings</button>
         <button id="another">New map</button>
@@ -76,6 +78,17 @@
       <p>Hold cast to keep casting: each spell takes 1 shield. Slop takes none, but has no shield. <kbd data-key="power"></kbd> is your magic's power: fire runs, gas flies, electric leaps. Slop's is to guard. Holding hit with bare hands keeps them punching. <span id="others"></span></p>
       <p><button class="back">Back</button></p>
     </section>
+    <section id="slops" hidden>
+      <div id="all" role="group" aria-label="All thirty slops, by their magic"></div>
+      <div id="one">
+        <h2 id="one-name"></h2>
+        <p id="one-kind"></p>
+        <div id="stage"></div>
+        <p id="one-does"></p>
+        <p id="one-beaten"></p>
+        <p><button id="meet">Fight this one</button> <button class="back">Back</button></p>
+      </div>
+    </section>
     <section id="settings" class="sheet narrow" hidden>
       <h2>Settings</h2>
       <p class="setting"><label for="rate">Pictures a second</label>
@@ -85,6 +98,7 @@
           <option value="0">As many as the screen shows</option>
         </select></p>
       <p class="setting"><label for="hints">Tips while you play, each shown once</label> <input id="hints" type="checkbox" checked></p>
+      <p class="setting"><label for="names">Name a slop when you look straight at it</label> <input id="names" type="checkbox" checked></p>
       <p class="setting"><span>See the tips again</span> <button id="again">Start them over</button></p>
       <p><button class="back">Back</button></p>
     </section>
@@ -104,6 +118,7 @@
   <script src="draw.js"></script>
   <script src="menus.js"></script>
   <script src="controls.js"></script>
+  <script src="slops.js"></script>
   <script src="underslop.js"></script>
 </body>
 </html>

@@ -26,6 +26,9 @@ type Clock struct {
 	before []Fighter
 	// slopsBefore is where the slops were a step ago.
 	slopsBefore []slopAt
+	// Whom the player is looking at and for how many steps, and whose name shows and
+	// for how many more. IDs, or 0.
+	looking, looked, named, lost int
 }
 
 type slopAt struct {
@@ -60,6 +63,7 @@ func (c *Clock) Advance(seconds float64, in Input) {
 		var inputs [MaxPlayers]Input
 		inputs[c.Me] = c.asked
 		c.Game.Step(inputs[:len(c.Game.Players)])
+		c.name()
 		if want := c.Game.Players[c.Me].Rush(); c.Calm {
 			c.wide = 0
 		} else {

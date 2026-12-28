@@ -431,6 +431,13 @@ Every slop is one of Quaternius's free models, in the colour of its magic, and n
 - **Looked at in Chrome:** all 30 close to, some of them at 60 to 110 feet, and seven of them in each kind of area.
 - **Found on the way:** a slop under 3 feet tall could squeeze in under stairs where there's no way on, so all of them now need at least 3 feet of room.
 
+### Step 4, so far: the Slops page and names
+
+- **Slops,** from the opening and from pause: all thirty at once, drawn by the game itself and going on the spot in their own ways, in six columns by magic. The one picked turns slowly, larger, with its name, magic, grade, what it does in a fight and what beats it. None is locked. The lines say what each really does (`gallery.go`).
+- **Fight this one** goes straight into the test room with it, and says afterwards who won. From pause, that ends the go you were in. The map on the opening stays the one you had if you hadn't begun it.
+- **Names:** look straight at a slop for half a second and a small tag gives its name and magic, until half a second after you look away. It never shows for one out of sight. Settings has a switch for it.
+- **Checked in Chrome** at 1366 by 650, 1600 by 745 and 1920 by 1080: nothing scrolls, no words under 16 pixels, by mouse and by the arrows, there and back from the opening and from pause, a fight won, one lost and one left. A picture of all of them takes about 9 ms at 1920 by 1080. Not tried: a real mouse, or a browser other than Chrome.
+
 ### Step 4, so far: the opening and pause screens
 
 - **The opening** fills the window: the title, one line, the four weapons with a drawing and what each is best at, a big Play, and the map's number with *New map*. Type a number to play that map again. How to play and Settings are buttons. The weapon and the settings are remembered for next time where the browser allows it.

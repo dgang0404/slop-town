@@ -12,6 +12,7 @@ const ABOUT = {
   street: "A made-up street with houses to go into, and slops at the far end. Falling never hurts.",
   room: "A test room with a slop in it. Falling never hurts.",
 };
+let usual = "", trial = null; // The map to play, and who's being met in the test room instead.
 
 let game = null, memory = null, playing = false, begun = false, locked = false;
 let last = 0, look = 0, tilt = 0, running = false, coming = 0, fresh = false;
@@ -27,7 +28,7 @@ function fit() {
   const scale = Math.min(devicePixelRatio || 1, MOST_LINES / innerHeight);
   canvas.width = Math.max(2, Math.round(innerWidth * scale));
   canvas.height = Math.max(2, Math.round(innerHeight * scale));
-  if (made && !playing) draw(0);
+  if (screen === "slops") drawAll(0); else if (made && !playing) draw(0);
 }
 
 function draw(seconds) {
@@ -41,19 +42,25 @@ function draw(seconds) {
   tapped.clear();
   chosen = 0;
   painter.draw(memory.buffer, at, () => memory.buffer);
-  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 25);
+  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 26);
   if (begun) tell();
 }
 
 // tell shows how the player is doing. The page changes only when something has.
 function tell() {
-  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed, flatOut, flying, faces, struck, dry] = state;
+  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed, flatOut, flying, faces, struck, dry, named] = state;
   tips.look({ faces, struck, health, shield, mostShield, red, blue, beaten, played });
   const whole = (steps) => Math.ceil(steps / 60);
-  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed, flatOut, flying, !!dry].join();
+  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed, flatOut, flying, !!dry, named].join();
   if (now === shown) return;
   shown = now;
   if (magic !== edged) edge(magic);
+  const who = named && $("names").checked ? all[named - 1] : null;
+  $("named").hidden = !who;
+  if (who) {
+    $("named").textContent = who.name + ", " + KINDS[who.magic - 1][1].toLowerCase();
+    $("named").style.setProperty("--kind", KINDS[who.magic - 1][2]);
+  }
   bar("health", health, mostHealth);
   bar("shield", shield, mostShield);
   $("shield").classList.toggle("dry", !!dry);
@@ -81,8 +88,8 @@ function tell() {
   $("does").textContent = over ? "" : dry ? "No shield left to cast with. Hit them, or keep away until it comes back" + (blue ? ". " + key("shield") + ": drink" : "") : flying ? "Flying, " + seconds + ". " + key("jump") + ": up. " + key("duck") + ": down. " + E + ": drop and bounce"
     : magic === 1 && left ? (flatOut ? "Flat out, " + seconds + ". " + E + ": ease off, to last longer" : "Racing, " + seconds + ". " + E + ": flat out, for a third as long")
     : next ? "" : { 1: E + ": run fast", 4: "Hold " + E + ", look anywhere, even up in the air, and let go: leap there", 5: E + ": fly" }[magic] || "";
-  if (over && !ending) {
-    ending = setTimeout(() => end(score, area, beaten), 1500);
+  if ((over || trial && beaten) && !ending) {
+    ending = setTimeout(() => trial ? met(over ? "It beat you." : "You beat it!") : end(score, area, beaten), 1500);
   }
 }
 
@@ -114,13 +121,13 @@ function bar(name, has, most) {
 
 // home is the opening screen, with what to say on it. It makes another map ready
 // unless it's told which.
-function home(title, about, button, seed) {
+function home(title, about, button, seed, behind) {
   begun = false;
   $("title").textContent = title;
   $("about").textContent = about;
   $("play").dataset.says = button;
   $("land").hidden = game.map !== "underslop";
-  open("home");
+  if (!behind) open("home");
   ready(seed ?? String(Math.floor(Math.random() * 1e9)));
 }
 
@@ -138,6 +145,7 @@ function ready(seed) {
     made = seed;
     $("play").disabled = false;
     $("play").textContent = $("play").dataset.says;
+    if (screen === "slops") return; // It's ready for going back.
     if (screen === "home" && (document.activeElement === document.body || document.activeElement === $("play"))) $("play").focus();
     draw(0);
     last = performance.now();
@@ -150,13 +158,52 @@ function ready(seed) {
 // stays still for those who ask for less motion.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 function drift(now) {
-  if (playing || begun || !made) return;
+  const thirty = screen === "slops";
+  if (playing || !thirty && (begun || !made)) return;
   coming = requestAnimationFrame(drift);
   if (calm.matches || now - last < 31) return;
   const seconds = Math.min(.1, (now - last) / 1000);
   last = now;
-  draw(seconds);
+  if (thirty) drawAll(seconds); else draw(seconds);
 }
+opened = (name) => {
+  if (playing || !all.length) return;
+  if (name === "slops") drawAll(0); else if (made) draw(0);
+  cancelAnimationFrame(coming);
+  last = performance.now();
+  coming = requestAnimationFrame(drift);
+};
+
+// meet goes straight into the test room with the slop that's picked, and met comes
+// back from it, with another map made ready for the opening.
+function meet() {
+  if (!painter || !all.length) return;
+  clearTimeout(making);
+  if (!trial) trial = { seed: begun ? "" : made };
+  game.map = "room " + all[picked].name;
+  underslop.calm(calm.matches);
+  underslop.ready(game.map, String(Math.floor(Math.random() * 1e9)));
+  made = "1";
+  begun = false;
+  $("another").hidden = true;
+  $("leave").textContent = "Back to the slops";
+  play();
+}
+function met(words) {
+  halt();
+  const { seed } = trial;
+  trial = null;
+  game.map = usual;
+  begun = false;
+  made = "";
+  $("another").hidden = false;
+  $("leave").textContent = "Leave the game";
+  foretell(words);
+  open("slops");
+  before = "home";
+  home("The Underslop", ABOUT[usual.split(" ")[0]], "Play", seed || undefined, true);
+}
+$("meet").addEventListener("click", meet);
 
 function end(score, area, beaten) {
   halt();
@@ -244,6 +291,7 @@ function pause() {
 }
 
 function leave() {
+  if (trial) return met("");
   if (document.fullscreenElement) document.exitFullscreen();
   home("The Underslop", "The game has ended. It's safe to close this tab.", "Play again");
 }
@@ -385,6 +433,7 @@ $("seed").addEventListener("keydown", (e) => {
 });
 
 function failed(why) {
+  for (const b of document.querySelectorAll(".slops")) b.hidden = true;
   if (playing) halt();
   open("home");
   made = "";
@@ -395,6 +444,8 @@ function failed(why) {
 }
 
 globalThis.underslopReady = () => { // The game calls this once it has loaded.
+  usual = game.map;
+  showAll();
   fit();
   home("The Underslop", ABOUT[game.map.split(" ")[0]], "Play", game.seed);
 };

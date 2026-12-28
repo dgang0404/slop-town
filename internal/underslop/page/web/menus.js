@@ -70,7 +70,8 @@ const RING = [["Ice", "#d0f0ff"], ["Water", "#58a8ff"], ["Fire", "#ff7848"], ["G
 }
 
 // Which screen shows. Back goes to the one before.
-const SCREENS = ["home", "paused", "help", "settings", "controls"];
+const SCREENS = ["home", "paused", "help", "settings", "controls", "slops"];
+let opened = () => {}; // What else happens when a screen opens (underslop.js).
 const over = (name) => name !== "home" && name !== "paused";
 let screen = "home", before = "home";
 function open(name) {
@@ -78,10 +79,13 @@ function open(name) {
   screen = name;
   for (const s of SCREENS) $(s).hidden = s !== name;
   $("panel").hidden = false;
-  const first = { home: $("play"), paused: $("on") }[name] || $(name).querySelector(".back");
+  $("panel").classList.toggle("bare", name === "slops");
+  opened(name);
+  const first = { home: $("play"), paused: $("on"), slops: one() }[name] || $(name).querySelector(".back");
   first.focus();
 }
 for (const b of document.querySelectorAll(".help")) b.addEventListener("click", () => open("help"));
+for (const b of document.querySelectorAll(".slops")) b.addEventListener("click", () => { foretell(""); open("slops"); });
 for (const b of document.querySelectorAll(".settings")) b.addEventListener("click", () => open("settings"));
 for (const b of document.querySelectorAll(".controls")) b.addEventListener("click", () => { $("bound").textContent = "Pick one, and press the new key or mouse button."; open("controls"); });
 for (const b of document.querySelectorAll(".back")) b.addEventListener("click", () => open(before));
@@ -97,7 +101,7 @@ function wield(n) {
 for (const c of document.querySelectorAll(".card")) c.addEventListener("click", () => wield(Number(c.dataset.weapon)));
 wield(weapon);
 
-for (const id of ["speed", "rate", "hints", "turns", "invert"]) {
+for (const id of ["speed", "rate", "hints", "names", "turns", "invert"]) {
   const box = $(id), of = box.type === "checkbox" ? "checked" : "value";
   box[of] = kept.get(id, box[of]);
   box.addEventListener("change", () => { kept.set(id, box[of]); tips.show(); });
