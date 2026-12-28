@@ -84,7 +84,7 @@ function wield(n) {
 for (const c of document.querySelectorAll(".card")) c.addEventListener("click", () => wield(Number(c.dataset.weapon)));
 wield(weapon);
 
-for (const id of ["speed", "rate", "hints"]) {
+for (const id of ["speed", "rate", "hints", "turns"]) {
   const box = $(id), of = box.type === "checkbox" ? "checked" : "value";
   box[of] = kept.get(id, box[of]);
   box.addEventListener("change", () => { kept.set(id, box[of]); tips.show(); });
@@ -117,6 +117,7 @@ const TIPS = {
   shield: "Your shield is low. Press F to drink a shield potion",
   health: "Your health is low. Press R to drink a health potion",
   change: "Each magic beats another. Press 1 to 5, or Z, to change yours",
+  bounce: "Jump as you land to bounce higher, again and again. Race into a wall and it throws you back",
   explore: "The way on is hidden somewhere. Nothing marks it, so look about",
 };
 const tips = {
@@ -141,6 +142,7 @@ const tips = {
     if (mostShield && shield <= 3 && blue) this.say("shield");
     if (faces) this.say("cast");
     if (beaten) this.say("change");
+    if (played > 12) this.say("bounce");
     if (played > 25) this.say("explore");
   },
 };

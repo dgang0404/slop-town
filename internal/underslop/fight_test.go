@@ -478,7 +478,7 @@ func TestWallsThrowBackOnlyFiresSpeed(t *testing.T) {
 		back := false
 		for range 180 {
 			alone(g, 1, Input{Forward: 1, Run: true})
-			if p.Speed.X < -raceSprint/2-.001 {
+			if p.Speed.X < -raceSprint*pingBack-.001 {
 				t.Fatalf("thrown back at %.1f", -p.Speed.X)
 			}
 			if p.ping > 0 {

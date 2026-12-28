@@ -135,7 +135,7 @@ func TestRacingStopsAtThings(t *testing.T) {
 }
 
 // Between two walls somebody can go from one to the other and back, again and
-// again, always at half the speed they hit it with.
+// again, keeping nearly all their speed.
 func TestWallsCanBeChained(t *testing.T) {
 	g := game(t, plain(Box(-30, -500, -29, 500, 0, 60, grey), Box(29, -500, 30, 500, 0, 60, grey)), 1)
 	p := &g.Players[0]
@@ -148,12 +148,12 @@ func TestWallsCanBeChained(t *testing.T) {
 		if p.ping == pingSteps && was < pingSteps {
 			throws++
 			side = -side // Go with it, to the other wall.
-			if now := math.Hypot(p.Speed.X, p.Speed.Y); now > before/2+1 {
+			if now := math.Hypot(p.Speed.X, p.Speed.Y); now > before*pingBack+1 || now < max(sprintSpeed, before*pingBack)-1 {
 				t.Errorf("thrown at %.1f after hitting at %.1f", now, before)
 			}
 		}
 	}
-	if throws < 6 {
+	if throws < 7 {
 		t.Errorf("only %d throws in ten seconds", throws)
 	}
 	t.Logf("%d throws in ten seconds", throws)

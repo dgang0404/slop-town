@@ -96,6 +96,10 @@ func (c *Clock) Camera() Camera {
 	}
 	p := &c.Game.Players[c.Me]
 	face, tilt := turned(p, c.asked.Look, c.asked.Tilt)
+	if p.swing > 0 { // On its way round after a wall.
+		left := float64(p.swing)
+		face += Turn(p.swung(left-c.owed*StepsPerSecond) - p.swung(left))
+	}
 	return Camera{Eye: c.eye(c.Me), Face: face, Tilt: tilt, Wide: c.wide}
 }
 

@@ -27,6 +27,7 @@ const (
 	sightBolt
 	sightGas // Gas's ball going off.
 	sightSplash
+	sightSpring // Off the ground, or a wall that looks along from.
 )
 
 const (
@@ -283,6 +284,12 @@ func (l *lines) sightLines(s *sight) {
 		l.band(s.at, flatA, tall, wide, 1.5*thin, k, 14, .1, c, light)
 		l.band(s.at, flatB, tall, wide, 1.5*thin, -k, 14, .1, c, light*.8)
 		rays(9, wide*.3, wide)
+	case sightSpring:
+		a, b := flatA, flatB
+		if s.from != (Vec{}) {
+			a, b = Vec{-s.from.Y, s.from.X, 0}, tall
+		}
+		l.band(s.at, a, b, .8+3.2*math.Sqrt(k), 1.4*thin, 0, 16, 0, c, light)
 	case sightCall:
 		l.band(s.at, flatA, flatB, .5+3*k, thin, k, 12, 0, c, light)
 		l.band(s.at, flatA, flatB, .3+1.5*k, thin/2, k, 12, 0, c, light)

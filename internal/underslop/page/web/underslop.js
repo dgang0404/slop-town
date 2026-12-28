@@ -39,6 +39,7 @@ function draw(seconds) {
   look -= l; tilt -= t;
   let keys = 0;
   KEYS.forEach((names, n) => { if (names.some((k) => held.has(k) || tapped.has(k))) keys |= 1 << n; });
+  if ($("turns").checked && !calm.matches) keys |= 1 << KEYS.length;
   const at = underslop.frame(seconds, keys, chosen, l, t, canvas.width / canvas.height);
   tapped.clear();
   chosen = 0;

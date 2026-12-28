@@ -83,6 +83,8 @@ type Input struct {
 	Next  bool
 	// DrinkHealth and DrinkShield open a potion.
 	DrinkHealth, DrinkShield bool
+	// Follows has the view turn the way a wall throws them, for as long as it's on.
+	Follows bool
 	// Look and Tilt are how far to turn right and up since the last step.
 	Look, Tilt Turn
 }
@@ -123,6 +125,20 @@ type Fighter struct {
 	free float64
 	// ping is how many steps are left of being thrown back off a wall.
 	ping int
+	// thrown counts down from one of those, and throws is how many there have been close
+	// together. The view turns by swingBy, with so many steps left in swing, if
+	// follows is on.
+	thrown  int
+	throws  int
+	swingBy Turn
+	swing   int
+	follows bool
+	// For a well-timed jump on landing: steps left of a press that's waiting for
+	// it, whether the key is down, and for how long after a plain bounce a press
+	// still adds lift.
+	pressed, late int
+	holds         bool
+	lift          float64
 }
 
 // Game is one go. The same land, seed and inputs always give the same game.
@@ -291,6 +307,9 @@ func (g *Game) Step(inputs []Input) {
 // act is one step for one fighter: what they do, then where they go.
 func (g *Game) act(p *Fighter, in Input) {
 	p.Face, p.Tilt = turned(p, in.Look, in.Tilt)
+	p.follows = in.Follows
+	p.swingOn()
+	down(&p.thrown)
 	g.fight(p, in)
 	g.move(p, in)
 	p.last = in
@@ -310,7 +329,8 @@ func turned(p *Fighter, look, tilt Turn) (Turn, Turn) {
 }
 
 func (g *Game) move(p *Fighter, in Input) {
-	jump := in.Jump && !p.last.Jump && p.Grounded && !p.Flying()
+	g.springs(p, in)
+	jump := p.pressed > 0 && p.Grounded && !p.Flying()
 
 	// Duck on the ground only, and stand again as soon as there's room.
 	p.sneaks = in.Sneak && !p.Flying()
@@ -337,8 +357,9 @@ func (g *Game) move(p *Fighter, in Input) {
 			p.Speed.X, p.Speed.Y = 0, 0
 		}
 	case p.ping > 0:
-		p.ping--
-		g.steerPing(p, wish)
+		if p.ping--; p.swing == 0 { // Until the view is round, the keys mean the old way.
+			g.steerPing(p, wish)
+		}
 	case p.coasting():
 		if wish != (Vec{}) || p.Grounded {
 			p.race(wish)
@@ -348,6 +369,7 @@ func (g *Game) move(p *Fighter, in Input) {
 	}
 
 	if jump {
+		p.pressed = 0
 		p.Grounded, p.Peak, p.Bounces = false, p.Feet.Z, 0
 		p.Speed.Z = math.Sqrt(2 * gravity * jumpHeight)
 	}
@@ -391,25 +413,6 @@ func (g *Game) steerPing(p *Fighter, wish Vec) {
 	if l := math.Hypot(x, y); l > .01 {
 		p.Speed.X, p.Speed.Y = x/l*speed, y/l*speed
 	}
-}
-
-// pingOff throws someone running with fire's speed back off a wall, half as
-// fast as they hit it. Without that speed a wall is only a wall.
-func (g *Game) pingOff(p *Fighter, nx, ny float64) {
-	into := -(p.Speed.X*nx + p.Speed.Y*ny)
-	speed := math.Hypot(p.Speed.X, p.Speed.Y)
-	run := p.free
-	p.free = 0
-	if !p.racing() || p.dodging > 0 || into <= pingInto || run < pingRun || speed*pingBack <= pingLeast {
-		if p.ping > 0 || p.coasting() && into > 0 { // Along it, then.
-			p.Speed.X, p.Speed.Y, p.ping = p.Speed.X+into*nx, p.Speed.Y+into*ny, 0
-		}
-		return
-	}
-	speed *= pingBack
-	x, y := p.Speed.X+2*into*nx, p.Speed.Y+2*into*ny
-	l := math.Hypot(x, y)
-	p.Speed.X, p.Speed.Y, p.ping = x/l*speed, y/l*speed, pingSteps
 }
 
 // hover is one step of gas flight. Going up or down shares the speed with going
@@ -710,6 +713,17 @@ func (g *Game) fall(p *Fighter, before Vec) {
 		return
 	}
 	// Falling never hurts: up again, half as high as the drop.
-	p.Speed.Z = math.Sqrt(2 * gravity * drop * bounceBack)
+	// Jumping with it goes higher.
 	p.Bounces++
+	plain, timed := g.spring(p, drop)
+	p.Speed.Z = plain
+	if timed <= plain {
+		return
+	}
+	if p.pressed > 0 || p.holds {
+		p.Speed.Z = timed
+		g.sprung(p)
+	} else {
+		p.late, p.lift = springLate, timed-plain
+	}
 }

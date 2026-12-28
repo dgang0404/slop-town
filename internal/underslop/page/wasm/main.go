@@ -119,7 +119,7 @@ func main() {
 			clock.Advance(a[0].Float(), underslop.Input{
 				Forward: way(0, 1), Side: way(2, 3), Run: key(4), Jump: key(5), Duck: key(6),
 				Cast: key(7), Swing: key(8), Guard: key(9), Dodge: key(10), Power: key(11), Next: key(12),
-				DrinkHealth: key(13), DrinkShield: key(14), LetGo: key(15), Sneak: key(16), Magic: underslop.Magic(a[2].Int()),
+				DrinkHealth: key(13), DrinkShield: key(14), LetGo: key(15), Sneak: key(16), Follows: key(17), Magic: underslop.Magic(a[2].Int()),
 				Look: underslop.Turn(a[3].Int()), Tilt: underslop.Turn(a[4].Int()),
 			})
 		}

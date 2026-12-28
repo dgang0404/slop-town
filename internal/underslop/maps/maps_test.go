@@ -21,8 +21,8 @@ const (
 	tall  = 6.0
 	leap  = 3.98
 	tiny  = 1e-3
-	// bounce is higher than any bounce back from a fall that can be had here.
-	bounce = 35.0
+	// bounce is as high as anyone gets by jumping as they land, again and again.
+	bounce = 48.0
 )
 
 type spot struct {

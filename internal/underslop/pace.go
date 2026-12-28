@@ -33,18 +33,6 @@ const (
 	slopWalkPart = .5
 )
 
-// Being thrown off walls at fire's speed. That it's by half is from
-// docs/plans/mods.md, "Trampoline landings"; the rest is ours. The throw is
-// short, so there's speed again for the next wall.
-const (
-	pingBack  = .5
-	pingSteps = StepsPerSecond / 3
-	pingRun   = 3.0  // Feet run freely before a wall throws you back again.
-	pingInto  = 11.0 // Any less straight at a wall slides along it.
-	pingLeast = 8.0  // Any slower afterwards is no throw.
-	pingSteer = 4.0  // How hard a thrown runner can steer.
-)
-
 // racing says whether fire's speed is on.
 func (p *Fighter) racing() bool { return p.Magic == Fire && p.powerLeft > 0 }
 

@@ -69,7 +69,7 @@ button:hover:enabled { border-color: var(--amber) }
 #panel .sheet { padding: 16px 26px; background: #1b2621f5; border: 1px solid var(--line); border-radius: 14px }
 #panel .narrow { width: min(34rem, 90vw) }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 18px; text-align: left }
-#hints { width: 24px; height: 24px; accent-color: var(--amber) }
+#hints, #turns { width: 24px; height: 24px; accent-color: var(--amber) }
 #speed { accent-color: var(--amber); padding: 0 }
 
 /* How to play. Each group has its colour and its own edge. */
