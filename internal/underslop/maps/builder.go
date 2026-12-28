@@ -34,7 +34,7 @@ type builder struct {
 	// under is what's below a shaft, by storey, and is kept low so nobody
 	// falls down behind something.
 	under map[int][]rect
-	style *houseStyle // How a city is built, once settled.
+	built []standing // The houses so far.
 }
 
 // room is a rectangle of squares on one floor.
@@ -148,6 +148,15 @@ func (b *builder) done() {
 	for i := range b.m.Marks {
 		move(&b.m.Marks[i].From)
 		move(&b.m.Marks[i].To)
+	}
+	for i := range b.m.Trim {
+		f := &b.m.Trim[i]
+		move(&f.A)
+		move(&f.B)
+		move(&f.C)
+	}
+	for i := range b.m.Eyes {
+		move(&b.m.Eyes[i].At)
 	}
 	for i := range b.m.Starts {
 		move(&b.m.Starts[i].At)

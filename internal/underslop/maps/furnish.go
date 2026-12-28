@@ -457,107 +457,43 @@ func (b *builder) cityBlock(r rect, rm room) {
 		b.add(underslop.Pillar(x, y, 9, 12, z, z+1, b.ledge), underslop.Pillar(x, y, 5, 12, z+1, z+4, b.post))
 		return
 	}
-	b.house(r.in(2), z, b.r.IntN(4), 1+b.r.IntN(3), b.era())
+	b.house(r.in(2), z, b.r.IntN(4))
 }
 
-// era is what a slop city was built like. One city keeps to one.
-func (b *builder) era() houseStyle {
-	if b.style == nil {
-		s := houseStyle(b.r.IntN(int(houseStyles)))
-		b.style = &s
-	}
-	return *b.style
+// standing is a house that's up already.
+type standing struct {
+	x, y float64
+	era  int
 }
 
-type houseStyle int
-
-const (
-	flatRoofs houseStyle = iota // Square blocks, with a way up to the roof.
-	gables                      // Pitched roofs.
-	leanTos                     // Roofs all sloping one way.
-	houseStyles
-)
-
-const (
-	houseStorey = 10.0
-	houseWall   = 1.0
-)
-
-// house is a building to walk into, with stairs inside to each floor, and to
-// the roof if it's flat. The front is turned by quarters, 0 being east.
-func (b *builder) house(r rect, z float64, front, floors int, style houseStyle) {
+// house puts up a house, its front turned by quarters, 0 being east. It's from
+// another era than any house near it, where there's a choice.
+func (b *builder) house(r rect, z float64, front int) {
 	x, y := r.mid()
-	h := min(r.wide(), r.far()) / 2
-	b.turned(x, y, front, houseSolids(h, z, floors, style, b.look)...)
-}
-
-func houseSolids(h, z float64, floors int, style houseStyle, l look) []underslop.Solid {
-	var out []underslop.Solid
-	box := func(x0, y0, x1, y1, lo, hi float64, c underslop.Colour) {
-		if x1-x0 > .01 && y1-y0 > .01 && hi-lo > .01 {
-			out = append(out, underslop.Box(x0, y0, x1, y1, lo, hi, c))
+	var free []int
+	for e := range Eras {
+		if !slices.ContainsFunc(b.built, func(o standing) bool { return o.era == e && math.Hypot(o.x-x, o.y-y) < 2.2*square }) {
+			free = append(free, e)
 		}
 	}
-	const t = houseWall
-	// Stairs climb the two side walls in turn, 4 feet wide and 14 long.
-	const stairWide, stairLong = 4.0, 14.0
-	for f := range floors {
-		lo := z + float64(f)*houseStorey
-		hi := lo + houseStorey
-		// The front has a door on the ground floor and a window above; the back
-		// has windows. The sides are plain, for the stairs.
-		gap, sill, head := 2.0, 3.0, 7.0
-		if f == 0 {
-			gap, sill, head = 2.5, 0, 8
-		}
-		box(h-t, -h, h, -gap, lo, hi, l.wall)
-		box(h-t, gap, h, h, lo, hi, l.wall)
-		box(h-t, -gap, h, gap, lo, lo+sill, l.wall)
-		box(h-t, -gap, h, gap, lo+head, hi, l.wall)
-		box(-h, -h, -h+t, -2, lo, hi, l.wall)
-		box(-h, 2, -h+t, h, lo, hi, l.wall)
-		box(-h, -2, -h+t, 2, lo, lo+3, l.wall)
-		box(-h, -2, -h+t, 2, lo+7, hi, l.wall)
-		box(-h+t, -h, h-t, -h+t, lo, hi, l.wall)
-		box(-h+t, h-t, h-t, h, lo, hi, l.wall)
-
-		up := f+1 < floors || style == flatRoofs
-		s0 := -h + t + 3.0 // Where the stairs begin.
-		y0 := -h + t
-		if f%2 == 1 {
-			y0 = h - t - stairWide
-		}
-		if up {
-			out = append(out, underslop.RampEast(s0, y0, s0+stairLong, y0+stairWide, lo, lo, hi, l.rise))
-			// The floor above, round the head of the stairs.
-			y1 := y0 + stairWide
-			hole := s0 + 2.5
-			box(-h+t, -h+t, h-t, y0, hi-1, hi, l.floor)
-			box(-h+t, y1, h-t, h-t, hi-1, hi, l.floor)
-			box(-h+t, y0, hole, y1, hi-1, hi, l.floor)
-			box(s0+stairLong, y0, h-t, y1, hi-1, hi, l.floor)
-		}
+	e := b.r.IntN(len(Eras))
+	if len(free) > 0 {
+		e = free[b.r.IntN(len(free))]
 	}
-	top := z + float64(floors)*houseStorey
-	switch style {
-	case flatRoofs: // A low wall round the roof.
-		for q := range 4 {
-			s := underslop.Box(h-t, -h, h, h, top, top+2, l.wall)
-			if q%2 == 1 {
-				s = underslop.Box(-h+t, h-t, h-t, h, top, top+2, l.wall)
-			}
-			if q >= 2 {
-				for i := range s.Corners {
-					s.Corners[i].X, s.Corners[i].Y = -s.Corners[i].X, -s.Corners[i].Y
-				}
-			}
-			out = append(out, s)
-		}
-	case gables:
-		out = append(out, underslop.RampNorth(-h-1, -h-1, h+1, 0, top, top+.5, top+.5+(h+1)*.7, l.post),
-			underslop.RampNorth(-h-1, 0, h+1, h+1, top, top+.5+(h+1)*.7, top+.5, l.post))
-	case leanTos:
-		out = append(out, underslop.RampEast(-h-1, -h-1, h+1, h+1, top, top+8, top+1, l.post))
+	b.built = append(b.built, standing{x, y, e})
+	h := House(&Eras[e], min(r.wide(), r.far())/2, z, b.look, b.r)
+	b.turned(x, y, front, h.Solids...)
+	sin, cos := [4]float64{0, 1, 0, -1}[front&3], [4]float64{1, 0, -1, 0}[front&3]
+	move := func(v *underslop.Vec) { v.X, v.Y = x+v.X*cos-v.Y*sin, y+v.X*sin+v.Y*cos }
+	for _, f := range h.Trim {
+		move(&f.A)
+		move(&f.B)
+		move(&f.C)
+		b.m.Trim = append(b.m.Trim, f)
 	}
-	return slices.Clip(out)
+	for _, e := range h.Eyes {
+		move(&e.At)
+		e.Face -= underslop.Degrees(float64(front&3) * 90)
+		b.m.Eyes = append(b.m.Eyes, e)
+	}
 }

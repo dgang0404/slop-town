@@ -27,9 +27,9 @@ func Street() underslop.Map {
 	for _, r := range []rect{{0, 38, 110, 46}, {130, 38, 240, 46}, {0, 70, 110, 78}, {130, 70, 240, 78}} {
 		b.box(r, 0, .5, l.floor)
 	}
-	for i, x := range []float64{20, 52, 84, 156, 188, 220} {
-		b.house(rect{x - 12, 14, x + 12, 38}, 0, int(north), 1+i%3, houseStyle(i%int(houseStyles)))
-		b.house(rect{x - 12, 78, x + 12, 102}, 0, int(south), 1+(i+1)%3, houseStyle((i+1)%int(houseStyles)))
+	for _, x := range []float64{20, 52, 84, 156, 188, 220} {
+		b.house(rect{x - 12, 14, x + 12, 38}, 0, int(north))
+		b.house(rect{x - 12, 78, x + 12, 102}, 0, int(south))
 	}
 	for x := 8.0; x < 240; x += 32 { // Trees and lamp posts.
 		if x > 108 && x < 132 {

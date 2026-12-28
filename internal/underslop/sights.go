@@ -243,6 +243,44 @@ func (l *lines) sightLines(s *sight) {
 	}
 }
 
+const (
+	eyeSeen = 130.0              // How near a house's eyes are drawn.
+	eyeTurn = 5 * StepsPerSecond // How long each looks, or doesn't.
+)
+
+// watch draws an eye of a house. Mostly it's half shut and looks at nothing.
+func (l *lines) watch(e *Eye, n int, steps int64, viewer Vec) {
+	to := viewer.sub(e.At)
+	sin, cos := e.Face.sincos()
+	if to.length() > eyeSeen || to.X*sin+to.Y*cos <= 0 {
+		return
+	}
+	n /= 2 // The two eyes of a house go together.
+	time := steps + int64(n)*97
+	open, along := .45, 0.0
+	if jag(int(time/eyeTurn)*13+n*7) > .1 {
+		k := float64(time%eyeTurn) / eyeTurn
+		open = .45 + .55*min(1, 8*min(k, 1-k))
+		along = max(-.6, min(.6, 2*(to.Y*sin-to.X*cos)/to.length()))
+	}
+	at := func(x, up, out float64) Vec { // From -1 to 1 across it, as the viewer sees it, and up.
+		a := x * e.Wide / 2
+		return e.At.add(Vec{sin*out - cos*a, sin*a + cos*out, a*e.Slant + up*e.High/2})
+	}
+	lid := func(x float64) float64 { return open * (1 - x*x) }
+	const parts = 6
+	for i := range parts {
+		x0, x1 := 2*float64(i)/parts-1, 2*float64(i+1)/parts-1
+		for _, up := range []float64{-1, 1} {
+			l.fill(at(0, 0, 0), at(x0*1.15, up*(lid(x0)*1.1+.25), 0), at(x1*1.15, up*(lid(x1)*1.1+.25), 0), rim, 1)
+			l.fill(at(0, 0, .04), at(x0, up*lid(x0), .04), at(x1, up*lid(x1), .04), e.Colour, .55+.4*open)
+		}
+	}
+	tall := lid(along) * .95
+	l.fill(at(along-.1, 0, .08), at(along, tall, .08), at(along+.1, 0, .08), rim, 1)
+	l.fill(at(along-.1, 0, .08), at(along, -tall, .08), at(along+.1, 0, .08), rim, 1)
+}
+
 // Scene is everything that moves about.
 type Scene struct {
 	Solids []Solid
@@ -280,6 +318,11 @@ func (c *Clock) Scene() Scene {
 		}
 		if p.Guarding {
 			l.band(at.add(Vec{0, 0, p.Tall / 2}), Vec{1, 0, 0}, Vec{0, 1, 0}, p.Girth+.8, .3, 0, 8, 0, Colour{255, 255, 255}, 1)
+		}
+	}
+	for _, w := range g.Worlds() {
+		for i := range w.Map.Eyes {
+			l.watch(&w.Map.Eyes[i], i, g.Steps, eye.add(Vec{0, 0, g.Players[c.Me].Eye}))
 		}
 	}
 	for i := range g.shots {

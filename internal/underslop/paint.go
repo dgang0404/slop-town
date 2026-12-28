@@ -193,7 +193,7 @@ func (w *World) Origin() Vec { return Vec{(w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, 
 // Paint is the whole of a map in triangles, which never change.
 func (w *World) Paint() []Dot {
 	m := mesh{origin: w.Origin()}
-	count := len(w.Map.Marks) * 12
+	count := len(w.Map.Marks)*12 + len(w.Map.Trim)*6
 	for i := range w.shapes {
 		count += len(w.shapes[i].low)*12 - 12
 	}
@@ -203,6 +203,9 @@ func (w *World) Paint() []Dot {
 	}
 	for _, k := range w.Map.Marks {
 		m.painted(k)
+	}
+	for _, f := range w.Map.Trim {
+		m.both(f.A, f.B, f.C, f.Colour, f.Light)
 	}
 	return m.out
 }

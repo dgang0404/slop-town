@@ -95,7 +95,7 @@ func TestPaint(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := w.Paint()
-	want := 12 * len(w.Map.Marks)
+	want := 12*len(w.Map.Marks) + 6*len(w.Map.Trim)
 	for i := range w.shapes {
 		want += 12*len(w.shapes[i].low) - 12
 	}
