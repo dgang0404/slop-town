@@ -1,6 +1,7 @@
 -- Identities and attractions for grown people. A draw uses the person's id,
--- never their name, personality or pronouns. Women, men, nonbinary people
--- and trans people are all in the list. Attraction is a separate draw.
+-- never their name, personality or pronouns. Women, men, nonbinary people,
+-- trans people and gender fluid people are all in the list. Attraction is a
+-- separate draw.
 CREATE TABLE person_identity (
  id TEXT NOT NULL PRIMARY KEY,
  label TEXT NOT NULL,
@@ -11,7 +12,9 @@ INSERT INTO person_identity(id, label, phrase) VALUES
  ('man','man','a man'),
  ('nonbinary','nonbinary person','a nonbinary person'),
  ('trans-woman','trans woman','a trans woman'),
- ('trans-man','trans man','a trans man');
+ ('trans-man','trans man','a trans man'),
+ ('trans-nonbinary','trans nonbinary person','a trans nonbinary person'),
+ ('gender-fluid','gender fluid person','a gender fluid person');
 
 CREATE TABLE person_attraction (
  id TEXT NOT NULL PRIMARY KEY,

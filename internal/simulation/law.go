@@ -235,5 +235,13 @@ func (b *Town) callStation(view Observation) (spatialEffect, *actionFailure) {
 			break
 		}
 	}
+	if effect.kind == "station_unanswered" && b.publicCompany() && b.publicNight() {
+		if id := b.publicLawTakes(); id != "" {
+			effect.kind, effect.payload.Target = "station_answered", id
+			name := b.theName(id)
+			effect.message = b.fillPhrase("law-call-answered", "“"+capitalize(b.Law.Name)+", "+name+" speaking. What's the trouble?” You tell them it's nothing. “Right you are,” "+name+" says, and rings off.",
+				map[string]string{"place": capitalize(b.Law.Name), "name": name})
+		}
+	}
 	return effect, nil
 }

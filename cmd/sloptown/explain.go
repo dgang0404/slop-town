@@ -17,6 +17,10 @@ var selfExplained = map[string]string{
 	"warm":     "Warm people take to others readily, and good spirits stay with them longer. Prickly people are slower to warm and lose good spirits sooner, but blunt words bother them less. It stays as you set it; your mood is what changes day to day.",
 	"nerves":   "Calm people get over low spirits quickly. Focused people feel pressure more: low spirits linger, and their moods can swing further. It stays as you set it; your mood is what changes day to day.",
 	"shadow":   "Everyone has seven shadow sides, from barely there to strong: needing to be admired, feeling hard done by, liking control, finding fault, all or nothing, flaring up, and denying things. They show now and then in what someone says and does, most on a bad day, and others notice and talk. They make friction, never cruelty, and never change whether a no is heard. Tick the ones you want strong in you; the seed decides the rest. What you pick is where you start: a loss or an embarrassment can make a shadow side a little stronger, and someone you trust gently calling you on it can ease it.",
+	"genitals": "Your body, for grown-up evenings. With a vulva you can be a woman or a trans man, with a penis a man or a trans woman, and with both, any of them. If you're nonbinary or gender fluid you can have any body. What you leave is the seed's. Ordinary talk never names it.",
+	"bed":      "What you like in bed is a want, not a score. Holding off, trying to hold, going slow, leading, being led, kissing, talk, or the lamp on: none of these is better. An evening goes better when what you like and what they like fit. What you leave is the seed's. How long you last and whether you can go again follow strength, walking, deft hands and how tired you are, which you earn in play.",
+	"pace":     "How hard you like it is gentle, as it comes, or hard. It is a want, not a skill. What you leave is the seed's.",
+	"play":     "Agreed play is what you want to bargain for: being held, being led, or watching. Limits, a safeword and a no still hold. What you leave is the seed's.",
 }
 
 var foldExplained = map[string]string{

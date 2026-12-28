@@ -176,3 +176,102 @@ Step 10 doesn't end with the first read. It runs as a loop: the owner reads the 
 The owner, reading play: once a line was said there was no way back to Ask, Promise, Lie, Talk or Joke without ending the talk and starting again. The follow-ups have to change as the talk goes on, but the acts still need to be reachable. Now, after each line, the few follow-ups come first, then the acts again (Ask…, Tell…, Offer…, Promise…, Joke or tease…, Confide…, Lie…, End the talk…), each opening its full list as at the start of the talk, and "Something else to chat about…" for the chat lines left out (`nextExchange`, `targets.go`). It works the same by number in the terminal and in the page's menu. As everywhere, only the acts that can be done now are shown, so with a stranger it's Ask…, Offer…, Lie… and End the talk…. Checked on seed 101's old friends scene and seed 42's strangers. Test: `TestTheActsComeBackAfterALine`. The terminal's short tests passed.
 
 The owner also saw greetings back to back. That was in the game built from main, which didn't have round 7 yet. Round 7 keeps each hello in both people's memory (`Bond.Greeted`), and Greet comes back only after they've been apart for a while.
+
+### Adult round 1 (26 December 2026)
+
+The owner, reading the XXX setting: "definitely adding more to the adult scenes. They should be more explicit, it's only words. I would say the 'XXX' is more like 'PG'. This is 18+." Fade to black stays the gentle setting. Hard limits stay: adults only, consent throughout, nothing adult outside the 18+ packs.
+
+- **Adult round 1 printed, 26 December 2026.** The five adult scenes on seeds 42, 7 and 101, 15 files in `outputs/talk-printouts/adult-round-1/` with a README. Made from `adult-words`.
+  - Grown-up and kink evenings now tell eight steps in full: at the door, undressing, hands and mouths, sex, harder, coming, afterglow, settling (`11e26037`, `4960d8c6`).
+  - Most adult lines have 8 to 12 wordings. Tellings are built from more slotted parts. Free asks follow the step, so "Turn over" is no longer offered at the door.
+  - Burlesque and clubs have more wordings (`9184ba34`, `28be1592`). The printout scripts stay through the longer evenings (`73923d2b`).
+  - The words still don't name genitals, because the game doesn't know anyone's body.
+  - **Left as they are:** night out on 42 and 7 still ends early when the other has gone; seed 101's inn has no keeper; a mood line after an evening can read flatly; a friendship offer can break into a private evening; shadow sides still colour only quiet or bold replies.
+  - **Tests, 26 December 2026:** `go build ./...` and `go vet ./...` were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused the grown-up pack. The full short run (`go test -short -count=1 -timeout 120m ./internal/simulation ./cmd/sloptown ./internal/storage/... ./internal/content/...`) passed: simulation in 3119 s, then cmd/sloptown, storage, lexicon and content. No failures needed a rerun.
+
+### Adult round 2 (26 December 2026)
+
+The owner, answering the round 1 questions: XXX should name genitals; nonbinary people pick a body at character creation, as they pick a face, so everyone grown has one, seeded or picked; shadow sides get their own bed-talk; the after-evening mood line should be replaced in the adult packs; expand the expletives pack. Hard limits stay.
+
+- **Adult round 2 printed, 26 December 2026.** The five adult scenes on seeds 42, 7 and 101, 15 files in `outputs/talk-printouts/adult-round-2/` with a README. Made from `adult-words`.
+  - Every grown-up has a body, independent of name, pronouns and identity. Children have none. The player can pick theirs under How you look, or leave it to the seed. An evening told in full names both bodies. Ordinary talk and looks still don't.
+  - When a shadow side shows, that person has their own bed-talk, beyond quiet and bold. A no is still a no.
+  - After a private evening that left the player in good spirits, the pack's mood line replaces "You're glad of the people about the place."
+  - The expletives pack went from 558 words to 655, and funny or cold replies now vary.
+  - **Read and fixed on the printouts:** a telling that assumed who had which part ("You push your cunt into Yasmin Jovanovic"); two bodies named without saying whose ("shaft and cock"); a kink line "cunt in you" for someone with a vulva.
+  - **Left as they are:** night out on 42 and 7 still ends early when the other has gone; seed 101's inn has no keeper; a friendship offer can break into a private evening; seed 101's private evening and seed 7's show stop when the printout script runs out; the glad-of-the-people line still shows after ordinary talk and after the show.
+  - **Tests, 26 December 2026:** `go build` and `go vet` of the touched packages were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused the grown-up pack. The short tests passed: simulation in 4526 s, cmd/sloptown, storage, lexicon and content. No failures needed a rerun.
+
+### Adult round 3 (26–27 December 2026)
+
+The owner, 26 December 2026: once the bugs are out, test more paths for grammar, coherence, and nonsense, and keep the adult encounters varied. Hard limits stay. Stamina, public sex, and slotted sex-verb vocabulary were not started.
+
+- **Adult round 3 printed, 27 December 2026.** Adult scenes on seeds 42, 7, 101, 12, 19, 28, 55, 3, 9, 77, 4, 8, 15, 21, 33 and 64, in `outputs/talk-printouts/adult-round-3/` with a README. Made from `adult-words`.
+  - A telling follows a mouth, a hand, from behind, on top, or a pin, and whose mouth or hand. Led play follows hands or mouth. Watched play stays watching until touch is allowed.
+  - A showing shadow side's stay fits the step. A laugh is answered as a laugh. Praise and a slow like name readiness from the body. A mid-evening shadow clause is left off after coming or while settling.
+  - Once play is agreed for tonight, asking to stay is a yes. A no to the evening itself is still a no. Friendship is not offered in the middle of a private evening.
+  - Clubs "who's here" agrees in number. A few rough-talk oaths that broke the sentence frames were rewritten.
+  - **Read and fixed on the printouts:** a mouth ask answered with the wrong person's mouth or a hand; watched play offering a tongue and "take over"; doubled pace clauses; incomplete flare and sound lines; "You're so wet" and "is wet" for a body that is not; "not close" after coming; settling answered with mid-evening orders; "With hips meeting hard."; a generic coming that finished on a hand after sex; agreeing play for tonight and then refusing to stay.
+  - **Variety:** evenings that reached the bed differed by person, bodies (two vulvas, two cocks, mixed), likes, shadow sides, asks, and play kind (led, watched, held). Seeds 15 and 21 asked to stay and were told no.
+  - **Left as they are:** staging failed on some seeds ("nobody there fits the scene"); night out still ends early when the other has gone or after the keeper; seed 101's inn has no keeper; seeds 7 and 55 shows stop after the act; a no to stay leaves the printout script asking for evening lines; ordinary "Bye, then. Bye. Bye."; the glad-of-the-people line after ordinary talk and the show.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation` and `cmd/sloptown` were clean. `packcheck` accepted all five adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2960 s, cmd/sloptown in 230 s. No failures needed a rerun.
+
+### Adult round 4 (27 December 2026)
+
+The owner: sex toys and a sex shop; townsfolk want toys and use them by their nature; redo the adult talk printouts. Hard limits stay. Stamina, public sex, and slotted sex-verb vocabulary were not started.
+
+- **Adult round 4 printed, 27 December 2026.** Adult scenes on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-4/` with a README. Made from `adult-words`.
+  - A pack can add wares. The toys pack adds a sex shop and four toys. A child is left out of the shop.
+  - Wanting and using toys follows nature: curious and outgoing lean toward it, careful away, and the seed varies the rest. Townsfolk who want a toy buy one. The same for the player.
+  - A full evening can bring a toy in from the hands onward, when someone there wants toys and has one. A mouth keeps the toy out of that beat. Settling leaves it.
+  - The evening and agreed-play scenes load the toys pack. A new scene, `xxx-the-sex-shop`, is a grown-up in the shop at 11:00.
+  - **Read and fixed on the printouts:** a toy taking over a mouth or a taste; a toy coming back while settling; a plug said to buzz, and coming "around" a toy that need not go in.
+  - **Left as they are:** seed 101 agreed play stopped at the check-in; night out, the show and rough talk were reprinted without the toys pack; a toy line is still one sentence for any of the four toys.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of the touched packages were clean. `packcheck` accepted all six adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 3191 s then 2090 s after the telling fix, cmd/sloptown in 222 s, content. The first simulation run failed `TestEveryConstantHasAReason` until `toyWantLevel` was listed; that was the change, not a stray bit. No unrelated failure needed a rerun.
+
+### Adult round 5 (27 December 2026)
+
+The owner: after someone finishes, a few tries to get it up again, each a little easier; refractory differs by endurance and strength; use more than one modifier so sex does not favour one person; likes are compatibility; some want a hold, some like the try; stats are earned; kink, how hard, and top or bottom can be picked. Hard limits stay. Public sex and slotted sex-verb vocabulary were not started.
+
+- **Adult round 5 printed, 27 December 2026.** Adult scenes on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-5/` with a README. Made from `adult-words`.
+  - Holding and going again use strength, walking endurance, deft hands and tiredness together. Each try is a little easier. A failed hold means they come then.
+  - What someone likes can be holding, or trying to hold. Matching likes and pace warms the evening; a miss is a different want.
+  - After coming, each can try to be ready again. If both are, Again is offered once, and the evening goes back to the harder step.
+  - On the new-game screen you can pick what you like in bed, how hard, and, with the kink pack, agreed play. How quickly you come and stamina stay earned.
+  - **Read and fixed on the printouts:** a toy saying someone came after a successful hold; a missed hold still using “You both go over”; afterglow starting a second round before the refractory roll.
+  - **Left as they are:** the printout script does not take Again when both are ready; seed 101 agreed play stops at a check-in that is a stop; night out on 42 and 7 still ends early; seed 101's inn has no keeper.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation` and `cmd/sloptown` were clean. `packcheck` accepted all six adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2320 s, cmd/sloptown in 200 s. No failures needed a rerun.
+
+### Adult round 6 (27 December 2026)
+
+The owner: children far away; if a child comes even close to being on the screen, both don't feel comfortable and it ends, nobody told why; a child within earshot stops the scene even if they were trying to be quiet, and the same for enjoying the show; when an adult catches them, nature decides among looking away, telling people, and calling the law; a first offence a small fine, later ones a medium fine, and after several community service as well; after 18:00 both an officer on the beat and a night desk can take the call. Hard limits stay. Slotted sex-verb vocabulary was not started.
+
+- **Adult round 6 printed, 27 December 2026.** `xxx-an-open-evening`, `xxx-the-show` and `xxx-a-private-evening` on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-6/` with a README. Made from `adult-words`.
+  - The `public` pack lets two grown-ups stay together when other grown-ups are nearby. A child within shout reach stops the evening, with nothing shown, and the same stops the show.
+  - A grown-up who catches them looks away, tells someone, or calls the law, by nature. First a small fine, then a medium fine, and after several community service as well. After 18:00 the night desk or the beat can take the call.
+  - **Read on the printouts:** the open evenings on 42, 7 and 101 start and go on; the show still takes the stage; the private evenings still start. The open evenings were at home, so they did not show a witness or a child.
+  - **Left as they are:** the show printouts load burlesque, not public; slotted sex-verb vocabulary was not started.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation`, `cmd/sloptown`, `cmd/packcheck` and `internal/content` were clean. `packcheck` accepted all seven adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2192 s, cmd/sloptown in 133 s, content. No failures needed a rerun.
+
+### Adult round 7 (27 December 2026)
+
+The owner: several ways to masturbate, alone and with others, and not in public. Hard limits stay. Slotted sex-verb vocabulary was not started.
+
+- **Adult round 7 printed, 27 December 2026.** `xxx-alone-at-home` and `xxx-a-private-evening` on seeds 42, 7 and 101, in `outputs/talk-printouts/adult-round-7/` with a README. Made from `adult-words`.
+  - Alone, a grown-up at home or in a room may use a hand, fingers, a thigh, or a toy if they have one. Nobody else is on the floor, and no child is near.
+  - In a private evening the two may touch themselves, watch, both, or use their hands on each other. Other grown-ups nearby keep this out, even with the public pack.
+  - Townsfolk do the same alone at home of an evening, by nature. A child cannot.
+  - **Read and fixed on the printouts:** barred lines showing as raw bars; `{name}` left unfilled in a telling; the alone scene showing only the start line; toilet and hunger prompts in the alone scene.
+  - **Left as they are:** the script does not take watching, or hands on each other, though both are offered; the alone printouts were at home, so they did not show a street refusal or someone walking in; seed 7's private evening still takes several goodbyes to end.
+  - **Tests, 27 December 2026:** `go build ./...` and `go vet` of `internal/simulation`, `cmd/sloptown`, `cmd/packcheck` and `internal/content` were clean. `packcheck` accepted all seven adult packs, and `packcheck -release` refused each of them. The short tests passed: simulation in 2403 s, cmd/sloptown in 216 s, content, packcheck. No failures needed a rerun.
+
+### Adult round 9 (27 December 2026)
+
+The owner: gender fluid as something to be and to tell; which bodies go with which identity; real templates with slotted words; no safe words unless the two agreed them; finding out is met with indifference or excitement, never disappointment.
+
+- **Bodies and identities** (`body.go`, `telling.go`): a woman or trans man has a vulva or both, a man or trans woman a penis or both, and nonbinary and gender-fluid people any. A gender-fluid person can tell someone, as a trans person can.
+- **Finding out** (`close_found.go`): seeing someone undressed can tell what they hadn't said. It's kept as told. A townsperson is easy about it or keen, by nature, and the player picks what to say, if anything.
+- **Safe words** (`agreed_play.go`): the colours or a word of their own, only once the two agree on one. Otherwise check-ins are plain questions, answered by the pace each likes.
+- **Tellings** (`close_company.go`): one whole template a step, fitted to both bodies, with first names and at most one more sentence, and none at the finish.
+- **Not done:** no new printouts were made, so the new lines haven't been read through in play.
+- **Checked:** build and vet clean; the 69 evening, body, telling and emoji tests passed; `packcheck` accepted all eight adult packs, and `packcheck -release` refused each.

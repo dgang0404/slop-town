@@ -23,6 +23,10 @@ type Self struct {
 	Attraction string            `json:",omitempty"` // As it's said: "women", "no one".
 	Nature     map[string]string `json:",omitempty"` // A trait or an ability: SelfLow, SelfMiddle or SelfHigh.
 	Look       map[string]string `json:",omitempty"` // A part of their look, as it's told (looks.go).
+	Genitals   string            `json:",omitempty"` // penis, vulva or both. Empty is the seed's (body.go).
+	CloseLike  string            `json:",omitempty"` // What they like in bed, where a pack allows it. Empty is the seed's.
+	ClosePace  string            `json:",omitempty"` // How hard they like it: gentle, even or hard. Empty is the seed's.
+	ClosePlay  string            `json:",omitempty"` // Agreed play they want: held, led or watched. Empty is the seed's.
 	// ReasonWords are the words picked in why they're in town, by list name
 	// (reason_words.go).
 	ReasonWords map[string]string `json:",omitempty"`
@@ -112,7 +116,7 @@ func SelfName(typed string) (string, error) {
 }
 
 func (s *Self) empty() bool {
-	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
+	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && s.Genitals == "" && s.CloseLike == "" && s.ClosePace == "" && s.ClosePlay == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
 		len(s.Hobbies) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Eyesight == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornSeason == "" && s.BornDay == ""
 }
 
@@ -139,6 +143,15 @@ func (s *Self) validate(goals []Goal) error {
 	}
 	if !validLook(s.Look) {
 		return fmt.Errorf("invalid look %q", s.Look)
+	}
+	if s.Genitals != "" && !validGenitals(s.Genitals) {
+		return fmt.Errorf("unknown genitals %q", s.Genitals)
+	}
+	if s.Identity != "" && s.Genitals != "" && !genitalsFit(s.Identity, s.Genitals) {
+		return fmt.Errorf("that body does not fit %q", s.Identity)
+	}
+	if err := validSelfClose(s); err != nil {
+		return err
 	}
 	only := func(what string, picked, all []string, most int) error {
 		for i, p := range picked {

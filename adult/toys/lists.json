@@ -1,0 +1,65 @@
+{
+  "themes": [
+    "sex-toys"
+  ],
+  "businesses": {
+    "mode": "add",
+    "entries": [
+      {
+        "id": "sex-shop",
+        "name": "sex shop",
+        "job": "shopkeeper",
+        "opens": 10,
+        "closes": 18
+      }
+    ]
+  },
+  "wares": {
+    "mode": "add",
+    "entries": [
+      {
+        "id": "vibrator",
+        "kind": "sex-shop",
+        "name": "vibrator",
+        "least": 12,
+        "most": 22,
+        "use": "toy"
+      },
+      {
+        "id": "dildo",
+        "kind": "sex-shop",
+        "name": "dildo",
+        "least": 10,
+        "most": 20,
+        "use": "toy"
+      },
+      {
+        "id": "plug",
+        "kind": "sex-shop",
+        "name": "plug",
+        "least": 8,
+        "most": 16,
+        "use": "toy"
+      },
+      {
+        "id": "wand",
+        "kind": "sex-shop",
+        "name": "wand",
+        "least": 14,
+        "most": 26,
+        "use": "toy"
+      }
+    ]
+  },
+  "lines": {
+    "fail-toys-grown": "The sex shop is for grown-ups.",
+    "toy-told-2": "{~toy_told_hands}",
+    "toy-told-3": "{~toy_told_sex}",
+    "toy-told-4": "{~toy_told_harder}",
+    "toy-told-6": "{~toy_told_after}",
+    "words-toy_told_hands": "{name} runs the {toy} over your {your_parts}, watching your face to see where it does the most.|You fetch the {toy} and touch it to {name}'s {their_parts}, and {name} jumps, and laughs, and says do that again.",
+    "words-toy_told_sex": "You reach for the {toy}, and {name} shows you where {name} wants it.|{name} holds the {toy} just where you need it, and you lose the thread of what you were saying.",
+    "words-toy_told_harder": "You press the {toy} harder against {name}, and {name} grabs your arm and says there.|{name} doesn't let up with the {toy}, and you don't want {them} to.",
+    "words-toy_told_after": "The {toy} has rolled under the pillow. {name} finds it with an elbow, and swears.|You put the {toy} on the shelf and get back in beside {name}."
+  }
+}

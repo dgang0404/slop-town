@@ -22,8 +22,10 @@ type Bond struct {
 	OfferTick                                                      int64
 	SpaceBy                                                        string
 	Engaged                                                        bool
-	ToldSelf                                                       int64 `json:",omitempty"` // When they told this person they're trans (telling.go).
-	ToldHeard                                                      bool  `json:",omitempty"` // And were answered.
+	ToldSelf                                                       int64  `json:",omitempty"` // When they told this person they're trans (telling.go).
+	ToldHeard                                                      bool   `json:",omitempty"` // And were answered.
+	FoundOut                                                       int64  `json:",omitempty"` // When the other found it out for themselves (close_found.go).
+	SafeWord                                                       string `json:",omitempty"` // The word these two agreed means stop, or safeColours (agreed_play.go).
 	Outings, Support                                               int
 	LastOuting                                                     string
 	Rank                                                           int
@@ -95,7 +97,7 @@ func (b *Town) matchesAttraction(a, z string) bool {
 	case "men":
 		return who == "man" || who == "trans man" || who == "trans-man"
 	case "nonbinary", "nonbinary people":
-		return who == "nonbinary person" || who == "nonbinary"
+		return who == "nonbinary person" || who == "nonbinary" || who == "trans nonbinary person" || who == "trans-nonbinary" || who == "gender fluid person" || who == "gender-fluid"
 	case "any", "people of any gender":
 		return true
 	}
@@ -358,7 +360,7 @@ func (b *Town) bondReactions(e Event) []reaction {
 }
 func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect) spatialEffect {
 	e := b.Entities[a]
-	if planned.kind != "" || tick%regularEvery != 0 || !e.aware() || e.HeldUntil > 0 || e.PausedUntil > tick || b.residentBusy(a, tick) || b.famished(a) || b.Phrases["social-friend"] == "" {
+	if planned.kind != "" || tick%regularEvery != 0 || !e.aware() || e.HeldUntil > 0 || e.PausedUntil > tick || b.residentBusy(a, tick) || b.famished(a) || b.Phrases["social-friend"] == "" || b.inAnyClose(a) {
 		return planned
 	}
 	if !b.chance("bond/try/"+a, uint64(tick), noticeOutOf, int64(e.Outgoing+e.Charm+e.Mood)) {
@@ -366,7 +368,7 @@ func (b *Town) bondTurn(scope Scope, a string, tick int64, planned spatialEffect
 	}
 	var view sight
 	for _, z := range b.sortedActors() {
-		if a == z || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !b.Entities[z].aware() {
+		if a == z || !inReach(e.Placement.Cell, b.Entities[z].Placement.Cell) || !b.Entities[z].aware() || b.inAnyClose(z) {
 			continue
 		}
 		if view.b == nil { // Looking costs more than measuring, and most people have nobody beside them.

@@ -125,7 +125,7 @@ func TestSelfRefusals(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, bad := range []Self{{Name: "x 2"}, {Pronouns: "xe"}, {Nature: map[string]string{"warm": "very"}}, {Nature: map[string]string{"height": SelfHigh}}, {Shadow: []string{"none", "flare"}}, {Shadow: []string{"flare", "flare"}},
-		{Hobbies: []string{"music", "music"}}, {Hope: "fame"}, {Home: "castle"}, {Purse: "lots"}, {Known: "some"}} {
+		{Hobbies: []string{"music", "music"}}, {Hope: "fame"}, {Home: "castle"}, {Purse: "lots"}, {Known: "some"}, {Genitals: "tail"}} {
 		if bad.validate(goals) == nil {
 			t.Error("took", bad)
 		}

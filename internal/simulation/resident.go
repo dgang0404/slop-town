@@ -50,8 +50,13 @@ func (b *Town) advanceResidents(clock *Timeline, primary Event, listener string)
 		if spoke == id {
 			continue
 		}
-		if id == primary.ActorID || (primary.Kind == "call_answered" && primary.Payload.Target == id) || b.residentBusy(id, clock.Tick()) || b.castAway(id, clock.Tick()) {
+		if id == primary.ActorID || (primary.Kind == "call_answered" && primary.Payload.Target == id) {
 			continue
+		}
+		if _, r, has := b.nightRoom(id); !has || r.With == "" {
+			if b.residentBusy(id, clock.Tick()) || b.castAway(id, clock.Tick()) {
+				continue
+			}
 		}
 		effect, choice, err := b.residentTurn(primary.Scope, role, clock)
 		if err != nil {
@@ -144,6 +149,19 @@ func (b *Town) residentTurn(scope Scope, role string, clock *Timeline) (spatialE
 	}
 	if effect, ok := b.drillTurn(id); ok {
 		return effect, nil, nil
+	}
+	if actor.aware() {
+		act := func(p Proposal) spatialEffect {
+			p.Scope = scope
+			effect, failure := b.resolveSpatial(id, p)
+			if failure != nil {
+				return spatialEffect{}
+			}
+			return effect
+		}
+		if effect, ok := b.nightRoomTurn(id, actor, clock.Tick(), act); ok {
+			return effect, nil, nil // A room at the inn (night_rooms.go).
+		}
 	}
 	if station != "" && (b.InteriorKind == "fire-station" || b.InteriorKind == "builders-yard") && b.outdoors(actor.Placement.Cell) {
 		effect, _ := b.goInto(id, actor, b.InteriorID)

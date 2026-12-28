@@ -96,6 +96,9 @@ func TestAgreedPlayNeedsBothToSayYes(t *testing.T) {
 	if !b.playAgreed(a, z) {
 		t.Fatal("two yeses did not agree")
 	}
+	if !b.closeAgrees(z, a) || !b.closeAgrees(a, z) {
+		t.Fatal("play agreed for tonight, then a no to stay")
+	}
 }
 
 func TestASafewordEndsTheEvening(t *testing.T) {

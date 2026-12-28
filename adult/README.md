@@ -6,11 +6,13 @@
 
 | Pack | What it adds | Needs |
 | --- | --- | --- |
-| `grown-up` | a private evening between grown-ups: intimacy, faded to black or explicit by its own setting; drunkenness | nothing |
+| `grown-up` | a private evening between grown-ups: intimacy, faded to black or explicit by its own setting; what each likes, holding, and going again; touching oneself alone or with someone, never in public; drunkenness | nothing |
 | `expletives` | rough talk: swearing that follows each person's nature and mood | nothing |
 | `burlesque` | burlesque and cabaret shows, as a job or an evening out | `grown-up` |
 | `clubs` | grown-up clubs and inns that fit the town's era | `grown-up` |
 | `kink` | agreed limits, safewords, check-ins and aftercare | `grown-up` |
+| `toys` | a sex shop, and toys that grown-ups want and use by their nature | `grown-up` |
+| `public` | evenings that need not be private: children kept far; a grown-up who catches them may look away, tell people, or call the law | `grown-up` |
 | `brawler` | street fights by their own rules, for you and the townsfolk alike; a weaker law that can be shaken off | nothing |
 
 Consent holds throughout, in every pack: adults only, and anyone can stop.

@@ -120,6 +120,17 @@ func selfChoices(packs []string) []newGameChoice {
 		}
 	}
 	one(foldIdentity, "identity", "Identity", func(s *simulation.Self) *string { return &s.Identity }, identities)
+	idChoice := &out[len(out)-1]
+	idSet := idChoice.set
+	idChoice.set = func(p *newGamePicks, v string) error {
+		if err := idSet(p, v); err != nil {
+			return err
+		}
+		if p.self.Genitals != "" && p.self.Identity != "" && !slices.Contains(simulation.GenitalsAllowed(p.self.Identity), p.self.Genitals) {
+			p.self.Genitals = ""
+		}
+		return nil
+	}
 	one(foldIdentity, "attraction", "Drawn to", func(s *simulation.Self) *string { return &s.Attraction }, attractions)
 	out = append(out, newGameChoice{word: "age", title: "Age", fold: foldIdentity, ask: fmt.Sprintf("Your age, from %d to %d", simulation.YoungestAge, simulation.OldestAge), askLabel: "An age of your own…", own: true,
 		now: func(p *newGamePicks) string {
@@ -151,6 +162,27 @@ func selfChoices(packs []string) []newGameChoice {
 	one(foldIdentity, "birthday", "Birthday: the day of it", func(s *simulation.Self) *string { return &s.BornDay }, bornOn)
 
 	out = append(out, lookChoices()...)
+	bodyOpts := []newGameOption{{"a penis", simulation.GenitalsPenis}, {"a vulva", simulation.GenitalsVulva}, {"both", simulation.GenitalsBoth}}
+	out = append(out, newGameChoice{word: "genitals", title: "Body", fold: foldLooks, options: bodyOpts,
+		now: func(p *newGamePicks) string { return p.self.Genitals },
+		set: func(p *newGamePicks, v string) error {
+			if v != "" && !slices.ContainsFunc(bodyOpts, func(o newGameOption) bool { return o.value == v }) {
+				return errors.New("Choose one from the list.")
+			}
+			if v != "" && p.self.Identity != "" && !slices.Contains(simulation.GenitalsAllowed(p.self.Identity), v) {
+				return errors.New("That body does not fit how you identify.")
+			}
+			p.self.Genitals = v
+			return nil
+		}})
+	if closePackOn(packs) {
+		likes := []newGameOption{{"it slow", "slow"}, {"kissing", "kiss"}, {"leading", "lead"}, {"being led", "led"}, {"being talked to", "words"}, {"the lamp on", "look"}, {"holding off", "hold"}, {"trying to hold", "try"}}
+		one(foldLooks, "bed", "What you like in bed", func(s *simulation.Self) *string { return &s.CloseLike }, likes)
+		one(foldLooks, "pace", "How hard you like it", func(s *simulation.Self) *string { return &s.ClosePace }, []newGameOption{{"gentle", "gentle"}, {"as it comes", "even"}, {"hard", "hard"}})
+	}
+	if playPackOn(packs) {
+		one(foldLooks, "play", "Agreed play", func(s *simulation.Self) *string { return &s.ClosePlay }, []newGameOption{{"being held", "held"}, {"being led", "led"}, {"watching", "watched"}})
+	}
 	one(foldLooks, "eyesight", "Eyesight", func(s *simulation.Self) *string { return &s.Eyesight }, []newGameOption{
 		{"good eyes", simulation.EyesightGood},
 		{"weak eyes: you notice less till you buy glasses, and a bit brighter with them on", simulation.EyesightWeak}})
@@ -361,6 +393,16 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 			p.self.Look = look
 			return nil
 		}}
+}
+
+func closePackOn(packs []string) bool {
+	lists, err := composePacks(packs)
+	return err == nil && lists != nil && slices.Contains(lists.Themes, simulation.ThemeCloseCompany)
+}
+
+func playPackOn(packs []string) bool {
+	lists, err := composePacks(packs)
+	return err == nil && lists != nil && slices.Contains(lists.Themes, simulation.ThemeAgreedPlay)
 }
 
 func hopesWith(packs []string) []simulation.Goal {

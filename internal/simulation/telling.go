@@ -3,7 +3,7 @@ package simulation
 
 import "strings"
 
-// Telling someone you're trans (docs/plans/relationships.md; owner, 20
+// Telling someone you're trans, or gender fluid (docs/plans/relationships.md; owner, 20
 // December 2026: "they should tell you themselves").
 //
 //   - It comes only from the person themselves. Nobody notices, guesses or
@@ -26,10 +26,11 @@ var tellingPhraseIDs = []string{"tell-self-open", "tell-self-plain", "tell-self-
 
 func telling(topic string) bool { return topic == tellSelf || topic == tellSelfThanks }
 
-// hasThisToTell reports whether someone is trans, by their saved identity.
+// hasThisToTell reports whether someone is trans or gender fluid, by their
+// saved identity.
 func (b *Town) hasThisToTell(id string) bool {
 	e := b.Entities[id]
-	return e.Kind == Actor && e.IdentityPhrase != "" && strings.HasPrefix(e.Identity, "trans") && !b.isChild(id)
+	return e.Kind == Actor && e.IdentityPhrase != "" && (strings.HasPrefix(e.Identity, "trans") || e.Identity == "gender fluid person") && !b.isChild(id)
 }
 
 // alreadyKnows reports whether other was told, or is family or a partner from

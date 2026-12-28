@@ -16,7 +16,7 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 	if b.ContentVersion != latestContentVersion {
 		t.Fatal(b.ContentVersion)
 	}
-	for seed := int64(1); seed <= 30; seed++ {
+	for seed := int64(1); seed <= 60; seed++ {
 		town := townWith(t, seed, TownVillage, 0, -1, nil).town
 		for id, e := range town.Entities {
 			grown := e.Kind == Actor && !e.Dead && !town.isChild(id)
@@ -61,7 +61,7 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 			}
 		}
 	}
-	for _, label := range []string{"woman", "man", "nonbinary person", "trans woman", "trans man"} {
+	for _, label := range []string{"woman", "man", "nonbinary person", "trans woman", "trans man", "trans nonbinary person", "gender fluid person"} {
 		if !labels[label] {
 			t.Fatal("a village run never saved", label)
 		}

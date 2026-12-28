@@ -227,6 +227,9 @@ func JournalObservationPhrase(b *Town, kind PerceptionKind, youForm string) stri
 	if words, ok := b.moodRemembered(youForm); ok {
 		return words // mood_words.go
 	}
+	if words, ok := b.closeMoodRemembered(youForm); ok {
+		return words // close_mood.go
+	}
 	if body, ok := journalFeelingFallback[kind]; ok {
 		return b.phrase("journal-perception-"+string(kind), body)
 	}

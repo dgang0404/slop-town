@@ -37,8 +37,8 @@ func TestMenuPicksMatchTheFlags(t *testing.T) {
 			[]string{"-seed", "7", "-town", "village", "-businesses", "3", "-food", "vegan", "-difficulty", "hard", "-background", "drifter", "-reason", "letter"}},
 		{"choose everything\nseed 9\nsize 12\nbusinesses seed\nfood everything\ndifficulty easy\nbackground visitor\nreason work\nsee the town\n",
 			[]string{"-seed", "9", "-town", "12", "-food", "everything", "-difficulty", "easy", "-background", "visitor", "-reason", "work"}},
-		{"size 30\ndifficulty hard\nname ana kim\npronouns she\nidentity trans woman\nattraction people of any gender\nwarm high\nnerves low\nshadow flare\nshadow control\nshadow flare\ncharm high\nstrength low\nhobby painting\nhobby music\nhope learned\nhome house\nmoney middle\nknown work\nsee the town\n",
-			[]string{"-town", "30", "-difficulty", "hard", "-you", "name Ana Kim", "-you", "pronouns she", "-you", "identity trans woman", "-you", "attraction people of any gender", "-you", "warm high", "-you", "nerves low",
+		{"size 30\ndifficulty hard\nname ana kim\npronouns she\nidentity trans woman\nattraction people of any gender\ngenitals penis\nwarm high\nnerves low\nshadow flare\nshadow control\nshadow flare\ncharm high\nstrength low\nhobby painting\nhobby music\nhope learned\nhome house\nmoney middle\nknown work\nsee the town\n",
+			[]string{"-town", "30", "-difficulty", "hard", "-you", "name Ana Kim", "-you", "pronouns she", "-you", "identity trans woman", "-you", "attraction people of any gender", "-you", "genitals penis", "-you", "warm high", "-you", "nerves low",
 				"-you", "shadow control", "-you", "charm high", "-you", "strength low", "-you", "hobby music", "-you", "hobby painting", "-you", "hope learned", "-you", "home house", "-you", "money middle", "-you", "known work"}},
 	} {
 		dir := t.TempDir()

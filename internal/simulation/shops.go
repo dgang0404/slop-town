@@ -269,6 +269,9 @@ func (b *Town) shoppersBuy(tick int64) {
 			if id == b.playerID() || b.barred(id, bz, tick) || b.employedAt(bz, id) || !e.aware() || e.Dead || b.ShoppedDay[id] == day+1 {
 				continue
 			}
+			if b.sexShop(bz) && !b.grownForToys(id) {
+				continue
+			}
 			b.shopped(id, day)
 			if b.askForLoan(id, people[floor], tick) { // loans.go
 				e = b.Entities[id]
@@ -313,6 +316,9 @@ func (b *Town) shoppersBuy(tick int64) {
 				}
 			} else if bugTool(name) {
 				continue
+			}
+			if b.toyWare(name) && !b.wantsToys(id) {
+				continue // A toy is bought only by someone whose nature wants one.
 			}
 			if _, weapon := armOf(name); (weapon || name == lockpick) && name != needed {
 				continue // Not bought on a whim (brawl_arms.go).
@@ -389,6 +395,9 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 	}
 	if b.barred(actorID, bz, b.now) {
 		return spatialEffect{}, b.turnedAway(actorID)
+	}
+	if b.sexShop(bz) && !b.grownForToys(actorID) {
+		return spatialEffect{}, b.actionFail("refused", "fail-toys-grown", "That's for grown-ups.")
 	}
 	if !b.staffedNow(bz) { // Open, with someone to pay: its door is locked to customers otherwise.
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-nobody-to-pay", "There's nobody here to pay.")

@@ -68,6 +68,7 @@ type Pack struct {
 	Goals            *ListEdit[Goal]       // What people hope for in life (goals.go).
 	Plays            *ListEdit[Play]       // Shakespeare's plays as story shapes (plays.go).
 	SupplyLinks      *ListEdit[SupplyLink] // Which kinds of business supply which (supply_chains.go).
+	Wares            *ListEdit[PackWare]   // What a pack's shops sell (shops.go).
 	Themes           []string              // Mod-only themes the pack switches on, such as "death".
 	Rules            ActivityRules         `json:",omitempty"`
 	Shadow           *ShadowRates          `json:"shadow,omitempty"`
@@ -101,6 +102,7 @@ type TownContent struct {
 	Plays            []Play              `json:",omitempty"` // Empty in saves made before plays; the base list then.
 	SupplyLinks      []SupplyLink        `json:",omitempty"` // The base list when empty (supply_chains.go).
 	OwnSupplyLinks   bool                `json:",omitempty"` // A pack replaced the links, the workplace's own among them (supply_chains.go).
+	Wares            []PackWare          `json:",omitempty"` // What the packs' shops sell, added to the catalog's (shops.go).
 	Themes           []string            `json:",omitempty"` // Mod-only themes the packs switched on, sorted.
 	Rules            ActivityRules       `json:",omitempty"`
 	Shadow           *ShadowRates        `json:"shadow,omitempty"`
@@ -193,6 +195,9 @@ func ComposeContentWithNames(packs []Pack, given, family []NameEntry) (*TownCont
 		}
 		if c.SupplyLinks, err = applyList(c.SupplyLinks, p.SupplyLinks, func(l SupplyLink) string { return l.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, supply links: %w", p.Ref.ID, err)
+		}
+		if c.Wares, err = applyList(c.Wares, p.Wares, func(w PackWare) string { return w.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, wares: %w", p.Ref.ID, err)
 		}
 		if p.SupplyLinks != nil && p.SupplyLinks.Mode == ListReplace {
 			c.OwnSupplyLinks = true // Its list is the whole of it: the workplace's own links go too.
@@ -423,6 +428,11 @@ func (c *TownContent) validate() error {
 			return err
 		}
 	}
+	if len(c.Wares) > 0 {
+		if err := checkList("wares", c.Wares, func(w PackWare) string { return w.ID }, validPackWare); err != nil {
+			return err
+		}
+	}
 	if err := checkList("basement reasons", c.BasementReasons, func(r HardLuck) string { return r.ID }, func(r HardLuck) bool {
 		// The only placeholder is {host}.
 		rest := strings.ReplaceAll(r.Story, "{host}", "")
@@ -498,6 +508,24 @@ func (b *Town) ContentPacks() []PackRef {
 		return nil
 	}
 	return b.Content.Packs
+}
+
+// PackWare is something a pack's shop sells: a kind of business, a name, and
+// the range its price is drawn from. Use is what it's for, as a catalog ware's
+// is (shop_needs.go); "toy" is a grown-up's toy, where a pack allows them.
+type PackWare struct {
+	ID          string
+	Kind        string
+	Name        string
+	Least, Most int64
+	Use         string `json:",omitempty"`
+}
+
+var packWareUses = []string{"", wareStaple, wareTreat, wareGift, wareUseful, wareHobby, wareToy}
+
+func validPackWare(w PackWare) bool {
+	return ValidPackID(w.Kind) && plainText(w.Name, 40) && !strings.ContainsAny(w.Name, "{}") &&
+		w.Least >= 1 && w.Most >= w.Least && w.Most <= 10000 && slices.Contains(packWareUses, w.Use)
 }
 
 func (b *Town) validContent() error {

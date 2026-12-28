@@ -161,3 +161,46 @@ func TestStagingWhatWasAskedAndDone(t *testing.T) {
 		t.Fatal("a gift earlier, nothing to thank them for")
 	}
 }
+
+// A printout can set a grown-up's body when it fits, and can ask for a trans person.
+func TestStagingABodyAndATransGrownUp(t *testing.T) {
+	t.Parallel()
+	var c *Coordinator
+	var staged StagedTalk
+	for seed := int64(1); seed <= 40; seed++ {
+		c = townWith(t, seed, TownVillage, 0, -1, nil)
+		waitUntilTick(t, c, 360)
+		var err error
+		staged, err = c.StageTalk(TalkStage{Where: "any", Identity: "trans woman", Them: Nature{Genitals: GenitalsPenis}})
+		if err == nil {
+			break
+		}
+		c = nil
+	}
+	if c == nil {
+		t.Fatal("no town with a trans woman to stage")
+	}
+	them := c.town.Entities[staged.With]
+	if them.Identity != "trans woman" || them.Genitals != GenitalsPenis {
+		t.Fatal("staged", them.Identity, them.Genitals)
+	}
+	if _, err := c.StageTalk(TalkStage{Where: "any", Identity: "trans woman", Them: Nature{Genitals: GenitalsVulva}}); err == nil {
+		t.Fatal("staged a trans woman with a vulva")
+	}
+}
+
+// A fancy evening sets who each is drawn to, so the two can go to bed.
+func TestStagingAFancyEveningSetsAttraction(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownVillage, 0, -1, nil)
+	waitUntilTick(t, c, 360)
+	staged, err := c.StageTalk(TalkStage{Where: "any", Fancy: true, Private: true, Liking: 9, Trust: 8, Drawn: 9})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.town
+	me := b.playerID()
+	if !b.closeFancy(me, staged.With) || !b.closeFancy(staged.With, me) {
+		t.Fatal("staged fancy", b.Entities[me].Attraction, b.Entities[staged.With].Identity, b.Entities[staged.With].Attraction, b.Entities[me].Identity)
+	}
+}

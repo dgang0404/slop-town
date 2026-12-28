@@ -183,3 +183,43 @@ func TestTheyWaitWhileYouAskAtTheDoor(t *testing.T) {
 	}
 	t.Skip("no club with its keeper in on these seeds")
 }
+
+// A later word keeps a longer pause already set, such as a night out's wait.
+func TestATalkKeepsALongerPause(t *testing.T) {
+	c := townWith(t, 7, TownTown, 0, -1, nil)
+	b := c.town
+	id := b.TownsfolkID(1)
+	e := b.Entities[id]
+	e.PausedUntil = b.now + 90
+	b.Entities[id] = e
+	b.stopToTalk(Event{Kind: "actors_conversed", Payload: EventPayload{Target: id}}, b.now)
+	if b.Entities[id].PausedUntil < b.now+90 {
+		t.Fatal("a talk shortened a longer pause", b.Entities[id].PausedUntil, b.now)
+	}
+}
+
+// Someone brought in for a night out stays the evening, not only a talk's pause.
+func TestANightGuestBroughtInStaysTheEvening(t *testing.T) {
+	var c *Coordinator
+	var staged StagedTalk
+	for seed := int64(1); seed <= 20; seed++ {
+		c = townWith(t, seed, TownLarge, 0, -1, nightPack())
+		waitUntilTick(t, c, tickAt(1, 21*60))
+		var err error
+		staged, err = c.StageTalk(TalkStage{Where: "inn", Free: true, Fancy: true, FancyIfAny: true, Liking: 7, Trust: 6, Drawn: 8})
+		if err == nil {
+			break
+		}
+		c = nil
+	}
+	if c == nil {
+		t.Fatal("no inn to stage")
+	}
+	b := c.town
+	if w := b.workplaceOf(staged.With); w != nil && w.FloorID == b.Entities[staged.With].Placement.Cell.FloorID {
+		t.Fatal("staged with the staff of the place", staged.With)
+	}
+	if b.Entities[staged.With].PausedUntil < c.clock.Tick()+90 {
+		t.Fatal("they didn't stay the evening", b.Entities[staged.With].PausedUntil, c.clock.Tick())
+	}
+}

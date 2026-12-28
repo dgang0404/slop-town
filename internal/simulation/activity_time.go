@@ -27,6 +27,9 @@ func (b *Town) planActivity(id string, e SpatialEntity, p Proposal, a Activity) 
 	case roomActivity:
 		return b.planRoom(id, e) // night_rooms.go
 	}
+	if way := b.touchWay(p.Action); way != "" {
+		return b.planTouch(id, e, way) // self_touch.go
+	}
 	if b.trades() && b.isDose(p.Action) && e.Packets == 0 && e.BusyWith != p.Action {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-trade-dry", "You haven't got any.")}
 	}

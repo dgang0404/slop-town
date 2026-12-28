@@ -8,7 +8,8 @@ import (
 
 // Agreed play belongs to a pack that switches on the theme, on top of a
 // private evening. Two grown-ups agree beforehand what they are up for and
-// what is off limits. A no leaves things as they were. A safeword ends the
+// what is off limits, and a word for stop if they want one. A no leaves
+// things as they were. A safe word, or simply saying stop, ends the
 // evening at once, with no roll. Afterwards there is care. Who is drawn to
 // which kind is seeded. The same for the player and the townsfolk. A child,
 // a relative, and anyone too far gone to choose is left out.
@@ -20,7 +21,13 @@ var playKinds = []string{"held", "led", "watched"}
 func (b *Town) agreedPlay() bool { return b.allows(ThemeAgreedPlay) && b.closeCompany() }
 
 func (b *Town) drawnToPlay(id, kind string) bool {
-	return b.drinkGrown(id) && b.rangeFor("play/want/"+kind+"/"+id, 0, 10) >= 6
+	if !b.drinkGrown(id) {
+		return false
+	}
+	if play := b.closePlayOf(id); play != "" {
+		return play == kind
+	}
+	return b.rangeFor("play/want/"+kind+"/"+id, 0, 10) >= 6
 }
 
 // sharedPlay is a kind both are drawn to and neither has ruled out.
@@ -46,15 +53,88 @@ func (b *Town) playLine(id, kind, fallback string) string {
 	return b.closeLine(id, fallback)
 }
 
-// closeCheckLine is a check-in during an evening. With play agreed it's the
-// traffic light when the pack has it ("Colour?", "Green.").
+// closeCheckLine is a check-in during an evening: in the colours, if they
+// agreed on those, and otherwise in plain words.
 func (b *Town) closeCheckLine(id, a, z, fallback string) string {
-	if b.playAgreed(a, z) && b.Content != nil {
+	if b.safeWord(a, z) == safeColours && b.Content != nil {
 		if play := "play" + strings.TrimPrefix(id, "close"); b.Content.Lines[play] != "" {
 			return b.closeLine(play, fallback)
 		}
 	}
-	return b.closeLine(id, fallback)
+	return b.closeStepLine(id, a, z, fallback)
+}
+
+// Words for stop (owner, 27 December 2026): nobody says a colour, or any
+// other safe word, unless these two talked about it and agreed one. Once
+// play is agreed either of them can bring it up: the colours, green to go
+// on, yellow to ease off and red to stop, or one word of their own that
+// means stop. A careful townsperson brings one up themselves. Without one,
+// "let's stop" still stops everything, as it always does.
+const (
+	safeColours = "colours"
+	safeAskAll  = "word-colours"
+	safeAskOwn  = "word-own"
+	safeEase    = "ease"
+)
+
+// safeWord is what these two agreed: safeColours, a word, or "".
+func (b *Town) safeWord(a, z string) string {
+	word := b.Entities[a].Bonds[z].SafeWord
+	if word == "" || word != b.Entities[z].Bonds[a].SafeWord {
+		return ""
+	}
+	return word
+}
+
+// ownSafeWord is the word someone would choose with another.
+func (b *Town) ownSafeWord(id, other string) string {
+	if !b.hasWordList("pl_words") {
+		return ""
+	}
+	return b.pickWord("pl_words", "play/word/"+id+"/"+other)
+}
+
+// offersWord is the word a careful townsperson brings up on saying yes.
+func (b *Town) offersWord(id, other string) string {
+	if id == b.playerID() || b.safeWord(id, other) != "" || modifier(b.Entities[id].Careful) < 1 {
+		return ""
+	}
+	return b.ownSafeWord(id, other)
+}
+
+// safeWordAsks are the two ways to bring it up.
+func (b *Town) safeWordAsks(speaker, listener string) []DialogueChoice {
+	if !b.playAgreed(speaker, listener) || b.safeWord(speaker, listener) != "" || b.Content == nil {
+		return nil
+	}
+	var out []DialogueChoice
+	if b.Content.Lines["play-word-colours"] != "" {
+		out = append(out, DialogueChoice{Line: SpeechLine{Topic: safeAskAll, Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("play-word-colours", "")})
+	}
+	if word := b.ownSafeWord(speaker, listener); word != "" && b.Content.Lines["play-word-own"] != "" {
+		out = append(out, DialogueChoice{Line: SpeechLine{Topic: safeAskOwn, Intent: closeIntent, Tone: "plain"}, Words: fillVars(b.closeLine("play-word-own", ""), map[string]string{"word": word, "Word": capitalize(word)})})
+	}
+	return out
+}
+
+// safeWordLines are the agreed words, to say in the evening itself.
+func (b *Town) safeWordLines(speaker, listener string) []DialogueChoice {
+	word := b.safeWord(speaker, listener)
+	stop := DialogueChoice{Line: SpeechLine{Topic: "safeword", Intent: closeIntent, Tone: "plain"}, Words: capitalize(word) + "."}
+	switch word {
+	case "":
+		return nil
+	case safeColours:
+		stop.Words = b.closeLine("play-safeword", "Red.")
+		return []DialogueChoice{{Line: SpeechLine{Topic: safeEase, Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("play-ease", "Yellow.")}, stop}
+	}
+	return []DialogueChoice{stop}
+}
+
+func (b *Town) agreeWord(a, z, word string) {
+	for _, p := range [][2]string{{a, z}, {z, a}} {
+		b.changeBond(p[0], p[1], func(r *Bond) { r.SafeWord = word })
+	}
 }
 
 func (b *Town) playAgreed(a, z string) bool {
@@ -86,9 +166,10 @@ func (b *Town) playLines(speaker, listener string) []DialogueChoice {
 		}
 	}
 	if b.inClose(speaker, listener) {
-		return []DialogueChoice{{
-			Line: SpeechLine{Topic: "safeword", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("play-safeword", "Safeword."),
-		}}
+		return append(b.safeWordLines(speaker, listener), b.safeWordAsks(speaker, listener)...)
+	}
+	if asks := b.safeWordAsks(speaker, listener); len(asks) > 0 {
+		return asks
 	}
 	if !b.playReady(speaker, listener) {
 		return nil
@@ -108,12 +189,22 @@ func (b *Town) playSpeak(speaker, listener string, choice DialogueChoice) spatia
 		}
 		if b.playAgrees(listener, speaker) {
 			x.Delivery, x.Reply = "yes", b.playLine("play-yes", b.sharedPlay(speaker, listener), "Yes. That, and not the rest.")
+			if word := b.offersWord(listener, speaker); word != "" && b.Content.Lines["play-word-offer"] != "" {
+				x.Reply += " " + fillVars(b.closeLine("play-word-offer", ""), map[string]string{"word": word, "Word": capitalize(word)})
+			}
 		} else {
 			x.Delivery, x.Reply = "no", b.playLine("play-no", b.sharedPlay(speaker, listener), "No. Not that.")
 		}
 	case "play-yes", "play-no":
 		x.Delivery = choice.Line.Tone
 		x.Reply = choice.Words
+	case safeAskAll:
+		x.Delivery, x.Reply = "agreed", b.closeLine("play-word-agreed", "All right. I'll remember.")
+	case safeAskOwn:
+		word := b.ownSafeWord(speaker, listener)
+		x.Delivery, x.Reply = "agreed", fillVars(b.closeLine("play-word-own-agreed", "{Word}. I'll stop the moment I hear it."), map[string]string{"word": word, "Word": capitalize(word)})
+	case safeEase:
+		x.Delivery, x.Reply = safeEase, b.closeLine("play-ease-back", "All right. Easing off. What do you need?")
 	case "safeword":
 		x.Delivery, x.Reply = "stop", b.closeLine("close-stopped", "They stop. That's the end of it.")
 	}
@@ -141,10 +232,18 @@ func (b *Town) applyPlay(e Event) {
 			b.changeBond(z, a, func(r *Bond) { r.Offer = "play-ask"; r.OfferTick = e.Tick })
 			return
 		}
+		word := b.offersWord(z, a) // Before the yes changes anything.
 		b.finishPlayAsk(a, z, x.Delivery == "yes")
+		if x.Delivery == "yes" && word != "" && b.Content.Lines["play-word-offer"] != "" {
+			b.agreeWord(a, z, word)
+		}
 	case "play-yes", "play-no":
 		b.changeBond(a, z, func(r *Bond) { r.Offer = ""; r.OfferTick = 0 })
 		b.finishPlayAsk(z, a, x.Statement.Topic == "play-yes")
+	case safeAskAll:
+		b.agreeWord(a, z, safeColours)
+	case safeAskOwn:
+		b.agreeWord(a, z, b.ownSafeWord(a, z))
 	case "safeword":
 		b.endClose(a, z, "stopped")
 	}
@@ -182,9 +281,8 @@ func (b *Town) playResident(speaker, listener string) (spatialEffect, bool) {
 	if !b.agreedPlay() || speaker == b.playerID() || listener == b.playerID() {
 		return spatialEffect{}, false
 	}
-	if b.inClose(speaker, listener) && b.closeWantsStop(speaker, listener) {
-		choice := DialogueChoice{Line: SpeechLine{Topic: "safeword", Intent: closeIntent, Tone: "plain"}, Words: b.closeLine("play-safeword", "Safeword.")}
-		return b.playSpeak(speaker, listener, choice), true
+	if words := b.safeWordLines(speaker, listener); len(words) > 0 && b.inClose(speaker, listener) && b.closeWantsStop(speaker, listener) {
+		return b.playSpeak(speaker, listener, words[len(words)-1]), true // With no word agreed they just say stop (closeResident).
 	}
 	if r := b.Entities[listener].Bonds[speaker]; r.Offer == "play-ask" {
 		answer := DialogueChoice{Line: SpeechLine{Topic: "play-no", Intent: closeIntent, Tone: "no"}, Words: b.closeLine("play-no", "No. Not that.")}
@@ -201,5 +299,5 @@ func (b *Town) playResident(speaker, listener string) (spatialEffect, bool) {
 }
 
 func playTopic(topic string) bool {
-	return slices.Contains([]string{"play-ask", "play-yes", "play-no", "safeword"}, topic)
+	return slices.Contains([]string{"play-ask", "play-yes", "play-no", "safeword", safeAskAll, safeAskOwn, safeEase}, topic)
 }

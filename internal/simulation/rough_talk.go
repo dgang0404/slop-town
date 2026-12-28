@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 )
@@ -117,13 +118,13 @@ func (b *Town) roughHeard(speaker, listener, reply string) {
 		return
 	}
 	switch { // Their words vary by slot, so they're read by template.
-	case b.saidAs("rough-cold", reply) || reply == "I'd rather you didn't talk like that.":
+	case b.roughColdSaid(reply):
 		b.coolTo(listener, speaker)
 		b.trustLess(listener, speaker, 1)
 		them := b.Entities[listener]
 		b.irritate(&them, listener, 1)
 		b.Entities[listener] = them
-	case b.saidAs("rough-funny", reply) || reply == "Ha. Fair enough.":
+	case b.roughFunnySaid(reply):
 		b.pickUpRough(speaker, listener) // rough_habits.go
 	default:
 		b.warmTo(listener, speaker)
@@ -167,10 +168,44 @@ func (b *Town) roughReply(speaker, listener string) string {
 	case (ok || b.roughHabit(listener) >= roughFoulLevel) && b.roughHabit(listener) >= roughBackLevel && !b.childNear(listener):
 		return b.roughWords(listener, speaker)
 	case ok || b.roughHabit(listener) >= roughBackLevel: // Someone who swears a lot doesn't scold another for it.
-		return b.phrase("rough-funny", "Ha. Fair enough.")
+		return b.roughFunnyLine(listener, speaker)
 	default:
-		return b.phrase("rough-cold", "I'd rather you didn't talk like that.")
+		return b.roughColdLine(listener, speaker)
 	}
+}
+
+func (b *Town) roughFunnyLine(listener, speaker string) string {
+	if b.hasWordList("rough_funny") {
+		return b.pickWord("rough_funny", fmt.Sprintf("rough/funny/%s/%s/%d", listener, speaker, b.now))
+	}
+	return b.phrase("rough-funny", "Ha. Fair enough.")
+}
+
+func (b *Town) roughColdLine(listener, speaker string) string {
+	if b.hasWordList("rough_cold") {
+		return b.pickWord("rough_cold", fmt.Sprintf("rough/cold/%s/%s/%d", listener, speaker, b.now))
+	}
+	return b.phrase("rough-cold", "I'd rather you didn't talk like that.")
+}
+
+func (b *Town) roughFunnySaid(reply string) bool {
+	return b.saidAs("rough-funny", reply) || reply == "Ha. Fair enough." || b.roughListSaid("rough_funny", reply)
+}
+
+func (b *Town) roughColdSaid(reply string) bool {
+	return b.saidAs("rough-cold", reply) || reply == "I'd rather you didn't talk like that." || b.roughListSaid("rough_cold", reply)
+}
+
+func (b *Town) roughListSaid(list, reply string) bool {
+	if !b.hasWordList(list) {
+		return false
+	}
+	for _, w := range b.wordList(list) {
+		if w == reply {
+			return true
+		}
+	}
+	return false
 }
 
 // roughSpeakers lists grown-ups whose seeded habit is not never.

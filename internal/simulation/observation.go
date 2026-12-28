@@ -554,7 +554,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	if self.Mood != "" {
 		self.MoodWords = b.perceptionDescription(self.Mood)
-		if l, ok := b.moodWords(actorID, now); ok {
+		if words, ok := b.closeMoodWords(actorID, now); ok {
+			self.MoodWords = words // After a private evening, the pack's own line (close_mood.go).
+		} else if l, ok := b.moodWords(actorID, now); ok {
 			self.MoodWords = b.moodSentence(l, actorID)
 		}
 		lines = append(lines, self.MoodWords)

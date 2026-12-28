@@ -127,7 +127,7 @@ func TestAskingSomeoneUp(t *testing.T) {
 	grown := b.closeGrown()
 	for i, id := range grown {
 		for _, other := range grown[i+1:] {
-			if a == "" && b.closeFancy(id, other) && b.closeFancy(other, id) {
+			if a == "" && b.closeFancy(id, other) && b.closeFancy(other, id) && !b.employedAt(bz, id) && !b.employedAt(bz, other) {
 				a, z = id, other
 			}
 		}
@@ -376,4 +376,175 @@ func TestThePlayerTakesARoomAndGoesUp(t *testing.T) {
 		}
 	}
 	t.Fatal("never got upstairs")
+}
+
+// Someone who said yes to coming up still goes up if a talk has paused them.
+func TestARoomGuestGoesUpEvenIfPaused(t *testing.T) {
+	c, bz := innTown(t)
+	b, player, floor := c.town, c.town.playerID(), bz.FloorID
+	turns := 0
+	do := func(action ActionKind) Result {
+		turns++
+		r := c.Submit(player, Proposal{Scope: c.scope, Version: 1, RequestID: fmt.Sprint("p", turns), Action: action})
+		b = c.town
+		b.now = c.clock.Tick()
+		bz = b.businessOn(floor)
+		return r
+	}
+	for b.ClockMinute(c.clock.Tick()) < 18*60 {
+		do(ActionWait)
+	}
+	standAt(b, player, bz.Entry)
+	e := b.Entities[player]
+	e.Money, e.BusyWith = b.coins(100), ""
+	b.Entities[player] = e
+	backFromBreak(b, bz)
+	if r := do(roomActivity); r.Status != "accepted" {
+		t.Fatal(r.Message)
+	}
+	var guest string
+	for _, id := range b.closeGrown() {
+		if id != player && b.isTownsfolk(id) && b.closeAdults(player, id) {
+			guest = id
+			break
+		}
+	}
+	if guest == "" {
+		t.Fatal("no grown-up to come up")
+	}
+	standAt(b, guest, bz.Entry)
+	_, r, ok := b.nightRoom(player)
+	if !ok {
+		t.Fatal("no room")
+	}
+	r.With, r.Leave = guest, b.now+120
+	b.setNightRoom(bz, r)
+	g := b.Entities[guest]
+	g.PausedUntil = b.now + 90
+	b.Entities[guest] = g
+	for range 40 {
+		do(ActionWait)
+		if b.Entities[guest].Placement.Cell.FloorID == roomsFloor(bz) {
+			return
+		}
+	}
+	t.Fatal("the guest stayed paused instead of going up", b.Entities[guest].Placement.Cell)
+}
+
+// Someone who said yes waits at the stair until the one who asked comes up.
+func TestARoomGuestWaitsAtTheStair(t *testing.T) {
+	c, bz := innTown(t)
+	b, player, floor := c.town, c.town.playerID(), bz.FloorID
+	turns := 0
+	do := func(action ActionKind, args ActionArgs) Result {
+		turns++
+		r := c.Submit(player, Proposal{Scope: c.scope, Version: 1, RequestID: fmt.Sprint("s", turns), Action: action, Args: args})
+		b = c.town
+		b.now = c.clock.Tick()
+		bz = b.businessOn(floor)
+		return r
+	}
+	for b.ClockMinute(c.clock.Tick()) < 18*60 {
+		do(ActionWait, ActionArgs{})
+	}
+	standAt(b, player, bz.Entry)
+	e := b.Entities[player]
+	e.Money, e.BusyWith = b.coins(100), ""
+	b.Entities[player] = e
+	backFromBreak(b, bz)
+	if r := do(roomActivity, ActionArgs{}); r.Status != "accepted" {
+		t.Fatal(r.Message)
+	}
+	var guest string
+	for _, id := range b.closeGrown() {
+		if id != player && b.isTownsfolk(id) && b.closeAdults(player, id) {
+			guest = id
+			break
+		}
+	}
+	if guest == "" {
+		t.Fatal("no grown-up to come up")
+	}
+	standAt(b, guest, bz.Entry)
+	_, r, ok := b.nightRoom(player)
+	if !ok {
+		t.Fatal("no room")
+	}
+	r.With, r.Leave = guest, b.now+120
+	b.setNightRoom(bz, r)
+	head, ok := b.roomsStairHead(bz)
+	if !ok {
+		t.Fatal("no stair to the rooms")
+	}
+	up := false
+	for range 40 {
+		do(ActionWait, ActionArgs{})
+		if b.Entities[guest].Placement.Cell.FloorID == roomsFloor(bz) {
+			up = true
+			break
+		}
+	}
+	if !up {
+		t.Fatal("the guest never came up")
+	}
+	if !inReach(b.Entities[guest].Placement.Cell, head) {
+		t.Fatal("the guest didn't wait at the stair", b.Entities[guest].Placement.Cell, head)
+	}
+	if _, r, _ := b.nightRoom(player); inReach(b.Entities[guest].Placement.Cell, b.Entities[roomBedID(bz, r.Room)].Placement.Cell) && !inReach(head, b.Entities[roomBedID(bz, r.Room)].Placement.Cell) {
+		t.Fatal("the guest went to the bed before the player came up")
+	}
+}
+
+// One of the street cast who said yes to coming up goes up too, even if a
+// talk has paused them: the same rooms as the townsfolk.
+func TestACastRoomGuestGoesUpEvenIfPaused(t *testing.T) {
+	c, bz := innTown(t)
+	b, player, floor := c.town, c.town.playerID(), bz.FloorID
+	turns := 0
+	do := func(action ActionKind) Result {
+		turns++
+		r := c.Submit(player, Proposal{Scope: c.scope, Version: 1, RequestID: fmt.Sprint("c", turns), Action: action})
+		b = c.town
+		b.now = c.clock.Tick()
+		bz = b.businessOn(floor)
+		return r
+	}
+	for b.ClockMinute(c.clock.Tick()) < 18*60 {
+		do(ActionWait)
+	}
+	standAt(b, player, bz.Entry)
+	e := b.Entities[player]
+	e.Money, e.BusyWith = b.coins(100), ""
+	b.Entities[player] = e
+	backFromBreak(b, bz)
+	if r := do(roomActivity); r.Status != "accepted" {
+		t.Fatal(r.Message)
+	}
+	var guest string
+	for _, id := range b.castIDs() {
+		if id != player && b.closeAdults(player, id) && b.drinkGrown(id) {
+			guest = id
+			break
+		}
+	}
+	if guest == "" {
+		t.Fatal("no street cast to come up")
+	}
+	standAt(b, guest, bz.Entry)
+	_, r, ok := b.nightRoom(player)
+	if !ok {
+		t.Fatal("no room")
+	}
+	r.With, r.Leave = guest, b.now+120
+	b.setNightRoom(bz, r)
+	g := b.Entities[guest]
+	g.PausedUntil = b.now + 90
+	b.Entities[guest] = g
+	for range 40 {
+		do(ActionWait)
+		if b.Entities[guest].Placement.Cell.FloorID == roomsFloor(bz) {
+			return
+		}
+	}
+	t.Fatal("the street cast guest stayed instead of going up", guest, b.Entities[guest].Placement.Cell)
 }

@@ -112,7 +112,7 @@ func TestALikeSaidIsInTheNextStep(t *testing.T) {
 		b.ScenesFull = true
 		b.Closes = []CloseScene{{A: player, Z: z, Tick: b.now, Full: true}}
 		b.noteCloseTalk(player, z, closeLikeAsk)
-		if got := b.closeTold(player, z); got != "Told one. "+capitalize(b.theName(z))+" gets "+b.closeLikeOf(z)+"." {
+		if got := b.closeTold(player, z); got != "Told one. "+b.shortName(z)+" gets "+b.closeLikeOf(z)+"." {
 			t.Fatal("the step after a like was said:", got)
 		}
 		b.advanceClose(player, z)
@@ -120,7 +120,7 @@ func TestALikeSaidIsInTheNextStep(t *testing.T) {
 			t.Fatal("the like told again:", got)
 		}
 		b.noteCloseTalk(player, z, closeLikeTell) // Theirs was told at the first step: only yours now.
-		name := capitalize(b.theName(z))
+		name := b.shortName(z)
 		if got, want := b.closeTold(player, z), "Told two. "+name+" gives you "+b.closeLikeOf(player)+"."; got != want {
 			t.Fatal("the step after yours was said:", got, "not", want)
 		}
@@ -166,5 +166,25 @@ func TestAPackTellsALongerEvening(t *testing.T) {
 	b.Content = &c
 	if got := b.closeSteps(CloseScene{Full: true}); got != 6 {
 		t.Fatal("six steps told, one missing after, and the evening has", got)
+	}
+}
+
+// A private evening is not the moment to ask to walk out.
+func TestNoWalkOutAskDuringAPrivateEvening(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, closeTalkPack(t)).town
+	a, z := closePair(t, b)
+	if a == b.playerID() {
+		a, z = z, a
+	}
+	b.finishCloseAsk(a, z, true, b.now)
+	if b.closeOf(a, z) == nil {
+		t.Fatal("no evening")
+	}
+	if got := b.courtshipTurn(a, b.now, spatialEffect{}); got.kind != "" {
+		t.Fatal("asked to walk out during the evening", got.kind, got.payload.Dialogue.Words)
+	}
+	if len(b.walkOutLines(a, z)) != 0 {
+		t.Fatal("walk-out offered during the evening")
 	}
 }
