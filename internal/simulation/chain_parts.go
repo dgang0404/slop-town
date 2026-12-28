@@ -126,9 +126,9 @@ func (b *Town) sendCollector(c supplyChain, id string, tick, minute, day int64) 
 		return false
 	}
 	b.packedUp(c, day, tick)
-	if who != b.playerID() {
+	if who != b.playerID() && b.canCarryThing(who, id, b.Entities[id], false) == nil {
 		b.Deliveries[len(b.Deliveries)-1].Helper = who
-	}
+	} // Too much for them: it waits, and goes round like any late one.
 	return true
 }
 
