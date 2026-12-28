@@ -9,6 +9,7 @@ type sight struct {
 	what  sightKind
 	magic Magic
 	at    Vec
+	from  Vec // The other end of a bolt.
 	age   int
 }
 
@@ -23,6 +24,8 @@ const (
 	sightBurst
 	sightTeleport
 	sightCall // A slop calling the others.
+	sightBolt
+	sightGas // Gas's ball going off.
 )
 
 const (
@@ -127,6 +130,35 @@ func (l *lines) cone(tip Vec, ring func(int) Vec, corners int, c Colour) {
 	}
 }
 
+// bolt is a jagged flat ribbon from one place to another, drawn twice over so
+// that it's seen from any side.
+func (l *lines) bolt(from, to Vec, seed int, thick float64, c Colour) {
+	line := to.sub(from)
+	long := line.length()
+	if long < .1 {
+		return
+	}
+	side, up := frameOf(line.scale(1 / long))
+	parts := min(24, 3+int(long/6))
+	at := func(i int) Vec {
+		off := .9 * min(1, long/12)
+		if i == 0 || i == parts {
+			off = 0
+		}
+		return from.add(line.scale(float64(i) / float64(parts))).add(side.scale(off * jag(i*2+seed*31))).add(up.scale(off * jag(i*2+1+seed*31)))
+	}
+	for i := range parts {
+		a, b := at(i), at(i+1)
+		// It starts thin, since it often starts at the hand of whoever is looking.
+		wide := func(i int) float64 { return thick * min(1, .1+float64(i)*long/float64(parts)/25) }
+		for k, d := range []Vec{side, up} {
+			d, e := d.scale(wide(i)), d.scale(wide(i+1))
+			l.fill(a.add(d), a.sub(d), b.add(e), c, 1-.2*float64(k))
+			l.fill(b.add(e), a.sub(d), b.sub(e), c, 1-.2*float64(k))
+		}
+	}
+}
+
 // jag is a number from -1 to 1 that looks like chance but is always the same.
 func jag(n int) float64 {
 	v := math.Sin(float64(n)*127.1+11.7) * 43758.5
@@ -139,18 +171,11 @@ func (l *lines) shotLines(s *shot) {
 	c := s.magic.Colour()
 	side, up := frameOf(s.dir)
 	turn := float64(s.age) * .35
-	around := func(back, radius, a float64) Vec {
-		return s.at.sub(s.dir.scale(back)).add(side.scale(radius * math.Cos(a))).add(up.scale(radius * math.Sin(a)))
-	}
 	switch s.magic {
-	case Fire: // A pointed spinning cone, shedding sparks.
-		tip := s.at.add(s.dir.scale(.7))
-		l.cone(tip, round(s.at.sub(s.dir.scale(.5)), side, up, .45, turn, 5, 0), 5, c)
-		l.disc(s.at.sub(s.dir.scale(.5)), side, up, .45, turn, 5, 0, c, .6)
-		for i := range 5 {
-			a := turn + 2*math.Pi*float64(i)/5
-			l.line(around(.6+.2*float64(i%3), .3, a), around(1.1+.3*float64(i%3), .5, a+.8), c)
-		}
+	case Fire: // Nine small sparks fan out, each a pointed cone with a tail.
+		ring := round(s.at, side, up, .26, turn, 4, 0)
+		l.cone(s.at.add(s.dir.scale(.5)), ring, 4, c)
+		l.cone(s.at.sub(s.dir.scale(min(1.8, s.gone/2))), ring, 4, c)
 	case Water: // A rolling hollow ball with drops behind.
 		ring := round(s.at, side, up, .5, turn, 8, 0)
 		l.cone(s.at.add(s.dir.scale(.45)), ring, 8, c)
@@ -163,20 +188,23 @@ func (l *lines) shotLines(s *shot) {
 		ring := round(s.at, side, up, .3, turn/3, 4, 0)
 		l.cone(tip, ring, 4, c)
 		l.cone(tail, ring, 4, c)
-	case Gas: // A small hoop; five leave together.
-		l.band(s.at, side, up, .28, .12, turn, 7, .15, c, 1)
-		l.band(s.at.sub(s.dir.scale(.35)), side, up, .18, .08, -turn, 6, .15, c, .75)
-	case Electric: // A forked bolt, never still.
-		last := s.at.sub(s.dir.scale(1.8))
-		for i := 1; i <= 5; i++ {
-			k := s.age/2*7 + i
-			p := around(1.8-.45*float64(i), .35*math.Abs(jag(k)), math.Pi*jag(k+3))
-			l.line(last, p, c)
-			if i > 2 {
-				l.line(p, around(1.4-.45*float64(i), .6, math.Pi*jag(k+5)), c)
-			}
-			last = p
+	case Gas: // A big slow ball, rolling, with a hoop round it.
+		const across, high = 9, 5
+		at := func(i, j int) Vec {
+			a, b := turn/3+2*math.Pi*float64(i%across)/across, math.Pi*float64(j)/high
+			r := s.radius * math.Sin(b) * (1 + .08*math.Sin(turn+float64(3*(i%across)+j)))
+			return s.at.add(side.scale(r * math.Cos(a))).add(s.dir.scale(r * math.Sin(a))).add(up.scale(s.radius * math.Cos(b)))
 		}
+		for i := range across {
+			for j := range high {
+				light := .95 - .12*float64(j) - .1*float64(i%2)
+				l.fill(at(i, j), at(i+1, j), at(i, j+1), c, light)
+				l.fill(at(i, j+1), at(i+1, j), at(i+1, j+1), c, light)
+			}
+		}
+		l.band(s.at, side, s.dir, s.radius*1.35, .2, -turn/2, 12, .1, c, 1)
+	case Electric: // A bolt from where it began, there almost at once.
+		l.bolt(s.leg, s.at, s.age, .22, c)
 	case Slop: // A lopsided blob that stretches.
 		stretch := 1 + .3*math.Sin(turn)
 		l.disc(s.at, side, up, .45*stretch, turn/2, 9, .3, c, 1)
@@ -222,6 +250,17 @@ func (l *lines) sightLines(s *sight) {
 	case sightBlast:
 		l.band(s.at, flatA, flatB, blastReach*math.Sqrt(k), 4*thin, k, 24, .04, c, light)
 		l.band(s.at.add(Vec{0, 0, 2}), flatA, flatB, blastReach*.8*math.Sqrt(k), 3*thin, -k, 20, .06, c, light)
+	case sightBolt: // It's there at once and gone soon after.
+		if s.age < 14 {
+			l.bolt(s.from, s.at, s.age/3, .22*(1-float64(s.age)/14), c)
+		}
+	case sightGas:
+		wide := gasBurst * math.Sqrt(k)
+		for i := range 3 {
+			l.band(s.at.add(Vec{0, 0, float64(i-1) * wide * .5}), flatA, flatB, wide*(1-.25*math.Abs(float64(i-1))), 5*thin, k*2+float64(i), 14, .12, c, light)
+		}
+		l.band(s.at, flatA, tall, wide, 3*thin, k, 14, .12, c, light)
+		l.band(s.at, flatB, tall, wide, 3*thin, -k, 14, .12, c, light*.8)
 	case sightCall:
 		l.band(s.at, flatA, flatB, .5+3*k, thin, k, 12, 0, c, light)
 		l.band(s.at, flatA, flatB, .3+1.5*k, thin/2, k, 12, 0, c, light)
@@ -328,7 +367,7 @@ func (c *Clock) Scene() Scene {
 	for i := range g.shots {
 		b := g.shots[i]
 		b.at = b.at.add(b.dir.scale((part - 1) * b.speed * dt)) // It's part way here.
-		if b.gone > 1.2 || b.by != g.Players[c.Me].ID {
+		if b.gone > max(1.2, 2.4*b.radius) && (b.magic != Fire || b.gone > 4) || b.by != g.Players[c.Me].ID {
 			l.shotLines(&b)
 		}
 	}

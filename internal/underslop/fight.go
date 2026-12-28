@@ -578,7 +578,7 @@ func (p *Fighter) chilled(wait int) int {
 
 // hurt takes damage off the shield first and then health, where the ring counts
 // for a spell. Before is what the same spell has already taken from health, so
-// that a spell in five parts is only rounded once. It gives how much reached
+// that a spell in many parts is only rounded once. It gives how much reached
 // health before the ring and after.
 func (g *Game) hurt(o *Fighter, damage, before int, m Magic, from Vec) (raw, lost int) {
 	if damage <= 0 || o.Health <= 0 {

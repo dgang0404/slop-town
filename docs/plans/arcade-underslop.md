@@ -72,7 +72,7 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **Trial effects:** add them all, for players and slops alike. **Not built** beyond chill and soaking.
 - **The slop houses** ("can they look more evil, and make them all from different eras please"): **built.** This replaces one era for each city in mods.md. Every city mixes eight eras by the seed, and no two houses side by side are alike.
 - **Fire's two gears** ("maybe it's not that fast at first, it's still pretty fast and it lasts longer, then you can hit E again to go to that super fast mode"): **built.** `E` once runs at 36 feet a second for 30 seconds, `E` again at 52 (60 with the sprint) and uses the time up three times as fast, and once more goes back down.
-- **Three spells** ("fire should be shotgun, gas should be a bigger ball, electric should be way longer", since "it's hard to hit the gas guy"): to be built. Fire is strong up close, gas is a big slow ball that bursts, and electric has a long reach.
+- **Three spells** ("fire should be shotgun, gas should be a bigger ball, electric should be way longer", since "it's hard to hit the gas guy"): **built.** Fire is strong up close, gas is a big slow ball that bursts, and electric has a long reach. For the first person these replace the flight table in mods.md.
 - **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): **built.** The owner changed this for the first person: in mods.md a teleport only lands on clear ground.
 - **The slops' shapes:** Quaternius's free models (CC0), in solid colour. To be built.
 - **What you hold:** picked at the start of each go, from a few that are a fair trade. **The rules are built** (sword, spear, hammer and bare hands); **picking isn't**, so everyone has the sword.
@@ -180,3 +180,48 @@ These are proposals, not the owner's words:
 - **On screen:** a line in the middle says what `E` does now, and while running or flying which gear it is, the seconds left and the keys.
 - **Not done:** slops leap only to the ground, as before.
 - **Found on the way:** a short slop could walk in under the edge of the floor above while hopping off some stairs, bump its head for ever and hold up everybody behind it. It now steps clear first, and a hop that gets nowhere no longer counts as getting on. The roof test makes three goes at each house.
+
+### Step 4, so far: the three spells
+
+Water, ice and slop fly as before. Every number here is ours, to change by play. Players and slops use the same ones.
+
+| Spell | How it flies | What it does |
+| --- | --- | --- |
+| Fire | Nine sparks spread about 7 degrees each way, at 80 feet a second, for 45 feet | 1.8 times an ordinary spell when they all hit, up to 12 feet. Less and less to 40 feet |
+| Gas | One ball 3 feet across at 22 feet a second, for 110 feet. One every second and a half | Bursts on whatever it meets. All of an ordinary spell for whoever it touched, and down to half for those 8 feet away. Never its own side, nor through a wall |
+| Electric | 900 feet a second for 300 feet | A bit over half an ordinary spell up to 15 feet, rising to 1.4 times at 110 |
+
+- **Mana** is 1 each, as for the others. Each makes one roll for each target in a cast.
+- **Electric's one bounce** stays, at half the harm: a shot that misses can still come back off a wall.
+- **What one cast does on average** to somebody standing still, over 200 casts:
+
+| | 5 ft | 10 ft | 20 ft | 30 ft | 40 ft | 60 ft | 95 ft |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fire | 7.7 | 6.6 | 3.3 | 1.1 | 0.8 | 0 | 0 |
+| Water, ice | 4.4 | 4.4 | 4.4 | 4.4 | 4.4 | 4.4 | 4.4 |
+| Electric | 2.2 | 2.2 | 2.2 | 2.5 | 3.3 | 3.6 | 5.5 |
+| Gas | 3.8 | 3.8 | 3.8 | 3.8 | 3.8 | 3.8 | 3.8 |
+
+- **Slops** throw fire from nearer (28 feet), gas from up to 50 and electric from as far as they notice people (100). The Elementalist, the Strategist and the Puppetmaster come closer than they did; the Harasser and the Archmage keep further off.
+- **Does fire beat gas now?** Yes, against the grade 2 gas slop: a clumsy player played by the computer won 12 of 12 with fire, and about 10 of 12 on average with water, ice or gas. Here is every kind against every kind, as goes won in 100, from only 10 goes each, so take small differences lightly. The player's magic is down the side and the slop's along the top.
+
+| Grade 2 slop | Fire | Water | Ice | Electric | Gas | Slop |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fire | 100 | 60 | 90 | 100 | 100 | 100 |
+| Water | 100 | 60 | 90 | 80 | 70 | 100 |
+| Ice | 100 | 100 | 90 | 80 | 90 | 100 |
+| Electric | 100 | 70 | 90 | 80 | 40 | 100 |
+| Gas | 90 | 80 | 80 | 100 | 70 | 100 |
+| Slop | 50 | 0 | 30 | 90 | 0 | 70 |
+
+| Grade 3 slop | Fire | Water | Ice | Electric | Gas | Slop |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fire | 30 | 20 | 0 | 40 | 60 | 0 |
+| Water | 50 | 50 | 10 | 20 | 50 | 100 |
+| Ice | 50 | 40 | 0 | 20 | 70 | 100 |
+| Electric | 70 | 10 | 10 | 20 | 60 | 100 |
+| Gas | 60 | 10 | 0 | 30 | 10 | 100 |
+| Slop | 30 | 0 | 0 | 10 | 10 | 0 |
+
+- **Your own ball can't hurt you,** and it's slower than a sprint, so somebody who throws one standing still can run past it.
+- **To watch:** fire never beat the Healer (the grade 3 slop kind), which keeps its distance, though every other kind but slop always did. The Coordinator (grade 3 ice) beat nearly everyone. That may be the computer player's clumsiness; try them by hand. `UNDERSLOP_BOUTS=10 go test -run TestBouts -v ./internal/underslop` prints the tables again.

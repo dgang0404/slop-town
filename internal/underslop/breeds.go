@@ -75,7 +75,7 @@ var Breeds = [...]Breed{
 	{"Swarmer", 1, Water, Stats{4, 2, 3, 3, 1, 0}, 3, .9, rushes, 0, 0, 240, gait{hop: 34}},
 	{"Scout", 1, Gas, Stats{2, 4, 2, 4, 0, 1}, 2.4, .9, scouts, 25, 45, 150, gait{weave: 50, circle: 90, high: 9}},
 	{"Ambusher", 1, Ice, Stats{4, 2, 2, 4, 1, 0}, 5, .8, ambushes, 0, 0, 0, gait{goes: 70, stops: 14}},
-	{"Harasser", 1, Electric, Stats{2, 4, 4, 2, 0, 1}, 4.6, .9, harasses, 25, 45, 120, gait{goes: 24, stops: 20, circle: 70}},
+	{"Harasser", 1, Electric, Stats{2, 4, 4, 2, 0, 1}, 4.6, .9, harasses, 35, 65, 120, gait{goes: 24, stops: 20, circle: 70}},
 	{"Scavenger", 1, Slop, Stats{3, 3, 2, 4, 0, 1}, 3, 1.2, scavenges, 15, 35, 150, gait{goes: 40, stops: 30}},
 	{"Pursuer", 1, Fire, Stats{4, 2, 4, 2, 1, 0}, 5.2, 1, chases, 0, 0, 180, gait{}},
 
@@ -91,10 +91,10 @@ var Breeds = [...]Breed{
 	{"Healer", 3, Slop, Stats{4, 6, 4, 6, 3, 5}, 5.6, 1.1, heals, 25, 50, 75, gait{weave: 60, goes: 50, stops: 10}},
 	{"Hunter", 3, Gas, Stats{6, 4, 5, 5, 5, 3}, 3.4, 1.4, hunts, 0, 0, 150, gait{weave: 90, high: 13}},
 	{"Breaker", 3, Electric, Stats{5, 5, 6, 4, 4, 4}, 6.4, 1.4, breaks, 0, 0, 120, gait{goes: 90, stops: 25}},
-	{"Elementalist", 3, Fire, Stats{4, 6, 6, 4, 3, 5}, 7, .9, times, 25, 55, 90, gait{circle: 110, weave: 44}},
+	{"Elementalist", 3, Fire, Stats{4, 6, 6, 4, 3, 5}, 7, .9, times, 12, 26, 90, gait{circle: 110, weave: 44}},
 
 	{"Commander", 4, Slop, Stats{5, 7, 6, 6, 5, 7}, 7.4, 1.6, commands, 18, 40, 90, gait{runs: 40}},
-	{"Strategist", 4, Gas, Stats{5, 7, 5, 7, 5, 7}, 4.6, 1.8, redirects, 25, 60, 100, gait{circle: 240, high: 16}},
+	{"Strategist", 4, Gas, Stats{5, 7, 5, 7, 5, 7}, 4.6, 1.8, redirects, 18, 38, 100, gait{circle: 240, high: 16}},
 	{"Siegemaster", 4, Water, Stats{7, 5, 6, 6, 7, 5}, 5, 1.8, besieges, 0, 0, 120, gait{runs: 22, goes: 110, stops: 20}},
 	{"Warden", 4, Ice, Stats{7, 5, 5, 7, 7, 5}, 8, 1.5, fallsBack, 14, 45, 90, gait{goes: 80, stops: 40}},
 	{"Reinforcement leader", 4, Fire, Stats{6, 6, 5, 7, 6, 6}, 7.6, 1.2, gathers, 0, 0, 120, gait{hop: 150}},
@@ -103,9 +103,9 @@ var Breeds = [...]Breed{
 	{"Overlord", 5, Ice, Stats{7, 7, 6, 8, 8, 8}, 9.4, 1.8, holds, 0, 45, 90, gait{runs: 16, goes: 140, stops: 60}},
 	{"Broodmaster", 5, Slop, Stats{6, 8, 7, 7, 7, 9}, 7, 2.4, broods, 0, 45, 75, gait{runs: 10, weave: 100}},
 	{"Conqueror", 5, Fire, Stats{8, 6, 7, 7, 9, 7}, 8.4, 1.7, conquers, 0, 0, 120, gait{hop: 200, weave: 160}},
-	{"Archmage", 5, Electric, Stats{6, 8, 8, 6, 7, 9}, 9, 1.2, oversees, 25, 70, 75, gait{circle: 300, goes: 30, stops: 60}},
+	{"Archmage", 5, Electric, Stats{6, 8, 8, 6, 7, 9}, 9, 1.2, oversees, 40, 85, 75, gait{circle: 300, goes: 30, stops: 60}},
 	{"Behemoth", 5, Water, Stats{8, 6, 6, 8, 9, 7}, 8, 2.4, charges, 0, 0, 0, gait{runs: 1}},
-	{"Puppetmaster", 5, Gas, Stats{7, 7, 8, 6, 8, 8}, 8.6, 1.4, beckons, 30, 70, 90, gait{circle: 200, weave: 70, high: 11}},
+	{"Puppetmaster", 5, Gas, Stats{7, 7, 8, 6, 8, 8}, 8.6, 1.4, beckons, 25, 45, 90, gait{circle: 200, weave: 70, high: 11}},
 }
 
 // BreedNamed finds a breed by its name, however it's typed, or gives -1.

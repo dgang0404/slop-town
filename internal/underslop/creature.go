@@ -773,9 +773,26 @@ func (c *Creature) edge(w *ways, at int32, dir Vec) bool {
 func (c *Creature) aimAt(prey *Fighter) Vec {
 	at := prey.Feet.add(Vec{0, 0, prey.Height * .6})
 	if c.Grade >= 3 && c.gap > 8 {
-		at = at.add(Vec{prey.Speed.X, prey.Speed.Y, 0}.scale(c.gap / shotSpeed))
+		at = at.add(Vec{prey.Speed.X, prey.Speed.Y, 0}.scale(c.gap / max(shotSpeed*.8, flights[c.Magic].speed)))
+	}
+	if c.Magic == Gas && c.Grade >= 2 && prey.Grounded {
+		at.Z = prey.Feet.Z + 1 // At their feet, so that it goes off by them even if they step aside.
 	}
 	return at
+}
+
+// castFrom is how near somebody has to be for a slop to throw a kind of magic at
+// them. Ours, to suit how each flies.
+func (m Magic) castFrom() float64 {
+	switch m {
+	case Fire:
+		return 28
+	case Gas:
+		return 50
+	case Electric:
+		return noticeReach
+	}
+	return castReach
 }
 
 // turnTo is how far to turn and tilt this step to look at a place.
@@ -888,7 +905,7 @@ func (g *Game) attack(c *Creature, b *Breed, p *group, prey *Fighter, to goal, i
 			return
 		}
 	}
-	if b.every == 0 || c.attackWait > 0 || !facing || c.gap > castReach || prey.Magic == Slop && c.Magic == Slop {
+	if b.every == 0 || c.attackWait > 0 || !facing || c.gap > c.Magic.castFrom() || prey.Magic == Slop && c.Magic == Slop {
 		return
 	}
 	ready := c.thought == 0
@@ -904,7 +921,7 @@ func (g *Game) attack(c *Creature, b *Breed, p *group, prey *Fighter, to goal, i
 			ready = c.thought < b.every/2
 		}
 	}
-	if !ready || b.far == 0 && c.gap < 10 || c.Magic != Slop && c.Shield*3 <= c.MaxShield() {
+	if !ready || b.far == 0 && c.gap < 10 && c.Magic != Fire || c.Magic != Slop && c.Shield*3 <= c.MaxShield() {
 		return // Its shield is what it throws with, so it keeps a third back.
 	}
 	in.Cast = !c.last.Cast

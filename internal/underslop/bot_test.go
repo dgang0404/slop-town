@@ -43,12 +43,20 @@ func (b *Bot) Play(g *Game) Input {
 			return in
 		}
 		wobble := func() float64 { return (b.r.Float64() - .5) * best * .12 }
-		ready := turn(foe.Feet.add(Vec{wobble(), wobble(), foe.Tall/2 + wobble()/2}))
+		at := foe.Feet.add(Vec{wobble(), wobble(), foe.Tall/2 + wobble()/2})
+		if speed := flights[p.Magic].speed; speed < 100 { // It half allows for how they're moving.
+			at = at.add(foe.Speed.scale(best / speed / 2))
+		}
+		ready := turn(at)
 		near := best < p.Reach+foe.Girth-bodyRadius
 		switch {
 		case near:
 			in.Swing = ready && g.Steps%2 == 0
 			in.Guard = !in.Swing && p.attackWait > 12
+		case p.Magic == Fire && best > 14 && p.Shield > 2: // Sparks are for up close.
+			in.Forward, in.Run = 1, true
+			in.Power = best > 30 && p.PowerLeft() == 0 && g.Steps%2 == 0
+			in.Cast = ready && best < 20 && g.Steps%2 == 0
 		case p.Shield > 3 || best > 35:
 			in.Cast = ready && p.Shield > 2 && g.Steps%2 == 0
 			in.Side, in.Run = int8(g.Steps/90%2*2-1), true

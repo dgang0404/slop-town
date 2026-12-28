@@ -137,13 +137,15 @@ func TestEachSpellArrives(t *testing.T) {
 			g.dice = newDice(int64(n))
 			p.arm(arcadeStats, playerHealth, playerShield, m)
 			alone(g, 1, Input{Cast: true, Tilt: -300})
-			alone(g, 70, Input{})
+			for i := 0; i < 400 && len(g.shots) > 0 && g.shots[0].gone < 40; i++ {
+				alone(g, 1, Input{})
+			}
 			if o.Health < 1000 {
 				hits++
 				most = max(most, 1000-o.Health)
 			}
 			if len(g.shots) > 0 && g.shots[0].gone < 40 {
-				t.Fatalf("%s went %.1f feet in over a second", m, g.shots[0].gone)
+				t.Fatalf("%s only went %.1f feet", m, g.shots[0].gone)
 			}
 		}
 		if hits < 20 || most > 16 {
@@ -548,6 +550,7 @@ func TestNobodyOvertakesTheirOwnSpell(t *testing.T) {
 				flatOut(g)
 				alone(g, 90, Input{Forward: 1, Run: true})
 			}
+			alone(g, 5, Input{Forward: 1, Run: true})
 			p.Magic = m // The race carries on for a while on its own speed.
 			going := p.Speed.Y
 			alone(g, 1, Input{Forward: 1, Run: true, Cast: true})
@@ -556,7 +559,7 @@ func TestNobodyOvertakesTheirOwnSpell(t *testing.T) {
 			}
 			for n := 1; n <= 45 && len(g.shots) > 0; n++ {
 				ahead := g.shots[0].at.Y - p.Feet.Y
-				if want := shotSpeed * dt * float64(n); racing && m == Fire && math.Abs(ahead-want) > 1.5 || ahead < 0 {
+				if want := flights[m].speed * dt * float64(n); racing && m == Fire && math.Abs(ahead-want) > 1.5 || ahead < 0 {
 					t.Errorf("%s, racing %v: %.1f feet ahead after %d steps, not %.1f", m, racing, ahead, n, want)
 					break
 				}

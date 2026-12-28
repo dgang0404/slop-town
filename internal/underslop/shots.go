@@ -8,15 +8,47 @@ const (
 	shotSpeed   = 50.0
 	shotRange   = 150.0
 	shotRadius  = 0.5
-	puffRadius  = 0.25 // One of gas's five.
-	puffs       = 5
 	arcRise     = 0.1 // Water rises a tenth of the way to the aimed point.
 	lowMana     = 30  // Hundredths: water hits harder at or below this.
 	lowManaIce  = 40
 	lowManaGive = 1
 )
 
-var puffAngle = 10 * math.Pi / 180
+// flights are how each kind of spell flies. Fire, gas and electric were changed
+// for the first person by the owner (docs/plans/arcade-underslop.md): "fire
+// should be shotgun, gas should be a bigger ball, electric should be way
+// longer". Their numbers are ours, to change by play.
+var flights = [kindsOfMagic]struct{ speed, reach, radius float64 }{
+	Fire: {80, 45, .25}, Water: {shotSpeed, shotRange, shotRadius}, Ice: {shotSpeed, shotRange, shotRadius},
+	Electric: {900, 300, shotRadius}, Gas: {22, 110, 1.5}, Slop: {shotSpeed, shotRange, shotRadius}}
+
+const (
+	sparks    = 9
+	sparkMost = 1.8  // All of fire's sparks together do this many times an ordinary spell's damage,
+	sparkFull = 12.0 // up to this far, and then less and less,
+	sparkEnds = 40.0 // to here,
+	sparkLast = .3   // where each does this much of what it did.
+	// Electric does this much of an ordinary spell's damage up close, and more the
+	// further it goes.
+	boltNear, boltFar         = .55, 1.4
+	boltNearFeet, boltFarFeet = 15.0, 110.0
+	// Gas bursts, hurting those within this many feet, half as much at the edge.
+	gasBurst = 8.0
+	gasEvery = 90 // Steps between one ball and the next; other spells take attackEvery.
+)
+
+// share is how much of an ordinary spell's damage this does after going so far.
+// It's out of one for each spark too.
+func (s *shot) share() float64 {
+	between := func(a, b float64) float64 { return max(0, min(1, (s.gone-a)/(b-a))) }
+	switch s.magic {
+	case Fire:
+		return sparkMost / sparks * (1 - (1-sparkLast)*between(sparkFull, sparkEnds))
+	case Electric:
+		return boltNear + (boltFar-boltNear)*between(boltNearFeet, boltFarFeet)
+	}
+	return 1
+}
 
 // shot is one spell in flight.
 type shot struct {
@@ -26,7 +58,9 @@ type shot struct {
 	from   Vec // Where it was cast.
 	gone   float64
 	speed  float64
+	reach  float64
 	radius float64
+	leg    Vec // Where electric's bolt is drawn from: the hand, or its last bounce.
 	damage int // Of the whole spell, for a clean hit.
 	bonus  int
 	by     int // Who cast it, and whether a slop did.
@@ -48,7 +82,8 @@ type volley struct {
 	cast, target int
 	quality      quality
 	unseen       bool
-	puffs        int
+	met          bool    // The first of it to meet them has.
+	share        float64 // How much of a spell has hit them so far.
 	given, raw   int
 	age          int
 }
@@ -67,22 +102,29 @@ func (g *Game) cast(p *Fighter) {
 		p.castWait = castPause
 	}
 	p.attackWait = p.chilled(attackEvery)
+	if p.Magic == Gas {
+		p.attackWait = p.chilled(gasEvery)
+	}
 	g.nextID++
-	dir := p.aim()
+	dir, fly := p.aim(), flights[p.Magic]
+	sin, cos := p.Face.sincos()
+	right := Vec{cos, -sin, 0}
+	up := Vec{right.Y*dir.Z - right.Z*dir.Y, right.Z*dir.X - right.X*dir.Z, right.X*dir.Y - right.Y*dir.X}
 	// It leaves with the caster's own speed that way as well, so that it always
 	// goes ahead of them at the same rate, even at fire's speed.
-	s := shot{speed: shotSpeed + max(0, p.Speed.X*dir.X+p.Speed.Y*dir.Y), magic: p.Magic, at: p.eyeAt(), from: p.eyeAt(), dir: dir, radius: shotRadius, damage: damage,
+	s := shot{reach: fly.reach, leg: p.eyeAt().add(right.scale(.7)).sub(up.scale(.6)), speed: fly.speed + max(0, p.Speed.X*dir.X+p.Speed.Y*dir.Y), magic: p.Magic, at: p.eyeAt(), from: p.eyeAt(), dir: dir, radius: fly.radius, damage: damage,
 		bonus: p.toHit(p.Stats.Magic), by: p.ID, slop: p.Slop, cast: g.nextID, sly: p.Sneaking(), step: g.Steps}
 	switch p.Magic {
-	case Gas:
-		s.radius = puffRadius
+	case Fire: // One spark down the middle, three round it and five wider, turned a little each time.
 		g.shots = append(g.shots, s)
-		sin, cos := p.Face.sincos()
-		right := Vec{cos, -sin, 0}
-		up := Vec{right.Y*dir.Z - right.Z*dir.Y, right.Z*dir.X - right.X*dir.Z, right.X*dir.Y - right.Y*dir.X}
-		for i := range puffs - 1 {
-			a, b := math.Sincos(float64(i) * math.Pi / 2)
-			s.dir = dir.scale(math.Cos(puffAngle)).add(right.scale(b * math.Sin(puffAngle))).add(up.scale(a * math.Sin(puffAngle)))
+		for i := range sparks - 1 {
+			wide, turn := 3.0, float64(i)/3
+			if i >= 3 {
+				wide, turn = 7.5, float64(i-3)/5
+			}
+			wide *= math.Pi / 180
+			a, b := math.Sincos(2*math.Pi*turn + float64(s.cast%7))
+			s.dir = dir.scale(math.Cos(wide)).add(right.scale(b * math.Sin(wide))).add(up.scale(a * math.Sin(wide)))
 			g.shots = append(g.shots, s)
 		}
 		return
@@ -111,13 +153,13 @@ func (g *Game) aimedAt(p *Fighter) Vec {
 // next is where a shot will be a step later.
 func (s *shot) next() Vec {
 	if s.magic != Water {
-		return s.at.add(s.dir.scale(min(s.speed*dt, shotRange-s.gone)))
+		return s.at.add(s.dir.scale(min(s.speed*dt, s.reach-s.gone)))
 	}
 	line := s.aimed.sub(s.from)
 	long := line.length()
 	// The slope of the arc here, so that the speed is the same along the path.
 	along := line.add(Vec{0, 0, 4 * arcRise * long * (1 - 2*s.part)})
-	part := s.part + min(s.speed*dt, shotRange-s.gone)/along.length()
+	part := s.part + min(s.speed*dt, s.reach-s.gone)/along.length()
 	at := s.from.add(line.scale(part))
 	at.Z += 4 * arcRise * long * part * (1 - part)
 	s.part = part
@@ -164,6 +206,15 @@ func (g *Game) flyOne(s *shot) bool {
 		here := s.at.toward(to, t)
 		s.gone += step.length() * t
 		s.dir = step.scale(1 / step.length())
+		if s.magic == Gas && (met != nil || on != nil || s.gone >= s.reach-hair) {
+			s.at = here
+			g.burstGas(s, met)
+			return false
+		}
+		if s.magic == Electric && (met != nil || on != nil || s.gone >= s.reach-hair) {
+			g.show(sight{what: sightBolt, magic: Electric, at: here, from: s.leg})
+			s.leg = here
+		}
 		if met != nil {
 			s.at = here
 			if !g.strikeWith(s, met, off) {
@@ -174,7 +225,7 @@ func (g *Game) flyOne(s *shot) bool {
 		}
 		if on == nil {
 			s.at = to
-			return s.gone < shotRange-hair
+			return s.gone < s.reach-hair
 		}
 		if s.magic != Electric || s.turned {
 			g.show(sight{what: sightHit, magic: s.magic, at: here})
@@ -198,6 +249,52 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 		o.Health = min(o.MaxHealth, o.Health+s.damage+1)
 		return false
 	}
+	v := g.rolled(s, o, off)
+	if v.quality == missed {
+		if !v.met {
+			g.show(sight{what: sightMiss, magic: s.magic, at: s.at})
+		}
+		v.met = true
+		return true // A miss carries on past.
+	}
+	g.show(sight{what: sightHit, magic: s.magic, at: s.at})
+	g.hit(s, o, v, s.share())
+	if s.magic == Ice && o.Health == 0 && s.past == 0 && s.damage/2 > 0 {
+		s.damage /= 2
+		s.cast = g.newCast()
+		return true
+	}
+	return false
+}
+
+// burstGas is gas's ball going off: one roll for everyone near on the other
+// side who isn't behind something. Whoever it touched gets all of it.
+func (g *Game) burstGas(s *shot, met *Fighter) {
+	g.show(sight{what: sightGas, magic: Gas, at: s.at})
+	for _, o := range g.bodies {
+		if o.Health <= 0 || o.Slop == s.slop {
+			continue
+		}
+		near := Vec{o.Feet.X, o.Feet.Y, max(o.Feet.Z, min(o.Feet.Z+o.high(), s.at.Z))}
+		far := max(0, near.sub(s.at).length()-o.Girth)
+		if o != met && (far > gasBurst || !g.sees(s.at, near)) {
+			continue
+		}
+		share := 1.0
+		if o != met {
+			share = 1 - .5*far/gasBurst
+		}
+		if v := g.rolled(s, o, o.Girth); v.quality == missed {
+			g.show(sight{what: sightMiss, magic: Gas, at: near})
+		} else {
+			g.hit(s, o, v, share)
+		}
+	}
+}
+
+// rolled is the one roll a cast gets for each target, made the first time any of
+// it meets them.
+func (g *Game) rolled(s *shot, o *Fighter, off float64) *volley {
 	var v *volley
 	for i := range g.casts {
 		if c := &g.casts[i]; c.cast == s.cast && c.target == o.ID {
@@ -223,23 +320,19 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 		g.casts = append(g.casts, volley{cast: s.cast, target: o.ID, quality: judge(g.roll(), bonus, defence), unseen: unseen})
 		v = &g.casts[len(g.casts)-1]
 	}
-	if v.quality == missed {
-		if v.puffs == 0 {
-			g.show(sight{what: sightMiss, magic: s.magic, at: s.at})
-		}
-		v.puffs++
-		return s.magic != Gas // A miss carries on past.
-	}
-	v.puffs++
-	total := s.damage * int(v.quality) / 2
-	if s.magic == Gas {
-		total = s.damage * int(v.quality) * v.puffs / (2 * puffs)
-	}
+	return v
+}
+
+// hit hurts someone with so much of a spell. What has hit them already is added
+// up first, so that all its parts are rounded once together.
+func (g *Game) hit(s *shot, o *Fighter, v *volley, share float64) {
+	v.met = true
+	v.share += share
+	total := int(float64(s.damage*int(v.quality))*v.share/2 + 1e-9)
 	if v.unseen {
 		total = total * unseenHarder / 2
 	}
 	total = max(1, total)
-	g.show(sight{what: sightHit, magic: s.magic, at: s.at})
 	bare := o.Shield == 0
 	raw, _ := g.hurt(o, total-v.given, v.raw, s.magic, s.from)
 	v.given, v.raw = total, v.raw+raw
@@ -252,12 +345,6 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 			o.Soaked = effectSteps
 		}
 	}
-	if s.magic == Ice && o.Health == 0 && s.past == 0 && s.damage/2 > 0 {
-		s.damage /= 2
-		s.cast = g.newCast()
-		return true
-	}
-	return false
 }
 
 func (g *Game) newCast() int { g.nextID++; return g.nextID }
