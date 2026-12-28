@@ -42,6 +42,29 @@ func TestSolidsHideWhatIsBehind(t *testing.T) {
 	}
 }
 
+// Hard up against a bare wall there's still something to see, whatever the
+// height and the way they look at it.
+func TestABareWallShows(t *testing.T) {
+	w := []*World{world(t, flat(Vec{Y: -50}, Box(-60, 10, 60, 11, 0, 40, grey)))}
+	f, pen := NewFrame(320, 200), new(Renderer)
+	for _, away := range []float64{1, 2, 5, 12, 40} {
+		for _, along := range []float64{0, .5, 3.3} {
+			for _, up := range []float64{3.4, 5.5, 20.5} {
+				pen.Draw(w, Scene{}, Camera{Eye: Vec{along, 10 - away, up}}, f)
+				n := 0
+				for i := 0; i < len(f.Dots); i += 4 {
+					if d := f.Dots[i:]; d[0] != ground.R || d[1] != ground.G || d[2] != ground.B {
+						n++
+					}
+				}
+				if n < 150 {
+					t.Errorf("%.0f feet off, at %.1f and %.1f up, only %d dots are lit", away, along, up, n)
+				}
+			}
+		}
+	}
+}
+
 func TestDroppingHiddenThingsChangesNothing(t *testing.T) {
 	for name, m := range map[string]Map{"room": TestRoom(), "blocks": town(8)} {
 		w := []*World{world(t, m)}

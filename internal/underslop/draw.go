@@ -56,6 +56,7 @@ type standing struct {
 	x0, y0, x1, y1 float64   // The part of the picture it's in, in dots.
 	close          float64   // The least distance ahead of the eye.
 	order          int
+	still          bool // Part of a map, and not of someone moving about.
 }
 
 type piece struct{ from, to float64 }
@@ -70,6 +71,7 @@ type Renderer struct {
 	spare   []piece
 	// keepHidden is for a test that dropping hidden things changes nothing.
 	keepHidden bool
+	bareWalls  bool // For a test, and to time drawing without the grid.
 
 	frame             *Frame
 	eye               Vec
@@ -105,13 +107,13 @@ func (r *Renderer) Draw(worlds []*World, scene Scene, cam Camera, f *Frame) {
 	x0, y0, x1, y1 := r.eye.X-DrawDistance, r.eye.Y-DrawDistance, r.eye.X+DrawDistance, r.eye.Y+DrawDistance
 	for _, w := range worlds {
 		for _, n := range r.find.solids(w, x0, y0, x1, y1) {
-			r.consider(&w.shapes[n])
+			r.consider(&w.shapes[n], true)
 		}
 	}
 	for i := range scene.Solids {
 		if s, err := scene.Solids[i].tidy(); err == nil {
 			sh := makeShape(&s)
-			r.consider(&sh)
+			r.consider(&sh, false)
 		}
 	}
 	solid := len(r.things)
@@ -135,6 +137,9 @@ func (r *Renderer) Draw(worlds []*World, scene Scene, cam Camera, f *Frame) {
 				r.line(e.a, e.b, t.colour, solid, i)
 			}
 		}
+		if t.still && !r.bareWalls {
+			r.grid(t, solid, i)
+		}
 	}
 	for _, w := range worlds {
 		for _, n := range r.find.look(w, w.marksIn, len(w.marks), x0, y0, x1, y1) {
@@ -149,7 +154,7 @@ func (r *Renderer) Draw(worlds []*World, scene Scene, cam Camera, f *Frame) {
 }
 
 // consider keeps a shape if any of it could be in the picture.
-func (r *Renderer) consider(s *shape) {
+func (r *Renderer) consider(s *shape, still bool) {
 	middle, half := s.lo.add(s.hi).scale(.5), s.hi.sub(s.lo).scale(.5)
 	to := middle.sub(r.eye)
 	gap := Vec{max(0, math.Abs(to.X)-half.X), max(0, math.Abs(to.Y)-half.Y), max(0, math.Abs(to.Z)-half.Z)}
@@ -164,7 +169,7 @@ func (r *Renderer) consider(s *shape) {
 		reach(upright.add(r.up)) < 0 || reach(upright.sub(r.up)) < 0 {
 		return
 	}
-	t := standing{shape: s, order: len(r.things), x0: math.Inf(1), y0: math.Inf(1), x1: math.Inf(-1), y1: math.Inf(-1), close: math.Inf(1)}
+	t := standing{shape: s, still: still, order: len(r.things), x0: math.Inf(1), y0: math.Inf(1), x1: math.Inf(-1), y1: math.Inf(-1), close: math.Inf(1)}
 	for c := range 8 {
 		p := s.lo
 		if c&1 != 0 {

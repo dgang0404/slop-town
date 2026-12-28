@@ -26,6 +26,9 @@ type shape struct {
 	edges  []edge
 	lo, hi Vec
 	colour Colour
+	// The corners at the bottom and the top. Side i runs from corner i to the
+	// next.
+	low, high []Vec
 }
 
 func makeShape(s *Solid) shape {
@@ -45,6 +48,7 @@ func makeShape(s *Solid) shape {
 	up = up.scale(1 / up.length())
 	top, bottom := n, n+1
 	out.planes = append(out.planes, plane{up, up.dot(high[0])}, plane{Vec{0, 0, -1}, -s.Bottom})
+	out.low, out.high = low, high
 	line := func(a, b Vec, f1, f2 int) {
 		if b.sub(a).length() > 1e-6 {
 			out.edges = append(out.edges, edge{a, b, f1, f2})
