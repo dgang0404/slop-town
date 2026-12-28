@@ -32,7 +32,7 @@ func TestPersonalMenu(t *testing.T) {
 			commands = append(commands, item.value)
 		}
 	}
-	visit(s.personalMenu(scene, opts))
+	visit(append(s.personalMenu(scene, opts), s.waitMenu(scene, opts)...))
 	for _, want := range []string{"drop the green pen", "tasks", "mentor", "keep waiting", "wait until noon", "autoplay on", "animations off", "narration brief", "key", "difficulty"} {
 		if !slices.Contains(commands, want) {
 			t.Fatal(want, commands)
@@ -46,7 +46,7 @@ func TestPersonalMenu(t *testing.T) {
 	s.narrator.animate = false
 	scene.Hobbies = []string{"dance"}
 	commands = nil
-	visit(s.personalMenu(scene, opts))
+	visit(append(s.personalMenu(scene, opts), s.waitMenu(scene, opts)...))
 	if slices.Contains(commands, "keep waiting") || !slices.Contains(commands, "autoplay off") || !slices.Contains(commands, "animations on") || !slices.Contains(commands, "hobbies") {
 		t.Fatal(commands)
 	}

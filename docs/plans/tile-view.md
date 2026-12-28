@@ -194,6 +194,8 @@ Full check at `59d6eeaa` (22 December 2026): `go test -short ./...` clean.
 
 Full check at `2b90657e` (22 December 2026): `go test -short ./...` clean.
 
+- **The Commands list by what it's for** (owner, 28 December 2026: "all looking, listing, finding all needs to be together, like using your senses is the category"; how the rest is arranged was left to us). Eleven headings, down from about seventeen: What's near me, Talk to, Use your senses, Go somewhere, Work, Free time, Look after yourself, Pass the time, My things, Settings, and Help, saves and notes (`mainMenu`, `main_menu.go`). Any sense added later, such as smell, goes under Use your senses.
+  - **Search can turn up anything** (`look_around.go`): a perception check for small things, and out of doors for a bug or a wild animal too. Looking for only bugs, only wildlife, or closer at one thing has better odds of finding that thing.
 - **Each command in the menu once** (owner, 22 December 2026: "we are over loded with the same comands and it is cluddering the UI"). Counted in a fishmonger's: 143 commands, 19 of them repeats; now 129. Look around no longer has Look closer when What's near me is there, which already offers every person and thing (`withoutNear`, `main_menu.go`); the how-to questions sit under How to play only, not again in each group; the sports field is under Go somewhere only. Kept on purpose: Talk to lists the people close enough to talk to, the thing wanted most often, and a group with nothing else in it (Talk to with nobody near, Games and sport with no game) keeps its how-to so it never opens empty.
 
 Full check at `48a5d089` (22 December 2026): `go test -short ./...` clean.

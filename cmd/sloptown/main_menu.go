@@ -39,40 +39,84 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		near.act = true
 		out = append(out, near)
 	}
-	out = append(out, talkMenu(options)...)
-	out = append(out, quick(opens("Go somewhere", "places you know, home, outside, or one step at a time", goMenu(scene, town, options, kinds["going"]))),
-		quick(opens("Work", "get to your job, do it, or see your hours", workMenu(scene, town, options, kinds["work"]))),
-		quick(opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))),
-		quick(opens("How to play", "new here? start with this", howToMenu())))
-	look := []menuChoice{explained("look", "look", "describe where you are and who is here")}
-	if s.narrator != nil && s.narrator.notices != nil {
-		if len(s.narrator.notices.lists) > 0 {
-			look = append(look, explained("Who you noticed last", "noticed", "everyone from your last walk or wait, by name"))
-		}
+	pass := kinds["your time"]
+	take := func(wanted func(menuChoice) bool) (some []menuChoice) {
+		some, pass = parted(pass, wanted)
+		return some
 	}
-	out = append(out, opens("Look around", "where you are, and the town map", append(look, withoutNear(observationMenu(scene, options), out)...)))
-	out = append(out, quick(selfMenu(scene, town, options)))
-	out = append(out, songMenu(scene, town, s.stillSounding())...) // songs.go
-	if plot, rest := plotMenu(kinds["your time"]); len(plot) > 0 {
-		kinds["your time"] = rest
-		out = append(out, quick(opens("Your plot", "sow, water, weed and pick what you grow here", plot)))
+	is := func(words ...string) func(menuChoice) bool {
+		return func(c menuChoice) bool { return slices.Contains(words, c.value) }
 	}
-	if len(kinds["your time"]) > 0 {
-		out = append(out, opens("Spend some time", "practise a hobby, read, search, wait a moment", kinds["your time"]))
+	talk := talkMenu(options)
+	talk[0].items = append(slices.Clone(talk[0].items), take(is("shout for help"))...)
+	out = append(out, talk[0], quick(opens("Use your senses", "look, listen and search", s.sensesMenu(scene, options, talk[1:], take))))
+	places := goMenu(scene, town, options, kinds["going"])
+	if scene.TownMap != nil {
+		places = append(places, townMapMenu())
 	}
+	out = append(out, quick(opens("Go somewhere", "places you know, home, outside, or one step at a time", places)),
+		quick(opens("Work", "get to your job, do it, or see your hours", workMenu(scene, town, options, kinds["work"]))))
+	self := selfMenu(scene, town, options)
+	self.items = append(self.items, take(is("wash my clothes"))...)
+	take(func(c menuChoice) bool {
+		return slices.ContainsFunc(self.items, func(o menuChoice) bool { return o.value == c.value })
+	}) // There once is enough.
+	waits := take(is("wait"))
+	free := []menuChoice{opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))}
+	free = append(free, songMenu(scene, town, s.stillSounding())...) // songs.go
+	if plot := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "plot ") }); len(plot) > 0 {
+		free = append(free, opens("Your plot", "sow, water, weed and pick what you grow here", plot))
+	}
+	if sow := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "garden sow ") }); len(sow) > 0 {
+		free = append(free, opens("Sow something", "start a crop in your own soil", sow))
+	}
+	out = append(out, quick(opens("Free time", "hobbies, reading, music, games and sport", append(pass, free...))), quick(self))
+	mine := s.personalMenu(scene, options)
 	if len(kinds["other"]) > 0 {
-		out = append(out, opens("Phone, post and hand over", "ring or write to someone, or move something you're holding", kinds["other"]))
+		mine[0].items = append(mine[0].items, opens("Phone, post and hand over", "ring or write to someone, or move something you're holding", kinds["other"]))
 	}
-	out = append(out, s.personalMenu(scene, options)...)
+	if waits = append(waits, s.waitMenu(scene, options)...); len(waits) > 0 {
+		out = append(out, quick(opens("Pass the time", "wait, or plan the day and let it play", waits)))
+	}
+	out = append(out, quick(mine[0]))
+	out = append(out, mine[1:]...)
+	kept := []menuChoice{opens("How to play", "new here? start with this", howToMenu())}
 	if saves := s.slotMenu(scene); len(saves) > 0 {
-		out = append(out, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
+		kept = append(kept, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
 	}
 	if town != nil {
 		if who := switchMenu(town.SwitchNames()); len(who) > 0 {
-			out = append(out, opens("Play as somebody else", "be another person in this town; the one you were lives on", who))
+			kept = append(kept, opens("Play as somebody else", "be another person in this town; the one you were lives on", who))
 		}
 	}
-	return append(out, opens("Notes and more", "what you've noted, the calendar, help, and leaving the game", more))
+	return append(out, opens("Help, saves and notes", "how to play, saved games, what you've noted, and leaving", append(kept, more...)))
+}
+
+// parted takes the wanted choices out of a list, and gives the rest too.
+func parted(items []menuChoice, wanted func(menuChoice) bool) (some, rest []menuChoice) {
+	for _, c := range items {
+		if wanted(c) {
+			some = append(some, c)
+		} else {
+			rest = append(rest, c)
+		}
+	}
+	return some, rest
+}
+
+// sensesMenu is every way of finding out what's about, in one place (owner, 28
+// December 2026: "all looking, listing, finding all needs to be together, like using
+// your senses is the category and you pick from there"). Any other sense goes here.
+func (s townSession) sensesMenu(scene simulation.Scene, options []simulation.ActionOption, listen []menuChoice, take func(func(menuChoice) bool) []menuChoice) []menuChoice {
+	items := append([]menuChoice{explained("look", "look", "describe where you are and who is here")}, listen...)
+	for _, value := range []string{"search", "look for bugs", "look for wildlife"} {
+		items = append(items, take(func(c menuChoice) bool { return c.value == value })...)
+	}
+	items = append(items, lookCloser(scene, options)...)
+	if s.narrator != nil && s.narrator.notices != nil && len(s.narrator.notices.lists) > 0 {
+		items = append(items, explained("Who you noticed last", "noticed", "everyone from your last walk or wait, by name"))
+	}
+	return items
 }
 
 // fightMenu is everything that can be done in a fight, in one place, while the
@@ -103,19 +147,6 @@ func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 		}
 	}
 	return slices.Concat(theirs, others, rest)
-}
-
-// plotMenu parts what can be done on a plot or a greenhouse bench from the other
-// things to spend time on.
-func plotMenu(items []menuChoice) (plot, rest []menuChoice) {
-	for _, c := range items {
-		if strings.HasPrefix(c.value, "plot ") {
-			plot = append(plot, c)
-		} else {
-			rest = append(rest, c)
-		}
-	}
-	return plot, rest
 }
 
 // selfMenu is looking after yourself: only what can be done here and now, as
@@ -213,16 +244,6 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 	return places // The how-to questions are under How to play, once (owner, 22 December 2026).
 }
 
-// withoutNear leaves Look closer out when What's near me is there, since it
-// offers every person and thing up close already, so each is in the menu once
-// (owner, 22 December 2026: "we are over loded with the same comands").
-func withoutNear(items, before []menuChoice) []menuChoice {
-	if !slices.ContainsFunc(before, func(c menuChoice) bool { return c.act }) {
-		return items
-	}
-	return slices.DeleteFunc(slices.Clone(items), func(c menuChoice) bool { return strings.HasPrefix(c.label, "Look closer") })
-}
-
 // knownPlaces are the places the character has been, each a walk there in
 // one command, so every place is a choice from the map (owner, 22 December
 // 2026). Home and the place they're in are left out, home being its own choice.
@@ -317,7 +338,7 @@ Washing: there's a washstand with a mirror wherever there's a toilet for you. Wa
 Food: buy some in an open shop, or look in the pantry at home. Food you carry or can reach is then listed here. Eat once a day.
 Sleep: go home, then choose Sleep. You walk to your bed yourself.
 Rest: sit down where you are, when your legs are tired.`},
-	{"games", "How do I find a game?", "what you need for cards, boards and ball games", `A game appears under Games and sport when you're in the right place with the right people.
+	{"games", "How do I find a game?", "what you need for cards, boards and ball games", `A game appears under Free time, Games and sport, when you're in the right place with the right people.
 Cards: stand beside a free table. Many shops have one, not only cafés and pubs. Euchre and bridge need three other people beside it who aren't working. Poker needs one, and money to stake.
 Chess, draughts and dominoes: a free table, with someone sitting there for dominoes. Darts and skittles: the pub.
 Bingo: one evening a week, at the pub if the town has one, otherwise at the street table.
@@ -325,7 +346,7 @@ Football, cricket and other ball games: the sports field, with people there who 
 Try in the daytime for cards and boards: most people have gone home by evening. Three people free at one table is a lucky find, so poker is the easiest to start. Bingo is in the evening.`},
 	{"going back", "How do I save, load, or undo something?", "saved copies, mornings to go back to, and opening your game again", `Your game saves itself as you play. You can leave at any time and lose nothing.
 To open it again: start the game and pick it under Your games. "Go on with" carries on where you left off.
-To undo something, on easy and medium, choose Saved games:
+To undo something, on easy and medium, choose Help, saves and notes, then Saved games:
   1. The game keeps a copy each morning once you're up, and holds on to the last three. Choose "Go back to this morning", or type "go back to this morning" or "go back to yesterday morning".
   2. To choose the moment yourself, save a copy before you try something: "Save a new copy", or type "save as before-the-fight". Later choose "Continue before-the-fight", or type "load slot before-the-fight".
 Going back to a morning never loses what you were playing: it's kept as a saved copy first, called before-going-back-1 and so on, and the last three of those stay.

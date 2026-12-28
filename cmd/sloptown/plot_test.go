@@ -22,8 +22,4 @@ func TestAPlotInPlay(t *testing.T) {
 			t.Errorf("no %q", want)
 		}
 	}
-	plot, rest := plotMenu([]menuChoice{{value: "wait"}, {value: "plot check"}, {value: "read"}, {value: "plot water"}})
-	if len(plot) != 2 || len(rest) != 2 {
-		t.Error(plot, rest)
-	}
 }
