@@ -107,13 +107,16 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		pictures := explained("Turn emojis on", "emojis on", "beside a line, how it landed")
 		faces := explained("Text faces for emojis", "emojis faces", "¯\\_(ツ)_/¯ and the like, in their place")
 		off := explained("Turn emojis off", "emojis off", "the words alone")
+		both := explained("Pictures and text faces", "emojis both", "😄 ¯\\_(ツ)_/¯ together, beside a line")
 		switch {
 		case !s.emojis.on:
-			told = append(told, pictures, faces)
+			told = append(told, pictures, faces, both)
+		case s.emojis.both:
+			told = append(told, explained("Picture emojis only", "emojis on", "😄 and the like"), explained("Text faces only", "emojis faces", "¯\\_(ツ)_/¯ and the like"), off)
 		case s.emojis.faces:
-			told = append(told, explained("Picture emojis", "emojis on", "😄 and the like, in the faces' place"), off)
+			told = append(told, explained("Picture emojis", "emojis on", "😄 and the like, in the faces' place"), both, off)
 		default:
-			told = append(told, faces, off)
+			told = append(told, faces, both, off)
 		}
 	}
 	if s.braces != nil {

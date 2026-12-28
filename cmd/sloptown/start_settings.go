@@ -52,7 +52,7 @@ func (l *lineInput) settingsField() view.StartField {
 		pick("Text size", "text", style.Size, sizes)
 		pick("Font", "font", style.Font, letters)
 	}
-	pick("Emojis", "emojis", emojis, [][2]string{{"faces", "Text faces, such as ¯\\_(ツ)_/¯"}, {"on", "Picture emojis, such as 😄"}, {"off", "No emojis, the words alone"}})
+	pick("Emojis", "emojis", emojis, [][2]string{{"faces", "Text faces, such as ¯\\_(ツ)_/¯"}, {"on", "Picture emojis, such as 😄"}, {"both", "Both, a picture and a text face"}, {"off", "No emojis, the words alone"}})
 	opens, flips := opensField(), resolutionField()
 	opens.Group, flips.Group = "", ""
 	f.Fields = append(f.Fields, opens, flips)
@@ -72,7 +72,7 @@ func (l *lineInput) startSetting(line string) (string, bool) {
 		return s.setPalette(line), true
 	case l.web != nil && (word == "font" || word == "text"):
 		return s.setFont(line), true
-	case word == "emojis" && slices.Contains([]string{"on", "faces", "off"}, value):
+	case word == "emojis" && slices.Contains([]string{"on", "faces", "both", "off"}, value):
 		s.emojis = emojisWanted()
 		return s.setEmojis(line), true
 	}

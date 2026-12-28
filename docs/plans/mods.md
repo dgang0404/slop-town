@@ -1478,6 +1478,15 @@ The following are design proposals and open questions for playtesting. No combat
 5. **How long can a party keep going?** Check the trial bottle weights and decide which replacements can turn up underground. Test the proposed groups against solo travellers and parties.
 6. **How long should mastery take?** Compare solo play, parties and street training. At 1 XP a bout a melee-only town needs over four million bouts for mastery. Compare full bouts with ordinary street fights and check how much a small contribution earns.
 
+**Trying fights out** (owner, 28 December 2026: "a report that says how many times people had to switch magic and move to flank and use powers, pick something up, how many turns; all that data can tell us what is going on in the fight and if it is fun and balanced"). `sloptown fights` stages 18 sorts of fight many times over by the game's own rules (`internal/simulation/fight_trials.go`), with everyone moving as a townsperson would, and counts it all. It can't say whether a fight is fun. First run, 300 of each, seed 42:
+- **Even fights are even:** 51 in 100. They take 4 to 5 rounds one against one and 7 with three a side. Going first wins about 56 to 61 in 100, and 72 with three a side.
+- **Two on one is nearly hopeless:** 2 in 100, 18 for a practised fighter, and none with magic.
+- **Which magic beats which hardly counts.** Two the same came to 57 with these dice, and so did fire on gas and gas on electric. Water and ice did better (66) and electric did worse against ice, which it beats (43). Likely causes, not yet tried: the ring only counts once a shield is gone, water and ice have 3 more shield, and people change kind.
+- **Magic fights are samey:** about 2 different things done in each, against 3 to 5 in fights with fists. Townsfolk only use their powers to get away, never to fight, and hardly ever guard.
+- **The lead changes about once in two fights.**
+- **Not in it yet:** weapons and shields, friends beside each other, the arcade, and a player's own cleverness.
+- **What to do about it** (owner, the same day): make the right magic matter first, by trying a few ways and showing the numbers. **Two on one stays as hard as it is:** "that is how it is in real life; you've got to be way stronger to beat up two people at one time". And the player's character and townsfolk keep the same rules, since a character you've left becomes an ordinary townsperson.
+
 **Balance check for step 13.** Compare time to win, attacks taken and XP per minute in both views, solo and in a party. Include misses, potion use, switching, armour and the ring. Check how often a boss takes someone down before they can respond and whether a beginner can skip most training by following an experienced party.
 
 ### A hard-life pack
@@ -1513,6 +1522,11 @@ Played in a village on seed 42 with the pack: the age question came first, the t
 ### A hair and nails pack (owner, 20 December 2026)
 
 The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nails are a pack: the [barber's or hair salon](town-places.md#a-barber-shop-or-hair-salon) (cuts, styling, colour, talk in the chair, a fresh cut noticed) and nail care, with townsfolk going by the same rules as the player. It builds on the base game's looks ([flipping a look's words](body-needs.md)): a cut or a colour changes the hair line everyone sees, and it grows out again in time. Nothing is built yet; it comes in roadmap step 20, with the other packs (owner, 27 December 2026). Until then the base game's looks stay as the seed and the new game set them.
+
+**More haircuts** (owner, 28 December 2026, looking at the new-game page: "I don't see the different forms of bald, like all the way bald, and some hair on the sides, and Japanese shogun haircut, or mohawks; we can add this with the hair and nail mod when we do it"). The base game has a head shaved smooth and going grey at the sides, and that's all. The pack brings:
+- **Going bald, by stages:** thinning on top, a bald patch, hair left at the sides and back only, all the way bald, and combed over.
+- **Cuts from many places and times:** a samurai's topknot with the front shaved, a mohawk, and others to be drawn up with the same care, each named for what it is.
+- **By era and place, never by rule:** what's usual where the town is comes up more often, and a player can pick any.
 
 ### Beyond the walls: two monster packs (owner, 21 December 2026)
 

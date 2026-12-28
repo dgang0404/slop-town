@@ -134,6 +134,47 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
   - Suggested, not yet agreed: everybody hears the same piece at the same point in it; on a server a song plays at its own speed for whoever's near, while the shared clock goes on as it was ([town clock](town-clock.md)); listening is what those people are doing for that time.
 - **Anybody's music within earshot makes time real,** not only a song the player put on (owner, 28 December 2026: "if another townsfolk plays music it should slow down time"). How that goes with one shared clock on a server is to settle with multiplayer ([town clock](town-clock.md)).
 
+### Music comes first now (owner, 28 December 2026)
+
+"We should add music now to figure out the bugs now." Brought forward from step 24; the ambience stays there. The owner's picks, by the question tool:
+
+- **Your own songs and player first:** three songs picked in a new game, something of the era to play them on, and time going real while one plays. Music around town comes after.
+- **While there's music near you a block is real time until it stops,** however long that is: one town minute takes one real minute. Walk away or stop the block to have the pace back.
+- **Off until it's turned on.** The words say what's playing either way.
+- **On a server** (the owner's idea, 28 December 2026, not settled): the whole server in real time, so that nobody's music has to change anybody's clock. It would replace the steady day of 10 to 15 minutes there. A song is only its piece, place and starting time, and each player's own computer plays it from the right point.
+- **Shared with the arcade:** its instruments, its six pieces and its way of turning scores into notes ([arcade Underslop](arcade-underslop.md), step 8), so there's one music maker and one list of pieces.
+
+**Sounds too, now** (owner, 28 December 2026): "we should do sounds now so I have time to test it while we build other stuff. Music needs to be tested in real time, it's hard to write a unit test for it, you kinda have to feel it."
+
+**Built so far** (28 December 2026):
+- `internal/sound`: nineteen sounds of a town, made from a seed (birds, dawn, crickets, three kinds of footstep, voices, rain, wind, a bell, a tram, a cart, a motor, a dog, hammering, a door, water).
+- `internal/music`: the arcade's six pieces as notes, and its four instruments, made into sound files in memory. The arcade still has its own copy until its branch is merged; then it uses this one.
+- `sloptown listen`: a page with all of them on it, each numbered, alone or together, with a button for another town's sounds.
+- **Waiting for the owner's ear:** which sounds are wrong, too loud or too much alike.
+- **Not built:** any of it in the game. Next are what can be heard from where the character is, your three songs and the player, and time going real.
+
+### The library so far (28 December 2026)
+
+- **640 pieces** by 184 composers, counting "traditional" as one, in 2.6 MB (`internal/music/library.tsv` and `pieces.bin`), from the Mutopia Project's openly licensed scores. `internal/music/convert` adds more. Each says when it's from, how it feels, who's to be thanked, and **who it takes to play it**: a piano's two hands are one part, and a quartet is four. So pieces in parts are ready for townsfolk to play together.
+- Left out: hymns (for the [faith pack](mods.md)), exercises, anything perhaps still in copyright, and licences the game doesn't use.
+- The moods are worked out from how busy a piece is and whether its key is minor, and nobody has checked them by ear.
+- **Eleven instruments** now: harpsichord, organ, pipe, reed, brass, voice and music box besides the first four.
+- **58 town sounds**, 39 of them new: animals, weather, work, the house, and a few for future towns.
+- **Thin so far:** jazz (20) and folk (34), and hardly anything from outside Europe and America but Japan.
+
+### Taking up music (owner, 28 December 2026)
+
+After hearing the listening page: "I love the sound. We need tons of music and a place to get more."
+
+- **Tons of music:** many more pieces, all from openly licensed or out-of-copyright scores, each credited.
+- **Where it comes from, by era:** the shops in the table above, with a music-box shop too, and in future towns a shop that sells downloads and the little player they go on (a made-up one, not a real product).
+- **Playing yourself:** you take up an instrument, learn scores and practise them. How well a piece goes is a roll with your skill in it, and you get better. The plan's rules for this are above ("Played by people").
+- **Pieces in parts:** a piece for more than one instrument needs somebody for each part. You can ask townsfolk who know theirs, and play it together.
+- **Where to play:** busking, the town square, a bar.
+- **Townsfolk too:** they take up instruments, practise and get good, and play together without you. Same rules for both.
+- **Music in a fight:** somebody can play while others fight, or set a music box going, which keeps the fight in real time. Perhaps a street gang that does just that. Goes with "A fight while a song is on", above, and [the brawler's pack](mods.md).
+- **They half notice:** now and then a townsperson says something like "time goes differently when there's music on", in their own way by their nature. A small wink at the player, never an explanation of the game.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.

@@ -167,6 +167,10 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 	}
 	f.Options = []view.StartOption{{Label: "Let the seed choose", Value: c.word + " " + seedsPick, Ticked: now == ""}}
 	for _, o := range c.options {
+		if c.fits != nil && !c.fits(p, o.value) {
+			f.Note = "These are the ones that fit who you are."
+			continue
+		}
 		option := view.StartOption{Label: capitalized(o.label), Value: c.word + " " + o.value, Ticked: o.value == now || c.ticked(p, o.value)}
 		if c.flips != nil {
 			if f := c.flips(p, o.value); f != nil {

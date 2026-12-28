@@ -189,7 +189,7 @@ var helpSubjects = []helpSubject{
 		"narration brief, narration story: how turns read",
 		"tips off, tips on: the few words beside each choice",
 		"colours off, colours: plain text, or what each colour means",
-		"emojis off, emojis on: the faces beside a line",
+		"emojis on, emojis faces, emojis both, emojis off: pictures, text faces, the two or none beside a line",
 		"animations off, animations on: how the game window opens",
 		"slots off, slots on: {} round the words the game filled in, for developers",
 		"quit: leave the game; it saves itself as you play, so nothing is lost",

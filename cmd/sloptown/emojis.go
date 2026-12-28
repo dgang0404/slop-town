@@ -15,24 +15,29 @@ import (
 // them from the lexicon's lists, beside the words; this switch leaves them
 // out. They're on unless turned off, kept with the player's settings, and set
 // to faces unless pictures are asked for (owner, 28 December 2026): a text face
-// for the same feeling stands in each one's place, such as ¯\_(ツ)_/¯.
-type emojiSetting struct{ on, faces bool }
+// for the same feeling stands in each one's place, such as ¯\_(ツ)_/¯. Or both
+// show, the picture and then the face.
+type emojiSetting struct{ on, faces, both bool }
 
 func (e *emojiSetting) showing() bool { return e == nil || e.on }
 
 func emojisWanted() *emojiSetting {
 	var saved struct{ Emojis string }
 	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
-	return &emojiSetting{on: saved.Emojis != "off", faces: saved.Emojis != "on" && saved.Emojis != "off"}
+	return &emojiSetting{on: saved.Emojis != "off", faces: saved.Emojis != "on" && saved.Emojis != "off", both: saved.Emojis == "both"}
 }
 
 // shown is a turn's message as this setting shows it: the town's emoji, or
-// the text face it picked with it.
+// the text face it picked with it, or the two together.
 func (e *emojiSetting) shown(r simulation.Result) string {
 	if e == nil || !e.on || !e.faces || r.Emoji == "" || r.Face == "" {
 		return r.Message
 	}
-	return strings.Replace(r.Message, " "+r.Emoji, " "+r.Face, 1)
+	face := r.Face
+	if e.both {
+		face = r.Emoji + " " + face
+	}
+	return strings.Replace(r.Message, " "+r.Emoji, " "+face, 1)
 }
 
 // withReleased gives back each brace a word released, as the last step
@@ -106,14 +111,15 @@ func lastRune(s string) rune {
 	return '\n'
 }
 
-// setEmojis answers "emojis", "emojis on", "emojis faces" and "emojis off".
+// setEmojis answers "emojis", "emojis on", "emojis faces", "emojis
+// both" and "emojis off".
 func (s townSession) setEmojis(line string) string {
 	if s.emojis == nil {
 		return "Emojis follow your settings when you play."
 	}
 	_, value, _ := strings.Cut(line, " ")
 	if value != "" {
-		s.emojis.on, s.emojis.faces = value != "off", value == "faces"
+		s.emojis.on, s.emojis.faces, s.emojis.both = value != "off", value == "faces" || value == "both", value == "both"
 		if err := saveSettings(map[string]any{"emojis": value}); err != nil {
 			return fmt.Sprintf("Emojis are %s. It couldn't be saved for next time: %v.", value, err)
 		}
@@ -121,10 +127,13 @@ func (s townSession) setEmojis(line string) string {
 	if !s.emojis.on {
 		return "Emojis are off. Type “emojis on” to show how a line lands beside it."
 	}
-	if s.emojis.faces {
-		return "Emojis are text faces: beside a line, how it landed. ¯\\_(ツ)_/¯ Type “emojis on” for pictures, or “emojis off” to leave them out."
+	if s.emojis.both {
+		return "Emojis are pictures and text faces together: beside a line, how it landed. 😄 ¯\\_(ツ)_/¯ Type “emojis on” or “emojis faces” for one of them, or “emojis off” to leave them out."
 	}
-	return "Emojis are on: beside a line, how it landed. 😄 Type “emojis faces” for text faces, or “emojis off” to leave them out."
+	if s.emojis.faces {
+		return "Emojis are text faces: beside a line, how it landed. ¯\\_(ツ)_/¯ Type “emojis on” for pictures, “emojis both” for the two together, or “emojis off” to leave them out."
+	}
+	return "Emojis are on: beside a line, how it landed. 😄 Type “emojis faces” for text faces, “emojis both” for the two together, or “emojis off” to leave them out."
 }
 
 // curled gives the screen one kind of apostrophe, the curly one that goes

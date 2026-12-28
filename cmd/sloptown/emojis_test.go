@@ -56,6 +56,9 @@ func TestTextFacesAndReleasedBraces(t *testing.T) {
 	if msg := s.setEmojis("emojis faces"); !s.emojis.on || !s.emojis.faces || !strings.Contains(msg, "text faces") {
 		t.Fatal(msg)
 	}
+	if s.setEmojis("emojis both"); !emojisWanted().both || s.emojis.shown(r) != `You joke. They reply, “Ha!” 😂 ¯\_(ツ)_/¯` {
+		t.Fatal(s.emojis.shown(r)) // Both at once (owner, 28 December 2026).
+	}
 	if s.setEmojis("emojis off"); s.emojis.on || s.emojis.faces {
 		t.Fatal("still on")
 	}

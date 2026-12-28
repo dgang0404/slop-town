@@ -44,6 +44,11 @@ func TestPickingALocal(t *testing.T) {
 	if why.set(p, "work") == nil {
 		t.Fatal("a local came looking for work")
 	}
+	for _, o := range why.field(p).Options { // The form offers a local only what's a local's.
+		if o.Value == "reason work" || o.Value == "reason passing-through" {
+			t.Fatal("a local is offered", o.Value)
+		}
+	}
 	if err := who.set(p, ""); err != nil || p.reason != "back-home" { // The seed's background follows the reason.
 		t.Fatal(err, p.reason)
 	}

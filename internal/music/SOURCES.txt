@@ -1,0 +1,31 @@
+The game's music: library.tsv lists every piece, with its composer, where its score
+is from, the licence that's under and who's to be thanked for it. pieces.bin holds
+their notes: which note, when, for how long, how loud and whose part it is. There's
+no recording in it, and nobody else's performance. The game plays them on
+instruments of its own.
+
+The music itself is out of copyright: it was written before 1931, or its composer
+died before then. The licences are for the scores the notes came from:
+
+  Public domain
+  CC BY 3.0      https://creativecommons.org/licenses/by/3.0/
+  CC BY 4.0      https://creativecommons.org/licenses/by/4.0/
+  CC BY-SA 3.0   https://creativecommons.org/licenses/by-sa/3.0/
+  CC BY-SA 4.0   https://creativecommons.org/licenses/by-sa/4.0/
+
+Nearly all are from the Mutopia Project, https://www.mutopiaproject.org, whose
+volunteers typeset them. A piece's number there is its source in library.tsv.
+
+Changed, in every one: made into notes and lengths, shared out into parts by
+"convert", with two parts of one person's on the same note at once played as one.
+Night on Bald Mountain stops after 103 bars.
+
+The notes from a CC BY-SA score stay under that same licence here, and may be shared
+and changed under it.
+
+Danse macabre, Op. 40, the two main tunes, by Camille Saint-Saens, was copied out by
+eye for this game from A. Durand & Fils, Paris, plate D. & F. 2288, pages 2 and 3, H.
+Cramer's piano version, scanned by the University of Toronto,
+https://archive.org/details/31761041546243
+
+Downloaded 28 December 2026.

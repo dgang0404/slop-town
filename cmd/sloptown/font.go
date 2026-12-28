@@ -152,13 +152,14 @@ func fontMenu(web bool) []menuChoice {
 }
 
 // Colour palettes for the page (owner, 23 December 2026): the dark green
-// first, and five more. Kawaii is the usual one now (owner, 28 December 2026).
+// first, and six more. Kawaii is the usual one now (owner, 28 December 2026).
 // Each sets the page's colours and the colours
 // of the terminal shown on it together (view.css).
 type paletteChoice struct{ id, name, about string }
 
 var palettes = []paletteChoice{
-	{"kawaii", "Kawaii", "soft pastel pinks, mints and lilacs, the usual"},
+	{"kawaii", "Kawaii", "pastel pinks, mints and lilacs, the usual"},
+	{"kawaii-dark", "Kawaii dark", "the same sweets with the lights off"},
 	{"dark", "Dark mode", "dark green, easy on the eyes"},
 	{"light", "Light", "dark text on a warm paper page"},
 	{"contrast", "High contrast", "black and white with strong bright highlights, for low vision"},
