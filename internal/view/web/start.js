@@ -8,6 +8,7 @@ const start = document.getElementById("start");
 let drawn = ""; // The form on the screen now, to leave it alone when nothing changed.
 let page = "";
 let held = false; // A slider is being moved.
+const tops = new Map(); // How far down each page was, to come back to.
 const open = new Set(); // The folded choices the player has opened.
 
 function make(tag, props = {}, ...inside) {
@@ -148,7 +149,9 @@ export function drawStart(form, send) {
   // browser ticked has to be cleared all the same (owner, 28 December 2026).
   send = command => { drawn = ""; answer(command); };
   const focused = document.activeElement?.dataset?.key;
-  const top = document.getElementById("start-body")?.scrollTop || 0;
+  const old = document.getElementById("start-body");
+  if (old) tops.set(page, old.scrollTop);
+  const wasAt = old?.contains(document.activeElement) ? document.activeElement.getBoundingClientRect().top : null;
   const body = make("div", {id: "start-body"});
   for (const line of form.lines || []) body.append(make("p", {}, line));
   let group = "";
@@ -173,10 +176,15 @@ export function drawStart(form, send) {
   if (page !== form.page) {
     page = form.page;
     title.focus({preventScroll: true});
+    body.scrollTop = tops.get(page) || 0; // Back from a question, where you were.
     return;
   }
-  body.scrollTop = top;
-  if (focused) [...start.querySelectorAll("[data-key]")].find(node => node.dataset.key === focused)?.focus({preventScroll: true});
+  body.scrollTop = tops.get(page) || 0;
+  const again = focused && [...start.querySelectorAll("[data-key]")].find(node => node.dataset.key === focused);
+  if (!again) return;
+  again.focus({preventScroll: true});
+  // What was picked stays under the pointer, whatever grew or shrank above it.
+  if (wasAt !== null && body.contains(again)) body.scrollTop += again.getBoundingClientRect().top - wasAt;
 }
 
 // waitStart says what's happening while the game answers.
