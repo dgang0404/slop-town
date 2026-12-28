@@ -51,7 +51,8 @@ func (b *Town) addComforts() {
 // there's most room round it. A floor with no square left goes without.
 func (b *Town) comfort(floor string, cells [][]TownCell, entry CellPosition, table bool, place string, taken map[CellPosition]bool) {
 	has := func(id string) bool { _, ok := b.Entities[id]; return ok }
-	if has(toiletID(floor)) && has(washstandID(floor)) {
+	noDrain, dry := b.floorLacks(floor, fitDrain), b.floorLacks(floor, fitWater) // building_fit.go
+	if (noDrain || has(toiletID(floor))) && (dry || has(washstandID(floor))) {
 		return
 	}
 	table = table && !has(toiletID(floor)) // It came with the toilet, if there was room.
@@ -86,7 +87,7 @@ func (b *Town) comfort(floor string, cells [][]TownCell, entry CellPosition, tab
 	words := func(id, fallback string) string {
 		return b.lineAt(id, fallback, nil, wordMoment{stable: true, key: floor, place: place})
 	}
-	if !has(toiletID(floor)) {
+	if !noDrain && !has(toiletID(floor)) {
 		name := b.toiletWord()
 		if place != "home" { // Away from home it's a little room behind a door, not furniture in the bank (owner, 25 December 2026).
 			name = b.fillPhrase("toilet-public", "door to the "+name, map[string]string{"toilet": name})
@@ -106,7 +107,7 @@ func (b *Town) comfort(floor string, cells [][]TownCell, entry CellPosition, tab
 				return room
 			}))
 	}
-	if by := b.Entities[toiletID(floor)].Placement.Cell; len(free) > 0 && !has(washstandID(floor)) {
+	if by := b.Entities[toiletID(floor)].Placement.Cell; len(free) > 0 && !dry && !has(washstandID(floor)) {
 		stand(washstandID(floor), words("washstand-name", "washstand"), words("washstand-detail", "a round mirror hangs over it"),
 			most(func(c CellPosition) int { return -manhattanDistance(c, by) })) // By the toilet (washing.go).
 	}

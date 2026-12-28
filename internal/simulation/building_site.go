@@ -24,6 +24,7 @@ const (
 
 	siteWorked = "site_worked"
 	siteAsked  = "site_asked"
+	siteFed    = "site_fed" // Lunch handed round on a building day (building_day.go).
 
 	siteAuto = "auto" // Left to the character: no choice.
 
@@ -33,6 +34,7 @@ const (
 	buildAt     = 10 // To beat, for a course with nothing wrong with it.
 	buildBadAt  = 2  // To beat, on the same work, for it to stay up at all.
 	weatherSlip = 2  // What bad weather takes off.
+	siteToolFor = 3  // What the right tool adds.
 	siteLoads   = 2  // Loads the council sends of a morning.
 	mostLoads   = 6  // As many as a plot has room for.
 	siteOpens   = 6  // The hours there's light to build by.
@@ -47,6 +49,23 @@ func init() {
 
 // siteStuff is what can go into a house: gathered, or a trade's material.
 var siteStuff = []string{"log", "length of timber", "block of stone", "bucket of clay", "sheet of glass", "iron bar", "bag of nails", "bucket of sand"}
+
+// siteTools is what helps with each craft, by its last word.
+var siteTools = map[string][]string{
+	"mason":     {"trowel", "spade", "shovel", "pick", "hammer"},
+	"carpenter": {"hammer", "saw", "plane", "chisel", "mallet"},
+	"smithy":    {"hammer"},
+}
+
+// siteTool is a tool somebody carries for this craft, not broken, or "".
+func (b *Town) siteTool(id, craft string) string {
+	for _, tool := range siteTools[craft] {
+		if item := b.toolFor(id, Gathering{Tool: tool}); item != "" {
+			return item
+		}
+	}
+	return ""
+}
 
 // siteStage is a part of the work, and the craft it belongs to. until is how far
 // through the whole it goes, in sixteenths.
@@ -77,7 +96,7 @@ var siteStages = []siteStage{
 	}},
 }
 
-var siteIDs = []string{"build-asks", "build-flawed", "build-undone", "build-hurt", "build-put", "build-finished", "build-left", "build-look-empty", "build-look-ground", "build-look-walls", "build-look-roof", "build-look-fittings", "build-look-done",
+var siteIDs = []string{"build-asks", "build-flawed", "build-undone", "build-hurt", "build-tired", "build-put", "build-finished", "build-left", "build-look-empty", "build-look-ground", "build-look-walls", "build-look-roof", "build-look-fittings", "build-look-done",
 	"build-done-ground", "build-done-walls", "build-done-roof", "build-done-fittings", "fail-build-site", "fail-build-dark", "fail-build-loads", "fail-build-stuff", "fail-build-full", "fail-build-ready", "fail-build-choice"}
 
 // goes is how many turns at it a house takes.
@@ -170,20 +189,35 @@ func (b *Town) sortedHeld(id string) (out []string) {
 
 // buildingWork is what somebody at their own plot can do there now.
 func (b *Town) buildingWork(id string) (out []string) {
+	if work := b.fitWork(id); len(work) > 0 {
+		return work // building_fit.go
+	}
 	x := b.siteAt(id)
+	if x == nil && b.siteToTake(id) != nil {
+		return []string{siteTakeOver} // building_stall.go
+	}
 	if x == nil || x.finished() {
 		return nil
+	}
+	if playingOnSite(b.Entities[id]) {
+		return siteGameOptions(b.Entities[id]) // building_game.go
 	}
 	if x.Asker == id && x.Asking != 0 {
 		return []string{"1", "2", siteAuto}
 	}
 	if x.Loads > 0 && !b.siteDark(b.now) {
 		out = append(out, "")
+		if id == b.playerID() {
+			out = append(out, siteGame)
+		}
 	}
 	if item := b.siteThing(id, ""); item != "" && x.Loads < mostLoads {
 		out = append(out, "with "+b.Entities[item].Name)
 	}
 	if x.Asker == id {
+		if b.canFeed(id, x) {
+			out = append(out, siteLunch)
+		}
 		out = append(out, b.dayOptions(id)...)
 	}
 	return out
@@ -203,6 +237,12 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	no := func(line, fallback string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase(line, fallback, vars)}
 	}
+	if what == siteTakeOver {
+		return b.planTakeOver(id, actor) // building_stall.go
+	}
+	if slices.Contains(fittings, what) {
+		return b.planFit(id, actor, what) // building_fit.go
+	}
 	x := b.siteAt(id)
 	choice := what == "1" || what == "2" || what == siteAuto
 	switch {
@@ -213,6 +253,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	}
 	if strings.HasPrefix(what, "day") {
 		return b.planDay(id, what) // building_day.go
+	}
+	if what == siteLunch {
+		return b.planLunch(id, actor, x)
 	}
 	helper := x.Asker != id
 	if helper && what == "" {
@@ -237,9 +280,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		return effect(siteWorked, b.fillPhrase("build-put", "You put the {thing} with the rest. It'll do for the house.", vars), EventPayload{ItemID: item})
 	}
 	switch {
-	case what != "" && !choice:
+	case what != "" && !choice && !siteGameMove(what):
 		return no("fail-build-stuff", "You'd want timber, stone, clay, sand, glass, iron or nails in your hands for that.")
-	case choice && what != siteAuto && x.Asking == 0:
+	case choice && what != siteAuto && x.Asking == 0, slices.Contains(siteGameMoves, what) && !playingOnSite(actor):
 		return no("fail-build-choice", "You haven't started on anything yet.")
 	case x.Loads == 0:
 		return no("fail-build-loads", "There's nothing left to build with. The council sends more of a morning, or you could bring your own.")
@@ -247,6 +290,15 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		return no("fail-build-dark", "It's too dark to see what you're doing.")
 	}
 	stage := b.stageAt(x.Plan, x.Goes)
+	die, played := 0, ""
+	if siteGameMove(what) { // building_game.go
+		var on bool
+		if die, played, on = b.siteGameTurn(id, &actor, stage, what); on {
+			return effect(siteAsked, played, EventPayload{})
+		}
+		what, choice = siteAuto, true
+	}
+	actor.Choice = TaskChoice{}
 	if !choice { // Begun, or gone back to.
 		if x.Asking == 0 {
 			x.Asking = b.now
@@ -259,6 +311,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		return effect(siteAsked, b.fillPhrase("build-asks", "{ask} Do you {one} (build 1), or {two} (build 2)?", vars), EventPayload{})
 	}
 	said, bonus := "", 0
+	if played != "" {
+		said = played + " "
+	}
 	if what != siteAuto {
 		q, first := b.siteMoment(id, x)
 		if said, bonus = q.SaidPoor+" ", -1; first == (what == "1") {
@@ -270,19 +325,33 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		stat = b.strengthNow(actor)
 	}
 	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus}
+	if b.siteTool(id, stage.craft) != "" {
+		mods = append(mods, siteToolFor)
+	}
 	p := EventPayload{Body: stage.craft, Target: asker, Value: siteUndone}
 	key, tick := "build/go/"+id, uint64(b.now)
 	if !helper {
 		x.Asking = 0
 	}
 	x.Loads--
+	x.Last = townDay(b.now)
 	line := ""
-	switch { // One roll, as in crafting.go.
-	case b.check(key, tick, buildAt, mods...):
+	beats := func(target int) bool { // One roll, as in crafting.go, or the game's die.
+		if die == 0 {
+			return b.check(key, tick, target, mods...)
+		}
+		total := die
+		for _, m := range mods {
+			total += m
+		}
+		return die == 20 || die != 1 && total >= target
+	}
+	switch {
+	case beats(buildAt):
 		x.Goes++
 		p.Value = siteSound
 		line = b.stageDone(stage.id)
-	case b.check(key, tick, buildBadAt, mods...):
+	case beats(buildBadAt):
 		x.Goes++
 		x.Flaws++
 		p.Value = siteFlawed
@@ -305,6 +374,11 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		vars["n"] = numberWords(left)
 		line += " " + b.fillPhrase("build-left", "By your reckoning, that leaves {n} more.", vars)
 	}
+	if stage.heavy && !actor.Seated { // Digging and lifting tire anybody (endurance.go).
+		if actor.Fatigue = min(actor.Fatigue+1, fatigueLimit); actor.Fatigue == fatigueLimit {
+			line += " " + b.phrase("build-tired", "Your back would like you to sit down.")
+		}
+	}
 	actor.BusyWith, actor.BusyUntil = ActionBuild, b.now+b.minutesOf(id, buildTakes)-1
 	return effect(siteWorked, said+line, p)
 }
@@ -324,12 +398,24 @@ func (b *Town) stageDone(stage string) string {
 // workedOnSite is what comes of it (notebook.go). The site itself came with
 // the event (installCouncil).
 func (b *Town) workedOnSite(event Event, e *SpatialEntity) {
+	craft, fitting := strings.CutPrefix(event.Payload.Body, siteFitting)
 	if item := event.Payload.ItemID; item != "" {
 		b.makeGone(item) // It's in the house now.
-		return
+		if !fitting {
+			return
+		}
 	}
 	b.Entities[event.ActorID] = *e
-	b.practiseSkill(event.ActorID, craftSkill(event.Payload.Body), event.Tick, maxStat, false)
+	if tool := b.siteTool(event.ActorID, craft); tool != "" {
+		b.usedThing(tool, event.Tick) // It wears.
+	}
+	b.practiseSkill(event.ActorID, craftSkill(craft), event.Tick, maxStat, false)
+	if fitting {
+		b.addComforts() // The washstand comes with the water, and the toilet with the drain.
+		b.floorCache = nil
+		*e = b.Entities[event.ActorID]
+		return
+	}
 	*e = b.Entities[event.ActorID]
 	if event.Payload.Value >= siteFirst {
 		b.workedTogether(event.ActorID, event.Payload.Target)
@@ -340,6 +426,11 @@ func (b *Town) workedOnSite(event Event, e *SpatialEntity) {
 
 // morningLoads is the council sending materials round to the plots.
 func (b *Town) morningLoads(today int64) {
+	if b.builds() && b.Council != nil && len(b.Council.Builds) > 0 {
+		c := b.Council.clone()
+		b.weatherOnSites(c, today) // building_stall.go
+		b.Council = c
+	}
 	if !b.builds() || b.Council == nil || slices.ContainsFunc(b.Shortages, func(s Shortage) bool {
 		return !s.Short && b.serviceKind(b.businessOn(s.Floor)) == "builders-yard"
 	}) {
@@ -355,6 +446,8 @@ func (b *Town) morningLoads(today int64) {
 	for i := range c.Builds {
 		if x := &c.Builds[i]; x.Given > 0 && !x.finished() {
 			x.Loads = max(x.Loads, min(mostLoads, x.Loads+siteLoads))
+		} else if x.finished() && len(x.lacks()) > 0 {
+			x.Loads = max(x.Loads, 1) // For the stove, the water or the drain.
 		}
 	}
 	b.Council = c
@@ -363,7 +456,7 @@ func (b *Town) morningLoads(today int64) {
 // siteLook is what's to be seen of any building going up close by.
 func (b *Town) siteLook(at CellPosition, viewer string) string {
 	if x, look := b.siteSeen(at); x != nil {
-		return strings.TrimSpace(look + " " + b.siteHands(x, viewer))
+		return strings.TrimSpace(look + " " + strings.TrimSpace(b.siteLeft(x)+" "+b.siteHands(x, viewer)))
 	}
 	return ""
 }

@@ -460,5 +460,5 @@ func (b *Town) treatGameOptions(id string) []string {
 // notWorkGame says a game in someone's choice belongs to another act than
 // work: treating a patient, or the funeral papers (undertaker.go).
 func notWorkGame(task string) bool {
-	return strings.HasPrefix(task, "treat:") || task == papersTask || task == roundTask
+	return strings.HasPrefix(task, "treat:") || task == papersTask || task == roundTask || task == siteGameTask
 }

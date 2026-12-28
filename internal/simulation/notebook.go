@@ -200,6 +200,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		effect.entity = b.Entities[event.ActorID]
 	case siteWorked:
 		b.workedOnSite(*event, &effect.entity) // building_site.go
+	case siteFed:
+		b.fedOnSite(*event, &effect.entity) // building_day.go
 	case thingMade:
 		b.madeThing(*event, &effect.entity) // crafting.go
 	case rawSold:

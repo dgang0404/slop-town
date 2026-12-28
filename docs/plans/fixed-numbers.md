@@ -95,6 +95,7 @@ Putting a house up (building_site.go):
 - `houseGoes` (16), `roomGoes` (4) and `porchGoes` (2) are how many goes a house takes: the owner chose sixteen for one room.
 - `buildAt` (10) and `buildBadAt` (2) are what a go has to beat, to be right and to stay up at all.
 - `weatherSlip` (2) is what rain, wind, snow or frost takes off.
+- `siteToolFor` (3) is what a tool of the craft adds: a trowel, spade, shovel, pick or hammer for a mason, and a hammer, saw, plane, chisel or mallet for a carpenter.
 - `siteLoads` (2) is what the council sends of a morning, and `mostLoads` (6) all a plot has room for. Alone, a small house takes about eight days on those.
 - `flawsToPart` (3) is how many flaws leave a part of the finished house worn (building_home.go).
 - `siteOpens` (6) and `siteCloses` (21) are the hours there's light to build by.
@@ -105,6 +106,10 @@ Building days (building_day.go):
 - `siteHandsMost` (8) is as many as there's room for, and `comesAt` (12) is what somebody has to beat to give up the morning.
 - `handsSeen` (3) is how many are named before it's "and others".
 - `siteUndone`, `siteFlawed`, `siteSound` and `siteFirst` only number how a go went.
+
+Sites that stall (building_stall.go):
+- `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
+- `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.
 
 The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.

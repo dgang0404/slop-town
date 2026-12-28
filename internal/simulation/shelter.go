@@ -105,7 +105,7 @@ func (b *Town) shelterSpot(id string) (at CellPosition, bed bool) {
 // shelterRegularOf reports whether someone lives at the shelter by nature: a
 // few of those who live alone.
 func (b *Town) shelterRegularOf(id string) bool {
-	return b.livesAlone(id) && !b.worksShifts(id) && b.chance("shelter/regular/"+id, 0, 100, int64(b.number(shelterRegular)))
+	return b.livesAlone(id) && !b.rehomed(id) && !b.worksShifts(id) && b.chance("shelter/regular/"+id, 0, 100, int64(b.number(shelterRegular)))
 }
 
 func (b *Town) livesAlone(id string) bool {

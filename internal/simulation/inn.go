@@ -228,7 +228,7 @@ func (b *Town) lodgers() []string {
 	}
 	var who []string
 	for _, id := range b.sortedActors() {
-		if b.innCould(id) && b.livesAlone(id) && !b.shelterRegularOf(id) {
+		if b.innCould(id) && b.livesAlone(id) && !b.rehomed(id) && !b.shelterRegularOf(id) {
 			who = append(who, id)
 		}
 	}

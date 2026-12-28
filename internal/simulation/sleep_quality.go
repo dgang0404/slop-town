@@ -69,6 +69,9 @@ func (b *Town) sleepTally(id string, e SpatialEntity, tick int64) (better, worse
 	if b.draughty(id) {
 		worse++ // building_parts.go
 	}
+	if b.coldHome(id, tick) {
+		worse++ // building_fit.go
+	}
 	worse += b.guilt(id, e, since)
 	for _, t := range []int64{e.StrengthTick, e.IntellectTick, e.CoordinationTick, e.FightingTick, e.PerceptionTick, e.MakeTick} {
 		if t > since {

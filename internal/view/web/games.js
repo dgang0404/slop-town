@@ -279,7 +279,7 @@ function target(name) {
 function job(j, items, play, used) {
   const parts = [make("p", "game-how", j.how)];
   const line = move => {
-    const item = items.find(i => i.value === move || i.value === "work " + move);
+    const item = items.find(i => i.value === move || i.value.split(" ").length === 2 && i.value.endsWith(" " + move)); // "work up", "build up"
     if (item) used.add(item.value);
     return item?.value;
   };
