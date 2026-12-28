@@ -144,6 +144,15 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **On a server** (the owner's idea, 28 December 2026, not settled): the whole server in real time, so that nobody's music has to change anybody's clock. It would replace the steady day of 10 to 15 minutes there. A song is only its piece, place and starting time, and each player's own computer plays it from the right point.
 - **Shared with the arcade:** its instruments, its six pieces and its way of turning scores into notes ([arcade Underslop](arcade-underslop.md), step 8), so there's one music maker and one list of pieces.
 
+**Sounds too, now** (owner, 28 December 2026): "we should do sounds now so I have time to test it while we build other stuff. Music needs to be tested in real time, it's hard to write a unit test for it, you kinda have to feel it."
+
+**Built so far** (28 December 2026):
+- `internal/sound`: nineteen sounds of a town, made from a seed (birds, dawn, crickets, three kinds of footstep, voices, rain, wind, a bell, a tram, a cart, a motor, a dog, hammering, a door, water).
+- `internal/music`: the arcade's six pieces as notes, and its four instruments, made into sound files in memory. The arcade still has its own copy until its branch is merged; then it uses this one.
+- `sloptown listen`: a page with all of them on it, each numbered, alone or together, with a button for another town's sounds.
+- **Waiting for the owner's ear:** which sounds are wrong, too loud or too much alike.
+- **Not built:** any of it in the game. Next are what can be heard from where the character is, your three songs and the player, and time going real.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.

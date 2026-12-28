@@ -69,6 +69,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return 0
 		case "play":
 			return runPlay(args[1:], os.Stdin, stdout, stderr)
+		case "listen":
+			return runListen(args[1:], stdout, stderr)
 		case "town":
 			return runTown(args[1:], os.Stdin, stdout, stderr)
 		case "notebook", "profile":
