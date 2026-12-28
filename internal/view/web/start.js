@@ -112,6 +112,10 @@ export function drawStart(form, send) {
   const text = JSON.stringify(form);
   if (held || text === drawn) return;
   drawn = text;
+  const answer = send;
+  // A choice that's turned down twice gives the same form twice, and the box the
+  // browser ticked has to be cleared all the same (owner, 28 December 2026).
+  send = command => { drawn = ""; answer(command); };
   const focused = document.activeElement?.dataset?.key;
   const top = document.getElementById("start-body")?.scrollTop || 0;
   const body = make("div", {id: "start-body"});

@@ -50,6 +50,7 @@ type newGameOption struct{ label, value string }
 // newGameChoice is one line of the menu. Its word begins the command that
 // makes the pick, such as “size village”.
 type newGameChoice struct {
+	fits        func(p *newGamePicks, value string) bool // Whether an option goes with the other picks, or nil if they all do.
 	word, title string
 	options     []newGameOption
 	ask         string // What to type for a pick of the player's own, if it takes one.
@@ -128,10 +129,14 @@ func newGameChoices(packs ...string) []newGameChoice {
 		at := slices.IndexFunc(all, func(r catalog.PlayerReason) bool { return r.ID == id })
 		return at >= 0 && all[at].Local
 	}
+	// The form leaves out the ones that don't fit; the refusal is for typing.
+	reason.fits = func(p *newGamePicks, id string) bool {
+		return p.background == "" || localReason(id) == (p.background == simulation.LocalRole)
+	}
 	setReason := reason.set
 	reason.set = func(p *newGamePicks, v string) error {
 		id, _, _ := strings.Cut(v, reasonSep)
-		if id != "" && p.background != "" && localReason(id) != (p.background == simulation.LocalRole) {
+		if id != "" && !reason.fits(p, id) {
 			if p.background == simulation.LocalRole {
 				return errors.New("That's a reason to come to town, and a local lives here already. Choose another, or let the seed choose who you are.")
 			}
