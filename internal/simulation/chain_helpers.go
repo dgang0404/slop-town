@@ -86,7 +86,7 @@ func (b *Town) fetchTurn(id string, e SpatialEntity, act func(Proposal) spatialE
 		return b.deliveryTurn(id, e, act)
 	}
 	item := b.Entities[d.Item]
-	if item.Placement.HolderID != "" {
+	if item.Placement.HolderID != "" || e.Carrying != "" && e.Carrying != d.Item { // One at a time.
 		return spatialEffect{}, false
 	}
 	at, there := e.Placement.Cell, item.Placement.Cell

@@ -389,6 +389,20 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			typed, line = resumed, resumed // Back to the wait that stopped (keep_waiting.go).
 		}
+		if strings.HasPrefix(line, "shift ") {
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if town := sessionTown(s); town != nil {
+				command, say := shiftPick(town, scene, line)
+				if command == "" {
+					fmt.Fprintln(out, say)
+					continue
+				}
+				typed, line = command, command
+			}
+		}
 		if line == "carry on" {
 			command, say := s.waits.carryOn()
 			if command == "" {
@@ -427,7 +441,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if town := sessionTown(s); town != nil {
-				fmt.Fprintln(out, town.MyShift(scene))
+				fmt.Fprintln(out, shiftList(town, scene)) // shift_list.go
 			}
 			continue
 		case "mentor":
@@ -918,6 +932,11 @@ func actionCommand(option simulation.ActionOption) string {
 		return "rent a stall"
 	case simulation.ActionMake:
 		return "make " + option.Args.Body
+	case simulation.ActionChainPart:
+		if option.Args.Body == "pack" {
+			return "pack the goods"
+		}
+		return "put the goods out"
 	case simulation.ActionBreakPart:
 		return "break the " + option.Args.Body
 	case simulation.ActionMendPart:
@@ -2094,7 +2113,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use introduce yourself to NAME.")
 		}
 		return simulation.ActionIntroduce, simulation.ActionArgs{Target: noun(rest[2:])}, nil
+	case "pack": // chain_parts.go
+		if name := noun(rest); name != "goods" && name != "the goods" {
+			return "", args, errors.New("Use pack the goods, at work, when it's yours to do.")
+		}
+		return simulation.ActionChainPart, simulation.ActionArgs{Body: "pack"}, nil
 	case "put":
+		if phrase := strings.TrimPrefix(strings.Join(rest, " "), "the "); phrase == "goods out" {
+			return simulation.ActionChainPart, simulation.ActionArgs{Body: "put out"}, nil
+		}
 		if phrase := strings.Join(rest, " "); phrase == "on my glasses" || phrase == "my glasses on" || phrase == "on glasses" { // glasses.go
 			return simulation.ActionWearGlasses, simulation.ActionArgs{Body: "on"}, nil
 		}

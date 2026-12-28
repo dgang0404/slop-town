@@ -189,7 +189,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"stop running",
 		"run with Ada",
 		"walk out with Ada",
-		"shift",
+		"shift", "shift 1", "pack the goods", "put the goods out",
 		"mentor",
 		"hobbies",
 		"tips",

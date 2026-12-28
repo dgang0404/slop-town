@@ -205,5 +205,5 @@ func (b *Town) firstCarrier(to string, team []string, day int64) uint64 {
 			return uint64(i)
 		}
 	}
-	return seededSample(b.Seed, "chain/carrier/"+to, uint64(day))
+	return uint64(b.rota(to, len(team), day)) // Another of them every day (chain_parts.go).
 }

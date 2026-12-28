@@ -91,7 +91,8 @@ var helpSubjects = []helpSubject{
 	}},
 	{"work", "your job, and trying others", []string{
 		"go to work: walk there",
-		"shift: your hours today",
+		"shift: your hours today and what there is to do, numbered; shift 1 does the first",
+		"pack the goods; put the goods out: your part of a delivery, when it's your turn",
 		"work: do the job, beside where it's done",
 		"job: what your work is, and how it plays",
 		"apply for work: in a place that's hiring",

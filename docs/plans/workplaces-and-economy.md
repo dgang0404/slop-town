@@ -302,13 +302,21 @@ Standing moves with the choices made at work and the stats that suit the job, fo
 
 ## How a shift plays (owner, 15 December 2026)
 
-**A shift is short and varied, and the night is yours (owner, 27 December 2026; the details by the question tool).** Not built yet: next after the building pack's first part.
+**A shift is short and varied, and the night is yours (owner, 27 December 2026; the details by the question tool).**
 - **You pick from a few.** A shift offers more things to do than you need, and you choose which. Leaving some undone is fine.
 - **Two mini-games at most** in a shift, never needed: each can be left to the roll.
 - **A few talks,** and **one to three supply chain jobs,** in each of which you do one of the three parts: where it comes from, carrying it, or handing it out.
 - **The parts change hands every shift.** Everyone who fetches, carries or hands out goods on a chain moves to another part the next day, the player and townsfolk by the same rule, so nobody stands at the same thing day after day.
 - **Trained people keep their trade** (a nurse, a smith, a watchmaker), and take a turn carrying now and then.
 - **The rest of the shift runs by itself** until something happens, every tick played out, so the day goes by and the evening, when you pick what you do, comes round.
+
+**Built, 27 December 2026** (`chain_parts.go`, `shift_list.go`; words in `chain_parts.sql`).
+- **`shift` lists what there is to do,** numbered, and `shift 1` does the first: today's parts of the chains (three at most), a mini-game (two a shift at most), people there you haven't talked to today (three at once), and letting the rest go by. Each is an ordinary command.
+- **The three parts** are packing up what's to go, carrying it, and putting out what's come. Each moves one along the crew every day. Most places have one helper, so the two ends also take the carrying in turn: one day the supplier's helper brings it, and the next the shop's own goes to fetch it. The keeper fills in where a helper would have two parts of the same delivery.
+- **Packing and putting out are checks,** by care and by being outgoing. Done well there's more to sell, and packed badly there's less.
+- **The player is on the rota** at a place with a chain. Left undone, a colleague packs it, and a delivery that was theirs to carry waits a while before it's offered round. Before this, a player's own job never gave them a part.
+- Not yet: trained people taking a turn at carrying (the keepers do only where there's nobody else), and townsfolk's own words about whose turn it is.
+- Checked by `TestChainPartsChangeHands`, `TestThePlayersPartOfAChain`, `TestAShopFetchesItsDelivery` and `TestAShiftToPickFrom`.
 
 The plan said which jobs a town has and who fills them, not what working one is like. The owner agreed the following.
 

@@ -73,6 +73,14 @@ Stories and songs at the inn (fireside.go). These weigh the same for everyone; t
 
 Speech mods (speech_mods.go): `twoWaysIn` (50) is the owner's "about 2 in 100" who talk in two ways and not one.
 
+Parts of a supply chain (chain_parts.go):
+- `partTarget` (10) is what packing or putting out has to beat, even odds for somebody ordinary.
+- `partsMost` (3) is the most parts anybody has in a shift, the owner's number.
+
+What a shift offers (shift_list.go), the owner's numbers:
+- `shiftGamesMost` (2) is the most mini-games it offers.
+- `shiftTalksMost` (3) is the most people it offers to talk to at once.
+
 Breaking and mending buildings (building_parts.go). These are the same for everyone; the people bring the rest:
 - `glassHolds` (5), `woodHolds` (12), `metalHolds` (16) and `stoneHolds` (18) are the numbers a blow has to beat on a window, a wooden door, a metal door and a wall.
 - `heavyHelps` (3) is what an axe, a pick, a hammer, a crowbar or a spade adds.

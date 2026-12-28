@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// Each part of a chain moves along the crew every day, and nobody packs what
+// they carry where there's anybody else to.
+func TestChainPartsChangeHands(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	same, moved, both, parts := 0, 0, 0, map[string]map[string]bool{}
+	last := map[string]string{}
+	for day := int64(1); day <= 14; day++ {
+		for _, c := range b.supplyChainsOn(day) {
+			if len(c.customer.Helpers) == 0 || b.isWorkplace(c.customer) {
+				continue
+			}
+			to := c.customer.FloorID
+			if was := last[to]; was != "" {
+				if was == c.carrying() {
+					same++
+				} else {
+					moved++
+				}
+			}
+			last[to] = c.carrying()
+			packer := b.packerOf(c, day)
+			if packer == c.carrying() {
+				both++
+			}
+			for who, part := range map[string]string{c.carrying(): partCarry, packer: partPack, b.putterOf(c, day): partPutOut} {
+				if parts[who] == nil {
+					parts[who] = map[string]bool{}
+				}
+				parts[who][part] = true
+			}
+		}
+	}
+	varied := 0
+	for who, p := range parts {
+		if bz := b.workplaceOf(who); bz != nil && bz.Worker == who {
+			delete(parts, who) // The keeper only fills in.
+		} else if len(p) > 1 {
+			varied++
+		}
+	}
+	t.Log("same carrier two days running", same, "of", same+moved, "packed and carried by one", both, "people with more than one part", varied, "of", len(parts))
+	if moved < same || both > 0 || varied*3 < len(parts)*2 {
+		t.Fatal("the parts don't change hands")
+	}
+}
+
+// The player has their own parts, by the same rota: they're listed, can be
+// done, and are nobody's trouble when they're left.
+func TestThePlayersPartOfAChain(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	n := 0
+	for i, j := range b.Postings {
+		if bz := b.businessOn(j.Floor); bz != nil && !b.isWorkplace(bz) && len(bz.Helpers) > 0 && slices.ContainsFunc(b.supplyChainsOn(1), func(c supplyChain) bool { return c.supplier.floor == j.Floor }) {
+			n = i + 1
+			break
+		}
+	}
+	if n == 0 {
+		t.Fatal("no job on a chain")
+	}
+	if err := b.startJob(n); err != nil {
+		t.Fatal(err)
+	}
+	place := b.Postings[n-1].Floor
+	got := map[string]bool{}
+	for day := int64(1); day <= 12; day++ {
+		b.now = tickAt(day, openingMinute+180)
+		withTraits(b, player, func(e *SpatialEntity) { e.Placement = Placement{Cell: b.counterOf(b.businessOn(place))} })
+		list := b.chainPartsOf(player, day)
+		if len(list) > partsMost {
+			t.Fatal("too many parts", list)
+		}
+		for _, p := range list {
+			got[p.Part] = true
+			if p.Part != partPack || !p.Ready || !b.onShiftHere(player) {
+				continue
+			}
+			effect, no := b.planChainPart(player, b.Entities[player], partPack)
+			if no != nil {
+				t.Fatal(no)
+			}
+			b.chainPartKept(Event{Kind: effect.kind, ActorID: player, Tick: b.now, Payload: effect.payload})
+			if turn := b.chainTurn(effect.payload.Target, day); turn.PackedBy != player || turn.Packed == 0 {
+				t.Fatal(turn)
+			}
+			if again := b.chainPartsOf(player, day); !slices.ContainsFunc(again, func(q ChainPart) bool { return q.To == effect.payload.Target && q.Done }) {
+				t.Fatal("not marked done", again)
+			}
+		}
+	}
+	t.Log(got)
+	if !got[partPack] || !got[partCarry] {
+		t.Fatal("the player's parts don't change", got)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("the save lost it")
+	}
+}
+
+// A shift offers a few things to pick from, two games at the most.
+func TestAShiftToPickFrom(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	for i, j := range b.Postings {
+		if bz := b.businessOn(j.Floor); j.Duty.Kind == "making" && bz != nil && !b.isWorkplace(bz) && len(bz.Helpers) > 0 {
+			if err := b.startJob(i + 1); err != nil {
+				t.Fatal(err)
+			}
+			break
+		}
+	}
+	j := b.Entities[player].Contract
+	z := b.businessOn(j.Floor)
+	for day := int64(1); day < 8; day++ {
+		b.now = tickAt(day, 0)
+		if _, _, start, _, ok := b.workShiftOf(player); ok && !b.offWork(player, day) {
+			b.now = tickAt(day, start+60)
+			break
+		}
+	}
+	for _, task := range b.PlaceWork[z.Kind] {
+		if spot, ok := b.taskSpot(z, task); ok && task.Duty.Action == j.Duty.Action {
+			withTraits(b, player, func(e *SpatialEntity) { e.Placement = Placement{Cell: spot} })
+		}
+	}
+	list := func() (says string, games int) {
+		scene := Scene{Observation: Observation{ObserverID: player}, tick: b.now}
+		for _, item := range b.ShiftItems(scene) {
+			says += item.Say + " [" + item.Command + "]\n"
+			if item.Command == "work game" {
+				games++
+			}
+		}
+		return says, games
+	}
+	says, games := list()
+	t.Log("\n" + says)
+	if games != 1 || !strings.Contains(says, "work until something happens") {
+		t.Fatal("not much of a shift")
+	}
+	withTraits(b, player, func(e *SpatialEntity) { b.playedAtWork(e); b.playedAtWork(e) })
+	if _, games := list(); games != 0 {
+		t.Fatal("a third game")
+	}
+}
+
+// The shop's own helper goes for a delivery, brings it back, and it's taken
+// in and put out.
+func TestAShopFetchesItsDelivery(t *testing.T) {
+	t.Parallel()
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	fetching := map[string]string{}
+	for minute := range 11 * 60 {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("p-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
+		for _, d := range c.town.Deliveries {
+			if to := c.town.businessOn(d.To); to != nil && d.Helper != "" && slices.Contains(to.Helpers, d.Helper) {
+				fetching[d.To] = d.Helper
+			}
+		}
+	}
+	b, came := c.town, 0
+	for to, who := range fetching {
+		turn := b.ChainTurns[to]
+		t.Logf("%s fetched for the %s: %+v", b.Entities[who].Name, b.businessOn(to).Kind, turn)
+		if turn.In && turn.Packed != 0 {
+			came++
+		}
+	}
+	if came == 0 {
+		t.Fatal("nothing was fetched")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("the save lost it", b.Validate())
+	}
+}

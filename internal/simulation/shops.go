@@ -205,8 +205,9 @@ func (b *Town) shopRounds(tick int64) {
 }
 
 // restock adds a delivery's worth to a shop, and the shop pays whoever sent
-// it, and the goods yard if its carter brought it.
-func (b *Town) restock(bz *Business, day int64, d Delivery) {
+// it, and the goods yard if its carter brought it. extra is more or less of
+// each ware, by how it was packed and put out (chain_parts.go).
+func (b *Town) restock(bz *Business, day int64, d Delivery, extra int) {
 	if !b.hasMoney() {
 		return
 	}
@@ -218,7 +219,7 @@ func (b *Town) restock(bz *Business, day int64, d Delivery) {
 		if !b.onMenu(bz, w, day) || local && b.planted(w.Name) {
 			continue
 		}
-		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1)))
+		b.putOut(bz, w, restockLeast+int(seededSample(b.Seed, "shop/restock/"+bz.FloorID+"/"+w.Name, uint64(day))%(restockMost-restockLeast+1))+extra)
 	}
 	from, _, ok := b.supplierOn(bz, day)
 	if !ok {

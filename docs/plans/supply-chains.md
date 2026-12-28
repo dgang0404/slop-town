@@ -34,6 +34,8 @@ Every good has three links, but each town's links are its own, drawn by the seed
 
 The chain lives in the simulation (`internal/simulation`), as places, jobs and things that move. It reasons about places (this coop, this shop, the street between them) rather than squares, so an integration can give its own farms and shops.
 
+**The parts change hands every shift** (owner, 27 December 2026): built; the rule is in [how a shift plays](workplaces-and-economy.md#how-a-shift-plays-owner-15-december-2026).
+
 ## Interrupted
 
 Any link can break for a time. Each kind of break is a seeded chance, with seeded lengths:
