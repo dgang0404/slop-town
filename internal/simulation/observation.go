@@ -436,7 +436,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if self.Sky = b.skyLine(at, now, actorID); self.Sky != "" {
 		self.Weather = b.weatherAt(now)
 	}
-	if line := b.siteLook(at); line != "" {
+	if line := b.siteLook(at, actorID); line != "" {
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_site.go
 	}
 	lines := []string{b.perceptionDescription(self.Place)}

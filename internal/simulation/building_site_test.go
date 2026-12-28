@@ -39,13 +39,13 @@ func TestPuttingAHouseUp(t *testing.T) {
 		return effect.message
 	}
 	x := func() *Build { return b.buildOf(player) }
-	t.Log(b.siteLook(b.Entities[player].Placement.Cell))
+	t.Log(b.siteLook(b.Entities[player].Placement.Cell, player))
 	if said := do(""); !strings.HasPrefix(said, "no: ") {
 		t.Fatal("built out of nothing", said)
 	}
-	b.morningLoads()
+	b.morningLoads(townDay(b.now))
 	b.Entities["town/test-log"] = SpatialEntity{Kind: Item, Name: "log", Portable: true, Placement: Placement{HolderID: player}}
-	if got := b.buildingWork(player); !slices.Equal(got, []string{"", "with log"}) {
+	if got := b.buildingWork(player); !slices.Equal(got, []string{"", "with log", "day 1", "day 2", "day 3"}) {
 		t.Fatal(got)
 	}
 	t.Log(do("with log"))
@@ -70,13 +70,13 @@ func TestPuttingAHouseUp(t *testing.T) {
 				t.Fatal("built in the dark", said)
 			}
 			b.now = tickAt(townDay(b.now)+1, 9*60)
-			b.morningLoads()
+			b.morningLoads(townDay(b.now))
 		}
 		if x().Loads == 0 {
-			b.morningLoads()
+			b.morningLoads(townDay(b.now))
 		}
 		do("")
-		look := b.siteLook(b.Entities[player].Placement.Cell)
+		look := b.siteLook(b.Entities[player].Placement.Cell, player)
 		if !looks[look] {
 			looks[look] = true
 			t.Log(look)
@@ -92,7 +92,7 @@ func TestPuttingAHouseUp(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	t.Log("goes", x().Goes, "tries", tries, "flaws", x().Flaws, "hurt", b.Entities[player].Hurt, b.siteLook(b.Entities[player].Placement.Cell))
+	t.Log("goes", x().Goes, "tries", tries, "flaws", x().Flaws, "hurt", b.Entities[player].Hurt, b.siteLook(b.Entities[player].Placement.Cell, player))
 	if x().Goes != houseGoes || x().Done == 0 || len(looks) < 4 || b.buildingWork(player) != nil || b.buildOptions(player) != nil {
 		t.Fatal("not finished as it should be", x(), looks)
 	}

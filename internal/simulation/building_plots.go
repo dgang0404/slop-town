@@ -61,13 +61,16 @@ type Build struct {
 	Door    CellPosition // The plot: where its door would stand.
 	Plan    BuildPlan
 	Asked   int64
-	Given   int64 `json:",omitempty"` // The day the council gave it.
-	Refused int64 `json:",omitempty"` // The day it last said no.
-	Goes    int   `json:",omitempty"` // Turns at it so far (building_site.go).
-	Loads   int   `json:",omitempty"` // Materials waiting there.
-	Flaws   int   `json:",omitempty"` // Things in it that aren't right.
-	Asking  int64 `json:",omitempty"` // When the go they're in the middle of began.
-	Done    int64 `json:",omitempty"` // The day it was finished.
+	Given   int64    `json:",omitempty"` // The day the council gave it.
+	Refused int64    `json:",omitempty"` // The day it last said no.
+	Goes    int      `json:",omitempty"` // Turns at it so far (building_site.go).
+	Loads   int      `json:",omitempty"` // Materials waiting there.
+	Flaws   int      `json:",omitempty"` // Things in it that aren't right.
+	Asking  int64    `json:",omitempty"` // When the go they're in the middle of began.
+	Done    int64    `json:",omitempty"` // The day it was finished.
+	Day     int64    `json:",omitempty"` // The day they've asked people to come and help (building_day.go).
+	Coming  []string `json:",omitempty"` // Who's come to, that day,
+	Worked  []string `json:",omitempty"` // and who's had a go.
 }
 
 // freePlots are the places on the streets with no door in them, that nobody's
@@ -346,7 +349,7 @@ func (b *Town) validBuilds() bool {
 	}
 	seen, at := map[string]bool{}, map[CellPosition]bool{}
 	for _, x := range b.Council.Builds {
-		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 || x.Goes < 0 || x.Loads < 0 || x.Loads > mostLoads || x.Flaws < 0 || x.Flaws > x.Goes || x.Asking < 0 || x.Given == 0 && x.Goes+x.Loads > 0 || (x.Done > 0) != x.finished() ||
+		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 || x.Goes < 0 || x.Loads < 0 || x.Loads > mostLoads+siteHandsMost || len(x.Coming) > siteHandsMost || x.Day < 0 || x.Flaws < 0 || x.Flaws > x.Goes || x.Asking < 0 || x.Given == 0 && x.Goes+x.Loads > 0 || (x.Done > 0) != x.finished() ||
 			x.Plan.Rooms < fewestRooms || x.Plan.Rooms > mostRoom || b.materialByID(x.Plan.Walls) == nil {
 			return false
 		}

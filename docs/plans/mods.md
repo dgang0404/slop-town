@@ -328,6 +328,16 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - The same for townsfolk, whoever's plot it is.
 - Checked by `TestMovingIntoAHouse` and `TestAHouseholdMoves`.
 
+**Built, 28 December 2026: building days** (part 4's first piece; `building_day.go`, words in `building_day.sql`).
+- **`build day 1`, `2` or `3`** at your plot asks people for tomorrow, or two or three days off. One day at a time.
+- **Who comes:** people who know the builder and aren't at work, by how much they like them and how warm and outgoing they are. Family more readily. Eight at most, those who like them best first. Nobody who mistrusts them.
+- **What they do:** they walk there for ten and have a go at a time until two, by the same rolls as anyone, so a clumsy friend leaves flaws too. The council sends a load for each.
+- **What you see:** each go as it's done, and who's there when you look at the site.
+- **After an hour side by side** they like each other a little more, and the builder trusts them more.
+- A townsperson's plot works the same way once they ask for a day; townsfolk don't ask yet.
+- Still to come: food and talk, tired backs, tools, sites that stall.
+- Checked by `TestABuildingDay`.
+
 Owner's answers, 15 December 2026. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **Damaging doors, walls and things** (owner, 22 December 2026): townsfolk and players can damage and break doors, walls and other things, and mend them, by the materials' strength and wear ([materials](materials.md)). It lives in this pack; the brawler's pack depends on it for the breakage its fights cause.
 - **What can be built:** all of it.

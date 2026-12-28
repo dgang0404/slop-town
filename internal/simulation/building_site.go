@@ -4,6 +4,7 @@ package simulation
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // Putting a house up by hand: the building pack's third part
@@ -108,14 +109,16 @@ func (b *Town) stageAt(p BuildPlan, goes int) siteStage {
 	return siteStages[len(siteStages)-1]
 }
 
-// siteAt is somebody's own plot, if they're at it.
+// siteAt is somebody's own plot, or one they've come to help at (building_day.go),
+// if they're at it.
 func (b *Town) siteAt(id string) *Build {
-	x := b.buildOf(id)
 	at := b.Entities[id].Placement
-	if !b.builds() || x == nil || x.Given == 0 || at.HolderID != "" || !b.outdoors(at.Cell) || !inReach(at.Cell, x.Door) {
-		return nil
+	for _, x := range []*Build{b.buildOf(id), b.helpingAt(id)} {
+		if b.builds() && x != nil && x.Given > 0 && at.HolderID == "" && b.outdoors(at.Cell) && inReach(at.Cell, x.Door) {
+			return x
+		}
 	}
-	return x
+	return nil
 }
 
 func (b *Town) siteDark(tick int64) bool {
@@ -171,7 +174,7 @@ func (b *Town) buildingWork(id string) (out []string) {
 	if x == nil || x.finished() {
 		return nil
 	}
-	if x.Asking != 0 {
+	if x.Asker == id && x.Asking != 0 {
 		return []string{"1", "2", siteAuto}
 	}
 	if x.Loads > 0 && !b.siteDark(b.now) {
@@ -179,6 +182,9 @@ func (b *Town) buildingWork(id string) (out []string) {
 	}
 	if item := b.siteThing(id, ""); item != "" && x.Loads < mostLoads {
 		out = append(out, "with "+b.Entities[item].Name)
+	}
+	if x.Asker == id {
+		out = append(out, b.dayOptions(id)...)
 	}
 	return out
 }
@@ -205,8 +211,15 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	case x.finished():
 		return no("fail-build-ready", "There's nothing left to do. It's finished.")
 	}
-	c := b.Council.clone()
-	x = &c.Builds[slices.IndexFunc(c.Builds, func(y Build) bool { return y.Asker == id })]
+	if strings.HasPrefix(what, "day") {
+		return b.planDay(id, what) // building_day.go
+	}
+	helper := x.Asker != id
+	if helper && what == "" {
+		what, choice = siteAuto, true // Somebody else's: they just get on with it.
+	}
+	c, asker := b.Council.clone(), x.Asker
+	x = &c.Builds[slices.IndexFunc(c.Builds, func(y Build) bool { return y.Asker == asker })]
 	effect := func(kind, message string, p EventPayload) (spatialEffect, *actionFailure) {
 		p.Council = c
 		return spatialEffect{kind: kind, payload: p, entityID: id, entity: actor, message: message}, nil
@@ -226,7 +239,7 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	switch {
 	case what != "" && !choice:
 		return no("fail-build-stuff", "You'd want timber, stone, clay, sand, glass, iron or nails in your hands for that.")
-	case choice && x.Asking == 0:
+	case choice && what != siteAuto && x.Asking == 0:
 		return no("fail-build-choice", "You haven't started on anything yet.")
 	case x.Loads == 0:
 		return no("fail-build-loads", "There's nothing left to build with. The council sends more of a morning, or you could bring your own.")
@@ -257,18 +270,22 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		stat = b.strengthNow(actor)
 	}
 	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus}
-	p := EventPayload{Body: stage.craft}
+	p := EventPayload{Body: stage.craft, Target: asker, Value: siteUndone}
 	key, tick := "build/go/"+id, uint64(b.now)
-	x.Asking = 0
+	if !helper {
+		x.Asking = 0
+	}
 	x.Loads--
 	line := ""
 	switch { // One roll, as in crafting.go.
 	case b.check(key, tick, buildAt, mods...):
 		x.Goes++
+		p.Value = siteSound
 		line = b.stageDone(stage.id)
 	case b.check(key, tick, buildBadAt, mods...):
 		x.Goes++
 		x.Flaws++
+		p.Value = siteFlawed
 		line = b.stageDone(stage.id) + " " + b.phrase("build-flawed", "There's something not right in it that you can't put your finger on.")
 	default:
 		line = b.phrase("build-undone", "Then the whole of it slides, and comes down. That's a load gone, and it's all to do again.")
@@ -276,6 +293,10 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 			actor.Hurt, actor.HurtTick = actor.Hurt+1, b.now
 			line += " " + b.phrase("build-hurt", "It catches your hand on the way.")
 		}
+	}
+	if helper && !slices.Contains(x.Worked, id) {
+		x.Worked = append(slices.Clip(x.Worked), id)
+		p.Value += siteFirst
 	}
 	if x.finished() {
 		x.Done = townDay(b.now)
@@ -310,17 +331,27 @@ func (b *Town) workedOnSite(event Event, e *SpatialEntity) {
 	b.Entities[event.ActorID] = *e
 	b.practiseSkill(event.ActorID, craftSkill(event.Payload.Body), event.Tick, maxStat, false)
 	*e = b.Entities[event.ActorID]
-	b.raiseHouse(event.ActorID) // If that was the last of it (building_home.go).
+	if event.Payload.Value >= siteFirst {
+		b.workedTogether(event.ActorID, event.Payload.Target)
+		*e = b.Entities[event.ActorID]
+	}
+	b.raiseHouse(event.Payload.Target) // If that was the last of it (building_home.go).
 }
 
 // morningLoads is the council sending materials round to the plots.
-func (b *Town) morningLoads() {
+func (b *Town) morningLoads(today int64) {
 	if !b.builds() || b.Council == nil || slices.ContainsFunc(b.Shortages, func(s Shortage) bool {
 		return !s.Short && b.serviceKind(b.businessOn(s.Floor)) == "builders-yard"
 	}) {
 		return // The chain's broken, and the plots wait with everybody else.
 	}
 	c := b.Council.clone()
+	for i := range c.Builds { // Those coming today bring one each (building_day.go).
+		if x := &c.Builds[i]; x.Day == today && x.Given > 0 && !x.finished() {
+			x.Coming, x.Worked = b.handsFor(x, today), nil
+			x.Loads = min(mostLoads+siteHandsMost, x.Loads+len(x.Coming))
+		}
+	}
 	for i := range c.Builds {
 		if x := &c.Builds[i]; x.Given > 0 && !x.finished() {
 			x.Loads = max(x.Loads, min(mostLoads, x.Loads+siteLoads))
@@ -330,9 +361,16 @@ func (b *Town) morningLoads() {
 }
 
 // siteLook is what's to be seen of any building going up close by.
-func (b *Town) siteLook(at CellPosition) string {
+func (b *Town) siteLook(at CellPosition, viewer string) string {
+	if x, look := b.siteSeen(at); x != nil {
+		return strings.TrimSpace(look + " " + b.siteHands(x, viewer))
+	}
+	return ""
+}
+
+func (b *Town) siteSeen(at CellPosition) (*Build, string) {
 	if !b.builds() || b.Council == nil {
-		return ""
+		return nil, ""
 	}
 	for i := range b.Council.Builds {
 		x := &b.Council.Builds[i]
@@ -342,18 +380,18 @@ func (b *Town) siteLook(at CellPosition) string {
 		vars := map[string]string{"walls": b.wallWord(x.Plan.Walls), "a": indefinite(b.wallWord(x.Plan.Walls))}
 		switch stage := b.stageAt(x.Plan, x.Goes).id; {
 		case x.finished():
-			return b.fillPhrase("build-look-done", "A new house stands here, all {walls} and clean edges, with nobody in it yet.", vars)
+			return x, b.fillPhrase("build-look-done", "A new house stands here, all {walls} and clean edges, with nobody in it yet.", vars)
 		case x.Goes == 0:
-			return b.phrase("build-look-empty", "There's a gap in the street here, pegged out with string.")
+			return x, b.phrase("build-look-empty", "There's a gap in the street here, pegged out with string.")
 		case stage == "ground":
-			return b.phrase("build-look-ground", "Somebody's dug a trench round a plot here, and begun to fill it.")
+			return x, b.phrase("build-look-ground", "Somebody's dug a trench round a plot here, and begun to fill it.")
 		case stage == "walls":
-			return b.fillPhrase("build-look-walls", "There are walls going up here, {walls}, and not yet as high as a door.", vars)
+			return x, b.fillPhrase("build-look-walls", "There are walls going up here, {walls}, and not yet as high as a door.", vars)
 		case stage == "roof":
-			return b.fillPhrase("build-look-roof", "There are four {walls} walls here, and beams across the top.", vars)
+			return x, b.fillPhrase("build-look-roof", "There are four {walls} walls here, and beams across the top.", vars)
 		default:
-			return b.fillPhrase("build-look-fittings", "There's {a} {walls} house here with holes where the door and windows go.", vars)
+			return x, b.fillPhrase("build-look-fittings", "There's {a} {walls} house here with holes where the door and windows go.", vars)
 		}
 	}
-	return ""
+	return nil, ""
 }

@@ -99,6 +99,13 @@ Putting a house up (building_site.go):
 - `flawsToPart` (3) is how many flaws leave a part of the finished house worn (building_home.go).
 - `siteOpens` (6) and `siteCloses` (21) are the hours there's light to build by.
 
+Building days (building_day.go):
+- `dayOpens` (10) and `dayCloses` (14) are the hours people come for: three or four goes each.
+- `daysAhead` (3) is as far off as one can be asked for.
+- `siteHandsMost` (8) is as many as there's room for, and `comesAt` (12) is what somebody has to beat to give up the morning.
+- `handsSeen` (3) is how many are named before it's "and others".
+- `siteUndone`, `siteFlawed`, `siteSound` and `siteFirst` only number how a go went.
+
 The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
 - `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.
