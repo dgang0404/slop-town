@@ -728,7 +728,9 @@ The boss total includes its core. A fire boss yielding 9 gives 8 superior fire p
 
 - **Friends hand each other things face to face** (owner, 27 December 2026): gear, slop material, anything carried. They can give it, or put it down for the other to pick up, and nobody minds. The game counts these swaps like everything else.
 
-Still to settle: what the barracks stocks and how far above a town's price, and where its money comes from.
+- **The pay comes from a tax on payloads** (owner, 27 December 2026): payloads sent through the Underslop are taxed, and that pays for the missions ([payloads between servers](multiplayer.md#later-payloads-between-servers-owner-21-december-2026)).
+
+Still to settle: what the barracks stocks and how far above a town's price, how big the tax on payloads is, and what pays for missions before any town sends one.
 
 **How much comes home?** Here is the range if the party recovers everything from one [medium group](#how-many-slops-turn-up-together).
 
