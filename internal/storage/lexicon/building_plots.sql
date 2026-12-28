@@ -4,6 +4,9 @@ INSERT INTO pattern(id, body) VALUES
  ('build-designs','There are drawings pinned up by the door: {designs}. “council plot 1” asks for a plot to put the first on.'),
  ('build-design','{a} {walls} house with {rooms}{porch}'),
  ('build-porch',' and a porch'),
+ ('build-floors',' on {n} floors'),
+ ('build-tall-look','It''s {n} floors high.'),
+ ('fail-build-high','Nobody round here builds higher than that.'),
  ('build-asked','You ask for {place}, to put up {design}. The clerk writes it down for the next meeting.'),
  ('build-given','{place} is yours to build on.'),
  ('build-plan','You rub out a line and draw another. Now it''s {design}.'),
@@ -35,6 +38,8 @@ INSERT INTO pattern(id, body) VALUES
  ('fail-inside-full','There''s something in the way.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('council plot','ask for ground to build on: the next meeting decides, and it costs nothing'),
+ ('council plan taller','another floor on top, as high as houses go here: about eight more goes, and harder high up'),
+ ('council plan lower','a floor less'),
  ('council plan open','rub out every inside wall, to draw your own: press the squares, or type “council plan 3 2”'),
  ('council plan side','the rooms side by side'),
  ('council plan back','the rooms one behind another'),

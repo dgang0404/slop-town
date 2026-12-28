@@ -101,7 +101,7 @@ var siteIDs = []string{"build-asks", "build-flawed", "build-undone", "build-hurt
 
 // goes is how many turns at it a house takes.
 func (p BuildPlan) goes() int {
-	n := houseGoes + roomGoes*(p.Rooms-1)
+	n := houseGoes + roomGoes*(p.Rooms-1) + floorGoes*p.Taller // building_tall.go
 	if p.Porch {
 		n += porchGoes
 	}
@@ -330,7 +330,7 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	if stage.heavy {
 		stat = b.strengthNow(actor)
 	}
-	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus}
+	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus, x.highUp(stage.id)}
 	if b.siteTool(id, stage.craft) != "" {
 		mods = append(mods, siteToolFor)
 	}

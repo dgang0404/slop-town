@@ -85,6 +85,7 @@ func (b *Town) raiseHouse(id string) {
 	b.Stairs = slices.Clone(b.Stairs)
 	b.Homes = append(slices.Clip(b.Homes), h)
 	b.addUpstairs(&b.Homes[len(b.Homes)-1], nil)
+	b.raiseFloors(&b.Homes[len(b.Homes)-1], x.Plan.Taller) // building_tall.go
 	b.ownRow(p.door)
 	b.openDoorway(p)
 	b.Entities[h.Door] = SpatialEntity{Kind: Door, Material: x.Plan.Walls, Placement: Placement{Cell: p.door}}
@@ -216,6 +217,8 @@ func (b *Town) validBuilt(h *Home) error {
 		return fmt.Errorf("a house nobody built for %q", h.Owner)
 	case !x.Plan.validInside(h.Inside):
 		return fmt.Errorf("invalid rooms in the new house for %q", h.Owner)
+	case !b.validAbove(h, x.Plan):
+		return fmt.Errorf("invalid floors in the new house for %q", h.Owner)
 	case h.FloorID != h.Owner+"-built" || h.Door != h.FloorID+"-door" || h.Host != "" || h.Reason != "" || h.Over != "" || h.Post != CellPosition{}:
 		return fmt.Errorf("invalid new house for %q", h.Owner)
 	case h.Vacant && len(h.Members) > 0 || len(h.Members) == 1 || len(h.Members) > 1 && h.Members[0] != h.Owner:

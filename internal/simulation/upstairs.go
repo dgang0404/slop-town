@@ -32,13 +32,16 @@ func otherFloorOf(h *Home) string {
 
 // onFloor reports whether this floor is the home's, downstairs or up.
 func (h *Home) onFloor(floor string) bool {
-	return floor == h.FloorID || h.OtherFloorID != "" && floor == h.OtherFloorID || h.Cellar != nil && floor == cellarID(h)
+	return floor == h.FloorID || h.OtherFloorID != "" && floor == h.OtherFloorID || h.Cellar != nil && floor == cellarID(h) || h.aboveOn(floor) >= 0
 }
 
 // floorCells is the home's plan for one of its floors.
 func (h *Home) floorCells(floor string) [][]TownCell {
 	if h.Cellar != nil && floor == cellarID(h) {
 		return h.Cellar // building_cellar.go
+	}
+	if n := h.aboveOn(floor); n >= 0 {
+		return h.Above[n] // building_tall.go
 	}
 	if h.OtherFloorID != "" && floor == h.OtherFloorID {
 		return h.OtherCells
@@ -179,7 +182,11 @@ func (b *Town) validHomeLayout(h *Home) error {
 	if !b.validCellar(h) {
 		return fmt.Errorf("invalid cellar under %s", h.FloorID)
 	}
-	for _, floor := range []string{h.FloorID, h.OtherFloorID, cellarID(h)} {
+	floors := []string{h.FloorID, h.OtherFloorID, cellarID(h)}
+	for n := range h.Above {
+		floors = append(floors, aboveID(h, n))
+	}
+	for _, floor := range floors {
 		if floor == "" || floor == cellarID(h) && h.Cellar == nil {
 			continue
 		}

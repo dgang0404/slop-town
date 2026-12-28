@@ -151,6 +151,9 @@ func (b *Town) ownBuildTurn(id string, e SpatialEntity, tick int64, act func(Pro
 		if x.finished() {
 			return spatialEffect{}, false
 		}
+		if home := b.homeOf(id); x.Goes == 0 && x.Plan.Taller == 0 && home != nil && len(home.household()) > 2 && b.rangeFor("build/taller/"+id, 0, 1) == 1 && slices.Contains(b.buildOptions(id), "plan taller") {
+			return did(Proposal{Action: ActionCouncil, Args: ActionArgs{Body: "plan taller"}}) // Room for everybody (building_tall.go).
+		}
 		if ask := b.asksForHands(id, x, today); ask != "" {
 			return did(Proposal{Action: ActionBuild, Args: ActionArgs{Body: ask}})
 		}

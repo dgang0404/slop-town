@@ -580,7 +580,7 @@ func (b *Town) ruinRounds(today int64) {
 func (b *Town) rehouse(from *Home, today int64) {
 	for i := range b.Homes {
 		to := &b.Homes[i]
-		if to.Left == 0 || !to.Vacant || to.Door == "" || b.ruined(to.Door) || len(from.household()) > 2 && to.Kind != houseHome {
+		if to.Left == 0 || !to.Vacant || to.Door == "" || b.ruined(to.Door) || len(from.household()) > 2 && to.Kind != houseHome && len(to.Above) == 0 {
 			continue
 		}
 		b.giveHome(i, from.household(), today)
