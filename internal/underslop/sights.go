@@ -22,6 +22,7 @@ const (
 	sightBlast
 	sightBurst
 	sightTeleport
+	sightCall // A slop calling the others.
 )
 
 const (
@@ -180,6 +181,9 @@ func (l *lines) sightLines(s *sight) {
 	case sightBlast:
 		l.loop(s.at, flatA, flatB, blastReach*math.Sqrt(k), k, 24, .04, c)
 		l.loop(s.at.add(Vec{0, 0, 2}), flatA, flatB, blastReach*.8*math.Sqrt(k), -k, 20, .06, c)
+	case sightCall:
+		l.loop(s.at, flatA, flatB, .5+3*k, k, 12, 0, c)
+		l.loop(s.at, flatA, flatB, .3+1.5*k, k, 12, 0, c)
 	case sightTeleport:
 		for i := range 4 {
 			l.loop(s.at.add(Vec{0, 0, float64(i)*1.5 - 2.5}), flatA, flatB, 1.2*(1-k), k*4+float64(i), 5, .2, c)
@@ -198,61 +202,6 @@ func (l *lines) sightLines(s *sight) {
 
 func fade(from, to uint8, k float64) uint8 { return uint8(float64(from)*(1-k) + float64(to)*k) }
 
-// pursuerShape is the Pursuer: a lopsided blob leaning into its run, on two
-// short legs, with an arm that goes up before a heavy blow. It's drawn, never
-// used by the rules, which only know a body 2 feet wide.
-func pursuerShape(p *Fighter, at Vec, step int64) []Solid {
-	c := p.Magic.Colour()
-	if p.Struck > 0 && p.Struck/4%2 == 0 {
-		c = Colour{255, 255, 255}
-	}
-	sin, cos := p.Face.sincos()
-	place := func(ahead, side, up float64) Vec {
-		return Vec{at.X + sin*ahead + cos*side, at.Y + cos*ahead - sin*side, at.Z + up}
-	}
-	time := float64(step) * dt
-	speed := math.Hypot(p.Speed.X, p.Speed.Y)
-	lean := min(speed/24, 1) * .7
-	stride := math.Sin(time*speed*1.2) * min(speed/12, 1) * .5
-	breath := 1 + .06*math.Sin(time*5)
-	h := p.Height / standHeight
-	var out []Solid
-	part := func(v Vec, radius float64, sides int, high float64) {
-		s := Pillar(v.X, v.Y, radius, sides, v.Z, v.Z+high, c)
-		// Turned to face the way it's going.
-		for i := range s.Corners {
-			dx, dy := s.Corners[i].X-v.X, s.Corners[i].Y-v.Y
-			s.Corners[i] = Point{v.X + dx*cos + dy*sin, v.Y - dx*sin + dy*cos}
-		}
-		out = append(out, s)
-	}
-	part(place(stride, .45, 0), .3, 5, 1.2*h)
-	part(place(-stride, -.45, 0), .3, 5, 1.2*h)
-	part(place(0, 0, 1.2*h), .95*breath, 7, 1.6*h)
-	part(place(lean*.6, .08, 2.8*h), .8/breath, 6, 1.3*h)
-	part(place(lean, -.05, 4.1*h), .55, 5, 1.1*h)
-	hand := 2.4 * h
-	if p.Held > 0 {
-		hand = (2.4 + 2.8*min(1, float64(p.Held)/heavySteps)) * h
-	} else if p.Swung > 0 {
-		hand = 1.8 * h
-	}
-	reach := .5 + float64(p.Swung)/swingSteps
-	part(place(reach, .95, hand), .28, 5, .7*h)
-	part(place(.5, -.95, 2.4*h), .28, 5, .7*h)
-	return out
-}
-
-// eyes are two marks on a slop's face, to show which way it's looking.
-func (l *lines) eyes(p *Fighter, at Vec) {
-	sin, cos := p.Face.sincos()
-	lean := min(math.Hypot(p.Speed.X, p.Speed.Y)/24, 1) * .7
-	for _, s := range []float64{-.22, .22} {
-		v := Vec{at.X + sin*(lean+.6) + cos*s, at.Y + cos*(lean+.6) - sin*s, at.Z + 4.75*p.Height/standHeight}
-		l.loop(v, Vec{cos, -sin, 0}, Vec{0, 0, 1}, .12, 0, 4, 0, Colour{255, 255, 255})
-	}
-}
-
 // Scene is everything that moves about: solids to draw as the map is, and loose
 // lines.
 type Scene struct {
@@ -266,6 +215,7 @@ func (c *Clock) Scene() Scene {
 	part := c.owed * StepsPerSecond
 	var s Scene
 	var l lines
+	eye := g.Players[c.Me].Feet
 	for i := range g.Players {
 		if p := &g.Players[i]; i != c.Me && p.Health > 0 {
 			s.Solids = append(s.Solids, Figure(c.between(i), p.Height, playerColours[i])...)
@@ -279,10 +229,16 @@ func (c *Clock) Scene() Scene {
 				at = b.feet.add(d.scale(part))
 			}
 		}
-		s.Solids = append(s.Solids, pursuerShape(p, at, g.Steps)...)
-		l.eyes(p, at)
+		slop := &g.Creatures[i]
+		if at.sub(eye).length() > DrawDistance {
+			continue
+		}
+		s.Solids = slopShape(s.Solids, slop, at, g.Steps, eye)
+		if at.sub(eye).length() < farOff {
+			l.eyesAt(slop, at)
+		}
 		if p.Guarding {
-			l.loop(at.add(Vec{0, 0, 3}), Vec{1, 0, 0}, Vec{0, 1, 0}, 1.4, 0, 8, 0, p.Magic.Colour())
+			l.loop(at.add(Vec{0, 0, p.Tall / 2}), Vec{1, 0, 0}, Vec{0, 1, 0}, p.Girth+.5, 0, 8, 0, p.Magic.Colour())
 		}
 	}
 	for i := range g.shots {

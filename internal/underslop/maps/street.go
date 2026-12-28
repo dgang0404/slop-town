@@ -46,6 +46,6 @@ func Street() underslop.Map {
 	for i := range underslop.MaxPlayers {
 		b.m.Starts = append(b.m.Starts, underslop.Start{At: underslop.Vec{X: 6 + 3*float64(i), Y: 58}, Face: underslop.Degrees(90)})
 	}
-	b.m.Lairs = []underslop.Start{{At: underslop.Vec{X: 210, Y: 58}, Face: underslop.Degrees(270)}}
+	b.m.Lairs = []underslop.Lair{{Start: underslop.Start{At: underslop.Vec{X: 210, Y: 58}, Face: underslop.Degrees(270)}}}
 	return b.m
 }

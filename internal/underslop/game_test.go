@@ -41,7 +41,7 @@ func near(t *testing.T, what string, got, want, within float64) {
 
 // quiet is a map with no slops in it.
 func quiet(m Map) Map {
-	m.Lairs = nil
+	m.Slopless = true
 	return m
 }
 
@@ -223,8 +223,10 @@ func TestNobodyGetsIntoAnything(t *testing.T) {
 		}
 		// Nobody tires, so it goes on for as long as it's asked to. A burst slop
 		// comes back.
-		g.done = map[int]bool{}
-		g.hatch()
+		if len(g.Creatures) == 0 {
+			g.burstIn, g.peopled = map[int]uint64{}, map[int]bool{}
+			g.hatch()
+		}
 		var bodies []*Fighter
 		var was []Vec
 		for i := range g.Players {

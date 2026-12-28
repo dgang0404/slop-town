@@ -29,6 +29,9 @@ const (
 
 var kindNames = [kinds]string{"hot vents", "flooded tunnels", "frozen caverns", "crackling workings", "foggy sumps", "slop city"}
 
+// leans is the magic most slops have in each kind of area.
+var leans = [kinds]underslop.Magic{underslop.Fire, underslop.Water, underslop.Ice, underslop.Electric, underslop.Gas, underslop.Slop}
+
 func (k Kind) String() string { return kindNames[k] }
 
 // look is an area's colours.

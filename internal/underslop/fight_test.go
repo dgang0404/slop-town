@@ -10,10 +10,11 @@ import (
 // which stands still unless asked to think.
 func duel(t *testing.T, away float64, m Magic) (*Game, *Fighter, *Fighter) {
 	t.Helper()
-	g := game(t, flat(Vec{}), 1)
+	g := game(t, quiet(flat(Vec{})), 1)
 	g.Creatures = append(g.Creatures, Creature{Fighter: standAt(Start{At: Vec{away, 0, 0}, Face: Degrees(270)}), Home: 9})
 	o, p := &g.Creatures[0].Fighter, &g.Players[0]
-	o.arm(pursuer, 1000, 0, m)
+	g.Creatures[0].become(5)
+	o.arm(Breeds[5].Stats, 1000, 0, m)
 	o.ID, o.Slop = 99, true
 	p.Face = Degrees(90)
 	g.gather()
@@ -152,7 +153,7 @@ func TestEachSpellArrives(t *testing.T) {
 
 func TestSpellsStopAtWalls(t *testing.T) {
 	for m := Fire; m <= Slop; m++ {
-		g := game(t, flat(Vec{}, Box(20, -50, 21, 50, 0, 30, grey)), 1)
+		g := game(t, quiet(flat(Vec{}, Box(20, -50, 21, 50, 0, 30, grey))), 1)
 		p := &g.Players[0]
 		p.arm(arcadeStats, playerHealth, playerShield, m)
 		p.Face = Degrees(90)
@@ -217,7 +218,7 @@ func TestDodge(t *testing.T) {
 		t.Errorf("dodged again too soon, to %+v", p.Feet)
 	}
 	// A wall stops one.
-	g = game(t, flat(Vec{}, Box(3, -5, 4, 5, 0, 10, grey)), 1)
+	g = game(t, quiet(flat(Vec{}, Box(3, -5, 4, 5, 0, 10, grey))), 1)
 	p = &g.Players[0]
 	alone(g, 1, Input{Side: 1, Dodge: true})
 	alone(g, 30, Input{})
@@ -289,7 +290,7 @@ func TestPowers(t *testing.T) {
 		t.Error("no wait after a teleport")
 	}
 	// Not through a wall.
-	g = game(t, flat(Vec{}, Box(20, -50, 21, 50, 0, 60, grey)), 1)
+	g = game(t, quiet(flat(Vec{}, Box(20, -50, 21, 50, 0, 60, grey))), 1)
 	p = &g.Players[0]
 	p.Magic, p.Face = Electric, Degrees(90)
 	alone(g, 2, Input{Power: true})
@@ -301,7 +302,7 @@ func TestPowers(t *testing.T) {
 
 func TestWallsThrowBackOnlyFiresSpeed(t *testing.T) {
 	for _, quick := range []bool{false, true} {
-		g := game(t, flat(Vec{}, Box(20, -50, 21, 50, 0, 60, grey)), 1)
+		g := game(t, quiet(flat(Vec{}, Box(20, -50, 21, 50, 0, 60, grey))), 1)
 		p := &g.Players[0]
 		p.Face = Degrees(90)
 		alone(g, 1, Input{Power: quick})

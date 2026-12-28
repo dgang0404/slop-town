@@ -91,14 +91,19 @@ type Input struct {
 // Fighter is anyone in the game, player or slop: where they are and what
 // they're doing. The same rules hold for them all.
 type Fighter struct {
-	Feet     Vec // The middle of the ground under them.
-	Speed    Vec // In feet a second.
-	Face     Turn
-	Tilt     Turn
-	Height   float64 // How tall they are now, less when ducking.
-	Eye      float64 // How high their eye is above their feet.
-	Grounded bool
-	Ducking  bool
+	Feet   Vec // The middle of the ground under them.
+	Speed  Vec // In feet a second.
+	Face   Turn
+	Tilt   Turn
+	Height float64 // How tall they are now, less when ducking.
+	Stand  float64 // How tall they are standing, and where their eye is then.
+	EyeUp  float64
+	// Tall and Girth are what can be hit: how tall they look, and how far from
+	// the middle to the side.
+	Tall, Girth float64
+	Eye         float64 // How high their eye is above their feet.
+	Grounded    bool
+	Ducking     bool
 	// Peak is the highest the feet have been since leaving the ground, so a
 	// landing knows how far they fell.
 	Peak float64
@@ -150,7 +155,14 @@ type Game struct {
 	casts  []volley
 	nextID int
 	sights []sight
-	done   map[int]bool // The areas whose slop is beaten.
+	groups []*group
+	tracks []track // Where each player was last noticed.
+	// peopled are the areas with their slops put in, and burstIn marks which of
+	// each area's have burst.
+	peopled  map[int]bool
+	burstIn  map[int]uint64
+	slopCast [kindsOfMagic]int64 // When a slop last threw each kind.
+	points   int
 }
 
 // NewGame puts one to four players at the starts of a land's first area.
@@ -159,7 +171,7 @@ func NewGame(land Land, seed int64, players int) (*Game, error) {
 		return nil, fmt.Errorf("%d players, not 1 to %d", players, MaxPlayers)
 	}
 	g := &Game{Seed: seed, Reached: 1, land: land, Players: make([]Fighter, players),
-		dice: newDice(seed), done: map[int]bool{}}
+		dice: newDice(seed), tracks: make([]track, players), peopled: map[int]bool{}, burstIn: map[int]uint64{}}
 	if err := g.makeReady(); err != nil {
 		return nil, err
 	}
@@ -196,7 +208,7 @@ const (
 )
 
 // Score is the points so far.
-func (g *Game) Score() int { return g.Beaten*slopPoints + (g.Reached-1)*areaPoints }
+func (g *Game) Score() int { return g.points + (g.Reached-1)*areaPoints }
 
 func newDice(seed int64) *rand.Rand { return rand.New(rand.NewPCG(uint64(seed), 0x510b)) }
 
@@ -210,7 +222,7 @@ func newPlayer(s Start) Fighter {
 }
 
 func standAt(s Start) Fighter {
-	return Fighter{Feet: s.At, Face: s.Face & (fullTurn - 1), Height: standHeight, Eye: standEye, Peak: s.At.Z, Grounded: true}
+	return Fighter{Feet: s.At, Face: s.Face & (fullTurn - 1), Height: standHeight, Eye: standEye, Stand: standHeight, EyeUp: standEye, Tall: standHeight, Girth: bodyRadius, Peak: s.At.Z, Grounded: true}
 }
 
 // gather lists everyone who takes up room: those still in the fight.
@@ -256,6 +268,7 @@ func (g *Game) Step(inputs []Input) {
 	g.age()
 	g.arrive()
 	g.sweep()
+	g.findWays()
 	g.prepare()
 	g.Steps++
 }
@@ -286,9 +299,9 @@ func (g *Game) move(p *Fighter, in Input) {
 
 	// Duck on the ground only, and stand again as soon as there's room.
 	if in.Duck && p.Grounded && !jump && !p.Flying() {
-		p.Ducking, p.Height = true, duckHeight
-	} else if p.Ducking && g.fits(p, p.Feet.X, p.Feet.Y, p.Feet.Z, standHeight) {
-		p.Ducking, p.Height = false, standHeight
+		p.Ducking, p.Height = true, min(duckHeight, p.Stand)
+	} else if p.Ducking && g.fits(p, p.Feet.X, p.Feet.Y, p.Feet.Z, p.Stand) {
+		p.Ducking, p.Height = false, p.Stand
 	}
 
 	// Steering works in the air too. With no key held there, keep going.
@@ -329,11 +342,11 @@ func (g *Game) move(p *Fighter, in Input) {
 		if p.Grounded {
 			g.keepToGround(p, before)
 		} else {
-			g.fall(p)
+			g.fall(p, before)
 		}
 	}
 
-	eye := standEye
+	eye := p.EyeUp
 	if p.Ducking {
 		eye = duckEye
 	}
@@ -627,14 +640,15 @@ func (g *Game) keepToGround(p *Fighter, before Vec) {
 	}
 	if z < p.Feet.Z-stepUp {
 		p.Grounded, p.Speed.Z, p.Peak, p.Bounces = false, 0, p.Feet.Z, 0
-		g.fall(p)
+		g.fall(p, before)
 		return
 	}
 	p.Feet.Z = z
 }
 
 // fall moves someone in the air up or down, and lands or bounces them.
-func (g *Game) fall(p *Fighter) {
+// Before is where they were at the start of the step.
+func (g *Game) fall(p *Fighter, before Vec) {
 	from, speed := p.Feet.Z, p.Speed.Z
 	to := from + speed*dt - gravity*dt*dt/2 // Exact for a steady pull.
 	next := speed - gravity*dt
@@ -657,7 +671,8 @@ func (g *Game) fall(p *Fighter) {
 		return
 	}
 	if z > from && !g.fits(p, p.Feet.X, p.Feet.Y, z, p.Height) {
-		z = from // Wedged between a ramp and a low roof: rest where they are.
+		p.Feet = before // Wedged between a ramp and a low roof, or someone on their head.
+		z = from
 	}
 	p.Feet.Z = z
 	if next > 0 { // Rising along a ramp that rises faster.

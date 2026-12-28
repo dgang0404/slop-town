@@ -10,8 +10,8 @@ const TURN = 65536 / 360; // The game's units in a degree.
 
 const ABOUT = {
   underslop: "Burst the slops and find the way on. There's always another area further in, and falling never hurts.",
-  street: "A made-up street with houses to go into, and one slop. Falling never hurts.",
-  room: "A test room with one slop in it. Falling never hurts.",
+  street: "A made-up street with houses to go into, and slops at the far end. Falling never hurts.",
+  room: "A test room with a slop in it. Falling never hurts.",
 };
 
 let game = null, memory = null, picture = null, playing = false, begun = false, locked = false;
@@ -257,7 +257,7 @@ if (globalThis.WebAssembly && WebAssembly.instantiateStreaming) {
     fetch("game.json").then((r) => r.json())])
     .then(([made, chosen]) => {
       game = chosen;
-      $("about").textContent = ABOUT[game.map];
+      $("about").textContent = ABOUT[game.map.split(" ")[0]];
       memory = made.instance.exports.mem;
       return go.run(made.instance);
     })

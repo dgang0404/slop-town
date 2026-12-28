@@ -65,14 +65,25 @@ type Start struct {
 	Face Turn
 }
 
+// Lair is where a group of slops waits. With no names given, who's there is up
+// to chance.
+type Lair struct {
+	Start
+	Slops []string
+}
+
 // Map is a whole place to walk round. The engine doesn't mind who made it.
 type Map struct {
 	Name   string
 	Solids []Solid
 	Marks  []Mark
 	Starts []Start
-	// Lairs are where slops wait.
-	Lairs []Start
+	// Lairs are where groups of slops wait. The engine finds places for more of
+	// them if there's room, unless the map is to have none at all.
+	Lairs    []Lair
+	Slopless bool
+	// Leans is the magic most of its slops have, if any.
+	Leans Magic
 	// Inside is the space that counts as being in this area, when it's one of
 	// several. A passage that leads to it is best left out.
 	Inside Space

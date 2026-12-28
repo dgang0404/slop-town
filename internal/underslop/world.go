@@ -20,6 +20,7 @@ type World struct {
 	across, down   int
 	solidsIn       [][]int32
 	marksIn        [][]int32
+	ways           *ways
 }
 
 const (
@@ -45,6 +46,7 @@ type maker struct {
 	w       *World
 	find    finder
 	trimmed [][]edge
+	survey  *surveyor
 }
 
 func newMaker(m Map) (*maker, error) {
@@ -80,7 +82,16 @@ func newMaker(m Map) (*maker, error) {
 	w.across, w.down = int((x1-x0)/w.square)+1, int((y1-y0)/w.square)+1
 	w.solidsIn, w.marksIn = w.sortInto(w.shapes), w.sortInto(w.marks)
 
-	for i, s := range append(append([]Start(nil), m.Starts...), m.Lairs...) {
+	stands := append([]Start(nil), m.Starts...)
+	for _, l := range m.Lairs {
+		for _, name := range l.Slops {
+			if BreedNamed(name) < 0 {
+				return nil, fmt.Errorf("there's no slop called %q, in the map %q", name, m.Name)
+			}
+		}
+		stands = append(stands, l.Start)
+	}
+	for i, s := range stands {
 		g := Game{ground: []loaded{{0, w}}}
 		if !finite(s.At.X, s.At.Y, s.At.Z) || !g.fits(nil, s.At.X, s.At.Y, s.At.Z, standHeight) {
 			return nil, fmt.Errorf("nobody can stand at start or lair %d of the map %q", i, m.Name)
@@ -106,14 +117,21 @@ func (k *maker) work(count int) bool {
 	if len(k.trimmed) < len(w.shapes) {
 		return false
 	}
-	for i := range k.trimmed {
-		w.shapes[i].edges = k.trimmed[i]
+	if k.survey == nil {
+		for i := range k.trimmed {
+			w.shapes[i].edges = k.trimmed[i]
+		}
+		k.survey = newSurveyor(w)
 	}
-	return true
+	if count > 0 && k.survey.work(count*waysPerSolid) {
+		w.ways = k.survey.n
+	}
+	return w.ways != nil
 }
 
 func (k *maker) finish() *World {
-	k.work(len(k.w.shapes))
+	for !k.work(1 << 24) {
+	}
 	return k.w
 }
 

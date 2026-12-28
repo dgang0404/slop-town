@@ -202,9 +202,9 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 		if !within(o.bearing(s.from), frontWidth) {
 			bonus += flankBonus
 		}
-		if off <= centralHit {
+		if off <= centralHit*o.Girth {
 			bonus += aimBonus
-		} else if off > bodyRadius {
+		} else if off > o.Girth {
 			bonus -= aimBonus
 		} else if g.covered(s.from, o) {
 			defence += coverBonus
@@ -250,7 +250,7 @@ func (g *Game) newCast() int { g.nextID++; return g.nextID }
 
 // covered says whether something solid hides part of a fighter from a place.
 func (g *Game) covered(from Vec, o *Fighter) bool {
-	for _, up := range [3]float64{.4, o.Height / 2, o.Height - .3} {
+	for _, up := range [3]float64{.4, o.high() / 2, o.high() - .3} {
 		if !g.sees(from, o.Feet.add(Vec{0, 0, up})) {
 			return true
 		}
@@ -263,7 +263,7 @@ func (g *Game) covered(from Vec, o *Fighter) bool {
 func meets(a, b Vec, o *Fighter, radius float64) (t, off float64, met bool) {
 	dx, dy, dz := b.X-a.X, b.Y-a.Y, b.Z-a.Z
 	fx, fy := a.X-o.Feet.X, a.Y-o.Feet.Y
-	r := bodyRadius + radius
+	r := o.Girth + radius
 	from, to := 0.0, 1.0
 	flat := dx*dx + dy*dy
 	if flat > 0 {
@@ -278,7 +278,7 @@ func meets(a, b Vec, o *Fighter, radius float64) (t, off float64, met bool) {
 	} else if fx*fx+fy*fy > r*r {
 		return 0, 0, false
 	}
-	low, high := o.Feet.Z-radius-a.Z, o.Feet.Z+o.Height+radius-a.Z
+	low, high := o.Feet.Z-radius-a.Z, o.Feet.Z+o.high()+radius-a.Z
 	if dz != 0 {
 		u, v := low/dz, high/dz
 		from, to = max(from, min(u, v)), min(to, max(u, v))

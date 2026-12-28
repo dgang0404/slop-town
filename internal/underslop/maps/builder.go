@@ -115,14 +115,16 @@ func build(p plan, first bool, r *rand.Rand) *builder {
 		}
 		b.m.Starts = append(b.m.Starts, underslop.Start{At: at, Face: underslop.Degrees(face)})
 	}
-	// The slop waits just inside the way out, where the lane is always clear.
+	// One group waits just inside the way out, where the lane is always clear. The
+	// engine finds the rest their places.
 	lair := underslop.Vec{X: p.exitAt.X - p.at.X, Y: p.exitAt.Y - p.at.Y, Z: p.exitAt.Z - p.at.Z}
 	if p.out == east {
 		lair.X -= 10
 	} else {
 		lair.Y -= 10
 	}
-	b.m.Lairs = []underslop.Start{{At: lair, Face: underslop.Degrees(225)}}
+	b.m.Lairs = []underslop.Lair{{Start: underslop.Start{At: lair, Face: underslop.Degrees(225)}}}
+	b.m.Leans = leans[p.kind]
 	lowest := -float64(p.storeys-1)*storey - 2*deep
 	b.m.Inside = underslop.Space{Lo: underslop.Vec{Z: lowest},
 		Hi: underslop.Vec{X: float64(p.wide) * square, Y: float64(p.far) * square, Z: 200}}

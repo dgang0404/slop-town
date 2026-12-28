@@ -80,6 +80,6 @@ func TestRoom() Map {
 		{Vec{30, 38, 0}, Degrees(80)}, {Vec{30, 34, 0}, Degrees(80)},
 		{Vec{30, 42, 0}, Degrees(80)}, {Vec{26, 38, 0}, Degrees(80)},
 	}
-	m.Lairs = []Start{{Vec{62, 14, 0}, Degrees(270)}}
+	m.Lairs = []Lair{{Start{Vec{62, 14, 0}, Degrees(270)}, []string{"Pursuer"}}}
 	return m
 }

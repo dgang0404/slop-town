@@ -9,6 +9,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/underslop"
@@ -323,7 +324,7 @@ type quiet struct{ underslop.Land }
 
 func (q quiet) Area(n int) (underslop.Map, bool) {
 	m, ok := q.Land.Area(n)
-	m.Lairs = nil
+	m.Slopless = true
 	return m, ok
 }
 
@@ -620,14 +621,31 @@ func TestPictures(t *testing.T) {
 	draw("street", Street(), underslop.Camera{Eye: underslop.Vec{X: 10, Y: 56, Z: 5.5}, Face: underslop.Degrees(80)})
 }
 
-func TestASlopWaitsInEveryArea(t *testing.T) {
-	for seed := range int64(36) {
-		g, err := underslop.NewGame(NewUnderslop(seed), seed, 1)
-		if err != nil {
-			t.Fatal(err)
+// Every area has slops in it, the first the fewest, and the same seed always has
+// the same ones.
+func TestSlopsWaitInEveryArea(t *testing.T) {
+	first, second, most := 0, 0, 0
+	for seed := range int64(24) {
+		who := func() (list []string, in [2]int) {
+			g, err := underslop.NewGame(NewUnderslop(seed), seed, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i := range g.Creatures { // The first area and the next are ready.
+				c := &g.Creatures[i]
+				in[c.Home]++
+				list = append(list, fmt.Sprint(c.Home, c.Group, underslop.Breeds[c.Breed].Name, c.Feet))
+			}
+			return list, in
 		}
-		if len(g.Creatures) != 2 { // The first area and the next are ready.
-			t.Errorf("seed %d: %d slops", seed, len(g.Creatures))
+		a, in := who()
+		if b, _ := who(); !slices.Equal(a, b) {
+			t.Errorf("seed %d: not the same twice", seed)
 		}
+		if in[0] == 0 || in[1] == 0 {
+			t.Errorf("seed %d: %v slops", seed, in)
+		}
+		first, second, most = first+in[0], second+in[1], max(most, in[0], in[1])
 	}
+	t.Logf("%.1f in the first area, %.1f in the second, and never more than %d", float64(first)/24, float64(second)/24, most)
 }

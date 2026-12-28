@@ -101,6 +101,7 @@ func damageOf(stat, skill int) int { return 2 + (stat-1)/2 + upTo(skill, 1, 4, 7
 type Combat struct {
 	ID        int  // Different for everyone in a go.
 	Slop      bool // One of the slops, and not a player.
+	Grade     int  // A slop's, from 1 to 5.
 	Stats     Stats
 	Magic     Magic
 	Health    int
@@ -178,6 +179,14 @@ func (p *Fighter) pace() float64 {
 		k *= .75
 	}
 	return k
+}
+
+// high is how far up they can be hit.
+func (p *Fighter) high() float64 {
+	if p.Ducking {
+		return p.Height
+	}
+	return p.Tall
 }
 
 func (p *Fighter) eyeAt() Vec { return Vec{p.Feet.X, p.Feet.Y, p.Feet.Z + p.Eye} }
@@ -469,7 +478,7 @@ func (g *Game) strike(p *Fighter) {
 	var best *Fighter
 	var off Turn
 	for _, o := range g.bodies {
-		if o == p || o.Slop == p.Slop || o.Health <= 0 || o.Feet.sub(p.Feet).length() > p.Reach {
+		if o == p || o.Slop == p.Slop || o.Health <= 0 || o.Feet.sub(p.Feet).length() > p.Reach+o.Girth-bodyRadius {
 			continue
 		}
 		b := p.bearing(o.Feet)
@@ -497,7 +506,7 @@ func (g *Game) strike(p *Fighter) {
 	if p.Heavy {
 		damage = damage * 3 / 2
 	}
-	at := best.Feet.add(Vec{0, 0, best.Height * .6})
+	at := best.Feet.add(Vec{0, 0, best.high() * .6})
 	if damage /= 2; damage == 0 {
 		g.show(sight{what: sightMiss, magic: best.Magic, at: at})
 		return
@@ -564,9 +573,11 @@ func ring(damage int, m, on Magic) int {
 // burst is the end of someone's fight. Slops burst into slop; a player just
 // drops out.
 func (g *Game) burst(o *Fighter) {
-	g.show(sight{what: sightBurst, magic: o.Magic, at: o.Feet.add(Vec{0, 0, o.Height / 2})})
+	g.show(sight{what: sightBurst, magic: o.Magic, at: o.Feet.add(Vec{0, 0, o.high() / 2})})
 	if o.Slop {
 		g.Beaten++
+		g.points += slopPoints << (o.Grade - 1)
+		g.loseHeart(o)
 		return
 	}
 	g.Over = true
@@ -590,7 +601,7 @@ func (g *Game) blast(p *Fighter) {
 		if o.Health <= 0 {
 			continue
 		}
-		there := o.Feet.add(Vec{0, 0, o.Height / 2})
+		there := o.Feet.add(Vec{0, 0, o.high() / 2})
 		if o != p && (there.sub(middle).length() > blastReach || !g.sees(middle, there)) {
 			continue
 		}

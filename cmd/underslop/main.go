@@ -21,7 +21,7 @@ import (
 
 func main() {
 	port := flag.Int("port", 8043, "local port (0 chooses a free port)")
-	place := flag.String("map", maps.Names[0], "where to play: "+strings.Join(maps.Names, ", "))
+	place := flag.String("map", maps.Names[0], "where to play: "+strings.Join(maps.Names, ", ")+`, or "room NAME" for the room with a slop of that name`)
 	seed := flag.Int64("seed", 0, "the Underslop to make; the same seed always makes the same one (left out, a new one)")
 	flag.Parse()
 	given := false
@@ -30,6 +30,9 @@ func main() {
 		*seed = rand.Int64N(1_000_000_000) // Short enough to type again.
 	}
 	if _, ok := maps.Named(*place, *seed); !ok {
+		if who, ok := strings.CutPrefix(*place, "room "); ok {
+			log.Fatalf("There's no slop called %q.", who)
+		}
 		log.Fatalf("There's no map called %q. Choose from: %s.", *place, strings.Join(maps.Names, ", "))
 	}
 	ln, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", *port))
