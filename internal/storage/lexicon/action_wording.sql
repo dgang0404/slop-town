@@ -1616,6 +1616,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('colors off','plain text, no colors'),
  ('emojis','say whether emojis are on'),
  ('emojis on','show how a line lands beside it'),
+ ('emojis both','a picture and a text face together'),
  ('emojis off','the words alone, no emojis'),
  ('slots on','mark the words the game filled in, for developers'),
  ('slots off','stop marking filled words'),
