@@ -331,6 +331,7 @@ The `go test ./...` suite and the seed-42 smoke command passed for this step. Th
 Question 3, the timer and free commands: there's no journal hack, and looks can't be stacked.
 - **On hard and above:** one free action per turn that costs no time, such as `look`, `journal` or `help`. It doesn't restart the countdown.
 - **On easy and medium:** unlimited free actions.
+- **Kept, 27 December 2026.** Asked again when hard got its action menu back, the owner said it's a good rule.
 - **Built on 19 December 2026** in `cmd/sloptown/free_action.go`, on kinda levels as on their plain ones. A second free action in a turn is refused with a line saying so, and costs nothing. The menu, `actions` and `act`, help on an open question, settings, saving and quitting don't count, so the game can still be played with two keys.
 
 ## A nudge on easy (owner idea, 21 December 2026)
