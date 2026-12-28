@@ -1,5 +1,5 @@
 /* The palettes (owner, 23 December 2026): kawaii, the usual one, and
-   five more, with dark green as :root, chosen in Settings or with "palette NAME" (cmd/sloptown/font.go). Each
+   six more, with dark green as :root, chosen in Settings or with "palette NAME" (cmd/sloptown/font.go). Each
    sets the page's colours and its terminal's together; text on its ground
    was checked for readable contrast (4.5 to 1 or better). */
 :root {
@@ -43,14 +43,29 @@
   --reading-fg: #c6b294; --veil: #0d0806d9; --plan-street: #6b5643; --plan-name: #8a735c; --faint: #2b2018;
   --who: #e3b27d; --said: #b8c48a; --where: #c9a0a0; --type: #d6a3c2;
 }
-:root[data-palette="kawaii"] { /* Softer and dimmer than white pink, which was hard on the eyes (owner, 28 December 2026). */
+:root[data-palette="kawaii"] { /* Real pink, mint and lilac, but no white grounds, which were hard on the eyes (owner, 28 December 2026). */
   color-scheme: light;
-  --bg: #e4d7de; --fg: #43364a; --deep: #ebe0e6; --map: #dfd0d9; --panel: #e0d1da; --line: #c3a5b6; --muted: #5d4c64;
-  --amber: #8f2f5e; --on-accent: #f6eef2; --button: #cfe0d7; --button-line: #93b8a5; --button-hover: #bfd4c8;
-  --cell: #d9cbdd; --cell-line: #c4b1cb; --fog: #d8cad2; --fog-out: #cec2cb; --you-bg: #e6bccd; --door: #2f5f9e;
-  --reading-fg: #4d3f54; --veil: #e4d7decc; --plan-street: #bda1b1; --plan-name: #66506a; --faint: #d2c1cb;
-  --who: #1c5f59; --said: #2b5f35; --where: #40459a; --type: #83306a;
+  --bg: #f3d3e0; --fg: #4a2f55; --deep: #f7e0ea; --map: #eccfe3; --panel: #e8d3f0; --line: #d79cc4; --muted: #654470;
+  --amber: #a3185f; --on-accent: #fff0f6; --button: #bfe8d6; --button-line: #6fbf9f; --button-hover: #a9dec7;
+  --cell: #e2c9ec; --cell-line: #cdaadb; --fog: #ecc9d9; --fog-out: #dcb9cc; --you-bg: #ffbbd6; --door: #2f5f9e;
+  --reading-fg: #523560; --veil: #f3d3e0cc; --plan-street: #c997b4; --plan-name: #6d4676; --faint: #e0bcd0;
+  --who: #0b5a55; --said: #1f5c33; --where: #3a3a9c; --type: #83246c;
 }
+:root[data-palette="kawaii-dark"] { /* The same sweets with the lights off (owner, 28 December 2026). */
+  --bg: #2a1c38; --fg: #fbe4f1; --deep: #20142c; --map: #2d1f3d; --panel: #382549; --line: #7d5296; --muted: #dcbfe0;
+  --amber: #ff9ecb; --on-accent: #35143a; --button: #234b48; --button-line: #6fc7ae; --button-hover: #295350;
+  --cell: #46305a; --cell-line: #5c4174; --fog: #32233f; --fog-out: #483658; --you-bg: #76275a; --door: #8fc4ff;
+  --reading-fg: #efd6ea; --veil: #180e22d9; --plan-street: #7a5a92; --plan-name: #a886c0; --faint: #42304f;
+  --who: #8fe8dd; --said: #b6f0b4; --where: #b9c4ff; --type: #ffb0ee;
+}
+/* Both are rounder all over, with soft dots behind and a heart by the title. */
+:root[data-palette^="kawaii"] { --dots: color-mix(in srgb, var(--faint) 40%, transparent) }
+:root[data-palette^="kawaii"] body { background: radial-gradient(var(--dots) 3px, transparent 3.5px) 0 0 / 30px 30px, radial-gradient(var(--dots) 2px, transparent 2.5px) 15px 15px / 30px 30px }
+:root[data-palette^="kawaii"] :is(.panel, .start-field, .start-fold, dialog) { border-radius: 18px; border-width: 2px }
+:root[data-palette^="kawaii"] :is(#start-body, #start-buttons, .controls, #conversation, .leave-choices, header, dialog) button { border-radius: 999px; padding-inline: 18px }
+:root[data-palette^="kawaii"] button { border-radius: 14px }
+:root[data-palette^="kawaii"] .start-boxes label { border-radius: 14px }
+:root[data-palette^="kawaii"] #start h1::after { content: " ♡" / "" }
 * { box-sizing: border-box }
 body { margin: 0 auto; max-width: 1800px; height: 100dvh; display: flex; flex-direction: column; padding: 0 clamp(12px, 2vw, 30px) 14px }
 header, .heading { display: flex; align-items: center; justify-content: space-between }

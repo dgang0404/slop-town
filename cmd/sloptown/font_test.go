@@ -82,8 +82,8 @@ func TestChoosingAPalette(t *testing.T) {
 		t.Fatal(err)
 	}
 	menu := fontMenu(true)[2]
-	if len(menu.items) != 6 {
-		t.Fatal("not six palettes:", len(menu.items))
+	if len(menu.items) != 7 {
+		t.Fatal("not seven palettes:", len(menu.items))
 	}
 	for _, c := range menu.items {
 		if out := s.setPalette(c.value); !strings.HasPrefix(out, "The page's colours are") || strings.Contains(out, "couldn't") {

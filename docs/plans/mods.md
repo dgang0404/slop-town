@@ -1485,6 +1485,7 @@ The following are design proposals and open questions for playtesting. No combat
 - **Magic fights are samey:** about 2 different things done in each, against 3 to 5 in fights with fists. Townsfolk only use their powers to get away, never to fight, and hardly ever guard.
 - **The lead changes about once in two fights.**
 - **Not in it yet:** weapons and shields, friends beside each other, the arcade, and a player's own cleverness.
+- **What to do about it** (owner, the same day): make the right magic matter first, by trying a few ways and showing the numbers. **Two on one stays as hard as it is:** "that is how it is in real life; you've got to be way stronger to beat up two people at one time". And the player's character and townsfolk keep the same rules, since a character you've left becomes an ordinary townsperson.
 
 **Balance check for step 13.** Compare time to win, attacks taken and XP per minute in both views, solo and in a party. Include misses, potion use, switching, armour and the ring. Check how often a boss takes someone down before they can respond and whether a beginner can skip most training by following an experienced party.
 
