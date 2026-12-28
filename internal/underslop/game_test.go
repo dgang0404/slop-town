@@ -21,7 +21,7 @@ func world(t testing.TB, m Map) *World {
 
 func game(t testing.TB, m Map, players int) *Game {
 	t.Helper()
-	g, err := NewGame(world(t, m), 1, players)
+	g, err := NewGame(Only(m), 1, players)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,8 +218,8 @@ func TestNobodyGetsIntoAnything(t *testing.T) {
 				t.Fatalf("step %d: player %d is outside the room: %+v", n, i, p)
 			}
 			// A hair smaller all round, for rounding.
-			for j := range g.World.Map.Solids {
-				s := &g.World.Map.Solids[j]
+			for j := range g.ground[0].world.Map.Solids {
+				s := &g.ground[0].world.Map.Solids[j]
 				cx, cy, _, _, away := s.nearest(f.X, f.Y)
 				if away < bodyRadius-1e-5 && s.topAt(cx, cy) > f.Z+1e-5 && s.Bottom < f.Z+p.Height-1e-5 {
 					t.Fatalf("step %d: player %d is inside solid %d: %+v", n, i, j, p)
@@ -294,7 +294,7 @@ func TestBadMapsAreRefused(t *testing.T) {
 			t.Errorf("%s: the map was taken", name)
 		}
 	}
-	if _, err := NewGame(world(t, flat(Vec{})), 1, 2); err == nil {
+	if _, err := NewGame(Only(flat(Vec{})), 1, 2); err == nil {
 		t.Error("two players took one start")
 	}
 }
@@ -304,5 +304,42 @@ func BenchmarkStep(b *testing.B) {
 	in := []Input{{Forward: 1, Run: true, Look: 90}, {Side: 1, Look: 50}, {Forward: -1, Jump: true}, {Forward: 1, Duck: true}}
 	for b.Loop() {
 		g.Step(in)
+	}
+}
+
+// row is a land of plain rooms in a line, 20 feet long each, without end.
+type row struct{ made *[]int }
+
+func (r row) Area(n int) (Map, bool) {
+	*r.made = append(*r.made, n)
+	x := float64(n) * 20
+	return Map{Name: "row", Solids: []Solid{Box(x, -5, x+20, 5, -1, 0, grey)}, Starts: []Start{{At: Vec{x + 10, 0, 0}}},
+		Inside: Space{Vec{x + 2, -5, -1}, Vec{x + 20, 5, 9}}}, true
+}
+
+func TestAreasComeAndGo(t *testing.T) {
+	var made []int
+	g, err := NewGame(row{&made}, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	go5 := func(look Turn) {
+		for range 8 * StepsPerSecond {
+			g.Step([]Input{{Forward: 1, Run: true, Look: look - g.Players[0].Face}})
+			if n := len(g.Worlds()); n > 3 {
+				t.Fatalf("%d areas kept at once", n)
+			}
+			if !g.Players[0].Grounded {
+				t.Fatalf("ran off the edge at %+v", g.Players[0].Feet)
+			}
+		}
+	}
+	go5(Degrees(90))
+	if g.Reached != 6 || g.Players[0].Area != 5 || g.area(0) != nil || g.area(6) == nil {
+		t.Errorf("after 96 feet: reached %d, in %d, made %v", g.Reached, g.Players[0].Area, made)
+	}
+	go5(Degrees(270)) // Back the way we came: those areas are made again.
+	if g.Reached != 6 || g.Players[0].Area != 0 || g.area(0) == nil {
+		t.Errorf("back at the start: reached %d, in %d, made %v", g.Reached, g.Players[0].Area, made)
 	}
 }

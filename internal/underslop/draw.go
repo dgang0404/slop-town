@@ -68,6 +68,8 @@ type Renderer struct {
 	over    []float64
 	visible []piece
 	spare   []piece
+	// keepHidden is for a test that dropping hidden things changes nothing.
+	keepHidden bool
 
 	frame             *Frame
 	eye               Vec
@@ -76,13 +78,13 @@ type Renderer struct {
 	tanX, tanY, thick float64
 }
 
-// Draw fills a picture with what the camera sees of a world, and of any extra
-// solids that move about in it.
+// Draw fills a picture with what the camera sees of some worlds, and of any
+// extra solids that move about in them.
 //
 // Each edge is tested against the solids in front of it, working out exactly
 // which stretch each one hides, so the work goes by the number of edges and
 // not the size of the picture.
-func (r *Renderer) Draw(w *World, extra []Solid, cam Camera, f *Frame) {
+func (r *Renderer) Draw(worlds []*World, extra []Solid, cam Camera, f *Frame) {
 	r.frame, r.eye = f, cam.Eye
 	f.wipe()
 	if f.Width < 2 || f.Height < 2 {
@@ -101,8 +103,10 @@ func (r *Renderer) Draw(w *World, extra []Solid, cam Camera, f *Frame) {
 
 	r.things, r.over = r.things[:0], r.over[:0]
 	x0, y0, x1, y1 := r.eye.X-DrawDistance, r.eye.Y-DrawDistance, r.eye.X+DrawDistance, r.eye.Y+DrawDistance
-	for _, n := range r.find.solids(w, x0, y0, x1, y1) {
-		r.consider(&w.shapes[n])
+	for _, w := range worlds {
+		for _, n := range r.find.solids(w, x0, y0, x1, y1) {
+			r.consider(&w.shapes[n])
+		}
 	}
 	for i := range extra {
 		if s, err := extra[i].tidy(); err == nil {
@@ -121,6 +125,9 @@ func (r *Renderer) Draw(w *World, extra []Solid, cam Camera, f *Frame) {
 		}
 		return a.order - b.order
 	})
+	if !r.keepHidden {
+		solid = r.dropHidden()
+	}
 	for i := range r.things[:solid] {
 		t := &r.things[i]
 		for j := range t.edges {
@@ -129,9 +136,11 @@ func (r *Renderer) Draw(w *World, extra []Solid, cam Camera, f *Frame) {
 			}
 		}
 	}
-	for _, n := range r.find.look(w, w.marksIn, len(w.marks), x0, y0, x1, y1) {
-		m := &w.marks[n]
-		r.line(m.edges[0].a, m.edges[0].b, m.colour, solid, -1)
+	for _, w := range worlds {
+		for _, n := range r.find.look(w, w.marksIn, len(w.marks), x0, y0, x1, y1) {
+			m := &w.marks[n]
+			r.line(m.edges[0].a, m.edges[0].b, m.colour, solid, -1)
+		}
 	}
 }
 
@@ -179,6 +188,67 @@ func (r *Renderer) consider(s *shape) {
 	}
 	t.over = r.over[from:len(r.over):len(r.over)]
 	r.things = append(r.things, t)
+}
+
+// dropHidden takes out everything wholly behind one nearer thing, such as all
+// that's on the far side of a wall. What a hidden thing hides is hidden too, so
+// the picture is just the same, and says how many are left.
+func (r *Renderer) dropHidden() int {
+	kept := 0
+	for i := range r.things {
+		t := r.things[i]
+		hidden := false
+		if !math.IsInf(t.x0, -1) {
+			for j := range r.things[:kept] {
+				o := &r.things[j]
+				if o.x0 <= t.x0 && o.x1 >= t.x1 && o.y0 <= t.y0 && o.y1 >= t.y1 && o.hidesAll(t.lo, t.hi) {
+					hidden = true
+					break
+				}
+			}
+		}
+		if !hidden {
+			r.things[kept] = t
+			kept++
+		}
+	}
+	return kept
+}
+
+// hidesAll says whether a solid hides the whole of a box. The space behind a
+// solid bulges outward everywhere, as the solid does, so it's enough that all
+// eight corners are in it.
+func (t *standing) hidesAll(lo, hi Vec) bool {
+	for c := range 8 {
+		p := lo
+		if c&1 != 0 {
+			p.X = hi.X
+		}
+		if c&2 != 0 {
+			p.Y = hi.Y
+		}
+		if c&4 != 0 {
+			p.Z = hi.Z
+		}
+		// The way from the eye to the corner has to pass through every face's
+		// inside at once.
+		from, to := 0.0, 1.0
+		for i := range t.planes {
+			e, v := t.over[i]+skin, t.planes[i].over(p)+skin
+			if e > 0 && v > 0 {
+				return false
+			}
+			if e > 0 {
+				from = max(from, e/(e-v))
+			} else if v > 0 {
+				to = min(to, e/(e-v))
+			}
+		}
+		if from >= to {
+			return false
+		}
+	}
+	return true
 }
 
 // line draws what can be seen of one edge. Things from own onward in the list

@@ -6,7 +6,7 @@ import (
 	"math"
 )
 
-// World is a map made ready to walk in and draw. It never changes, so any
+// World is one map made ready to walk in and draw. It never changes, so any
 // number of games and pictures can share one.
 type World struct {
 	Map    Map
@@ -15,7 +15,8 @@ type World struct {
 	lowest float64
 	// The ground is cut into squares, each listing what stands on it, so a big
 	// map costs no more than what's close by.
-	x0, y0, square float64
+	x0, y0, x1, y1 float64
+	square         float64
 	across, down   int
 	solidsIn       [][]int32
 	marksIn        [][]int32
@@ -57,7 +58,7 @@ func NewWorld(m Map) (*World, error) {
 			hi: Vec{max(k.From.X, k.To.X), max(k.From.Y, k.To.Y), max(k.From.Z, k.To.Z)},
 		})
 	}
-	w.x0, w.y0 = x0, y0
+	w.x0, w.y0, w.x1, w.y1 = x0, y0, x1, y1
 	w.square = max(squareSize, (x1-x0)/mostSquares, (y1-y0)/mostSquares)
 	w.across, w.down = int((x1-x0)/w.square)+1, int((y1-y0)/w.square)+1
 	w.solidsIn, w.marksIn = w.sortInto(w.shapes), w.sortInto(w.marks)
@@ -79,8 +80,7 @@ func NewWorld(m Map) (*World, error) {
 		w.shapes[i].edges = trimmed[i]
 	}
 	for i, s := range m.Starts {
-		var g Game
-		g.World = w
+		g := Game{ground: []loaded{{0, w}}}
 		if !finite(s.At.X, s.At.Y, s.At.Z) || !g.fits(-1, s.At.X, s.At.Y, s.At.Z, standHeight) {
 			return nil, fmt.Errorf("nobody can stand at start %d of the map %q", i, m.Name)
 		}

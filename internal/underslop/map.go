@@ -71,6 +71,9 @@ type Map struct {
 	Solids []Solid
 	Marks  []Mark
 	Starts []Start
+	// Inside is the space that counts as being in this area, when it's one of
+	// several. A passage that leads to it is best left out.
+	Inside Space
 }
 
 // Box is a solid with square corners, from one corner to the opposite one.
@@ -122,8 +125,8 @@ const (
 	// not the plan's.
 	maxSlope = 1.0
 	// maxReach keeps a map's numbers small enough to stay exact. Ours, not the
-	// plan's; it is about 19 miles each way.
-	maxReach = 100_000.0
+	// plan's; it is about 1,900 miles each way.
+	maxReach = 10_000_000.0
 )
 
 func finite(vs ...float64) bool {

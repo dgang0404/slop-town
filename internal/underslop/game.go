@@ -2,6 +2,7 @@
 package underslop
 
 import (
+	"errors"
 	"fmt"
 	"math"
 )
@@ -83,36 +84,57 @@ type Player struct {
 	// landing knows how far they fell.
 	Peak float64
 	// Bounces counts the bounces since they last stood still on the ground.
-	Bounces  int
+	Bounces int
+	// Area is the number of the area they're in.
+	Area     int
 	jumpHeld bool
 }
 
-// Game is one go. The same map, seed and inputs always give the same game.
+// Game is one go. The same land, seed and inputs always give the same game.
 // Everyone in a browser runs the same WebAssembly, so rounding is the same for
 // them all; a build for another kind of processor may round the last digit
 // another way.
 type Game struct {
-	World *World
 	// Seed is for everything drawn by chance. Nothing in the engine is yet.
 	Seed    int64
 	Steps   int64
 	Players []Player
-	find    finder
+	// Reached is how many areas anyone has come into, the first included. An
+	// area is reached when someone's feet are first past its entrance; the
+	// passage leading to it doesn't count.
+	Reached int
+	// Err says why an area couldn't be made ready. The game shouldn't go on.
+	Err error
+
+	land   Land
+	ground []loaded // In order, the areas near anyone.
+	worlds []*World
+	find   finder
+	close  []*Solid
 }
 
-// NewGame puts one to four players at a map's starts.
-func NewGame(w *World, seed int64, players int) (*Game, error) {
+// NewGame puts one to four players at the starts of a land's first area.
+func NewGame(land Land, seed int64, players int) (*Game, error) {
 	if players < 1 || players > MaxPlayers {
 		return nil, fmt.Errorf("%d players, not 1 to %d", players, MaxPlayers)
 	}
-	if len(w.Map.Starts) < players {
-		return nil, fmt.Errorf("the map %q has %d starts for %d players", w.Map.Name, len(w.Map.Starts), players)
+	g := &Game{Seed: seed, Reached: 1, land: land, Players: make([]Player, players)}
+	if err := g.makeReady(); err != nil {
+		return nil, err
 	}
-	g := &Game{World: w, Seed: seed}
+	first := g.area(0)
+	if first == nil {
+		return nil, errors.New("the land has no first area")
+	}
+	starts := first.Map.Starts
+	if len(starts) < players {
+		return nil, fmt.Errorf("the map %q has %d starts for %d players", first.Map.Name, len(starts), players)
+	}
+	g.Players = g.Players[:0]
 	for i := range players {
-		s := w.Map.Starts[i]
+		s := starts[i]
 		if !g.fits(-1, s.At.X, s.At.Y, s.At.Z, standHeight) {
-			return nil, fmt.Errorf("start %d of the map %q is on top of another", i, w.Map.Name)
+			return nil, fmt.Errorf("start %d of the map %q is on top of another", i, first.Map.Name)
 		}
 		g.Players = append(g.Players, newPlayer(s))
 	}
@@ -133,6 +155,7 @@ func (g *Game) Step(inputs []Input) {
 		}
 		g.move(i, in)
 	}
+	g.arrive()
 	g.Steps++
 }
 
@@ -193,9 +216,19 @@ func (g *Game) move(i int, in Input) {
 	p.Eye += max(-most, min(most, eye-p.Eye))
 	p.Eye = max(0.5, min(p.Height-0.1, p.Eye))
 
-	if p.Feet.Z < g.World.lowest-lostBelow {
-		*p = newPlayer(g.World.Map.Starts[i])
+	if here := g.area(p.Area); here != nil && p.Feet.Z < g.lowest()-lostBelow && i < len(here.Map.Starts) {
+		area := p.Area
+		*p = newPlayer(here.Map.Starts[i])
+		p.Area = area
 	}
+}
+
+func (g *Game) lowest() float64 {
+	z := math.Inf(1)
+	for _, l := range g.ground {
+		z = min(z, l.world.lowest)
+	}
+	return z
 }
 
 func sign(v int8) int8 { return max(-1, min(1, v)) }
@@ -262,8 +295,19 @@ func (s *Solid) nearest(x, y float64) (cx, cy, nx, ny, away float64) {
 	return cx, cy, nx, ny, away
 }
 
-func (g *Game) around(x, y float64) []int32 {
-	return g.find.solids(g.World, x-bodyRadius, y-bodyRadius, x+bodyRadius, y+bodyRadius)
+// around lists the solids close enough to a place to matter to a body there.
+func (g *Game) around(x, y float64) []*Solid {
+	g.close = g.close[:0]
+	for _, l := range g.ground {
+		w := l.world
+		if x+bodyRadius < w.x0 || y+bodyRadius < w.y0 || x-bodyRadius > w.x1 || y-bodyRadius > w.y1 {
+			continue
+		}
+		for _, n := range g.find.solids(w, x-bodyRadius, y-bodyRadius, x+bodyRadius, y+bodyRadius) {
+			g.close = append(g.close, &w.Map.Solids[n])
+		}
+	}
+	return g.close
 }
 
 // deepest finds what a player's body would be furthest into at a place, and
@@ -271,8 +315,7 @@ func (g *Game) around(x, y float64) []int32 {
 // of someone landing on it.
 func (g *Game) deepest(i int, x, y float64) (nx, ny, deep float64) {
 	p := &g.Players[i]
-	for _, n := range g.around(x, y) {
-		s := &g.World.Map.Solids[n]
+	for _, s := range g.around(x, y) {
 		if s.Bottom >= p.Feet.Z+p.Height-hair {
 			continue
 		}
@@ -305,8 +348,7 @@ func (g *Game) deepest(i int, x, y float64) (nx, ny, deep float64) {
 
 // fits says whether a body of some height has room at a place.
 func (g *Game) fits(i int, x, y, z, height float64) bool {
-	for _, n := range g.around(x, y) {
-		s := &g.World.Map.Solids[n]
+	for _, s := range g.around(x, y) {
 		if s.Bottom >= z+height-hair {
 			continue
 		}
@@ -328,8 +370,7 @@ func (g *Game) fits(i int, x, y, z, height float64) bool {
 func (g *Game) floor(i int, reach float64) (z float64, on *Solid) {
 	p := &g.Players[i]
 	z = math.Inf(-1)
-	for _, n := range g.around(p.Feet.X, p.Feet.Y) {
-		s := &g.World.Map.Solids[n]
+	for _, s := range g.around(p.Feet.X, p.Feet.Y) {
 		cx, cy, _, _, away := s.nearest(p.Feet.X, p.Feet.Y)
 		if away >= bodyRadius {
 			continue
@@ -361,8 +402,7 @@ func (g *Game) ceiling(i int) float64 {
 	p := &g.Players[i]
 	head := p.Feet.Z + p.Height - hair
 	low := math.Inf(1)
-	for _, n := range g.around(p.Feet.X, p.Feet.Y) {
-		s := &g.World.Map.Solids[n]
+	for _, s := range g.around(p.Feet.X, p.Feet.Y) {
 		if s.Bottom >= head && s.Bottom < low {
 			if _, _, _, _, away := s.nearest(p.Feet.X, p.Feet.Y); away < bodyRadius {
 				low = s.Bottom
