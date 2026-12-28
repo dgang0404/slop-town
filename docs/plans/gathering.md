@@ -1,6 +1,6 @@
 # Gathering raw materials
 
-Owner, 16 December 2026. Not built: the places (the wood, quarry, mine and clay pit) come in roadmap step 12 with hiking, and gathering itself with step 13's shared systems. The [materials](materials.md) plan says crafting's inputs come from shops and [supply chains](supply-chains.md) (timber from the builder's yard, clay from the pottery), but nothing said where they come from first. Gathering is that first link: felling a tree, quarrying stone, digging clay, mining ore.
+Owner, 16 December 2026. The first part is built (below). The places (the wood, quarry, mine and clay pit) come in roadmap step 12 with hiking, and gathering itself with step 13's shared systems. The [materials](materials.md) plan says crafting's inputs come from shops and [supply chains](supply-chains.md) (timber from the builder's yard, clay from the pottery), but nothing said where they come from first. Gathering is that first link: felling a tree, quarrying stone, digging clay, mining ore.
 
 ## The owner's answers (16 December 2026)
 
@@ -11,6 +11,15 @@ Owner, 16 December 2026. Not built: the places (the wood, quarry, mine and clay 
 - **When:** with the shared systems for mods (roadmap step 13), alongside materials and crafting recipes as data. The places themselves (a wood, a quarry, a mine, a clay pit) are added with new places (step 12).
 
 - **Step 12's part (owner, 25 December 2026, by the question tool):** the sites lie along a trail out of town, with workers, shifts and everyday work now; the gathering task and its materials stay step 13's. Why the town is cut off decides which sites it has ([travel](travel.md#hiking-owner-24-december-2026)).
+
+## What's built (27 December 2026, `gathering.go`)
+
+- **`gather wood`, `stone`, `ore`, `coal` or `clay`** at the wood, the quarry, the mine and the clay pit, by anybody grown, while the place is working. It takes 40 to 70 minutes, and each person may a seeded two to four times a day.
+- **How it goes** is a check of strength, hunger and tiredness, and practice (a new skill, gathering). In the test a strong person got something 112 times in 200 with bare hands and never two. With a pick it was 160 in 200, 86 of them two.
+- **Tools:** an axe, a pick or a spade, at the hardware shop. They wear with use and can be mended.
+- **What you get** is a real thing, of a seeded material and with its weight: a log, a block of stone, a lump of ore, a sack of coal, a bucket of clay.
+- **Selling it:** `sell the log to NAME` at a trade that uses it, or on a market stall. On a day the trade's delivery didn't come it pays half as much again, it has what it needed, and its keeper thinks better of you.
+- **Still to build:** townsfolk gathering in their own time (with making things, so they've a use for it); the sites supplying the trades by delivery; land that thins and comes back; land that's somebody's own; injuries; and the rest of the list below (sand, lime, peat, reeds, willow, salt, honey, bark, ice).
 
 ## What a town can gather
 

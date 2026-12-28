@@ -916,6 +916,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join the class"
 	case simulation.ActionStall:
 		return "rent a stall"
+	case simulation.ActionGather:
+		return "gather " + option.Args.Body
 	case simulation.ActionMend:
 		if option.Args.Body != "" {
 			return "have the " + option.Args.Target + " mended"
@@ -1801,6 +1803,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
+	case "gather": // gathering.go
+		if len(rest) == 0 {
+			return "", args, errors.New("Gather what? Wood, stone, ore, coal or clay, where there is some.")
+		}
+		return simulation.ActionGather, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "mend": // condition.go
 		if noun(rest) == "" {
 			return "", args, errors.New("What do you want to mend?")

@@ -198,7 +198,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 					if b.canGift(actorID, target.Ref, dest.Ref) {
 						offer(ActionGift, ActionArgs{Target: target.Ref, Container: dest.Ref}) // presents.go
 					}
-					if b.canSell(actorID, target.Ref, dest.Ref) {
+					if b.canSell(actorID, target.Ref, dest.Ref) || b.canSellRaw(actorID, target.Ref, dest.Ref) { // gathering.go
 						offer(ActionSell, ActionArgs{Target: target.Ref, Container: dest.Ref}) // brawl_burglars.go
 					}
 				}
@@ -330,6 +330,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	for _, a := range b.eyeTestOptions(actorID) {
 		add(ActionEyeTest, a) // spectacles.go
+	}
+	for _, g := range b.canGather(actorID) {
+		add(ActionGather, ActionArgs{Body: g.ID}) // gathering.go
 	}
 	for _, a := range b.mendable(actorID) {
 		add(ActionMend, a) // condition.go

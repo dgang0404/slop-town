@@ -290,6 +290,9 @@ type SpatialEntity struct {
 	Condition            int                 `json:",omitempty"` // Whole, worn, damaged or broken; the day it was last used and mended (condition.go).
 	UsedDay, MendDay     int64               `json:",omitempty"`
 	Breakages            map[string]Breakage `json:",omitempty"` // Things of theirs that somebody broke, not put right yet (broke_sorry.go).
+	Gathered             bool                `json:",omitempty"` // Dug or felled by somebody, and still raw (gathering.go).
+	GatherDay            int64               `json:",omitempty"` // The day they last gathered, and how many times that day.
+	GatherTimes          int                 `json:",omitempty"`
 	Strength             int                 `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
 	StrengthPractice     int                 `json:",omitempty"` // Sessions of practice toward the next level.
 	StrengthTick         int64               `json:",omitempty"` // Last session of strength practice, on town time.
@@ -525,6 +528,7 @@ type Town struct {
 	WorkplaceMoney       int64                     `json:",omitempty"` // The workplace's own money (money.go).
 	Pence                bool                      `json:",omitempty"` // Sums are kept in pence or cents (money.go, cents and pence).
 	WaresMade            int64                     `json:",omitempty"` // Wares put out so far, for their IDs (shops.go).
+	RawMade              uint64                    `json:",omitempty"` // How many raw things have been gathered, for their ids (gathering.go).
 	ShoppedDay           map[string]int64          `json:",omitempty"` // The day after the last someone decided whether to buy (shops.go).
 	ToyUsedDay           map[string]int64          `json:",omitempty"` // The day after the last a grown-up used a toy alone (sex_toys.go).
 	SelfUsedDay          map[string]int64          `json:",omitempty"` // The day after the last a grown-up touched themselves alone (self_touch.go).
@@ -1614,6 +1618,9 @@ func (b *Town) Validate() error {
 		}
 		if err := b.validBreakages(id, e); err != nil {
 			return err // broke_sorry.go
+		}
+		if err := b.validGathered(id, e); err != nil {
+			return err // gathering.go
 		}
 		if err := b.validPerception(id, e); err != nil {
 			return err

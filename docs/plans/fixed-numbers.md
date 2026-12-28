@@ -100,6 +100,11 @@ Wear and mending (condition.go). When each thing is harmed is drawn by the seed;
 - `mendAt` (9) is the number to beat to mend something worn, with `mendHarder` (2) more for each step worse and for doing it at home.
 - `mindEven` (10) is the number to beat to laugh it off when somebody breaks a thing of yours.
 
+Gathering (gathering.go). How long it takes, how often a day and how each go turns out are drawn by the seed; these are the rule everyone shares:
+- `gatherAt` (10) is the number to beat with bare hands, and `gatherTool` (4) is what the right tool adds.
+- `gatherTwo` (14) is the number to beat, with a tool, for a second one.
+- `rawPays` (2) is the coins a trade gives for each point of weight, and `rawNeeded` (150) is how much of that, in a hundred, it gives on a day its delivery didn't come.
+
 Teeth (teeth.go). The same for everyone; whose tooth aches, who's scared and how long they put it off are each person's own:
 - `alongAt` (9) is the number to beat for somebody scared to let another person come along, with `alongFriend` (4) to the good from someone they like.
 - `checkUpCosts` (1) is the coins for a check-up. Being out of pain is free.
