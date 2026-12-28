@@ -86,6 +86,11 @@ Breaking and mending buildings (building_parts.go). These are the same for every
 - `heavyHelps` (3) is what an axe, a pick, a hammer, a crowbar or a spade adds.
 - `unaskedAt` (9) is the number to beat for somebody to be glad you mended theirs without asking.
 
+Plots to build on (building_plots.go):
+- `mostDesigns` (3) is how many drawings the hall has up, few enough to read at a glance.
+- `fewestRooms` (1) and `mostRoom` (5) are the sizes a house can be planned.
+- `plotsKept` (2) is how few free plots make the council careful with them.
+
 The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
 - `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.

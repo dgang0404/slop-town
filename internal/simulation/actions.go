@@ -362,6 +362,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.Entities[actorID].HandAsk != "" {
 		add(ActionPitchIn, ActionArgs{}) // shift_moments.go
 	}
+	for _, body := range b.buildOptions(actorID) {
+		add(ActionCouncil, ActionArgs{Body: body}) // building_plots.go
+	}
 	if b.standOffered(actorID) {
 		add(ActionCouncil, ActionArgs{Body: "stand"}) // council_seat.go
 	}

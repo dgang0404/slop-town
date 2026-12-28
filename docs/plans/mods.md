@@ -287,7 +287,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 **The parts, in order:**
 
 1. **Breaking and mending** doors, windows and walls: built, 27 December 2026 (below).
-2. **A plot from the council, and a design** for it, with changes to homes.
+2. **A plot from the council, and a design** for it: built, 27 December 2026 (below). Changes to homes (an extension, a shed, a garden wall) come with part 3.
 3. **Building it,** course by course, with the choices, the mini-game, the trades as skills, flaws and accidents.
 4. **Hands and materials:** raising days, sites that stall, tools, materials by the chains, and townsfolk mending by hand.
 5. **Inside and underneath:** the builder's own rooms, water, drains and chimneys.
@@ -303,6 +303,14 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **The builder's yard** takes what's broken before its everyday repairs. That's how townsfolk's own get mended for now.
 - **Townsfolk break things too,** by the same check: somebody in a temper after a fresh row may put the other one's window in.
 - Checked by `TestBreakingABuilding` and `TestABrokenShopDoor`.
+
+**Built, 27 December 2026: a plot and a design** (`building_plots.go`, words in `building_plots.sql`).
+- **`council plot`** at the hall shows three drawings, seeded for the town from its setting's own materials. `council plot 1` asks for a plot to put the first on, and costs nothing.
+- **Any free place on a street is a plot:** a town has five to eight to begin with. The one asked for is kept until the council decides.
+- **The next meeting takes it up** like any matter. Members lean by whether the asker needs a home, how they get on, and how few plots are left. A no can be asked again another day.
+- **`council plan`** changes a design once the plot's yours: bigger or smaller, a porch, what it's built from.
+- Townsfolk can be given plots by the same rules, and ask for them from part 7.
+- Checked by `TestAPlotFromTheCouncil`.
 
 Owner's answers, 15 December 2026. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **Damaging doors, walls and things** (owner, 22 December 2026): townsfolk and players can damage and break doors, walls and other things, and mend them, by the materials' strength and wear ([materials](materials.md)). It lives in this pack; the brawler's pack depends on it for the breakage its fights cause.
