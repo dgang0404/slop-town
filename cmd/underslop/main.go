@@ -9,21 +9,37 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"math/rand/v2"
 	"net"
 	"net/http"
+	"strings"
 	"time"
 
+	"github.com/dgang0404/slop-town/internal/underslop/maps"
 	"github.com/dgang0404/slop-town/internal/underslop/page"
 )
 
 func main() {
 	port := flag.Int("port", 8043, "local port (0 chooses a free port)")
+	place := flag.String("map", maps.Names[0], "where to play: "+strings.Join(maps.Names, ", "))
+	seed := flag.Int64("seed", 0, "the Underslop to make; the same seed always makes the same one (left out, a new one)")
 	flag.Parse()
+	given := false
+	flag.Visit(func(f *flag.Flag) { given = given || f.Name == "seed" })
+	if !given {
+		*seed = rand.Int64N(1_000_000_000) // Short enough to type again.
+	}
+	if _, ok := maps.Named(*place, *seed); !ok {
+		log.Fatalf("There's no map called %q. Choose from: %s.", *place, strings.Join(maps.Names, ", "))
+	}
 	ln, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", *port))
 	if err != nil {
 		log.Fatal(err)
 	}
-	server := http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: local(ln.Addr().String(), page.Handler())}
+	server := http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: local(ln.Addr().String(), page.Handler(*place, *seed))}
+	if *place == "underslop" {
+		fmt.Printf("The Underslop, seed %d. To play this one again, add -seed %d.\n", *seed, *seed)
+	}
 	fmt.Printf("Open http://%s to play. Press Ctrl+C to finish.\n", ln.Addr())
 	log.Fatal(server.Serve(ln))
 }

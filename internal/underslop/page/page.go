@@ -7,21 +7,29 @@ package page
 
 import (
 	"embed"
+	"encoding/json"
 	"io/fs"
 	"net/http"
+	"strconv"
 )
 
 //go:embed web
 var files embed.FS
 
-// Handler serves the page and its files.
-func Handler() http.Handler {
+// Handler serves the page and its files, for one of the places in package maps
+// and a seed.
+func Handler(place string, seed int64) http.Handler {
 	web, err := fs.Sub(files, "web")
 	if err != nil {
 		panic(err)
 	}
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(web))
+	mux.HandleFunc("GET /game.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		// The seed goes as words: it can be bigger than a page's numbers hold.
+		json.NewEncoder(w).Encode(map[string]string{"map": place, "seed": strconv.FormatInt(seed, 10)})
+	})
 	mux.HandleFunc("GET /underslop.wasm", func(w http.ResponseWriter, r *http.Request) {
 		// Kept packed small. Every browser that runs WebAssembly unpacks it.
 		w.Header().Set("Content-Type", "application/wasm")

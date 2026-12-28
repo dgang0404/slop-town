@@ -8,8 +8,14 @@ const canvas = $("view"), paint = canvas.getContext("2d", { alpha: false });
 const MOST_LINES = 1080; // The tallest picture drawn; a sharper screen stretches it.
 const TURN = 65536 / 360; // The game's units in a degree.
 
-let memory = null, picture = null, playing = false, begun = false, locked = false;
-let last = 0, look = 0, tilt = 0, running = false, hopped = false, coming = 0;
+const ABOUT = {
+  underslop: "Find the way on. There's always another area further in, and falling never hurts.",
+  street: "A made-up street with houses to go into. Falling never hurts.",
+  room: "A test room to try walking, jumping and bouncing in. Falling never hurts.",
+};
+
+let game = null, memory = null, picture = null, playing = false, begun = false, locked = false;
+let last = 0, look = 0, tilt = 0, running = false, hopped = false, coming = 0, areas = 0, fresh = false;
 const held = new Set();
 
 function fit() {
@@ -35,6 +41,7 @@ function draw(seconds) {
   }
   hopped = false;
   paint.putImageData(picture, 0, 0);
+  if (underslop.reached() !== areas) pace();
 }
 
 function tick(now) {
@@ -68,7 +75,7 @@ async function hold() { // Take hold of the mouse.
 async function play() {
   if (playing) return;
   if (!begun) {
-    underslop.begin();
+    underslop.begin(game.map, game.seed);
     begun = true;
     running = false;
   }
@@ -97,7 +104,7 @@ function pause() {
   notice("");
   if (document.pointerLockElement) document.exitPointerLock();
   $("title").textContent = "Paused";
-  $("about").textContent = "The game waits for you. The test room has nothing to save.";
+  $("about").textContent = "The game waits for you. There's nothing to save yet.";
   $("play").textContent = "Carry on";
   $("leave").hidden = $("panel").hidden = false;
   $("way-out").hidden = $("pace").hidden = true;
@@ -109,12 +116,16 @@ function leave() {
   if (document.fullscreenElement) document.exitFullscreen();
   paint.clearRect(0, 0, canvas.width, canvas.height);
   $("title").textContent = "The Underslop";
-  $("about").textContent = "You've left the room. You can close this page, or play again.";
+  $("about").textContent = "You've left. You can close this page, or play again.";
   $("play").textContent = "Play";
   $("leave").hidden = true;
 }
 
-function pace() { $("pace").textContent = running ? "Running" : "Walking"; }
+function pace() {
+  areas = underslop.reached();
+  const area = game.map === "underslop" ? ", area " + areas : "";
+  $("pace").textContent = (running ? "Running" : "Walking") + area;
+}
 
 addEventListener("keydown", (e) => {
   if (!playing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -136,6 +147,10 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { held.delete(e.code); });
 addEventListener("mousemove", (e) => {
   if (!playing || !locked) return;
+  if (fresh) { // Taking hold of the mouse can count as one great jump.
+    fresh = false;
+    return;
+  }
   const speed = Number($("speed").value) * 0.025 * TURN;
   look += e.movementX * speed;
   tilt -= e.movementY * speed;
@@ -144,6 +159,7 @@ canvas.addEventListener("click", () => { if (playing && !locked) hold(); });
 document.addEventListener("pointerlockchange", () => {
   const had = locked;
   locked = document.pointerLockElement === canvas;
+  fresh = locked;
   if (locked) notice("");
   if (had && !locked) pause();
 });
@@ -155,6 +171,9 @@ $("play").addEventListener("click", play);
 $("leave").addEventListener("click", leave);
 
 function failed(why) {
+  pause();
+  $("title").textContent = "The Underslop";
+  $("leave").hidden = $("play").disabled = true;
   $("play").textContent = "It can't start here";
   $("about").textContent = "This browser couldn't start the game (" + why + "). A newer browser should.";
 }
@@ -167,8 +186,11 @@ globalThis.underslopReady = () => { // The game calls this once it has loaded.
 };
 if (globalThis.WebAssembly && WebAssembly.instantiateStreaming) {
   const go = new Go();
-  WebAssembly.instantiateStreaming(fetch("underslop.wasm"), go.importObject)
-    .then((made) => {
+  Promise.all([WebAssembly.instantiateStreaming(fetch("underslop.wasm"), go.importObject),
+    fetch("game.json").then((r) => r.json())])
+    .then(([made, chosen]) => {
+      game = chosen;
+      $("about").textContent = ABOUT[game.map];
       memory = made.instance.exports.mem;
       return go.run(made.instance);
     })

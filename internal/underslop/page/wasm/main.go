@@ -6,31 +6,40 @@
 package main
 
 import (
+	"strconv"
 	"syscall/js"
 	"unsafe"
 
 	"github.com/dgang0404/slop-town/internal/underslop"
+	"github.com/dgang0404/slop-town/internal/underslop/maps"
 )
 
 func main() {
-	world, err := underslop.NewWorld(underslop.TestRoom())
-	if err != nil {
-		panic(err)
-	}
 	var (
 		clock  *underslop.Clock
 		pen    underslop.Renderer
 		screen = underslop.NewFrame(1, 1)
 	)
-	// begin() starts a new go.
-	begin := js.FuncOf(func(js.Value, []js.Value) any {
-		game, err := underslop.NewGame(world, 1, 1)
+	// begin(map, seed) starts a new go. The seed comes as words, since it can be
+	// a bigger number than the page can hold.
+	begin := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		seed, err := strconv.ParseInt(a[1].String(), 10, 64)
+		if err != nil {
+			panic(err)
+		}
+		land, ok := maps.Named(a[0].String(), seed)
+		if !ok {
+			panic("no such map")
+		}
+		game, err := underslop.NewGame(land, seed, 1)
 		if err != nil {
 			panic(err)
 		}
 		clock = underslop.NewClock(game, 0)
 		return nil
 	})
+	// reached() is how many areas have been come into.
+	reached := js.FuncOf(func(js.Value, []js.Value) any { return clock.Game.Reached })
 	// size(width, height) sets the picture's size in dots.
 	size := js.FuncOf(func(_ js.Value, a []js.Value) any {
 		screen = underslop.NewFrame(a[0].Int(), a[1].Int())
@@ -45,10 +54,13 @@ func main() {
 			Run: a[3].Bool(), Jump: a[4].Bool(), Duck: a[5].Bool(),
 			Look: underslop.Turn(a[6].Int()), Tilt: underslop.Turn(a[7].Int()),
 		})
-		pen.Draw(world, clock.Others(), clock.Camera(), screen)
+		if clock.Game.Err != nil {
+			panic(clock.Game.Err)
+		}
+		pen.Draw(clock.Game.Worlds(), clock.Others(), clock.Camera(), screen)
 		return int(uintptr(unsafe.Pointer(unsafe.SliceData(screen.Dots))))
 	})
-	js.Global().Set("underslop", js.ValueOf(map[string]any{"begin": begin, "size": size, "frame": frame}))
+	js.Global().Set("underslop", js.ValueOf(map[string]any{"begin": begin, "reached": reached, "size": size, "frame": frame}))
 	js.Global().Call("underslopReady")
 	select {}
 }

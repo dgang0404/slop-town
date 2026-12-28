@@ -100,7 +100,7 @@ func build() error {
 // stamp sums up the source the WebAssembly is built from.
 func stamp(root string) (string, error) {
 	sum := sha256.New()
-	for _, dir := range []string{engine, source} {
+	for _, dir := range []string{engine, engine + "/maps", source} {
 		files, err := filepath.Glob(filepath.Join(root, dir, "*.go"))
 		if err != nil {
 			return "", err
