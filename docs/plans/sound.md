@@ -193,6 +193,14 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **Music in a fight:** somebody can play while others fight, or set a music box going. Perhaps a street gang that does just that. Goes with "A fight while a song is on", above, and [the brawler's pack](mods.md).
 - **They half notice:** now and then a townsperson says something like "time goes differently when there's music on", in their own way by their nature. A small wink at the player, never an explanation of the game.
 
+**The owner's answers** (28 December 2026, by the question tool):
+- **The first instrument:** somebody whose hobby is music starts with one, which the player picks in a new game. Anyone else buys one, or is given or lent one. The same for townsfolk.
+- **How well it goes is a roll with your skill,** not a game of pressing keys in time. How well you know the piece and how you feel count too, and the wrong notes are heard.
+- **Learning a piece:** get the sheet music and play from it at once, badly at first. Practised enough, it's known by heart and needs no sheet. Harder pieces take longer. Learning by ear was offered and not chosen.
+- **Playing in the street** can bring all four: tips from people who like it, somebody asking to join in where the piece has a part for them, grumbles for bad playing or late nights (and a word from the law if it's kept up), and people dancing to lively pieces.
+
+**The order it's built in** (ours): instruments, sheets and playing a piece, heard with its wrong notes; the shop; playing in the street; playing together; then townsfolk's half noticing.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.
