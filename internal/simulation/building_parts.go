@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Breaking and mending buildings, with the building pack (owner, 22 and 24
@@ -84,6 +85,12 @@ func partNamed(name string) *buildingPart {
 }
 
 func partKey(door, part string) string { return door + "#" + part }
+
+// isPartKey reports whether a key names a part of a building that's in town.
+func (b *Town) isPartKey(key string) bool {
+	door, part, ok := strings.Cut(key, "#")
+	return ok && partNamed(part) != nil && b.Entities[door].Kind == Door
+}
 
 func (b *Town) partOf(door, part string) BrokenPart { return b.Parts[partKey(door, part)] }
 
@@ -307,6 +314,18 @@ func (b *Town) buildingChanged(event Event, e *SpatialEntity) {
 	if owner == "" {
 		return // Their own.
 	}
+	b.buildingHarm(event, owner, func(who string) {
+		if who == owner && now == conditionBroken {
+			b.react(reaction{who: who, about: id, feeling: feelIrritated, steps: 2})
+			b.keepBreakage(who, key, &Breakage{By: id, Name: part, Cost: b.coins(conditionBroken)})
+		}
+	})
+}
+
+// buildingHarm is what those who see somebody at a building make of it, or hear
+// it from inside: they think less of them, and one may fetch the law.
+func (b *Town) buildingHarm(event Event, owner string, minds func(who string)) {
+	id := event.ActorID
 	sees, told := b.onlookers(id), false
 	for _, who := range b.sortedActors() {
 		w := b.Entities[who]
@@ -318,9 +337,8 @@ func (b *Town) buildingChanged(event Event, e *SpatialEntity) {
 		}
 		b.trustLess(who, id, 2)
 		b.coolTo(who, id)
-		if who == owner && now == conditionBroken {
-			b.react(reaction{who: who, about: id, feeling: feelIrritated, steps: 2})
-			b.keepBreakage(who, key, &Breakage{By: id, Name: part, Cost: b.coins(conditionBroken)})
+		if minds != nil {
+			minds(who)
 		}
 		if !told && (b.isOfficer(who) || b.check("tells-law/"+who+"/"+id, uint64(event.Tick), 10, modifier(w.Careful), modifier(w.Outgoing))) {
 			told = true // One blow is one offence, however many saw it.

@@ -127,7 +127,7 @@ func (b *Town) noteBreakageTalk(event Event) {
 
 func (b *Town) validBreakages(id string, e SpatialEntity) error {
 	for item, x := range e.Breakages {
-		if e.Kind != Actor || x.By == id || b.Entities[x.By].Kind != Actor || x.Name == "" || x.Cost < 0 || x.Sorry < 0 || b.Entities[item].Kind != Item {
+		if e.Kind != Actor || x.By == id || b.Entities[x.By].Kind != Actor || x.Name == "" || x.Cost < 0 || x.Sorry < 0 || b.Entities[item].Kind != Item && !b.isPartKey(item) {
 			return fmt.Errorf("invalid breakage for %q", id)
 		}
 	}

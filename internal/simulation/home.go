@@ -405,6 +405,9 @@ func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *acti
 	if home == nil {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-no-home-here", "You have no home to go to here.")
 	}
+	if b.ruined(home.Door) {
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-ruin-in", "There's only rubble there now. The shelter has a bed for you.")
+	}
 	at := actor.Placement.Cell
 	if b.atHome(at) {
 		return spatialEffect{}, b.actionFail("already_in_state", "fail-already-home", "You are already home.")
@@ -512,7 +515,7 @@ func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffe
 	bed, mat := b.Entities[url.PathEscape(b.WorldID)+"/bed"], false
 	if bz, r, ok := b.nightRoom(actorID); ok && b.businessAt(actor.Placement.Cell) == bz {
 		bed = b.Entities[roomBedID(bz, r.Room)] // The room they've taken for the night (night_rooms.go).
-	} else if b.atShelter(actorID) && !b.isChild(actorID) {
+	} else if b.atShelter(actorID) && (!b.isChild(actorID) || b.homeRuined(actorID)) {
 		spot, ok := b.shelterSpot(actorID) // shelter.go
 		bed.Placement.Cell, mat = spot, !ok
 		if next, dir, ok := b.routeStep(actor.Placement.Cell, func(c CellPosition) bool { return c == spot }); ok && actor.Placement.Cell != spot {

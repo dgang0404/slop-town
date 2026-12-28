@@ -566,6 +566,7 @@ type Town struct {
 	Fights               []Fight                     `json:",omitempty"` // Blows of the last hour (fight.go).
 	Reactions            []Reaction                  `json:",omitempty"` // What people are doing about a fight (fight.go).
 	ChainTurns           map[string]ChainTurn        `json:",omitempty"` // Today's packing and putting out, by the place it's for (chain_parts.go).
+	Ruins                map[string]Ruin             `json:",omitempty"` // Homes being taken down, or down, by their front door (building_ruin.go).
 	Parts                map[string]BrokenPart       `json:",omitempty"` // Buildings' doors, windows and walls that are less than whole (building_parts.go).
 	Record               []Offence                   `json:",omitempty"` // Everyone taken away, and for what (arrest.go).
 	Deed                 *Deed                       `json:",omitempty"` // The town before the player's blow, while it can still be undone (rewind.go).
@@ -1086,6 +1087,9 @@ func (b *Town) Validate() error {
 	}
 	if !b.validChainTurns() {
 		return fmt.Errorf("invalid turn at a supply chain")
+	}
+	if !b.validRuins() {
+		return fmt.Errorf("invalid ruin")
 	}
 	if !b.validParts() {
 		return fmt.Errorf("invalid damage to a building")

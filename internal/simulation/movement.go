@@ -440,6 +440,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-gather-args", "Use gather and what you're after, where there is some.") // gathering.go
 		}
 		return b.planGather(view.ObserverID, actor, args.Body)
+	case ActionTakeDown:
+		if args != (ActionArgs{Body: args.Body}) || !slices.Contains([]string{"", ruinSalvage, ruinAgain}, args.Body) {
+			return spatialEffect{}, b.invalidRequest("fail-ruin-where", "You'd need to be outside somebody's house, at the door.") // building_ruin.go
+		}
+		return b.planTakeDown(view.ObserverID, actor, args.Body)
 	case ActionMoveIn:
 		if args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-move-in-none", "You've no new house to move into.") // building_home.go

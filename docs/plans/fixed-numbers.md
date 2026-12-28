@@ -107,6 +107,11 @@ Building days (building_day.go):
 - `handsSeen` (3) is how many are named before it's "and others".
 - `siteUndone`, `siteFlawed`, `siteSound` and `siteFirst` only number how a go went.
 
+Taking a building down (building_ruin.go):
+- `downAtBeat` (9) is what a go has to beat to bring some of it down, `savesAt` (14) to save a good piece as well, and `fallsAt` (3) is where it comes down on you.
+- `downHalf` (2) is the owner's: half as many goes as putting one up.
+- `angerSteps` (3) is how much further those who lived there turn against whoever did it.
+
 Sites that stall (building_stall.go):
 - `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
 - `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.

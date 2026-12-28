@@ -116,6 +116,9 @@ func (b *Town) livesAlone(id string) bool {
 // shelterGuest reports whether a townsperson sleeps at the shelter tonight:
 // one who lives there, or who lives alone, out of work and short of money.
 func (b *Town) shelterGuest(id string) bool {
+	if b.homeRuined(id) && b.publicPlace(shelterKind) != nil {
+		return true // building_ruin.go
+	}
 	if b.publicPlace(shelterKind) == nil || !b.isTownsfolk(id) || b.isChild(id) || !b.livesAlone(id) || b.worksShifts(id) {
 		return false
 	}

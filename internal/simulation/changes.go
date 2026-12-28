@@ -103,6 +103,7 @@ func (b *Town) townChanges(tick int64) {
 		b.morningErrands(today)
 		b.morningLoads(today) // building_site.go
 		b.giveHomes(today)    // building_given.go
+		b.ruinRounds(today)   // building_ruin.go
 	}
 }
 

@@ -50,34 +50,41 @@ func (b *Town) giveHomes(today int64) {
 		if i >= 0 {
 			h = &b.Homes[i]
 		}
-		if h == nil || h.Left == 0 || !h.Vacant || h.Door == "" || h.Host != "" || today < h.Left+b.minutesOf(h.FloorID, givenAfter) {
+		if h == nil || h.Left == 0 || !h.Vacant || h.Door == "" || h.Host != "" || b.ruined(h.Door) || today < h.Left+b.minutesOf(h.FloorID, givenAfter) {
 			continue
 		}
 		if id := b.needsHome(); id != "" {
-			b.giveHome(i, id, today)
+			b.giveHome(i, []string{id}, today)
 		}
 	}
 }
 
-func (b *Town) giveHome(i int, id string, today int64) {
+// giveHome moves a household into one of them.
+func (b *Town) giveHome(i int, household []string, today int64) {
+	household = slices.Clone(household)
 	b.Homes = slices.Clone(b.Homes)
 	if b.Home != nil {
 		home := *b.Home
 		b.Home = &home
 	}
 	b.residentIndex = nil
-	keep, leave := b.Home, b.homeOf(id)
+	keep, leave := b.Home, b.homeOf(household[0])
 	if i >= 0 {
 		keep = &b.Homes[i]
 	}
 	b.carryOver(leave, keep)
-	leave.Members, leave.Vacant = nil, true
-	keep.Members, keep.Vacant, keep.Given = []string{id}, false, today
+	leave.Members, leave.Vacant, leave.Given = nil, true, 0
+	if b.ruined(leave.Door) {
+		leave.Left = today // Once it's back up, it's for somebody else (building_ruin.go).
+	}
+	keep.Members, keep.Vacant, keep.Given = household, false, today
 	b.addressesChanged()
-	b.warmTo(id, keep.Owner)
-	e := b.Entities[id]
-	b.gladden(id, &e)
-	b.Entities[id] = e
+	for _, id := range household {
+		b.warmTo(id, keep.Owner)
+		e := b.Entities[id]
+		b.gladden(id, &e)
+		b.Entities[id] = e
+	}
 }
 
 // validGiven checks the marks on a home the council had back.
