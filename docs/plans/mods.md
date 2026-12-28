@@ -717,7 +717,7 @@ On a roll of 9 the ordinary attack totals 11 and glances. From the side it total
 - At levels 2, 5 and 8 add 1 to the attack roll each time.
 - At levels 3, 6 and 9 add 1 to defence each time.
 - For a clean hit, start at 2 damage. Add 1 for each full pair of stat points above 1, then add the skill damage bonus. At strength 5 and fighting 0 a blow does 4. At intellect 5 and magic 4 a spell does 6. Round a glance down. A critical doubles the clean hit.
-- Take damage off shield first. Apply the ring only to what reaches health. A neutral hit for 4 against 3 shield takes the shield and 1 health.
+- Apply the ring to the whole hit, then take it off the shield, and what's left off health (owner, 28 December 2026: "effectiveness needs to still work on the shields"; until then it counted only on health). A neutral hit for 4 against 3 shield takes the shield and 1 health.
 - Try a potion limit of 5 plus half strength rounded down, capped at 10 even with boosts and still subject to weight. Strength 1, 6 and 10 allow up to 5, 8 and 10 potions respectively. Only the six grade 5 slops start with potions.
 
 #### Starting health and town wounds
@@ -797,7 +797,7 @@ Try a weight allowance equal to the bottle limit and two standard bottles per bo
 | Weak, fire against water | ×0.5 | 2 |
 | Same kind, fire against fire | ×0.25 | 1 |
 
-Apply the ring only to damage reaching health. Try rounding down with a minimum of 1 if damage got through. Water hitting fire for 4 against 2 shield removes 2 shield and 3 health. A fully blocked shot does nothing. Melee ignores the ring. Slop magic follows its healing rule.
+Apply the ring to the whole hit before the shield, rounded down with a minimum of 1 (owner, 28 December 2026). Water hitting fire for 4 is 6: against 2 shield it removes 2 shield and 4 health. A hit the shield takes whole does nothing to health. Melee ignores the ring. Slop magic follows its healing rule.
 
 #### Slop materials and town recipes
 
@@ -921,7 +921,7 @@ Unmarked ingredients can be any ordinary portion of the right type. Use the [dri
 | Companion’s hit for 4 against its own kind | 1 more |
 | Fire and gas explosion | 2 more |
 
-The pair deal 45 damage, leaving a full-health boss with 3 out of 48. Against a full 48 shield, those same shots and explosion remove 34 shield and leave 14. Neither the critical nor the ring multiplies the companion’s hit or the explosion. When the brew ends, intellect falls to 11. Removing the armour brings it back to 10.
+The pair deal 45 damage, leaving a full-health boss with 3 out of 48. Against a full 48 shield, those same shots and explosion remove 45 shield and leave 3, now that the ring counts on shields. Neither the critical nor the ring multiplies the companion’s hit or the explosion. When the brew ends, intellect falls to 11. Removing the armour brings it back to 10.
 
 #### A fight from start to finish
 
@@ -1485,6 +1485,19 @@ The following are design proposals and open questions for playtesting. No combat
 - **Magic fights are samey:** about 2 different things done in each, against 3 to 5 in fights with fists. Townsfolk only use their powers to get away, never to fight, and hardly ever guard.
 - **The lead changes about once in two fights.**
 - **Not in it yet:** weapons and shields, friends beside each other, the arcade, and a player's own cleverness.
+- **Built: the right magic counts on shields too** (owner, 28 December 2026: "effectiveness needs to still work on the shields"). The ring's amounts are the same as ever. 720 fights of each on three towns' dice, out of 100 won by the right kind, before (1,500 of each) and after:
+
+  | | Before | After |
+  | --- | --- | --- |
+  | Fire against fire (even) | 50 | 51 |
+  | Ice against water | 60 | 74 |
+  | Water against fire | 58 | 75 |
+  | Fire against gas | 51 | 68 |
+  | Gas against electric | 51 | 68 |
+  | Electric against ice | 38 | 54 |
+
+  - **Tried and left out:** twice the harm from the right kind won hardly more often and made fights a round shorter; half of the hit going past the shield made the right kind matter less.
+  - **Electric against ice is the odd one,** because ice has 3 more shield. With 1 more it's 59, and with none 65. To settle with the owner.
 - **What to do about it** (owner, the same day): make the right magic matter first, by trying a few ways and showing the numbers. **Two on one stays as hard as it is:** "that is how it is in real life; you've got to be way stronger to beat up two people at one time". And the player's character and townsfolk keep the same rules, since a character you've left becomes an ordinary townsperson.
 
 **Balance check for step 13.** Compare time to win, attacks taken and XP per minute in both views, solo and in a party. Include misses, potion use, switching, armour and the ring. Check how often a boss takes someone down before they can respond and whether a beginner can skip most training by following an experienced party.

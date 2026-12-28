@@ -16,7 +16,8 @@ import (
 //     The sixth, slop, sits outside it.
 //   - The shield is mana. Health is 10 and the shield 10 (13 for water and
 //     ice). A spell costs a point and a blow is free. A hit comes off the
-//     shield first, and only what gets through meets the ring. Three turns
+//     shield first, and what gets through comes off the health. The ring counts
+//     for both. Three turns
 //     after the last hit it comes back, a point every two turns.
 //   - Slop is free to cast and has no shield. It heals whoever is slop, and
 //     hurts everyone else. Guarding as slop gives back a little health and
@@ -56,8 +57,8 @@ var magicKinds = []string{kindIce, kindWater, kindFire, kindGas, kindElectric}
 
 func (b *Town) spells() bool { return b.brawls() && b.allows(ThemeMagic) }
 
-// ringed is the harm that reaches someone's health, by the ring: half as much
-// again from the kind they're weak to, half from the one they beat, a quarter
+// ringed is the harm a spell does, by the ring, to the shield and the health
+// alike: half as much again from the kind they're weak to, half from the one they beat, a quarter
 // from their own. Slop has no part in it.
 func ringed(harm int, from, to string) int {
 	if harm <= 0 {
@@ -249,22 +250,23 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 		message: b.blowTold(blow, "you", target, through, other), entityID: id, entity: actor}, nil
 }
 
-// shielded takes a blow's harm off the shield first, notes how much, and is
-// what reaches the health by the ring.
+// shielded takes a blow's harm off the shield first, notes how much, and is what
+// reaches the health. The ring has its say before either (owner, 28 December 2026:
+// it "needs to still work on the shields"), but not over a fist or a shot.
 func (b *Town) shielded(blow *Blow, harm int, id string, f Fighter) int {
 	blow.Beside = min(max(0, harm), b.besideLeft(id, f)) // brawl_beside.go
 	harm -= blow.Beside
 	if !b.spells() || harm <= 0 {
 		return harm
 	}
+	if blow.Kind != "" && !blow.Shot {
+		harm = ringed(harm, blow.Kind, f.Kind)
+	}
 	blow.Shield = min(harm, f.Shield)
 	if harm -= blow.Shield; harm > 0 && blow.Shot {
 		return shotThrough(harm, blow.Thing, f.Kind) // brawl_arms.go
 	}
-	if harm <= 0 || blow.Kind == "" {
-		return harm // All of it stopped, or a fist, which the ring has no say in.
-	}
-	return ringed(harm, blow.Kind, f.Kind)
+	return harm
 }
 
 // planSwitch is changing kind and nothing else.
@@ -602,7 +604,7 @@ func (b *Town) shieldTold(blow Blow, whom string, through int, f Fighter) string
 	case blow.Shield > 0:
 		line = b.packLine("shield-broke", "The last of {whose} shield goes, and the rest gets through.")
 	}
-	if through > 0 {
+	if through > 0 || blow.Shield > 0 {
 		switch {
 		case beatenBy(f.Kind) == blow.Kind && blow.Kind != "":
 			line += " " + b.packLine("ring-"+blow.Kind, "It's just what {kind} can't stand.")

@@ -65,6 +65,33 @@ func magicTown(t *testing.T, mine, theirs Fighter) (*Coordinator, func(ActionKin
 	return nil, nil, ""
 }
 
+// What beats what counts on the shield as it does on the health, and is said to; a
+// fist and slop take no notice of it.
+func TestTheRingCountsOnShields(t *testing.T) {
+	t.Parallel()
+	c, _, other := magicTown(t, Fighter{Health: 10, Kind: kindFire, Shield: 10}, Fighter{Health: 10, Kind: kindFire, Shield: 10})
+	b := c.town
+	for _, k := range []struct {
+		kind            string
+		shield          int
+		stopped, health int
+	}{
+		{kindWater, 10, 6, 0}, {kindWater, 2, 2, 4}, {kindWater, 0, 0, 6}, {kindIce, 10, 4, 0}, {kindIce, 1, 1, 3},
+		{kindGas, 10, 2, 0}, {kindFire, 10, 1, 0}, {kindSlop, 10, 4, 0}, {"", 10, 4, 0}, {"", 3, 3, 1},
+	} {
+		blow := Blow{Kind: k.kind, How: blowClean}
+		f := Fighter{Health: 10, Kind: kindFire, Shield: k.shield}
+		through := b.shielded(&blow, 4, other, f)
+		if through != k.health || blow.Shield != k.stopped {
+			t.Errorf("%q on %d of shield: %d stopped and %d through, not %d and %d", k.kind, k.shield, blow.Shield, through, k.stopped, k.health)
+		}
+		told := b.shieldTold(blow, "you", through, f)
+		if strings.Contains(told, "drowns") != (k.kind == kindWater) || strings.Contains(told, "hardly bites") != (k.kind == kindGas || k.kind == kindFire) {
+			t.Errorf("%q: %s", k.kind, told)
+		}
+	}
+}
+
 // Casting costs a point of the shield, a change of kind can go with it, and
 // slop is free.
 func TestCasting(t *testing.T) {
