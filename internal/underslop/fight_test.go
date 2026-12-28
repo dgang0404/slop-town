@@ -229,31 +229,82 @@ func TestDodge(t *testing.T) {
 	near(t, "a dodge into a wall", p.Feet.X, 2, 1e-3)
 }
 
+// Changing magic is free for whoever hasn't thrown a spell since they last did,
+// and otherwise makes the next change wait, by how much mana there was. Slop is
+// under the same rule as the other five, and nobody gets health or shield by it.
 func TestSwitching(t *testing.T) {
-	for _, c := range []struct{ mana, seconds int }{{10, 20}, {8, 10}, {7, 5}, {4, 5}, {3, 0}} {
-		g, p, _ := duel(t, 40, Fire)
-		p.Shield = c.mana
-		alone(g, 1, Input{Magic: Gas})
-		if p.Magic != Gas || p.SwitchWait != c.seconds*StepsPerSecond {
-			t.Errorf("with %d mana: %s, %d steps to wait", c.mana, p.Magic, p.SwitchWait)
+	for from := Fire; from <= Slop; from++ {
+		// With nothing thrown, through every kind and back, in no time.
+		g, p, o := duel(t, 40, Fire)
+		p.arm(arcadeStats, playerHealth, playerShield, from)
+		p.Health = 7
+		if from != Slop {
+			p.Shield = 6
+		}
+		shield := p.Shield
+		for range 3 {
+			for step := range Slop {
+				to := (from-Fire+step+1)%Slop + Fire
+				alone(g, 1, Input{Magic: to})
+				if p.Magic != to || p.ChangeWait() > 0 || p.attackWait > 0 || p.Health != 7 || to != Slop && p.Shield != shield {
+					t.Fatalf("%s to %s with nothing thrown: %s in hand, %d and %d steps to wait, %d health, %d shield",
+						from, to, p.Magic, p.ChangeWait(), p.attackWait, p.Health, p.Shield)
+				}
+			}
+		}
+		// A blow isn't a spell.
+		alone(g, 1, Input{Swing: true})
+		alone(g, attackEvery+1, Input{})
+		alone(g, 1, Input{Magic: from%Slop + 1})
+		if alone(g, 1, Input{Magic: from}); p.Magic != from {
+			t.Errorf("a blow made %s wait", from)
+		}
+		// After a spell the change still goes, and starts the wait, which only the
+		// next spell brings to bear.
+		p.arm(arcadeStats, playerHealth, playerShield, from)
+		o.Feet.Y += 200
+		p.kept = playerShield / 2
+		alone(g, 1, Input{Cast: true})
+		to := from%Slop + 1
+		alone(g, 1, Input{Magic: to})
+		if p.Magic != to || p.SwitchWait == 0 || p.ChangeWait() > 0 {
+			t.Errorf("%s to %s after a spell: %s, %d and %d steps", from, to, p.Magic, p.SwitchWait, p.ChangeWait())
+		}
+		alone(g, castEvery[Gas], Input{})
+		alone(g, 1, Input{Cast: true})
+		if p.ChangeWait() == 0 {
+			t.Errorf("%s to %s, and another spell: no wait", from, to)
+		}
+		if alone(g, 1, Input{Magic: from}); p.Magic != to {
+			t.Errorf("%s changed back at once after two spells", to)
+		}
+		alone(g, 20*StepsPerSecond, Input{})
+		if alone(g, 1, Input{Magic: from}); p.Magic != from {
+			t.Errorf("%s never got back", from)
 		}
 	}
-	g, p, _ := duel(t, 40, Fire)
-	p.Shield = 9
-	alone(g, 1, Input{Magic: Slop})
-	if p.Magic != Fire {
-		t.Error("became slop without full mana")
+	for _, c := range []struct{ mana, seconds int }{{11, 20}, {9, 10}, {8, 5}, {5, 5}, {4, 0}} {
+		for _, to := range []Magic{Gas, Slop} { // One of it goes on the spell.
+			g, p, _ := duel(t, 40, Fire)
+			p.OwnShield = 10
+			p.Shield = c.mana
+			alone(g, 1, Input{Cast: true})
+			alone(g, 1, Input{Magic: to})
+			if p.Magic != to || p.SwitchWait != c.seconds*StepsPerSecond {
+				t.Errorf("to %s with %d mana: %s, %d steps to wait", to, c.mana, p.Magic, p.SwitchWait)
+			}
+		}
 	}
-	p.Shield = 10
-	alone(g, 1, Input{})
-	alone(g, 1, Input{Magic: Slop})
-	if p.Magic != Slop || p.Shield != 0 || p.SwitchWait != 20*StepsPerSecond {
-		t.Errorf("becoming slop: %s, %d shield, %d steps", p.Magic, p.Shield, p.SwitchWait)
+	// A power's wait goes on.
+	g, p, _ := duel(t, 40, Gas)
+	alone(g, 1, Input{Power: true})
+	alone(g, 60, Input{})
+	if alone(g, 1, Input{Magic: Electric}); p.Flying() || p.PowerWait() < powerWait-1 {
+		t.Errorf("changing cleared a power's wait: %d", p.PowerWait())
 	}
-	alone(g, 20*StepsPerSecond+1, Input{})
-	alone(g, 1, Input{Magic: Ice})
-	if p.Shield != 6 || p.SwitchWait != 5*StepsPerSecond {
-		t.Errorf("leaving slop: %d shield, %d steps", p.Shield, p.SwitchWait)
+	alone(g, 1, Input{Magic: Gas})
+	if p.PowerWait() < powerWait-2 {
+		t.Error("changing back did")
 	}
 }
 

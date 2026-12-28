@@ -111,9 +111,11 @@ type Combat struct {
 
 	HealthPotions, ShieldPotions int
 
-	attackWait int // Before the next spell or blow.
-	SwitchWait int
-	powerWait  int // In quarters of a step, since a soaking slows it.
+	attackWait int  // Before the next spell or blow.
+	SwitchWait int  // It holds back only whoever has fired since they last changed.
+	fired      bool // A spell, with the magic in hand.
+	kept       int  // The mana they had when they turned to slop.
+	powerWait  int  // In quarters of a step, since a soaking slows it.
 	powerLeft  int
 	FlatOut    bool // Fire's second gear.
 	hurtWait   int
@@ -293,45 +295,57 @@ func (g *Game) recover(p *Fighter, quarters int) {
 	}
 }
 
-// switchMagic changes the magic in hand. The wait before the next change goes
-// by how much mana there was.
+// switchMagic changes the magic in hand. It's free for whoever hasn't thrown a
+// spell since they last changed ("if you don't shoot anything you shouldn't get
+// a penalty switching", the owner, 27 December 2026). After a spell it starts a
+// wait, by how much mana there was, and that holds back the change after it, once
+// another spell has been thrown. Slop goes by the same rule as the rest: the
+// mana it can't use is kept for when it's left, no more and no less.
 func (g *Game) switchMagic(p *Fighter, in Input) {
 	to := in.Magic
 	if to == p.last.Magic {
 		to = NoMagic
 	}
 	if in.Next && !p.last.Next {
-		to = p.Magic%Gas + 1
-		if p.Magic == Slop {
-			to = Fire
-		}
+		to = p.Magic%Slop + 1 // Through all six, and round again.
 	}
-	if p.Slop || to <= NoMagic || to >= kindsOfMagic || to == p.Magic || p.SwitchWait > 0 {
+	if p.Slop || to <= NoMagic || to >= kindsOfMagic || to == p.Magic || p.ChangeWait() > 0 {
 		return
-	}
-	had, most := p.Shield, p.MaxShield()
-	if to == Slop && had < most {
-		return // It takes full mana.
 	}
 	if p.powerLeft > 0 {
 		p.endPower(true)
 	}
 	p.Aiming = false
-	leaving := p.Magic == Slop
+	if p.Magic == Slop {
+		p.Shield = p.kept
+	}
+	had, most := p.Shield, max(p.MaxShield(), p.OwnShield)
 	p.Magic = to
-	switch {
-	case leaving:
-		p.Shield = p.MaxShield() / 2
-		p.SwitchWait = 5 * StepsPerSecond
-	case had >= most:
-		p.SwitchWait = 20 * StepsPerSecond
-	case had*100 >= most*75:
-		p.SwitchWait = 10 * StepsPerSecond
-	case had*100 >= most*40:
-		p.SwitchWait = 5 * StepsPerSecond
+	if p.fired {
+		p.SwitchWait = 0
+		switch {
+		case had >= most:
+			p.SwitchWait = 20 * StepsPerSecond
+		case had*100 >= most*75:
+			p.SwitchWait = 10 * StepsPerSecond
+		case had*100 >= most*40:
+			p.SwitchWait = 5 * StepsPerSecond
+		}
+	}
+	p.fired = false
+	if to == Slop {
+		p.kept = had
 	}
 	p.Shield = min(p.Shield, p.MaxShield())
 	p.recovered = 0
+}
+
+// ChangeWait is how many steps there are before the magic can be changed.
+func (p *Fighter) ChangeWait() int {
+	if !p.fired {
+		return 0
+	}
+	return p.SwitchWait
 }
 
 // endPower ends a power and starts the wait for the next. Low mana lets them

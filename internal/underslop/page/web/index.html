@@ -10,6 +10,7 @@
 </head>
 <body>
   <canvas id="view" aria-label="What you can see in the Underslop"></canvas>
+  <i id="edge" hidden></i>
   <p id="way-out" hidden>Press <kbd>Esc</kbd> to pause or leave</p>
   <div id="show" hidden>
     <i id="cross"></i>
@@ -17,14 +18,16 @@
     <p id="noticed"><svg id="eye" class="shut" viewBox="0 0 48 24" aria-hidden="true"><path class="lids" d="M2 12Q24-8 46 12Q24 32 2 12Z"/><path class="low" d="M2 12Q24 1 46 12Q24 23 2 12Z"/><path class="line" d="M2 12Q24 24 46 12M10 16L7 21M24 18V24M38 16L41 21"/><circle cx="24" cy="12" r="5"/></svg> <span id="eye-says"></span></p>
     <p id="hint" role="status" hidden></p>
     <p id="does"></p>
-    <div id="mine">
-      <p><b>Health</b> <span id="health" class="bar"></span> <kbd>R</kbd> <span id="health-potions"></span></p>
-      <p><b>Shield</b> <span id="shield" class="bar"></span> <kbd>F</kbd> <span id="shield-potions"></span></p>
-      <p id="state"></p>
-    </div>
-    <div id="magic">
-      <p id="power"></p>
-      <p id="kinds"></p>
+    <div id="you">
+      <div id="magic">
+        <p id="kinds"></p>
+        <p id="power"></p>
+      </div>
+      <div id="mine">
+        <p><b>Health</b> <span id="health" class="bar"></span> <kbd>R</kbd> <span id="health-potions"></span></p>
+        <p><b>Shield</b> <span id="shield" class="bar"></span> <kbd>F</kbd> <span id="shield-potions"></span></p>
+        <p id="state"></p>
+      </div>
     </div>
   </div>
   <p id="notice" role="status" hidden></p>

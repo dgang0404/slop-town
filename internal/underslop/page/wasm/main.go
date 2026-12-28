@@ -88,7 +88,7 @@ func main() {
 		if g.Over {
 			over = 1
 		}
-		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.SwitchWait, p.PowerLeft(), p.PowerWait(),
+		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.ChangeWait(), p.PowerLeft(), p.PowerWait(),
 			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying, faces, struck} {
 			state[i] = int32(v)
 		}

@@ -77,7 +77,7 @@ type Input struct {
 	// LetGo drops a readied blow or an aimed teleport without doing it, as after
 	// a pause.
 	LetGo bool
-	// Magic changes to a kind of magic, and Next to the next of the five in the
+	// Magic changes to a kind of magic, and Next to the next of the six in the
 	// ring's keys. NoMagic is no change.
 	Magic Magic
 	Next  bool

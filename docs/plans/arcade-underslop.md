@@ -52,14 +52,27 @@ The owner's:
 
 Ours, the simplest we could think of, for the owner to change:
 
-- **The payload follows you.** It keeps close behind the nearest player at about 8 feet a second, half a walk, and stops when nobody is within 30 feet or a slop is right at it. If it knew the way by itself it would give away the way out, which has to be found every time.
+- **The payload follows you.** It keeps close behind the nearest player at about 8 feet a second, half a walk, and stops when nobody is within 30 feet or a slop is right at it. If it knew the way by itself it would give away the way out, which has to be found every time. **Settled:** it follows the player and never shows the way out. Wrecked, it goes again once you've stood by it for 10 seconds (owner, by the question tool, 27 December 2026).
 - **It can be stopped, never lost.** It has 60 health. At none it stands still until somebody stays beside it for 10 seconds, and then it goes on with half.
 - **Nests:** two to four in an area, more further in, away from the start and the way out. Each has 40 health, takes blows and magic like a slop, and lets out one grade 1 slop every 20 seconds, up to six of its own at once.
-- **The breach** is one in an area, and slops come in by it one at a time, every 15 seconds. It takes 45 seconds of somebody standing within 12 feet to mend. Leaving stops the mending and loses none of it, and slops come quicker while it goes on. Mended, it stays shut.
-- **The way out always works**, done or not, so nobody is stuck. A finished mission gives points, and the next area has the same mission again, harder.
+- **The breach** is one in an area, and slops come in by it one at a time, every 15 seconds. It takes 45 seconds of somebody standing within 12 feet to mend. **It slips back while you're away**, so you have to hold your ground (owner, by the question tool, 27 December 2026). How fast is to be found by trial: stepping aside for a few seconds costs a little, and leaving it costs a lot. Slops come quicker while it's being mended. Mended, it stays shut.
+- **The way out always works**, done or not, so nobody is stuck. Leaving with the mission unfinished only means going without its points (owner, by the question tool, 27 December 2026). A finished mission gives points, and the next area has the same mission again, harder.
 - **Finding them:** nothing points the way to a nest, a breach or the way out. Each goes on the map once you've seen it.
 
 
+
+## One player to five (owner, 27 December 2026)
+
+"It needs to scale if there are 5 players or only 1 player in the arcade, so the single play isn't messed up or multiplayer too easy."
+
+**Not built.** It comes with the missions, since they share the numbers. Joining in comes much later, with multiplayer.
+
+- **One number, the party's size from 1 to 5,** is given when a map is made. Everything that scales reads it from one place. A flag sets it for trying out, and it isn't on the start screen while there's nobody to play with. The engine allows four players today, so that goes up to five.
+- **One player is the base** and stays just as it is, with a test that says so.
+- **More players bring** more slops, more of them at once, and a few more of the higher grades. The missions scale too: the nests and how fast they let slops out, how much a payload takes, and how fast a breach slips back. A slop's own health goes up only a little, so shots don't feel weak. What one slop does to one player never goes up.
+- **Areas stay the same size.**
+- **The numbers come from trial,** with parties of 1 to 5 of mixed magic: about the same share of areas cleared, and of health lost by each player, at every size. Watch for five having it easy by healing each other or all firing at one slop.
+- **For the multiplayer step:** somebody dropping out eases what comes next, never what's already there.
 
 ## How it's made
 
@@ -97,12 +110,16 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **The slop houses** ("can they look more evil, and make them all from different eras please"): **built.** This replaces one era for each city in mods.md. Every city mixes eight eras by the seed, and no two houses side by side are alike.
 - **Fire's two gears** ("maybe it's not that fast at first, it's still pretty fast and it lasts longer, then you can hit E again to go to that super fast mode"): **built.** `E` once runs at 36 feet a second for 30 seconds, `E` again at 52 (60 with the sprint) and uses the time up three times as fast, and once more goes back down.
 - **Three spells** ("fire should be shotgun, gas should be a bigger ball, electric should be way longer", since "it's hard to hit the gas guy"): **built.** Fire is strong up close, gas is a big slow ball that bursts, and electric has a long reach. For the first person these replace the flight table in mods.md.
-- **Water** ("the water ball should bounce a few times before it pops"): **built.** "A few" is taken as popping the third time it touches something, which is one number to change.
+- **Water** ("the water ball should bounce a few times before it pops"): **built.** "A few" is taken as popping the third time it touches something, and the owner agreed (by the question tool, 27 December 2026).
 - **Ice** ("ice should be a horizontal blade as the projectile"): **built.** For the first person this replaces the spear in mods.md.
 - **Slop's rate** ("slop should be able to fire faster, they have no shield, the healing defence isn't that big of a deal"): **built.**
 - **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): **built.** The owner changed this for the first person: in mods.md a teleport only lands on clear ground.
 - **The slops' shapes:** Quaternius's free models (CC0), in solid colour. **Built.**
 - **Standing out** ("we need to make sure the background is full colour and the slops stand out really good, some of them look like normal objects"): **built.**
+- **Changing magic** ("if you don't shoot anything in the fps you shouldn't get a penalty switching, but we can make it even for slop"; "can't flip through the magic yet; that penalty makes Q feel like it's a bad button"): **built.** It's free until you've cast since you last changed, and slop has the same rule.
+- **The sides of the screen** ("the side of your screen should change a little when you flip magic"): **built.**
+- **The doorways** ("the doorway has a little glitch"): **mended.**
+- **For one player or five** ("it needs to scale if there are 5 players or only 1 player in the arcade, so the single play isn't messed up or multiplayer too easy"): **not built.** See [one player to five](#one-player-to-five-owner-27-december-2026).
 - **The missions** ("the arcade should be able to do the missions as well"): **not built.** See [the missions](#the-missions-owner-27-december-2026).
 - **What you hold:** picked at the start of each go, from a few that are a fair trade. **Built:** sword, spear, hammer or bare hands.
 - **Size of an area:** "way way way way bigger if we can". **Not finished.**
@@ -277,6 +294,17 @@ Every number here is ours, to change by play. Players and slops use the same one
 - **Even only on the whole:** slop beats water nearly always from further off and loses to ice and electric. No rate alone puts that right.
 - **Mana:** slop's shots have never cost any, so it can keep the rate up for ever. Healing is as it was.
 - **The slops you fight** are under the same rule, but each throws at its own slower pace (75 to 150 steps), so nothing changes for them.
+
+### Step 4, so far: flipping through magic, the sides of the screen, and doorways
+
+- **Changing magic** costs no wait, mana or health, and leaves the first cast ready, if you haven't cast since you last changed. `Q` goes through all six as fast as you can press it, and the number keys and `Z` pick one. (In mods.md `Q` goes through the five that use mana. It takes in slop now that slop has the same rule.)
+- **After a cast** the next change still goes, and starts the wait in mods.md: 20, 10 or 5 seconds, or none, by how much mana you had. The wait only holds you once you've cast again, and only then does the screen count it down. A power's own wait goes on through any change, as before.
+- **Slop is the same.** It no longer needs full mana to change to (mods.md, 24 December), nor leaves you with half. Your mana is kept while you're slop and comes back as it was, so changing never gives any.
+- **Quick presses were being lost.** The game held a key down for one picture too long, so two quick presses could count as one. A test now presses `Q` every other step, at 20 to 144 pictures a second.
+- **The sides of the screen** glow softly in the colour of the magic in hand, with a short flash when it changes. Being hit is still sharp splinters and streaks on the side it came from. With less motion asked for there's no flash.
+- **The list of magic** is now on the left above your health, one under another, since the weapon stood in front of it on the right. Looked at in windows from 900 by 560 to 1920 by 1080, with all four weapons.
+- **The flicker in doorways** was in every opening between rooms and into passages: the sill was the colour of the wall and exactly level with the floor. It's the colour of the floor now. The same search found chimneys and upstairs walls showing through ceilings, and patches, teeth and slop on house fronts fighting with each other. All are mended.
+- **A test looks for any two flat pieces** of different colours that lie in the same place and can be seen: 60 houses of each era, the street, and 7 areas of 8 maps. It leaves out only the underside of the whole map.
 
 ### Step 4, so far: the monsters
 

@@ -119,6 +119,7 @@ func (g *Game) cast(p *Fighter) {
 		p.Shield -= spellCost
 		p.castWait = castPause
 	}
+	p.fired = true
 	p.attackWait = p.chilled(castEvery[p.Magic])
 	g.nextID++
 	dir, fly := p.aim(), flights[p.Magic]

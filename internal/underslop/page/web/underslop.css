@@ -19,9 +19,11 @@ body { margin: 0; overflow: hidden }
 #eye.shut .line, #eye.half .low, #eye.half circle, #eye.wide .lids, #eye.wide circle { display: inline }
 #eye.wide circle { fill: var(--amber) }
 #eye.half circle { r: 3px }
-#mine { bottom: 12px; left: 12px }
-#magic { bottom: 12px; right: 12px; text-align: right }
-#does { bottom: 120px; left: 50%; transform: translateX(-50%); text-align: center }
+/* Everything about you is on the left, since what you hold is on the right. */
+#you { position: fixed; bottom: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none }
+#mine, #magic { position: static }
+#edge { position: fixed; inset: 0; pointer-events: none; opacity: .4; box-shadow: inset 0 0 9vmin 1vmin var(--kind) }
+#does { bottom: 120px; left: 50%; transform: translateX(-50%); text-align: center; max-width: calc(100vw - 580px) }
 #does:empty { display: none }
 #mine p, #magic p { margin: 3px 0; min-height: 1.45em }
 #mine b { display: inline-block; width: 4.2em; font-weight: 600 }
@@ -29,7 +31,7 @@ body { margin: 0; overflow: hidden }
 .bar i { display: inline-block; width: .55em; height: .9em; margin-right: 3px; vertical-align: -.1em; border: 1px solid var(--bar) }
 .bar i.full { background: var(--bar) }
 #health { --bar: #ff7a7a } #shield { --bar: #60b0ff }
-#kinds span { margin-left: 8px; padding: 1px 7px; border: 1px solid transparent; border-radius: 5px; color: var(--kind) }
+#kinds span { display: block; width: max-content; padding: 1px 7px; border: 1px solid transparent; border-radius: 5px; color: var(--kind) }
 #kinds .now { border-color: var(--kind); background: #000 }
 #kinds .not { opacity: .45 }
 #cross { position: fixed; top: 50%; left: 50%; width: 5px; height: 5px; margin: -3px; border: 1px solid #fff; border-radius: 50%; opacity: .8 }

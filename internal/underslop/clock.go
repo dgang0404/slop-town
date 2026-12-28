@@ -48,6 +48,7 @@ func (c *Clock) Advance(seconds float64, in Input) {
 		return
 	}
 	c.owed = min(c.owed+seconds, mostCatchUp*dt)
+	stepped := c.owed >= dt
 	for c.owed >= dt {
 		c.owed -= dt
 		copy(c.before, c.Game.Players)
@@ -66,6 +67,9 @@ func (c *Clock) Advance(seconds float64, in Input) {
 		}
 		c.asked = held
 		c.asked.Look, c.asked.Tilt = 0, 0
+	}
+	if stepped {
+		c.asked = Input{} // It's all been played, so the same key can be pressed again at once.
 	}
 }
 

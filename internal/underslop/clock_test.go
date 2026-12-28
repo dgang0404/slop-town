@@ -28,3 +28,23 @@ func TestATapBetweenStepsStillJumps(t *testing.T) {
 		t.Error("a quick tap was lost")
 	}
 }
+
+// Q can be pressed as fast as pictures come, at any rate, and goes through every
+// magic without missing a press.
+func TestFlippingFast(t *testing.T) {
+	for _, rate := range []float64{20, 30, 60, 144} {
+		g := game(t, quiet(flat(Vec{})), 1)
+		c := NewClock(g, 0)
+		p := &g.Players[0]
+		for i := range 18 {
+			from := p.Magic
+			c.Advance(1/rate, Input{Next: true})
+			for step := g.Steps; g.Steps < step+2; {
+				c.Advance(1/rate, Input{})
+			}
+			if want := from%Slop + 1; p.Magic != want {
+				t.Fatalf("press %d at %.0f pictures a second: %s after %s", i+1, rate, p.Magic, from)
+			}
+		}
+	}
+}

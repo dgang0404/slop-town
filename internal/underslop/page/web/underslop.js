@@ -55,6 +55,7 @@ function tell() {
   const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed, flatOut, flying].join();
   if (now === shown) return;
   shown = now;
+  if (magic !== edged) edge(magic);
   bar("health", health, mostHealth);
   bar("shield", shield, mostShield);
   $("health-potions").textContent = "\u00d7" + red;
@@ -66,7 +67,7 @@ function tell() {
   $("kinds").replaceChildren(...KINDS.map(([key, name, colour], n) => {
     const kind = document.createElement("span");
     kind.textContent = key + " " + name;
-    kind.className = n + 1 === magic ? "now" : wait || n === 5 && shield < mostShield ? "not" : "";
+    kind.className = n + 1 === magic ? "now" : wait ? "not" : "";
     kind.style.setProperty("--kind", colour);
     return kind;
   }));
@@ -84,6 +85,18 @@ function tell() {
   if (over && !ending) {
     ending = setTimeout(() => end(score, area, beaten), 1500);
   }
+}
+
+// edge colours the sides of the screen like the magic in hand: a short bright
+// flash when it's changed, and then faint. There's no flash for those who ask for
+// less motion.
+let edged = 0;
+function edge(magic) {
+  const flash = edged && !calm.matches;
+  edged = magic;
+  $("edge").style.setProperty("--kind", KINDS[magic - 1][2]);
+  for (const a of $("edge").getAnimations()) a.cancel();
+  if (flash) $("edge").animate([{ opacity: 1 }, { opacity: getComputedStyle($("edge")).opacity }], { duration: 450, easing: "ease-out" });
 }
 
 function bar(name, has, most) {
@@ -181,6 +194,7 @@ async function play() {
     if (!made) return;
     underslop.begin(weapon);
     begun = true;
+    edged = 0;
     running = false;
     played = 0;
     tips.show();
@@ -195,7 +209,7 @@ async function play() {
   playing = true;
   cancelAnimationFrame(coming);
   $("panel").hidden = true;
-  $("way-out").hidden = $("show").hidden = false;
+  $("way-out").hidden = $("show").hidden = $("edge").hidden = false;
   last = performance.now();
   coming = requestAnimationFrame(tick);
   hold(); // Before full screen, which uses up the click the browser wants for this.
@@ -215,7 +229,7 @@ function halt() {
   held.clear();
   notice("");
   if (document.pointerLockElement) document.exitPointerLock();
-  $("way-out").hidden = $("show").hidden = true;
+  $("way-out").hidden = $("show").hidden = $("edge").hidden = true;
 }
 
 function pause() {
