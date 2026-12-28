@@ -36,7 +36,7 @@ type Style struct {
 	Size string `json:"size"`
 	Tips string `json:"tips,omitempty"` // "off" when they're hidden.
 	// The page's colours, and its terminal's with them: "" for the usual
-	// dark green, or light, contrast, colour-blind, night or kawaii.
+	// kawaii, or dark, light, contrast, colour-blind or night.
 	Palette string `json:"palette,omitempty"`
 }
 

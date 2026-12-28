@@ -1,5 +1,5 @@
-/* The palettes (owner, 23 December 2026): the usual dark green, and five
-   more, chosen in Settings or with "palette NAME" (cmd/sloptown/font.go). Each
+/* The palettes (owner, 23 December 2026): kawaii, the usual one, and
+   five more, with dark green as :root, chosen in Settings or with "palette NAME" (cmd/sloptown/font.go). Each
    sets the page's colours and its terminal's together; text on its ground
    was checked for readable contrast (4.5 to 1 or better). */
 :root {

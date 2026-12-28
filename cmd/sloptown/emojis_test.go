@@ -45,8 +45,14 @@ func TestTextFacesAndReleasedBraces(t *testing.T) {
 	if out.String() != "xif a { b }" {
 		t.Fatalf("%q", out.String())
 	}
-	s := townSession{emojis: &emojiSetting{on: true}}
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	s := townSession{emojis: emojisWanted()}
+	if !s.emojis.on || !s.emojis.faces { // The usual (owner, 28 December 2026).
+		t.Fatal("no text faces to begin with")
+	}
+	if s.setEmojis("emojis on"); emojisWanted().faces || !emojisWanted().on {
+		t.Fatal("pictures weren't kept")
+	}
 	if msg := s.setEmojis("emojis faces"); !s.emojis.on || !s.emojis.faces || !strings.Contains(msg, "text faces") {
 		t.Fatal(msg)
 	}
