@@ -185,8 +185,8 @@ func selfChoices(packs []string) []newGameChoice {
 	if playPackOn(packs) {
 		one(foldLooks, "play", "Agreed play", func(s *simulation.Self) *string { return &s.ClosePlay }, []newGameOption{{"being held", "held"}, {"being led", "led"}, {"watching", "watched"}})
 	}
-	one(foldLooks, "eyesight", "Eyesight", func(s *simulation.Self) *string { return &s.Eyesight }, []newGameOption{
-		{"good eyes", simulation.EyesightGood},
+	one(foldLooks, "eyesight", "Glasses or not", func(s *simulation.Self) *string { return &s.Eyesight }, []newGameOption{
+		{"good eyes: no glasses needed", simulation.EyesightGood},
 		{"weak eyes: you notice less till you buy glasses, and a bit brighter with them on", simulation.EyesightWeak}})
 
 	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
@@ -200,7 +200,7 @@ func selfChoices(packs []string) []newGameChoice {
 	}
 	several(foldNature, "shadow", "Shadow sides", len(shadows), func(s *simulation.Self) *[]string { return &s.Shadow }, shadows)
 
-	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
+	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Noticing things"}, {"endurance", "Time with people"}} {
 		level(foldSkills, a[0], a[1], "not a strong point", "about average", "a strong point")
 		c := &out[len(out)-1]
 		c.set = pickSkill(a[0], c.set)
