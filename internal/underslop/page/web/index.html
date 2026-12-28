@@ -15,6 +15,7 @@
     <i id="cross"></i>
     <p id="score"></p>
     <p id="noticed"><svg id="eye" class="shut" viewBox="0 0 48 24" aria-hidden="true"><path class="lids" d="M2 12Q24-8 46 12Q24 32 2 12Z"/><path class="low" d="M2 12Q24 1 46 12Q24 23 2 12Z"/><path class="line" d="M2 12Q24 24 46 12M10 16L7 21M24 18V24M38 16L41 21"/><circle cx="24" cy="12" r="5"/></svg> <span id="eye-says"></span></p>
+    <p id="hint" role="status" hidden></p>
     <p id="does"></p>
     <div id="mine">
       <p><b>Health</b> <span id="health" class="bar"></span> <kbd>R</kbd> <span id="health-potions"></span></p>
@@ -28,39 +29,66 @@
   </div>
   <p id="notice" role="status" hidden></p>
   <main id="panel">
-    <h1 id="title">The Underslop</h1>
-    <p id="about">Falling never hurts.</p>
-    <p class="buttons">
+    <section id="home">
+      <h1 id="title">The Underslop</h1>
+      <p id="about">Burst the slops and find the way on. Falling never hurts.</p>
+      <div id="weapons" role="group" aria-label="What you hold">
+        <button class="card" data-weapon="1"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="steel" d="M34 15H102L116 20L102 25H34Z"/><path class="shade" d="M34 20H116L102 25H34Z"/><path class="brass" d="M28 6H34V34H28Z"/><path class="wood" d="M6 16H28V24H6Z"/></svg><b>Sword</b><span>Guards best: it turns blows from in front.</span></button>
+        <button class="card" data-weapon="2"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="wood" d="M4 18H88V22H4Z"/><path class="steel" d="M86 20L94 11L118 20Z"/><path class="shade" d="M86 20L94 29L118 20Z"/><path class="brass" d="M80 15H86V25H80Z"/></svg><b>Spear</b><span>Long reach. Hits as often as the sword.</span></button>
+        <button class="card" data-weapon="3"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="wood" d="M4 17H88V23H4Z"/><path class="steel" d="M84 4H108V20H84Z"/><path class="shade" d="M84 20H108V36H84Z"/><path class="brass" d="M80 14H84V26H80Z"/></svg><b>Hammer</b><span>Long reach and one great blow, but slow.</span></button>
+        <button class="card" data-weapon="4"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="skin" d="M66 7H92Q100 7 100 15V29Q100 35 92 35H66Z"/><path class="line" d="M84 14H100M84 21H100M84 28H99"/><path class="skin" d="M66 26Q78 25 84 33L76 38H64Z"/><path class="wrap" d="M28 11H66V33H28Z"/><path class="line" d="M38 11L34 33M50 11L46 33M62 11L58 33"/></svg><b>Bare hands</b><span>The quickest blows, but only close up.</span></button>
+      </div>
       <button id="play" disabled>Getting ready…</button>
-      <button id="leave" hidden>Leave the game</button>
-    </p>
-    <h2>Controls</h2>
-    <dl>
-      <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move. <kbd>X</kbd> switches sprinting on or off</dd>
-      <dt><kbd>Space</kbd></dt><dd>Jump, or go up when flying</dd>
-      <dt><kbd>Shift</kbd></dt><dd>Hold to duck. When flying, go down</dd>
-      <dt><kbd>Caps Lock</kbd></dt><dd>Sneak, on or off: slow, low and quiet. Stop now and then to stay hidden. The first blow on a slop that hasn't noticed you counts for more</dd>
-      <dt><kbd>C</kbd> and a way to go</dt><dd>Dodge</dd>
-      <dt>Left mouse button</dt><dd>Cast a spell. It takes 1 shield</dd>
-      <dt>Right mouse button</dt><dd>Hit. Hold for half a second and let go to hit harder</dd>
-      <dt>Middle button or <kbd>V</kbd></dt><dd>Hold to guard. Your shield comes back faster</dd>
-      <dt><kbd>1</kbd> to <kbd>5</kbd>, <kbd>Z</kbd></dt><dd>Fire, water, ice, electric, gas, and slop. <kbd>Q</kbd> goes to the next</dd>
-      <dt><kbd>E</kbd></dt><dd>Fire: race. Walls throw you off. Gas: fly. Electric: hold to point at a place, let go to be there</dd>
-      <dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Drink a health or a shield potion</dd>
-      <dt><kbd>Esc</kbd></dt><dd>Pause</dd>
-    </dl>
-    <p class="tip">Ice beats water, water beats fire, fire beats gas, gas beats electric, electric beats ice. Slop needs no shield, but has none.</p>
-    <h2>Settings</h2>
-    <p class="setting"><label for="speed">Mouse speed</label> <input id="speed" type="range" min="1" max="10" value="4"></p>
-    <p class="setting"><label for="rate">Pictures a second</label>
-      <select id="rate">
-        <option value="30">30, easiest on the computer</option>
-        <option value="60" selected>60</option>
-        <option value="0">As many as the screen shows</option>
-      </select></p>
+      <p id="land"><label for="seed">Map</label> <input id="seed" inputmode="numeric" maxlength="19" spellcheck="false" autocomplete="off" title="Type a number to play that map again"> <button id="new">New map</button></p>
+      <p class="more"><button class="help">How to play</button> <button class="settings">Settings</button></p>
+    </section>
+    <section id="paused" hidden>
+      <h1>Paused</h1>
+      <p>The game waits for you. <span id="this-map"></span></p>
+      <div class="stack">
+        <button id="on">Carry on</button>
+        <button class="help">How to play</button>
+        <button class="settings">Settings</button>
+        <button id="another">New map</button>
+        <button id="leave">Leave the game</button>
+      </div>
+    </section>
+    <section id="help" class="sheet" hidden>
+      <h2>How to play</h2>
+      <p class="groups"><span class="move">Move</span> <span class="fight">Fight</span> <span class="spell">Magic</span> <span class="drink">Potions</span></p>
+      <div class="pictures">
+        <div id="keys" role="img" aria-label="W, A, S and D move. X sprints. Space jumps. Shift ducks. Caps Lock sneaks. C dodges. V guards. 1 to 5 and Z pick your magic, and Q goes to the next. E uses its power. R drinks a health potion and F a shield potion. Escape pauses."></div>
+        <svg id="mouse" viewBox="0 0 250 310" role="img" aria-label="Mouse: left button casts, right button hits, or hits harder when held, and the wheel button guards.">
+          <path class="casing" d="M45 150V110Q45 40 125 40Q205 40 205 110V215Q205 295 125 295Q45 295 45 215Z"/>
+          <path class="spell" d="M112 41Q45 44 45 110V145H112Z"/>
+          <path class="fight" d="M138 41Q205 44 205 110V145H138Z"/>
+          <rect class="fight" x="114" y="66" width="22" height="50" rx="11"/>
+          <text class="on" x="80" y="102">cast</text><text class="on" x="172" y="102">hit</text>
+          <text x="125" y="26">guard</text><path class="lead" d="M125 32V64"/>
+          <text x="125" y="190">Hold hit to</text><text x="125" y="211">hit harder.</text><text x="125" y="246">Move to look</text>
+        </svg>
+        <svg id="ring" viewBox="0 0 280 310" role="img" aria-label="Ice beats water, water beats fire, fire beats gas, gas beats electric, and electric beats ice. Slop is outside the ring."></svg>
+      </div>
+      <p>A spell takes 1 shield. Slop takes none, but has no shield. <kbd>E</kbd> is your magic's power: fire runs, gas flies, electric leaps. Slop's is to guard.</p>
+      <p><button class="back">Back</button></p>
+    </section>
+    <section id="settings" class="sheet narrow" hidden>
+      <h2>Settings</h2>
+      <p class="setting"><label for="speed">Mouse speed</label> <input id="speed" type="range" min="1" max="10" value="4"></p>
+      <p class="setting"><label for="rate">Pictures a second</label>
+        <select id="rate">
+          <option value="30">30, easiest on the computer</option>
+          <option value="60" selected>60</option>
+          <option value="0">As many as the screen shows</option>
+        </select></p>
+      <p class="setting"><label for="hints">Tips while you play, each shown once</label> <input id="hints" type="checkbox" checked></p>
+      <p class="setting"><span>See the tips again</span> <button id="again">Start them over</button></p>
+      <p><button class="back">Back</button></p>
+    </section>
   </main>
   <script src="wasm_exec.js"></script>
   <script src="draw.js"></script>
+  <script src="menus.js"></script>
   <script src="underslop.js"></script>
 </body>
 </html>

@@ -194,10 +194,6 @@ function makePainter(canvas) {
   }
 
   return {
-    wipe() {
-      gl.clearColor(0, 0, 0, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-    },
     // draw shows the picture whose list is at a place in the game's memory.
     // Again gives the memory anew, since it can move while a map is made.
     draw(memory, at, again) {

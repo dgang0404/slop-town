@@ -42,7 +42,7 @@ The arcade has [the three missions](#the-missions-owner-27-december-2026) too: p
 
 "the arcade should be able to do the missions as well, the payload escort but there is always an empty payload, and the slop nests and plugging up a breach is good in the arcade as well."
 
-**Not built.** They come after the map and the bigger areas, and before the end of the go and its score (step 5). One is picked before a go, beside the map and the weapon, and *just explore* is the game as it is today. They're the [three jobs](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026) of the deep road. The rules live in `internal/underslop` and are seeded like the rest. There's still no money, experience, material or anything to find.
+**Not built.** They come after the map and the bigger areas, and before the end of the go and its score (step 5). One will be picked before a go, beside the map and the weapon, and *just explore* is the game as it is today. They're the [three jobs](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026) of the deep road. The rules live in `internal/underslop` and are seeded like the rest. There's still no money, experience, material or anything to find.
 
 The owner's:
 
@@ -91,7 +91,7 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **Colours by the slops** ("the full solid colour map should be closer colour coded to what slops are around"): **built.** An area wears the colours of the magic most of its slops have, and the ground and walls round each group's home take on that group's own colour. When the last of a group is burst, its colour goes.
 - **Leaving** ("how do I kill the game"): **built.** *Leave the game* on the pause screen ends the go and says it's safe to close the tab.
 - **Colour** ("it needs some more colour"; "Full solid colour"): **built.** Everything is filled with bold flat colours, each kind of area with its own set.
-- **The opening screen** ("this needs work"): **not built.** The whole window, the real place drifting by behind it, a big Play, what to pick, and How to play as a picture.
+- **The opening and pause screens** ("this needs work"): **built.** The whole window, the real place drifting by behind it, a big Play, what to pick, and How to play as a picture.
 - **Bare walls:** faint lines were built, and full colour has replaced them: big blocks in two close tones show how near a wall is.
 - **Trial effects:** add them all, for players and slops alike. **Not built** beyond chill and soaking.
 - **The slop houses** ("can they look more evil, and make them all from different eras please"): **built.** This replaces one era for each city in mods.md. Every city mixes eight eras by the seed, and no two houses side by side are alike.
@@ -104,7 +104,7 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **The slops' shapes:** Quaternius's free models (CC0), in solid colour. **Built.**
 - **Standing out** ("we need to make sure the background is full colour and the slops stand out really good, some of them look like normal objects"): **built.**
 - **The missions** ("the arcade should be able to do the missions as well"): **not built.** See [the missions](#the-missions-owner-27-december-2026).
-- **What you hold:** picked at the start of each go, from a few that are a fair trade. **The rules are built** (sword, spear, hammer and bare hands); **picking isn't**, so everyone has the sword.
+- **What you hold:** picked at the start of each go, from a few that are a fair trade. **Built:** sword, spear, hammer or bare hands.
 - **Size of an area:** "way way way way bigger if we can". **Not finished.**
 - **Going back:** "you can go back, maybe you want to practise something or you think you forgot a slop". **Partly built:** you can walk back and beaten slops stay beaten.
 - **The way out:** "you should have to find it every time". No mark, arrow or colour. **Not finished.**
@@ -295,6 +295,17 @@ Every slop is one of Quaternius's free models, in the colour of its magic. Which
 - **Tested** against every colour that makes up more than a five-hundredth of a map, over the first areas of 32 seeds, the made-up street and the test room, near and far, in plain light and in the light of the slop's own home: each of the 30 differs in brightness alone by at least 25 of 255, without counting its colour. The nearest is a blue or orange slop on the palest ice. Outlines are tested as well: no two share more than 75%, and the closest are at 71%.
 - **Sizes** changed a little to suit the models. Most slops are wider than they were, so easier to hit.
 - **How it's kept:** `models/convert` reads the models and writes `models/models.bin` (397 KB), with the sources and licence beside it in `models/SOURCES.txt`. Only the shapes are kept. Past 70 feet a slop has a simpler shape of up to 1,000 faces, and slops behind you aren't drawn.
-- **Timed in Chrome** as before, at 1600 by 813 on this laptop's Intel Xe graphics, with 19 programs waiting for the processor: a big flooded cave 9.2 ms in the middle and 14.4 for the slowest 1 in 20; a slop city 8.4 and 15.4; the street 7.0 and 10.7. These were taken when the simpler shapes began at 45 feet, not 70. Not tried on an older or cheaper computer.
+- **Timed in Chrome** as before, at 1600 by 813 on this laptop's Intel Xe graphics, with 7 to 11 programs waiting for the processor: a big flooded cave 7.0 ms in the middle and 10.4 for the slowest 1 in 20; a slop city 7.8 and 12.8; the street 6.7 and 9.4. With 19 waiting it was 9.2 and 14.4, 8.4 and 15.4, and 7.0 and 10.7. Not tried on an older or cheaper computer.
 - **Looked at in Chrome:** all 30 close to, some of them at 60 to 110 feet, and seven of them in each kind of area.
 - **Found on the way:** a slop under 3 feet tall could squeeze in under stairs where there's no way on, so all of them now need at least 3 feet of room.
+
+### Step 4, so far: the opening and pause screens
+
+- **The opening** fills the window: the title, one line, the four weapons with a drawing and what each is best at, a big Play, and the map's number with *New map*. Type a number to play that map again. How to play and Settings are buttons. The weapon and the settings are remembered for next time where the browser allows it.
+- **Behind it** is the very map you're about to play, dimmed, with the view strolling about at 5 feet a second. The game stands still meanwhile, though the slops breathe and sway. It keeps within about 110 feet of the start, so it never gives away the way out. It stays still for people who ask their computer for less motion. Play starts at once, since the map is made already; making one takes about a second and says so.
+- **How to play** is a drawn keyboard and mouse with the keys lit and labelled, grouped as move, fight, magic and potions by colour and by edge, and the ring as a picture.
+- **Pause** has Carry on, How to play, Settings, New map and Leave, and says which map it is. Leave ends the go and says it's safe to close the tab. Leave and New map don't ask first.
+- **Tips in play,** one line for 6 seconds, each shown once: casting and hitting at the first slop in sight, guarding when first hit, a potion when shield or health is low, changing magic after the first slop is burst, and that nothing marks the way on. Settings switches them off or starts them over.
+- **By keyboard:** the arrows go to the nearest button that way, Enter presses it, and Esc goes back or carries on.
+- **Checked in Chrome** by driving the page at 1366 by 650, 1600 by 745 and 1920 by 1080: nothing scrolls, no words are under 16 pixels, and the pictures were looked at. The drift takes 7 ms a picture at 1920 by 1080, about 30 times a second. Not tried: a real mouse, or a browser other than Chrome.
+- **To come:** the mission joins the weapon and the map here once [the missions](#the-missions-owner-27-december-2026) are built.

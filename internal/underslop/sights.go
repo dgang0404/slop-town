@@ -349,7 +349,11 @@ func (c *Clock) Scene() Scene {
 	part := c.owed * StepsPerSecond
 	var s Scene
 	var l lines
-	eye, cam := g.Players[c.Me].Feet, c.Camera()
+	cam, now := c.Camera(), g.Steps
+	eye := cam.Eye
+	if c.Tour != nil {
+		now = c.Tour.Steps()
+	}
 	sin, cos := cam.Face.sincos()
 	sinTilt, cosTilt := cam.Tilt.sincos()
 	for i := range g.Players {
@@ -369,15 +373,15 @@ func (c *Clock) Scene() Scene {
 		if to := at.sub(cam.Eye); at.sub(eye).length() > DrawDistance || (to.X*sin+to.Y*cos)*cosTilt+to.Z*sinTilt < -2*p.Tall {
 			continue // Too far, or behind.
 		}
-		s.Slops = append(s.Slops, pose(slop, at, g.Steps, cam.Eye))
-		s.Solids = added(s.Solids, slop, at, g.Steps)
+		s.Slops = append(s.Slops, pose(slop, at, now, cam.Eye))
+		s.Solids = added(s.Solids, slop, at, now)
 		if p.Guarding {
 			l.band(at.add(Vec{0, 0, p.Tall / 2}), Vec{1, 0, 0}, Vec{0, 1, 0}, p.Girth+.8, .3, 0, 8, 0, Colour{255, 255, 255}, 1)
 		}
 	}
 	for _, w := range g.Worlds() {
 		for i := range w.Map.Eyes {
-			l.watch(&w.Map.Eyes[i], i, g.Steps, eye.add(Vec{0, 0, g.Players[c.Me].Eye}))
+			l.watch(&w.Map.Eyes[i], i, now, eye)
 		}
 	}
 	for i := range g.shots {

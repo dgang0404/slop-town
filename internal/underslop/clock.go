@@ -17,6 +17,10 @@ type Clock struct {
 	Calm bool
 	wide float64
 
+	// Tour, if there is one, is where the view is from instead of the player's
+	// eyes, before a game begins.
+	Tour *Tour
+
 	owed   float64 // Seconds not yet played.
 	asked  Input   // Asked for since the last step.
 	before []Fighter
@@ -83,6 +87,9 @@ func (in Input) with(was Input) Input {
 // Camera is what the player sees now, part way between the last two steps. The
 // mouse is answered at once, without waiting for a step.
 func (c *Clock) Camera() Camera {
+	if c.Tour != nil {
+		return c.Tour.Camera()
+	}
 	p := &c.Game.Players[c.Me]
 	face, tilt := turned(p, c.asked.Look, c.asked.Tilt)
 	return Camera{Eye: c.eye(c.Me), Face: face, Tilt: tilt, Wide: c.wide}

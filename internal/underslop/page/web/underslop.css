@@ -3,12 +3,14 @@
 :root {
   --deep: #111a17; --panel: #232e29; --line: #49534b; --fg: #eeeadd; --muted: #c0c8bb;
   --amber: #ffcf80; --on-accent: #19221f; --button: #323f37; --button-line: #617063;
+  --move: #ffcf80; --fight: #ff9a8a; --spell: #d8a8ff; --drink: #8fe39a;
   font: 17px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--deep);
+  color-scheme: dark; scrollbar-color: var(--button-line) var(--deep);
 }
 body { margin: 0; overflow: hidden }
 [hidden] { display: none !important }
 #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block }
-#way-out, #notice, #score, #noticed, #mine, #magic, #does { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
+#way-out, #notice, #score, #noticed, #mine, #magic, #does, #hint { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
 #way-out { top: 12px; right: 12px }
 #score { top: 12px; left: 12px }
 #noticed { top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center }
@@ -31,20 +33,60 @@ body { margin: 0; overflow: hidden }
 #kinds .now { border-color: var(--kind); background: #000 }
 #kinds .not { opacity: .45 }
 #cross { position: fixed; top: 50%; left: 50%; width: 5px; height: 5px; margin: -3px; border: 1px solid #fff; border-radius: 50%; opacity: .8 }
-.tip { margin: 10px 0 0; color: var(--muted) }
 #notice { top: 30%; left: 50%; transform: translateX(-50%); font-size: 1.2rem }
-#panel {
-  position: fixed; inset: 0; margin: auto; width: min(42rem, calc(100vw - 32px)); height: fit-content; max-height: calc(100vh - 32px);
-  box-sizing: border-box; overflow: auto; padding: 20px 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-}
-h1 { margin: 0; color: var(--amber) }
-h2 { margin: 18px 0 6px; font-size: 1.05rem }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 }
-dd { margin: 0 }
-kbd { font: inherit; font-size: .9em; padding: 1px 7px; border: 1px solid var(--button-line); border-radius: 5px; background: var(--button) }
-.buttons { display: flex; gap: 12px }
-.setting { display: flex; justify-content: space-between; gap: 18px; margin: 6px 0 }
-button, select { font: inherit; color: var(--fg); background: var(--button); border: 1px solid var(--button-line); border-radius: 8px; padding: 6px 14px }
-button { font-size: 1.1rem; padding: 10px 24px; cursor: pointer }
-#play:enabled { background: var(--amber); color: var(--on-accent); border-color: var(--amber) }
-:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px }
+#hint { bottom: 168px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90vw; text-align: center; font-size: 1.15rem; color: var(--on-accent); background: var(--amber) }
+
+/* The opening and the pause: the whole window, over the game dimmed. */
+#panel { position: fixed; inset: 0; box-sizing: border-box; overflow: auto; display: flex; padding: 20px; background: linear-gradient(#0a141088, #0a141066 45%, #0a141099) }
+#panel section { margin: auto; text-align: center }
+h1 { margin: 0; font-size: clamp(3rem, 9.5vh, 5.6rem); line-height: 1.05; font-weight: 800; letter-spacing: .01em; color: var(--amber); text-shadow: 0 3px 0 #0a1410, 0 0 24px #0a1410 }
+kbd { font: inherit; font-size: .95em; padding: 1px 7px; border: 1px solid var(--button-line); border-radius: 5px; background: var(--button) }
+h2 { margin: 0; font-size: 1.7rem; color: var(--amber) }
+#panel p { margin: 8px 0 }
+#about, #paused > p { font-size: 1.25rem; text-shadow: 0 1px 6px #000, 0 0 2px #000 }
+button, select, input { font: inherit; color: var(--fg); background: var(--button); border: 1px solid var(--button-line); border-radius: 8px; padding: 8px 16px }
+button { cursor: pointer }
+button:hover:enabled { border-color: var(--amber) }
+#play, #on { font-size: 1.7rem; font-weight: 700; background: var(--amber); color: var(--on-accent); border-color: var(--amber) }
+#play { min-width: 11em; padding: 12px 40px; margin: 6px 0 }
+#play:disabled { background: var(--button); color: var(--muted); border-color: var(--button-line); cursor: default }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+#weapons { display: flex; justify-content: center; gap: 14px; margin: clamp(10px, 3vh, 34px) 0 clamp(8px, 2vh, 24px) }
+.card { position: relative; display: flex; flex-direction: column; width: 224px; padding: 12px 14px; background: #1b2621f0; border: 2px solid var(--line); border-radius: 12px; text-align: left }
+.card svg { width: 150px; height: 50px; margin: 6px auto 4px }
+.card b { display: block; font-size: 1.2rem }
+.card span { color: var(--muted) }
+.card[aria-pressed=true] { border-color: var(--amber); background: #38473d }
+.card[aria-pressed=true] b { color: var(--amber) }
+.card[aria-pressed=true]::after { content: "Yours"; position: absolute; top: 8px; right: 10px; padding: 0 8px; border-radius: 6px; font-size: 16px; font-weight: 600; background: var(--amber); color: var(--on-accent) }
+.steel { fill: #e6ecf0 } .shade { fill: #a4b0ba } .brass { fill: #ffcf80 } .wood { fill: #a87040 } .skin { fill: #d8a078 } .wrap { fill: #f0e8d8 }
+.card .line { fill: none; stroke: #7a5a44; stroke-width: 2 }
+#land label { font-weight: 600; text-shadow: 0 1px 6px #000 }
+#seed { width: 9.5em; margin: 0 4px }
+.stack { display: flex; flex-direction: column; gap: 12px; width: 300px; margin: 20px auto 0 }
+#panel .sheet { padding: 16px 26px; background: #1b2621f5; border: 1px solid var(--line); border-radius: 14px }
+#panel .narrow { width: min(34rem, 90vw) }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 18px; text-align: left }
+#hints { width: 24px; height: 24px; accent-color: var(--amber) }
+#speed { accent-color: var(--amber); padding: 0 }
+
+/* How to play. Each group has its colour and its own edge. */
+.groups span { display: inline-block; min-width: 5em; margin: 0 5px; padding: 2px 12px }
+.pictures { display: flex; align-items: center; justify-content: center; gap: 18px }
+#keys { display: grid; grid-template-columns: repeat(6, 88px); gap: 6px }
+#keys span { box-sizing: border-box; height: 56px; padding: 3px 0; border: 2px solid var(--line); border-radius: 8px; line-height: 1.3; font-size: 16px }
+#keys b { display: block; font-size: 18px }
+#keys .move, #keys .fight, #keys .spell, #keys .drink, .groups span { color: #15110a; border: 2px solid transparent; border-radius: 8px }
+#keys .move, .groups .move { background: var(--move) }
+#keys .fight, .groups .fight { background: var(--fight); border: 2px solid #fff }
+#keys .spell, .groups .spell { background: var(--spell); border: 2px dashed #2a1440 }
+#keys .drink, .groups .drink { background: var(--drink); border-radius: 22px }
+#mouse { width: 225px; height: 280px } #ring { width: 260px; height: 288px }
+#panel text { fill: var(--fg); font-size: 18px; text-anchor: middle }
+#panel text.on { fill: #15110a; font-size: 17px; font-weight: 600 }
+.casing { fill: #2b3831; stroke: var(--button-line); stroke-width: 3 }
+#mouse .spell { fill: var(--spell); stroke: #2a1440; stroke-width: 2; stroke-dasharray: 6 4 } #mouse .fight { fill: var(--fight); stroke: #fff; stroke-width: 2 }
+.lead, .arc { fill: none; stroke: var(--fg); stroke-width: 3 }
+#ring .tip { fill: var(--fg) }
+@media (min-width: 1750px) and (min-height: 950px) { #panel section { zoom: 1.35 } }
+@media (max-width: 1240px) { .pictures { flex-wrap: wrap } .card { width: 200px } }

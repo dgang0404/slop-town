@@ -195,6 +195,20 @@ func (g *Game) Notice(i int) int {
 	return most
 }
 
+// Faces says whether a player has a slop in sight, near enough to matter.
+func (g *Game) Faces(i int) bool {
+	p := &g.Players[i]
+	for j := range g.Creatures {
+		c := &g.Creatures[j]
+		if to := c.eyeAt().sub(p.eyeAt()); c.Health > 0 && to.length() < facesNear && within(p.bearing(c.Feet), frontWidth) && g.sees(p.eyeAt(), c.eyeAt()) {
+			return true
+		}
+	}
+	return false
+}
+
+const facesNear = 70.0 // Feet. Ours.
+
 // A first blow from someone unnoticed is reckoned as the town's is
 // (internal/simulation/brawl_unseen.go): as easy to land as from a flank and
 // counted once with it, with no guard up in time, and half as much harm again.

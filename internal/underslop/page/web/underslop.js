@@ -3,20 +3,20 @@
 // this only passes on the keys and mouse, asks for each picture, and pauses.
 "use strict";
 
-const $ = (id) => document.getElementById(id);
 const canvas = $("view"), painter = makePainter(canvas); // draw.js
 const MOST_LINES = 1080; // The tallest picture drawn; a sharper screen stretches it.
 const TURN = 65536 / 360; // The game's units in a degree.
 
 const ABOUT = {
-  underslop: "Burst the slops and find the way on. There's always another area further in, and falling never hurts.",
+  underslop: "Burst the slops and find the way on. Falling never hurts.",
   street: "A made-up street with houses to go into, and slops at the far end. Falling never hurts.",
   room: "A test room with a slop in it. Falling never hurts.",
 };
 
 let game = null, memory = null, playing = false, begun = false, locked = false;
 let last = 0, look = 0, tilt = 0, running = false, coming = 0, fresh = false;
-let state = null, shown = "", goes = 0, chosen = 0, ending = 0;
+let state = null, shown = "", chosen = 0, ending = 0, played = 0;
+let made = "", making = 0; // The seed of the map that's ready to play or being played.
 const held = new Set(), tapped = new Set(); // Down now, and pressed since the last picture.
 
 // The keys in the order the game reads them, and what each kind of magic is called.
@@ -30,7 +30,7 @@ function fit() {
   const scale = Math.min(devicePixelRatio || 1, MOST_LINES / innerHeight);
   canvas.width = Math.max(2, Math.round(innerWidth * scale));
   canvas.height = Math.max(2, Math.round(innerHeight * scale));
-  if (begun && !playing) draw(0);
+  if (made && !playing) draw(0);
 }
 
 function draw(seconds) {
@@ -43,13 +43,14 @@ function draw(seconds) {
   tapped.clear();
   chosen = 0;
   painter.draw(memory.buffer, at, () => memory.buffer);
-  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 22);
-  tell();
+  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 24);
+  if (begun) tell();
 }
 
 // tell shows how the player is doing. The page changes only when something has.
 function tell() {
-  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed, flatOut, flying] = state;
+  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed, flatOut, flying, faces, struck] = state;
+  tips.look({ faces, struck, health, shield, mostShield, red, blue, beaten, played });
   const whole = (steps) => Math.ceil(steps / 60);
   const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed, flatOut, flying].join();
   if (now === shown) return;
@@ -94,13 +95,55 @@ function bar(name, has, most) {
   $(name).replaceChildren(...boxes, most ? " " + has : "none");
 }
 
-function end(score, area, beaten) {
-  pause();
+// home is the opening screen, with what to say on it. It makes another map ready
+// unless it's told which.
+function home(title, about, button, seed) {
   begun = false;
-  $("title").textContent = "The go is over";
-  $("about").textContent = "You scored " + score + ". You burst " + beaten + (beaten === 1 ? " slop" : " slops") + (game.map === "underslop" ? " and got to area " + area : "") + ".";
-  $("play").textContent = "Play again";
-  $("leave").hidden = false;
+  $("title").textContent = title;
+  $("about").textContent = about;
+  $("play").dataset.says = button;
+  $("land").hidden = game.map !== "underslop";
+  open("home");
+  ready(seed ?? String(Math.floor(Math.random() * 1e9)));
+}
+
+// ready makes a map, which takes about a second, and shows it behind the
+// opening. The words change first, so that the wait is explained.
+function ready(seed) {
+  $("play").disabled = true;
+  $("play").textContent = "Making the map…";
+  $("seed").value = seed;
+  made = "";
+  clearTimeout(making);
+  making = setTimeout(() => {
+    underslop.calm(calm.matches);
+    underslop.ready(game.map, seed);
+    made = seed;
+    $("play").disabled = false;
+    $("play").textContent = $("play").dataset.says;
+    if (screen === "home" && (document.activeElement === document.body || document.activeElement === $("play"))) $("play").focus();
+    draw(0);
+    last = performance.now();
+    cancelAnimationFrame(coming);
+    coming = requestAnimationFrame(drift);
+  }, 30);
+}
+
+// drift moves the view behind the opening about, at 30 pictures a second. It
+// stays still for those who ask for less motion.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function drift(now) {
+  if (playing || begun || !made) return;
+  coming = requestAnimationFrame(drift);
+  if (calm.matches || now - last < 31) return;
+  const seconds = Math.min(.1, (now - last) / 1000);
+  last = now;
+  draw(seconds);
+}
+
+function end(score, area, beaten) {
+  halt();
+  home("The go is over", "You scored " + score + ". You burst " + beaten + (beaten === 1 ? " slop" : " slops") + (game.map === "underslop" ? " and got to area " + area : "") + ".", "Play again");
 }
 
 function tick(now) {
@@ -110,6 +153,7 @@ function tick(now) {
   if (rate && now - last < 1000 / rate - 2) return;
   const seconds = Math.max(0, now - last) / 1000;
   last = now;
+  played += Math.min(seconds, .25);
   draw(seconds);
 }
 
@@ -134,11 +178,12 @@ async function hold() { // Take hold of the mouse.
 async function play() {
   if (playing) return;
   if (!begun) {
-    // Each go is a new Underslop. The first is the one the program named.
-    underslop.begin(game.map, String(BigInt.asIntN(64, BigInt(game.seed) + BigInt(goes++))));
-    underslop.calm(matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (!made) return;
+    underslop.begin(weapon);
     begun = true;
     running = false;
+    played = 0;
+    tips.show();
   }
   shown = "";
   held.clear();
@@ -148,6 +193,7 @@ async function play() {
   tapped.add("letgo"); // Whatever was held when it paused.
   look = tilt = chosen = 0;
   playing = true;
+  cancelAnimationFrame(coming);
   $("panel").hidden = true;
   $("way-out").hidden = $("show").hidden = false;
   last = performance.now();
@@ -160,8 +206,8 @@ async function play() {
   } catch {}
 }
 
-function pause() {
-  if (!playing) return;
+// halt stops the game where it is, and gives the mouse back.
+function halt() {
   playing = false;
   cancelAnimationFrame(coming);
   clearTimeout(ending);
@@ -169,26 +215,31 @@ function pause() {
   held.clear();
   notice("");
   if (document.pointerLockElement) document.exitPointerLock();
-  $("title").textContent = "Paused";
-  $("about").textContent = "The game waits for you.";
-  $("play").textContent = "Carry on";
-  $("leave").hidden = $("panel").hidden = false;
   $("way-out").hidden = $("show").hidden = true;
-  $("play").focus();
+}
+
+function pause() {
+  if (!playing) return;
+  halt();
+  $("this-map").textContent = game.map === "underslop" ? "This is map " + made + "." : "";
+  open("paused");
 }
 
 function leave() {
-  begun = false;
   if (document.fullscreenElement) document.exitFullscreen();
-  painter.wipe();
-  $("title").textContent = "The Underslop";
-  $("about").textContent = "The game has ended. It's safe to close this tab.";
-  $("play").textContent = "Play again";
-  $("leave").hidden = true;
+  home("The Underslop", "The game has ended. It's safe to close this tab.", "Play again");
 }
 
 addEventListener("keydown", (e) => {
-  if (!playing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!playing) {
+    if (e.code === "Escape" && !e.repeat) {
+      e.preventDefault();
+      if (screen === "help" || screen === "settings") open(before);
+      else if (screen === "paused") play();
+    } else arrow(e);
+    return;
+  }
   if (e.code === "Escape") {
     e.preventDefault();
     pause();
@@ -280,21 +331,38 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) pause
 addEventListener("blur", pause);
 addEventListener("resize", fit);
 $("play").addEventListener("click", play);
+$("on").addEventListener("click", play);
 $("leave").addEventListener("click", leave);
+$("another").addEventListener("click", () => home("The Underslop", ABOUT.underslop, "Play"));
+$("new").addEventListener("click", () => ready(String(Math.floor(Math.random() * 1e9))));
+// typed makes the map whose number has been typed. Anything that isn't a number
+// the game can use leaves it as it was.
+function typed() {
+  const words = $("seed").value.trim();
+  if (words !== made && /^-?\d{1,18}$/.test(words)) ready(String(BigInt(words)));
+  else $("seed").value = made;
+}
+$("seed").addEventListener("change", typed);
+$("seed").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  typed();
+  $("play").focus();
+});
 
 function failed(why) {
-  pause();
+  if (playing) halt();
+  open("home");
+  made = "";
   $("title").textContent = "The Underslop";
-  $("leave").hidden = $("play").disabled = true;
+  $("weapons").hidden = $("land").hidden = $("play").disabled = true;
   $("play").textContent = "It can't start here";
   $("about").textContent = "This browser couldn't start the game (" + why + "). A newer browser should.";
 }
 
 globalThis.underslopReady = () => { // The game calls this once it has loaded.
   fit();
-  $("play").disabled = false;
-  $("play").textContent = "Play";
-  $("play").focus();
+  home("The Underslop", ABOUT[game.map.split(" ")[0]], "Play", game.seed);
 };
 if (!painter) {
   failed("it can't draw in 3D: WebGL is off or missing");
@@ -304,7 +372,6 @@ if (!painter) {
     fetch("game.json").then((r) => r.json())])
     .then(([made, chosen]) => {
       game = chosen;
-      $("about").textContent = ABOUT[game.map.split(" ")[0]];
       memory = made.instance.exports.mem;
       return go.run(made.instance);
     })

@@ -30,9 +30,10 @@ func main() {
 		homes         []underslop.Home
 		air           [3]float64
 	)
-	// begin(map, seed) starts a new go. The seed comes as words, since it can be
-	// a bigger number than the page can hold.
-	begin := js.FuncOf(func(_ js.Value, a []js.Value) any {
+	// ready(map, seed) makes a new Underslop, with the view drifting about in it
+	// until it's begun. The seed comes as words, since it can be a bigger number
+	// than the page can hold.
+	ready := js.FuncOf(func(_ js.Value, a []js.Value) any {
 		seed, err := strconv.ParseInt(a[1].String(), 10, 64)
 		if err != nil {
 			panic(err)
@@ -47,7 +48,15 @@ func main() {
 		}
 		clock = underslop.NewClock(game, 0)
 		clock.Calm = calm
+		clock.Tour = underslop.NewTour(game, seed)
 		clear(numbers)
+		air = [3]float64{}
+		return nil
+	})
+	// begin(weapon) starts the go in what was made ready.
+	begin := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		clock.Tour = nil
+		clock.Game.Players[clock.Me].Hold(underslop.Weapon(a[0].Int()))
 		air = [3]float64{}
 		return nil
 	})
@@ -68,12 +77,19 @@ func main() {
 		if p.Flying() {
 			flying = 1
 		}
+		faces, struck := 0, 0
+		if g.Faces(clock.Me) {
+			faces = 1
+		}
+		if p.Struck > 0 {
+			struck = 1
+		}
 		over := 0
 		if g.Over {
 			over = 1
 		}
 		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.SwitchWait, p.PowerLeft(), p.PowerWait(),
-			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying} {
+			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying, faces, struck} {
 			state[i] = int32(v)
 		}
 	}
@@ -97,12 +113,16 @@ func main() {
 		keys := a[1].Int()
 		key := func(n int) bool { return keys>>n&1 == 1 }
 		way := func(more, less int) int8 { return int8(keys>>more&1 - keys>>less&1) }
-		clock.Advance(a[0].Float(), underslop.Input{
-			Forward: way(0, 1), Side: way(2, 3), Run: key(4), Jump: key(5), Duck: key(6),
-			Cast: key(7), Swing: key(8), Guard: key(9), Dodge: key(10), Power: key(11), Next: key(12),
-			DrinkHealth: key(13), DrinkShield: key(14), LetGo: key(15), Sneak: key(16), Magic: underslop.Magic(a[2].Int()),
-			Look: underslop.Turn(a[3].Int()), Tilt: underslop.Turn(a[4].Int()),
-		})
+		if clock.Tour != nil {
+			clock.Tour.Advance(a[0].Float())
+		} else {
+			clock.Advance(a[0].Float(), underslop.Input{
+				Forward: way(0, 1), Side: way(2, 3), Run: key(4), Jump: key(5), Duck: key(6),
+				Cast: key(7), Swing: key(8), Guard: key(9), Dodge: key(10), Power: key(11), Next: key(12),
+				DrinkHealth: key(13), DrinkShield: key(14), LetGo: key(15), Sneak: key(16), Magic: underslop.Magic(a[2].Int()),
+				Look: underslop.Turn(a[3].Int()), Tilt: underslop.Turn(a[4].Int()),
+			})
+		}
 		if clock.Game.Err != nil {
 			panic(clock.Game.Err)
 		}
@@ -111,7 +131,10 @@ func main() {
 		view.matrix = cam.Matrix(aspect)
 		scene := clock.Scene()
 		moving = scene.Paint(moving[:0], cam.Eye)
-		front = me.Front(front[:0], game.Steps, aspect, calm)
+		front = front[:0]
+		if clock.Tour == nil {
+			front = me.Front(front, game.Steps, aspect, calm)
+		}
 		view.moving, view.movingCount = place(moving)
 		view.front, view.frontCount = place(front)
 		poses = append(poses[:0], scene.Slops...)
@@ -167,7 +190,7 @@ func main() {
 		}
 		return nil
 	})
-	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": still, "begin": begin, "state": where, "paint": paint, "model": model, "frame": frame}))
+	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": still, "ready": ready, "begin": begin, "state": where, "paint": paint, "model": model, "frame": frame}))
 	js.Global().Call("underslopReady")
 	select {}
 }
