@@ -189,3 +189,50 @@ func TestAShopFetchesItsDelivery(t *testing.T) {
 		t.Fatal("the save lost it", b.Validate())
 	}
 }
+
+// A shop's own hand fetches only what they can lift. What's too much for them
+// waits, free for whoever else can take it.
+func TestFetchingWhatTheyCanLift(t *testing.T) {
+	t.Parallel()
+	for _, strong := range []bool{true, false} {
+		b := townWith(t, 42, TownLarge, 0, -1, nil).town
+		var c supplyChain
+		day := int64(0)
+		for d := int64(1); d < 14 && day == 0; d++ {
+			for _, x := range b.supplyChainsOn(d) {
+				if x.collector != "" && b.townsperson(x.collector) && len(x.supplier.carriers) > 0 {
+					c, day = x, d
+					break
+				}
+			}
+		}
+		if day == 0 {
+			t.Fatal("nobody ever fetches")
+		}
+		b.now = tickAt(day, c.expected)
+		withTraits(b, c.collector, func(e *SpatialEntity) {
+			e.Placement, e.Strength = Placement{Cell: b.counterOf(c.customer)}, 1
+			e.Asleep = false
+			if strong {
+				e.Strength = maxStat
+			}
+		})
+		if !strong { // With their hands full already.
+			b.Entities["town/test-stone"] = SpatialEntity{Kind: Item, Name: "block of stone", Portable: true, Placement: Placement{HolderID: c.collector}}
+		}
+		from := b.businessOn(c.supplier.floor)
+		if from == nil {
+			t.Skip("from the workplace")
+		}
+		withTraits(b, c.supplier.carriers[0], func(e *SpatialEntity) { e.Placement, e.Asleep = Placement{Cell: b.counterOf(from)}, false })
+		if !b.sendCollector(c, "town/test-goods", b.now, c.expected, day) {
+			t.Fatal("not put by for them")
+		}
+		d := b.Deliveries[len(b.Deliveries)-1]
+		fits := b.canCarryThing(c.collector, d.Item, b.Entities[d.Item], false) == nil
+		t.Log(c.goods, b.weightOf(d.Item, b.Entities[d.Item]), "strong", strong, "fits", fits, "helper", d.Helper)
+		if !d.Waiting || (d.Helper == c.collector) != fits || !strong && fits {
+			t.Fatal("sent for what they can't lift", d)
+		}
+	}
+}

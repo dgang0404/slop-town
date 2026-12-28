@@ -519,43 +519,64 @@ func TestEachWorkplaceHasItsOwnSupplies(t *testing.T) {
 	}
 }
 
-// TestTownsfolkLendAHand runs a large town for days, the player idle at
-// home: townsfolk who hear a keeper's delivery is held up offer, by how warm
-// they are, fetch it from the supplier and hand it over, and are thanked
-// as the player would be (chain_helpers.go). The save restores. Who's in a
-// shop when its delivery is held up is luck: over six large towns as many
-// offered before tables in cafés as after, in different towns, so this
-// follows seed 4 (docs/plans/full-town-cleanup.md, step 3, part 2c).
+// Townsfolk who hear a keeper's delivery is held up offer, by how warm they
+// are, fetch it from the supplier and hand it over, and are thanked as the
+// player would be (chain_helpers.go). Who's in a shop at that moment is luck,
+// so this stands warm people with time to spare in the shop, and leaves the
+// rest to them. The save restores.
 func TestTownsfolkLendAHand(t *testing.T) {
 	t.Parallel()
-	c := townWith(t, 7, TownLarge, 0, -1, nil) // Somebody here finishes it on the second day.
+	c := townWith(t, 7, TownLarge, 0, -1, nil)
 	const player = "town/player"
-	offered, done := map[string]bool{}, 0
-	fate := map[string]string{}
-	for i := 0; i < 6*minutesPerDay && done == 0; i++ {
+	b := c.town
+	var late supplyChain
+	day := int64(0)
+	for d := int64(2); d < 40 && day == 0; d++ {
+		for _, x := range b.supplyChainsOn(d) {
+			if x.broken == breakLate && b.townsperson(x.customer.Worker) && !b.offWork(x.customer.Worker, d) && b.noticedAt(x)+120 < x.until {
+				late, day = x, d
+				break
+			}
+		}
+	}
+	if day == 0 {
+		t.Fatal("no delivery is ever late")
+	}
+	c.clock.tick = tickAt(day, late.expected-60)
+	b.now = c.clock.tick
+	var spare []string
+	for _, id := range b.grownTownsfolk() {
+		if !worksAt(late.customer, id) && b.offWork(id, day) && len(spare) < 8 {
+			spare = append(spare, id)
+			withTraits(b, id, func(e *SpatialEntity) { e.Warm, e.Strength = maxStat, maxStat })
+		}
+	}
+	keeper := late.customer.Worker
+	helper := ""
+	for i := range 6 * 60 {
+		if helper == "" { // Still about the shop, all of them, with its keeper in.
+			for _, id := range append([]string{keeper}, spare...) {
+				withTraits(c.town, id, func(e *SpatialEntity) { e.Placement = Placement{Cell: c.town.counterOf(late.customer)} })
+			}
+		}
 		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("w-", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
 			t.Fatal(r)
 		}
 		for _, d := range c.town.Deliveries {
-			if d.Helper != "" {
-				offered[d.Helper] = true
-				h := c.town.Entities[d.Helper]
-				fate[d.Helper] = fmt.Sprintf("waiting=%v holder=%q helper at %v, item at %v, minute %d", d.Waiting, c.town.Entities[d.Item].Placement.HolderID, h.Placement.Cell, c.town.Entities[d.Item].Placement.Cell, c.town.ClockMinute(c.clock.Tick()))
+			if d.To == late.customer.FloorID && slices.Contains(spare, d.Helper) {
+				helper = d.Helper
 			}
 		}
-		done = 0
-		for _, q := range c.town.Quests {
-			if q.From != "" && q.DoneBy != "" && q.DoneBy != player {
-				done++
-				t.Logf("day %d: %s fetched the %s for %s", q.Day, q.DoneBy, strings.TrimPrefix(q.Want, deliveryWant), q.Giver)
+		if q := slices.IndexFunc(c.town.Quests, func(q Quest) bool { return q.ID == deliveryRequestID(late.customer.FloorID, day) }); q >= 0 && c.town.Quests[q].DoneBy != "" {
+			t.Log("day", day, c.town.Quests[q].DoneBy, "fetched the", c.town.Quests[q].Want, "after", i, "minutes")
+			if c.town.Quests[q].DoneBy != helper {
+				t.Fatal("thanked the wrong one", helper, c.town.Quests[q])
 			}
+			if !restores(t, c.town, c) {
+				t.Fatal("doesn't restore:", c.town.Validate())
+			}
+			return
 		}
 	}
-	t.Logf("%d offered to help: %v", len(offered), fate)
-	if len(offered) == 0 || done == 0 {
-		t.Fatal("no townsperson lent a hand")
-	}
-	if !restores(t, c.town, c) {
-		t.Fatal("doesn't restore:", c.town.Validate())
-	}
+	t.Fatal("no townsperson lent a hand", helper, c.town.Deliveries)
 }
