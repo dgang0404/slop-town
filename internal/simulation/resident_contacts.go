@@ -37,7 +37,7 @@ func (b *Town) supplyContact(id string) bool {
 func (b *Town) canKeepReward(id string) bool {
 	weight := 1
 	if m := b.Mystery; m != nil && id == m.Culprit {
-		weight += b.weightOf(b.Entities[m.Weapon])
+		weight += b.weightOf(m.Weapon, b.Entities[m.Weapon])
 	}
 	return b.canCarry(id, SpatialEntity{Kind: Item, Weight: weight}, false) == nil
 }

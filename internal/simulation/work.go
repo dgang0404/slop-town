@@ -227,6 +227,9 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 		return spatialEffect{}, b.namedActionFail("action_unavailable", "fail-work-need-station",
 			"You need to stand at the "+words["station"]+" to "+b.TaskCommand(duty.Action)+".", words)
 	}
+	if effect, ok := b.mendTurn(actorID, actor); ok {
+		return effect, nil // condition.go
+	}
 	gameDie, prompt, said, playing := b.jobGameTurn(actorID, &actor, duty, m, args.Stream) // job_games.go
 	decision := 0
 	if !playing {

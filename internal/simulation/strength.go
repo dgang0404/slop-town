@@ -64,20 +64,24 @@ func (b *Town) giveStrength() {
 	}
 }
 
-// weightOf is how heavy an item is, once weight counts.
-func (b *Town) weightOf(e SpatialEntity) int {
+// weightOf is how heavy an item is, once weight counts: its own set weight,
+// or what follows from its size and material (materials.go).
+func (b *Town) weightOf(id string, e SpatialEntity) int {
 	if e.Kind != Item {
 		return 0
 	}
-	return max(e.Weight, 1)
+	if e.Weight > 0 {
+		return e.Weight
+	}
+	return max(b.thingWeight(id, e), 1)
 }
 
 // load is the weight of everything someone carries.
 func (b *Town) load(id string) int {
 	total := 0
-	for _, e := range b.Entities {
+	for item, e := range b.Entities {
 		if e.Placement.HolderID == id {
-			total += b.weightOf(e)
+			total += b.weightOf(item, e)
 		}
 	}
 	return total
@@ -86,11 +90,17 @@ func (b *Town) load(id string) int {
 // canCarry reports why someone can't take on an item, if they can't. Who
 // doesn't yet have a strength carries anything, as before.
 func (b *Town) canCarry(id string, item SpatialEntity, you bool) *actionFailure {
+	return b.canCarryThing(id, "", item, you)
+}
+
+// canCarryThing is canCarry for a thing that's in the world: which one it is
+// settles its material, and so its weight.
+func (b *Town) canCarryThing(id, itemID string, item SpatialEntity, you bool) *actionFailure {
 	person := b.Entities[id]
 	if person.Strength == 0 {
 		return nil
 	}
-	weight := b.weightOf(item)
+	weight := b.weightOf(itemID, item)
 	person.Strength = b.strengthNow(person) // Weaker while hungry (hunger.go).
 	subject, has := "You", "you"
 	if !you {
@@ -174,7 +184,7 @@ func (b *Town) practiseFor(needed int, level, sessions *int, last *int64, top in
 // haul lets lifting something heavy for you count as practice.
 func (b *Town) haul(actorID, itemID string, tick int64) {
 	actor := b.Entities[actorID]
-	weight := b.weightOf(b.Entities[itemID])
+	weight := b.weightOf(itemID, b.Entities[itemID])
 	if weight < lightestTrainingLift || weight < actor.Strength-heavyForYouWithin {
 		return
 	}

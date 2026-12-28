@@ -1,6 +1,6 @@
 # Materials
 
-Owner request, 14 December 2026: different materials that do different things, **in the base game**. Worked out in detail in "The design in detail" below. Not built. This is also the shared base that mods work together through ([mods](mods.md), "Mods work together"): damage and condition, crafting recipes and skills, all as data.
+Owner request, 14 December 2026: different materials that do different things, **in the base game**. Worked out in detail in "The design in detail" below. Step 1 is built. This is also the shared base that mods work together through ([mods](mods.md), "Mods work together"): damage and condition, crafting recipes and skills, all as data.
 
 ## What there is now
 
@@ -21,6 +21,15 @@ Each thing in town is made of something: a seeded pick from what fits it in the 
 
 1. **Crafting and mending are both in the base game.** Anyone can make things from materials as well as mend them: a stool from wood at the carpenter's bench, a scarf from wool, a pot from clay. A hidden skill for each craft grows with practice, as the hobbies do; the stats that fit help (coordination, strength, intellect for the plans); a beginner's work is rough and a skilled one's fine, and that shows in its words, its worth and its charm. Materials come from the shops and the supply chains (and farming, later). Things made can be kept, given or sold. Townsfolk craft by their nature and the seed, and the trades make things for a living.
 2. **Materials come before clothes and furniture**, since both are made of them.
+
+## The owner's answers on wear and breaking (27 December 2026, by the question tool)
+
+1. **How often:** now and then. A dropped china cup breaks about one time in three; tools and clothes take weeks of use to wear out. It's noticed, never a chore.
+2. **Broken things:** "gone for good unless fortified with slop materials, but they are always mendable if the town can't get slop materials". So:
+   - in a town with slop material (the packs that bring it are on), a broken thing is gone for good, unless it was made with slop material in it, and then it can be mended;
+   - in a town that can't get slop material, anything broken can be mended, at the right trade for money or by yourself at the right bench;
+   - a thing that's only worn or damaged, not broken yet, can be mended in either town, so looking after things pays (our reading, to check with the owner).
+3. **Whose fault:** people mind by their nature. Some laugh and some are upset; saying sorry, paying or getting it mended puts it right. The same for the player and townsfolk.
 
 ## The design in detail (14 December 2026)
 
@@ -98,6 +107,16 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
 1. **Materials and kinds of thing as data:** every ware and fixture gets a seeded material that fits the setting, the words use it, and weight follows from it.
    - Test: across several settings, no material appears where its setting has none, and weights agree with size and density.
    - Printouts change only in words.
+   - **Built, 27 December 2026** (`materials.go`, the lists in `material_list.go`): 39 materials and 71 kinds of thing. A thing's kind comes from its name, its material from the seed, out of what its kind can be and its setting has; a name that says it (a leather notebook) is believed. It's worked out, not saved, unless somebody made the thing. Looking closely tells it: "It's made of oak, worn pale at the corners." Weight is size times density over 5, except where a thing's weight was already set by hand (weapons, a workplace's stock). Packs bring their own with `materials` and `thing_kinds` ([content packs](../content-packs.md)). Hardness, brittleness, warmth and worth join each material in the step that first uses them. `materials_test.go` walks everything in six towns and every ware on sale.
+   - **Wear, breaking and mending built, 27 December 2026** (`condition.go`): things are whole, worn, damaged or broken, and looking closely says which.
+     - A dropped china cup breaks about one time in three (97 of 300 in the test); wool and oak don't. Deft hands never harm what they put down.
+     - A workplace's tool wears by use, once a day at most. Half of steel hammers last 65 days or more before they're damaged; townsfolk mend theirs before it breaks.
+     - Rain and snow spoil what's left outside: paper soon, granite never.
+     - `have ITEM mended` at a place of its trade costs money and never fails. `mend ITEM` at home or at that bench is a check, and can make it worse.
+     - Whoever owns a broken thing minds or laughs, by nature. Mending it puts it right. Paying for it, or saying sorry for it, isn't built yet.
+     - Broken things can't go on a stall, and worn ones sell for less.
+     - The owner's rule that broken things are gone for good unless there's slop material in them is in, and waits for a pack that brings slop material: until then, anything can be mended.
+     - Not worn yet: clothes in use, and furniture.
 2. **Condition and harm:** dropping, use, rain and time, with seeded outcomes, heard by material.
    - Test: china drops break sometimes, wool never does; things left in the rain spoil by material; the same seed gives the same outcome.
 3. **Mending at the trades,** as paid work.

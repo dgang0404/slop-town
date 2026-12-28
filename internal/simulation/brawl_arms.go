@@ -174,7 +174,7 @@ func (b *Town) armGangs() {
 				continue
 			}
 			item := SpatialEntity{Name: b.likesArm(id), Kind: Item, Portable: true, Placement: Placement{HolderID: id}}
-			if b.canCarry(id, item, false) != nil {
+			if b.canCarryThing(id, fmt.Sprintf("%s/ware-%d", url.PathEscape(b.WorldID), b.WaresMade+1), item, false) != nil {
 				continue
 			}
 			b.WaresMade++

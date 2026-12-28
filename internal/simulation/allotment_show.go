@@ -278,7 +278,7 @@ func (b *Town) plotShowTurn(id string, e SpatialEntity, tick int64, act func(Pro
 		}
 		larder := b.fromLarder(id)
 		ripe := e.Plot != nil && e.Plot.Crop != "" && b.plotStage(*e.Plot, tick) == "ripe" // To pick on the way in.
-		if len(b.showable(id)) == 0 && !ripe && (larder == "" || b.canCarry(id, b.Entities[larder], true) != nil) ||
+		if len(b.showable(id)) == 0 && !ripe && (larder == "" || b.canCarryThing(id, larder, b.Entities[larder], true) != nil) ||
 			!b.check("plot/show/goes/"+id, uint64(day), b.numberOf(id, showGoes), modifier(e.Outgoing), modifier(e.Careful)) {
 			return spatialEffect{}, false
 		}

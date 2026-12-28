@@ -422,6 +422,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-stall", "You can rent a stall at the market hall, while it's open.")
 		}
 		return b.planStall(view.ObserverID, actor) // market_stall.go
+	case ActionMend:
+		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Body != "" && args.Body != mendTrade {
+			return spatialEffect{}, b.invalidRequest("fail-mend-args", "Use mend and a thing you have, or have a thing mended.") // condition.go
+		}
 	case ActionStallPut:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
@@ -650,6 +654,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionGoAlong {
 		return b.planGoAlong(view.ObserverID, actor, args.Target) // teeth.go
+	}
+	if action == ActionMend {
+		return b.planMend(view.ObserverID, actor, args.Target, args.Body) // condition.go
 	}
 	if action == ActionStallPut {
 		return b.planStallPut(view.ObserverID, args.Target, args.Body) // market_stall.go

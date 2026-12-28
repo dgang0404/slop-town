@@ -186,7 +186,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.commitCrime(*event) // A mystery's crime (crime.go).
 		b.sawFall(*event)     // fear.go
 	case "item_dropped":
-		b.noteDisposal(*event) // fear.go
+		b.noteDisposal(*event)              // fear.go
+		b.afterDrop(*event, &effect.entity) // condition.go
+	case thingMended:
+		b.mended(*event, &effect.entity)
 	case "mystery_accused":
 		b.recordAccusation(*event) // accuse.go
 	case "actors_conversed":
@@ -314,6 +317,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.Entities[effect.entityID] = effect.entity
 	if event.Kind == "work_done" {
 		b.afterTask(event.ActorID, event.Tick)
+		b.usedThing(b.workTool(b.businessAt(b.Entities[event.ActorID].Placement.Cell)), event.Tick) // condition.go
 	}
 	if event.Kind == "actors_conversed" && event.Payload.Euchre != nil && event.Payload.Euchre.Speaker != "" {
 		event.ActorID = event.Payload.Euchre.Speaker // The person at the table who spoke (cards.go).

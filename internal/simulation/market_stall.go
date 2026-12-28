@@ -166,7 +166,7 @@ func (b *Town) canRentStall(id string) bool {
 // canStall reports whether somebody could put something out on their stall.
 func (b *Town) canStall(id, item string) bool {
 	thing := b.Entities[item]
-	return b.hasStall(id, b.now) && b.atMarket(id, b.now) && thing.Kind == Item && thing.Portable && !thing.Gone && thing.Hot == "" &&
+	return b.hasStall(id, b.now) && b.atMarket(id, b.now) && thing.Kind == Item && thing.Portable && !thing.Gone && thing.Condition < conditionBroken && thing.Hot == "" &&
 		thing.Placement.HolderID == id && len(b.onStall(id)) < stallHolds
 }
 
@@ -207,10 +207,12 @@ func (b *Town) planStallPut(id, itemID, how string) (spatialEffect, *actionFailu
 		return no("fail-stall-first", "Rent a stall at the market hall first.")
 	case item.Kind != Item || item.Placement.HolderID != id || item.Gone || !item.Portable || item.Hot != "":
 		return no("fail-stall-yours", "That isn't yours to sell.")
+	case item.Condition == conditionBroken:
+		return no("fail-stall-broken", "Nobody will buy the {item} broken. Have it mended first.") // condition.go
 	case !b.canStall(id, itemID):
 		return no("fail-stall-full", "There's no room left on your stall.")
 	}
-	item.OnStall, item.Asking, item.Placement = id, b.stallPrice(item.wareName(), how), Placement{Cell: b.counterOf(bz)}
+	item.OnStall, item.Asking, item.Placement = id, b.wornPrice(b.stallPrice(item.wareName(), how), item), Placement{Cell: b.counterOf(bz)}
 	vars["price"] = b.amount(item.Asking)
 	return spatialEffect{kind: stallPut, payload: EventPayload{Target: itemID, Destination: item.Placement.Cell, Shop: bz.FloorID, Body: how},
 		message: fillVars(b.pickWord("stall_put", id+"/"+itemID), vars), entityID: itemID, entity: item}, nil
@@ -230,7 +232,7 @@ func (b *Town) planStallBuy(id string, actor SpatialEntity, itemID string) (spat
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase("fail-too-dear", "The {item} is {price}, and you have only {money}.",
 			map[string]string{"item": item.Name, "price": b.amount(item.Asking), "money": b.amount(actor.Money)})}
 	}
-	if failure := b.canCarry(id, item, true); failure != nil {
+	if failure := b.canCarryThing(id, itemID, item, true); failure != nil {
 		return spatialEffect{}, failure
 	}
 	seller, price := item.OnStall, item.Asking
@@ -435,7 +437,7 @@ func (b *Town) stallTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		}
 		if len(b.showable(id)) == 0 {
 			larder := b.fromLarder(id)
-			if larder == "" || b.canCarry(id, b.Entities[larder], true) != nil {
+			if larder == "" || b.canCarryThing(id, larder, b.Entities[larder], true) != nil {
 				return spatialEffect{}, false
 			}
 			item := b.Entities[larder]
@@ -445,7 +447,7 @@ func (b *Town) stallTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		if !b.check("market/stall/brings/"+id, uint64(day), b.numberOf(id, stallSeller), modifier(e.Outgoing), modifier(e.Careful)) {
 			return spatialEffect{}, false
 		}
-		for item := b.fromLarder(id); item != "" && b.canCarry(id, b.Entities[item], true) == nil; item = b.fromLarder(id) {
+		for item := b.fromLarder(id); item != "" && b.canCarryThing(id, item, b.Entities[item], true) == nil; item = b.fromLarder(id) {
 			thing := b.Entities[item] // As much as they can carry.
 			thing.Placement = Placement{HolderID: id}
 			b.Entities[item] = thing
