@@ -15,6 +15,22 @@ import (
 // single thing among counted ones in the same place is “a nugget egg”.
 var alikePattern = regexp.MustCompile(`^(You see|I saw) (?:the|an?) ([a-z -]+?) (in (?:the|your) [^.]+|to the [a-z]+|beside you)\.$`)
 
+// musicPattern is a piece of music on a shop's counter (music_shop.go). Its title
+// is in what's for sale, with the price, so a rack of them is told as so many.
+var musicPattern = regexp.MustCompile(`^(You see|I saw) (?:the|an?) ([A-Za-z ]+?) of (.+) (to the [a-z]+|beside you)\.$`)
+
+// sighting is a line's thing and place, or nil: the start, the thing, the place.
+func sighting(line string) []string {
+	line = ansi.ReplaceAllString(line, "") // A turn's news is in bold.
+	if m := alikePattern.FindStringSubmatch(line); m != nil {
+		return m
+	}
+	if m := musicPattern.FindStringSubmatch(line); m != nil && simulation.HoldsMusic(m[2]) {
+		return []string{m[0], m[1], m[2], m[4]}
+	}
+	return nil
+}
+
 // countAlike collapses identical sightings in lines, keeping the first's place.
 func countAlike(lines []string, town *simulation.Town) []string {
 	if !town.CountsAlike() {
@@ -24,7 +40,7 @@ func countAlike(lines []string, town *simulation.Town) []string {
 	alike := map[string]*seen{}
 	counted := map[string]bool{} // Places that hold a counted group.
 	for i, line := range lines {
-		m := alikePattern.FindStringSubmatch(ansi.ReplaceAllString(line, "")) // A turn's news is in bold.
+		m := sighting(line)
 		if m == nil {
 			continue
 		}
@@ -38,7 +54,7 @@ func countAlike(lines []string, town *simulation.Town) []string {
 	}
 	var out []string
 	for i, line := range lines {
-		m := alikePattern.FindStringSubmatch(ansi.ReplaceAllString(line, ""))
+		m := sighting(line)
 		var s *seen
 		if m != nil {
 			s = alike[m[1]+"\x00"+m[2]+"\x00"+m[3]]

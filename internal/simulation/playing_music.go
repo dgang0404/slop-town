@@ -162,7 +162,8 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	}
 	ref, ok := b.instrumentFor(id, sheet.Song)
 	if !ok {
-		return spatialEffect{}, b.actionFail("target_unavailable", "fail-piece-where", "There's nothing here to play it on.")
+		return spatialEffect{}, &actionFailure{"target_unavailable", b.fillPhrase("fail-piece-where", "That's for the {instruments}, and there isn't one here.",
+			map[string]string{"instruments": strings.Join(strings.Fields(sheet.For), " or the ")})}
 	}
 	thing := b.Entities[ref]
 	words := map[string]string{"instrument": thing.Name, "title": sheet.Title, "composer": sheet.Composer}

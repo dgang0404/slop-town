@@ -207,8 +207,9 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **How it goes** is a die with skill, how well they know it and the state they're in, against how hard it is. On average, out of a hundred, a beginner at a hard piece slips 50, somebody skilled 21, and the beginner who knows it by heart 32. Slips are heard: wrong, late and missed notes, and a wandering pace.
 - **By heart** after a number of times that's each person's own, more for hard pieces. Somebody with no hobby of music, and room for one, takes it up by playing.
 - **Townsfolk** play at home of an evening, and are heard from the street like any music.
-- About 340 of the pieces can be played by one person. The rest wait for playing together.
-- **Not yet:** the shop, sheet music as things to buy and lend, playing in the street and what comes of it, playing together, singing.
+- 404 of the 640 pieces can be played by one person. The rest wait for playing together.
+- **The music shop** (`internal/simulation/music_shop.go`): every big town has one, under its era's name: a music seller's in the twenties, a music and record shop in the fifties, an archive kiosk in the colony. A smaller town's music is sold in one of its other shops. It has three to five kinds of instrument, seven to eleven scores and four to seven records (or CDs, or music chips), picked by the seed. A score is yours to play from then on; a record goes with the ones at home. Townsfolk buy there too: an instrument if they've none, and scores they can play. You can try an instrument at the counter.
+- **Not yet:** lending and giving music, more pieces arriving at the shop, playing in the street and what comes of it, playing together, singing.
 
 ### Steps
 

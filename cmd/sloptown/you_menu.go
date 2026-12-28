@@ -210,6 +210,10 @@ func selfChoices(packs []string) []newGameChoice {
 	for _, kind := range simulation.HobbyKinds() {
 		label := kind
 		if said, err := lexicon.Pattern("hobby-" + kind); err == nil && said != "" {
+			// “Playing music”: the sentence without its start, whose word a town picks.
+			if _, doing, ok := strings.Cut(said, "} "); ok {
+				said = capitalized(strings.TrimSuffix(doing, "."))
+			}
 			label = said
 		}
 		hobbies = append(hobbies, newGameOption{label, kind})
