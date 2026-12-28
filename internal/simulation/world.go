@@ -417,6 +417,8 @@ type SpatialEntity struct {
 	ToiletWent           int64               `json:",omitempty"` // The tick they last went, and one more.
 	HandsDirty           int64               `json:",omitempty"` // The tick their hands last wanted washing, and one more, and when they last washed them (washing.go).
 	HandsWashed          int64               `json:",omitempty"`
+	Sheets               []Sheet             `json:",omitempty"` // The sheet music they have (playing_music.go).
+	Playing              *Performance        `json:",omitempty"` // What they're playing on an instrument, or last did.
 	Songs                *SongPlayer         `json:",omitempty"` // What's by a gramophone or the like, and what's on it (songs.go).
 	BathedDay            int64               `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
 	MirrorDay            int64               `json:",omitempty"`
@@ -973,7 +975,8 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
 		b.seedHobbies()
-		b.seedTeachers() // teaching_places.go
+		b.addInstruments(setup.Songs) // playing_music.go
+		b.seedTeachers()              // teaching_places.go
 		b.seedTrades()
 		b.seedCrafts() // condition.go
 		b.chooseGuide()
@@ -1509,6 +1512,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validToilet(id, e); err != nil {
+			return err
+		}
+		if err := b.validMusician(id, e); err != nil {
 			return err
 		}
 		if err := b.validSongs(id, e); err != nil {

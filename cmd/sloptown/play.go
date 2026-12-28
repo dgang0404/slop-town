@@ -1223,6 +1223,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "wash"
 	case simulation.ActionBathe:
 		return "have a bath"
+	case simulation.ActionPlayPiece:
+		return "play piece " + option.Args.Body
 	case simulation.ActionPlaySong:
 		return "play song " + option.Args.Body
 	case simulation.ActionStopSong:

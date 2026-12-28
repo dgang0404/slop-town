@@ -403,6 +403,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionBathe, ActionArgs{})
 	offer(ActionMirror, ActionArgs{})
 	offer(ActionMirror, ActionArgs{Body: "tidy"})
+	for _, sheet := range b.Entities[actorID].Sheets { // playing_music.go
+		offer(ActionPlayPiece, ActionArgs{Body: sheet.ID})
+	}
 	if _, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
 		for _, song := range machine.Songs.Songs {
 			offer(ActionPlaySong, ActionArgs{Body: song.ID})

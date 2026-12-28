@@ -26,7 +26,7 @@ const (
 	foldNature   = "Your nature"
 	foldSkills   = "What you're good at"
 	foldLife     = "Your life"
-	foldSongs    = "Your three songs"
+	foldSongs    = "Your music"
 )
 
 var selfFolds = []string{foldIdentity, foldLooks, foldBody, foldNature, foldSkills, foldLife, foldSongs}
@@ -214,6 +214,11 @@ func selfChoices(packs []string) []newGameChoice {
 		}
 		hobbies = append(hobbies, newGameOption{label, kind})
 	}
+	var instruments []newGameOption
+	for _, name := range simulation.Instruments {
+		instruments = append(instruments, newGameOption{name, name})
+	}
+	one(foldSongs, "instrument", "An instrument you play", func(s *simulation.Self) *string { return &s.Instrument }, instruments)
 	several(foldLife, "hobby", "Hobbies, up to three", 3, func(s *simulation.Self) *[]string { return &s.Hobbies }, hobbies)
 	for _, g := range hopesWith(packs) {
 		hopes = append(hopes, newGameOption{g.Name, g.ID})
@@ -505,10 +510,15 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	}
 	says := fmt.Sprintf("%d chosen, the rest by the seed", n)
 	if fold == foldSongs {
-		if n = len(p.self.Songs); n == simulation.SongsOfYourOwn {
+		n = len(p.self.Songs)
+		says = fmt.Sprintf("%d of three songs chosen", n)
+		if p.self.Instrument != "" {
+			return "the " + p.self.Instrument + ", and " + says
+		}
+		if n == simulation.SongsOfYourOwn {
 			return "all three chosen"
 		}
-		return fmt.Sprintf("%d chosen, the rest by the seed", n)
+		return says
 	}
 	if strong, weak := p.self.SkillsPicked(); fold == foldSkills && strong > 0 {
 		says = fmt.Sprintf("strong points %d, not strong %d", strong, weak)

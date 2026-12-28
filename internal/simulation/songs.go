@@ -37,6 +37,8 @@ var songPhraseIDs = []string{"song-player", "song-player-detail", "song-walk", "
 type Song struct {
 	ID, Title, Composer string
 	Minutes             int64
+	For                 string `json:",omitempty"` // What one person can play all of it on, with spaces between (playing_music.go).
+	Hard                int    `json:",omitempty"` // How hard that is, from 1 to 10.
 }
 
 // SongPlayer is what's on a gramophone or anything like it, and what's by it to
@@ -62,6 +64,10 @@ type HeardSong struct {
 	Ref    string `json:"ref"`
 	In     int64  `json:"in"`               // Minutes it's been going.
 	Over   bool   `json:"over,omitempty"`   // The town's got to its end. Whoever plays the town quickly may still be hearing it.
+	From   int64  `json:"from,omitempty"`   // When somebody playing it began.
+	Slips  int    `json:"slips,omitempty"`  // How badly it's being played, out of a hundred, by somebody's own hands (playing_music.go).
+	By     string `json:"by,omitempty"`     // Whoever that is, where they can be seen.
+	Yours  bool   `json:"yours,omitempty"`  // It's the listener.
 	Theirs bool   `json:"theirs,omitempty"` // A neighbour's: one piece follows another by itself.
 	Near   int    `json:"near"`             // MusicFaint, MusicNextRoom or MusicHere.
 }
@@ -77,6 +83,14 @@ func (p *SongPlayer) playing(tick int64) *Song {
 
 // song is one of them by its ID, or by its title or some of it.
 func (p *SongPlayer) song(said string) *Song {
+	if i := songNamed(p.Songs, said); i >= 0 {
+		return &p.Songs[i]
+	}
+	return nil
+}
+
+// songNamed is where a song is by its ID, or by its title or some of it, or -1.
+func songNamed(songs []Song, said string) int {
 	plain := func(s string) string {
 		return strings.Join(strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) }), " ")
 	}
@@ -85,11 +99,11 @@ func (p *SongPlayer) song(said string) *Song {
 		func(s Song) bool { return plain(s.Title) == plain(said) },
 		func(s Song) bool { return plain(said) != "" && strings.Contains(" "+plain(s.Title), " "+plain(said)) },
 	} {
-		if i := slices.IndexFunc(p.Songs, is); i >= 0 {
-			return &p.Songs[i]
+		if i := slices.IndexFunc(songs, is); i >= 0 {
+			return i
 		}
 	}
-	return nil
+	return -1
 }
 
 // addSongs stands the player's own machine in their home, with the songs they
@@ -271,6 +285,7 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 		listen(b.Home)
 	}
 	heard = append(heard, b.neighboursMusic(at, outside, mine, tick)...) // neighbours_music.go
+	heard = append(heard, b.playersNear(id, at, outside, mine, tick)...) // playing_music.go
 	for i := range b.Homes {
 		listen(&b.Homes[i])
 	}

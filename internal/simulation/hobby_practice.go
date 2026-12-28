@@ -90,6 +90,11 @@ func (b *Town) eveningPractice(scope Scope, id string, tick int64, planned spati
 		return spatialEffect{}
 	}
 	h := e.Hobbies[seededSample(b.Seed, key+"/choice", day)%uint64(len(e.Hobbies))]
+	if h.Kind == "music" {
+		if effect, ok := b.eveningPiece(scope, id, day); ok {
+			return effect // playing_music.go
+		}
+	}
 	effect, _ := b.resolveSpatial(id, Proposal{Scope: scope, Action: hobbyAction(h.Kind)})
 	return effect
 }

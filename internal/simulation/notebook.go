@@ -734,6 +734,8 @@ func (b *Town) recordWitnesses(event Event) {
 		if entry.Action.Hobby() == "music" {
 			return
 		} // Earshot is sampled separately.
+	case piecePlayed: // Heard, not seen.
+		return
 	case "hobby_shown":
 		b.noteShowWitnesses(event) // hobby_show.go
 		return

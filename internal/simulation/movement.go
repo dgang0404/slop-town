@@ -273,6 +273,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-toilet-args", "Going to the toilet takes no arguments.")
 		}
 		return b.goToToilet(view.ObserverID, actor) // toilet.go
+	case ActionPlayPiece:
+		if p.ByName || args.Body == "" || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-piece-args", "Say play piece and its name.")
+		}
+		return b.planPiece(view.ObserverID, actor, args.Body) // playing_music.go
 	case ActionPlaySong, ActionStopSong:
 		if p.ByName || args != (ActionArgs{Body: args.Body}) || (args.Body == "") != (action == ActionStopSong) {
 			return spatialEffect{}, b.invalidRequest("fail-song-args", "Say play song and its name, or stop the music.")
