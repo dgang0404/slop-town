@@ -61,6 +61,24 @@ Ours, the simplest we could think of, for the owner to change:
 
 
 
+## Difficulties and an ending (owner, 27 December 2026)
+
+"The difficulties should be their own thing, it is fps mode, not turn based." As it is now it's "beatable but pretty hard".
+
+**Not built.** The difficulties come with the bigger areas and the party's size. The last area comes with the missions.
+
+The owner's answers, by the question tool:
+
+- **Four of them,** picked on the start screen and apart from the town's: easy, medium, hard and nightmare. As it plays now becomes hard, and medium is what it starts on.
+- **They change** how many slops come and how tough, how hard they hit, how quick and smart they are, your potions and shield, and "how big the map is, the more you have to travel and look around and beat even more slop that are even harder".
+- **A last area, then endless:** after so many areas there's a big last fight. Win it and you've beaten the game, and you can go on for a high score.
+
+How it'll be made:
+
+- **One table** of numbers by difficulty, next to the party's size, so the two multiply. Hard with one player is exactly today's game, with a test that says so. The six kinds of magic stay as even as they are on all four.
+- **The last area** comes sooner on easy than on nightmare. The screen says when you're about to go in. Beating it shows an ending with the score, and then offers to go on.
+- **The numbers come from trying whole goes,** with the clumsy player and with a better one that dodges, drinks, picks its magic by the ring and falls back when hurt. The better one should beat easy most times, medium about half the time, hard now and then, and nightmare rarely.
+
 ## One player to five (owner, 27 December 2026)
 
 "It needs to scale if there are 5 players or only 1 player in the arcade, so the single play isn't messed up or multiplayer too easy."
