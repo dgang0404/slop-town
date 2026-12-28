@@ -45,8 +45,8 @@ func TestAShedAPorchAndAWall(t *testing.T) {
 	}
 	day := int64(3)
 	for _, k := range extraKinds {
-		if k.id == extraRoom {
-			continue // building_room_test.go
+		if k.id == extraRoom || k.id == extraCellar {
+			continue // building_room_test.go, building_inside_test.go
 		}
 		do(k.id)
 		if b.Extras[lived.Door].Doing != k.id {

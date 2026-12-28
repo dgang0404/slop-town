@@ -149,6 +149,41 @@ func TestYourOwnRooms(t *testing.T) {
 			t.Fatal("a wall across the stairs", w)
 		}
 	}
+	// A cellar's dug from outside the door, and has a stair and shelves.
+	withTraits(b, player, func(e *SpatialEntity) { e.Placement = Placement{Cell: h.Outside} })
+	b.moveIn(player, "")
+	if h = b.builtBy(player); b.homeOf(player) != h {
+		t.Fatal("not moved in")
+	}
+	if line, _ := b.noCellar(h); line != "" && line != "fail-cellar-wet" {
+		t.Fatal(line)
+	}
+	for i := range b.Homes {
+		if other := &b.Homes[i]; !other.built() {
+			if line, _ := b.noCellar(other); line != "fail-cellar-house" {
+				t.Fatal("a cellar under", other.Kind)
+			}
+			break
+		}
+	}
+	t.Log(b.tooWet(h), b.extraWork(player))
+	b.keepExtras(h.Door, HomeExtras{Has: []string{extraCellar}})
+	b.raiseCellar(h.Door)
+	h = b.builtBy(player)
+	foot := CellPosition{FloorID: cellarID(h)}
+	if h.Cellar == nil || b.homeAt(foot) != h || b.larderOn(cellarID(h)) == "" && len(b.onFloor(Container, cellarID(h))) == 0 {
+		t.Fatal("no cellar")
+	}
+	if up, ok := b.stairStep(foot, Up); !ok || up.FloorID != h.FloorID || h.Cells[up.Y][up.X].Wall {
+		t.Fatal("no stair up", up)
+	}
+	withTraits(b, player, func(e *SpatialEntity) { e.Placement = Placement{Cell: foot} })
+	if _, err := b.Observe(Scope{WorldID: b.WorldID, TimelineID: "main"}, player); err != nil || b.roomLook(foot) == "" {
+		t.Fatal(err)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("the cellar doesn't save", b.Validate())
+	}
 	// A room on the end goes the whole way across, and can be got to.
 	h.Room = roomStudy
 	if rows := h.planRows(h.Kind); !wholeFloor(rows) || len(rows) != insideDeep+4+roomRows+1 {

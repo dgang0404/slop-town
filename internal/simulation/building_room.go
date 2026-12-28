@@ -234,7 +234,9 @@ func (b *Town) roomLook(at CellPosition) string {
 	if b.outdoors(at) {
 		return ""
 	}
-	if h := b.homeAt(at); h != nil && h.Room != "" && h.inRoom(at) {
+	if h := b.homeAt(at); h != nil && h.inCellar(at) {
+		return b.phrase("cellar-look", "It's the cellar: cool, dark and quiet, and nobody sees in.")
+	} else if h != nil && h.Room != "" && h.inRoom(at) {
 		return b.fillPhrase("room-look", "This is the {room} that was built on.", map[string]string{"room": h.Room})
 	}
 	return ""

@@ -268,6 +268,9 @@ func (b *Town) insideChange(id, what string) (now, line, fallback string) {
 	if to.Y < 0 || to.Y >= len(rows) || to.X < 0 || to.X >= len(rows[to.Y]) || (rows[to.Y][to.X] == '#') != knock {
 		return there()
 	}
+	if slices.ContainsFunc(b.Stairs, func(s Stair) bool { return s.Head == to || s.Foot == to }) {
+		return "", "fail-inside-door", "The door and the stairs have to stay clear."
+	}
 	if !knock {
 		for _, e := range b.Entities {
 			if !e.Gone && e.Placement.HolderID == "" && e.Placement.Cell == to {

@@ -42,7 +42,7 @@ type extraKind struct {
 	craft string
 }
 
-var extraKinds = []extraKind{{extraShed, 4, "carpenter"}, {extraPorch, 2, "carpenter"}, {extraWall, 3, "mason"}, {extraRoom, 6, "carpenter"}}
+var extraKinds = []extraKind{{extraShed, 4, "carpenter"}, {extraPorch, 2, "carpenter"}, {extraWall, 3, "mason"}, {extraRoom, 6, "carpenter"}, {extraCellar, 8, "mason"}}
 
 var extrasAsk = seededNumber{"days between a townsperson thinking of a shed, a porch or a wall", 5, 11}
 
@@ -115,6 +115,9 @@ func (b *Town) extraWork(id string) (out []string) {
 		if slices.Contains(x.Has, k.id) || x.Doing != "" && x.Doing != k.id || k.id == extraShed && b.shedSpot(h) == nil || k.id == extraRoom && b.roomGiven(h) == "" {
 			continue
 		}
+		if line, _ := b.noCellar(h); k.id == extraCellar && line != "" {
+			continue
+		}
 		if x.Doing == "" || b.extraStuff(id, h) != "" {
 			out = append(out, k.id)
 		}
@@ -146,7 +149,13 @@ func (b *Town) planExtra(id string, actor SpatialEntity, what string) (spatialEf
 		return no("fail-room-leave", "The council has to say yes to a room first. They're asked for at the hall.")
 	case b.siteDark(b.now):
 		return no("fail-build-dark", "It's too dark to see what you're doing.")
-	case x.Doing == "":
+	}
+	if what == extraCellar {
+		if line, fallback := b.noCellar(h); line != "" {
+			return no(line, fallback) // building_cellar.go
+		}
+	}
+	if x.Doing == "" {
 		x.Doing, x.Goes = what, 0
 		return spatialEffect{kind: extraWorked, payload: p, entityID: id, entity: actor,
 			message: b.fillPhrase("extra-marked", "You mark out where the {thing} will go. The yard will drop something off for it each morning, or you can use your own.", vars)}, nil
@@ -183,6 +192,8 @@ func (b *Town) planExtra(id string, actor SpatialEntity, what string) (spatialEf
 
 func (b *Town) extraDone(what string) string {
 	switch what {
+	case extraCellar:
+		return b.phrase("cellar-dug", "The last bucket's up, and the stair's in. You've got a cellar: cool, dark, and shelved down one side.")
 	case extraRoom:
 		return b.phrase("room-done", "You knock through, and there it is: a whole room, with nothing in it but the echo.")
 	case extraShed:
@@ -208,7 +219,8 @@ func (b *Town) workedOnExtra(event Event, e *SpatialEntity) {
 		b.practiseSkill(id, craftSkill(event.Payload.Body), event.Tick, maxStat, false)
 	}
 	b.raiseShed(door)
-	b.raiseRoom(door) // building_room.go
+	b.raiseRoom(door)   // building_room.go
+	b.raiseCellar(door) // building_cellar.go
 	*e = b.Entities[id]
 }
 
@@ -283,7 +295,7 @@ func (b *Town) extrasLook(door string) string {
 	var out []string
 	for _, k := range extraKinds {
 		if slices.Contains(x.Has, k.id) {
-			out = append(out, b.phrase("extra-look-"+k.id, map[string]string{extraShed: "There's a shed beside it.", extraPorch: "It's got a porch over the door.", extraWall: "There's a garden wall round it.", extraRoom: "There's a room built on at the back."}[k.id]))
+			out = append(out, b.phrase("extra-look-"+k.id, map[string]string{extraShed: "There's a shed beside it.", extraPorch: "It's got a porch over the door.", extraWall: "There's a garden wall round it.", extraRoom: "There's a room built on at the back.", extraCellar: "There's a cellar under it."}[k.id]))
 		}
 	}
 	if x.Doing != "" {
@@ -303,7 +315,7 @@ func (b *Town) extraRounds(today int64) {
 			if h, ok := b.homeBehind(door); ok && b.Extras[door].Doing != "" && !h.Vacant && !b.ruined(door) && b.extraStuff(h.Owner, h) == "" {
 				b.RawMade++
 				name := "length of timber"
-				if b.Extras[door].Doing == extraWall {
+				if d := b.Extras[door].Doing; d == extraWall || d == extraCellar {
 					name = "block of stone"
 				}
 				b.Entities[fmt.Sprintf("%s/raw-%d", url.PathEscape(b.WorldID), b.RawMade)] = SpatialEntity{Kind: Item, Name: name, Portable: true, Gathered: true, Placement: Placement{Cell: h.Entry}}
@@ -331,7 +343,9 @@ func (b *Town) extraRounds(today int64) {
 		var left []string
 		for _, k := range extraKinds {
 			if !slices.Contains(x.Has, k.id) && k.id != extraRoom && (k.id != extraShed || b.shedSpot(h) != nil) {
-				left = append(left, k.id)
+				if line, _ := b.noCellar(h); k.id != extraCellar || line == "" {
+					left = append(left, k.id)
+				}
 			}
 		}
 		if len(left) == 0 {
