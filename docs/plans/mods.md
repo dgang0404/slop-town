@@ -287,7 +287,7 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 **The parts, in order:**
 
 1. **Breaking and mending** doors, windows and walls: built, 27 December 2026 (below).
-2. **A plot from the council, and a design** for it, with changes to homes.
+2. **A plot from the council, and a design** for it: built, 27 December 2026 (below). Changes to homes (an extension, a shed, a garden wall) come with part 3.
 3. **Building it,** course by course, with the choices, the mini-game, the trades as skills, flaws and accidents.
 4. **Hands and materials:** raising days, sites that stall, tools, materials by the chains, and townsfolk mending by hand.
 5. **Inside and underneath:** the builder's own rooms, water, drains and chimneys.
@@ -304,6 +304,40 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **Townsfolk break things too,** by the same check: somebody in a temper after a fresh row may put the other one's window in.
 - Checked by `TestBreakingABuilding` and `TestABrokenShopDoor`.
 
+**Built, 27 December 2026: a plot and a design** (`building_plots.go`, words in `building_plots.sql`).
+- **`council plot`** at the hall shows three drawings, seeded for the town from its setting's own materials. `council plot 1` asks for a plot to put the first on, and costs nothing.
+- **Any free place on a street is a plot:** a town has five to eight to begin with. The one asked for is kept until the council decides.
+- **The next meeting takes it up** like any matter. Members lean by whether the asker needs a home, how they get on, and how few plots are left. A no can be asked again another day.
+- **`council plan`** changes a design once the plot's yours: bigger or smaller, a porch, what it's built from.
+- Townsfolk can be given plots by the same rules, and ask for them from part 7.
+- Checked by `TestAPlotFromTheCouncil`.
+
+**Built, 28 December 2026: putting it up** (`building_site.go`, words in `building_site.sql`).
+- **`build`** at your own plot starts a go and offers two ways to do it; `build 1`, `build 2` or `build auto` does it. Each takes about an hour and one load, in daylight.
+- **Sixteen goes for one room,** four more for each other and two for a porch: the ground, the walls, the roof, then the door and windows. What's up so far is seen from the street.
+- **Each go is a check** by strength or a neat hand, the trade's skill, how rested and fed they are, the weather and the choice. A poor one leaves a flaw. A bad one falls down: the load's lost, and off easy it hurts a little.
+- **The council sends two loads each morning,** unless the builder's yard went without. `build with a log` puts in what you've gathered or made.
+- In the test a beginner, rested and fed, got one room up in under twenty-five goes.
+- Still to come in this part: the mini-game, townsfolk seeing to their own plots (part 7), and changes to homes that stand already.
+- Checked by `TestPuttingAHouseUp` and `TestAnHourOfBuilding`.
+
+**Built, 28 December 2026: the finished house, and moving in** (`building_home.go`, words in `building_home.sql`).
+- **On the last go it's a real home:** a door in the street's wall, with its number, and a home behind it on one floor, or two with three rooms or more. Its flaws show as a worn door, window or wall, to be mended like any other.
+- **`move in`** at the door, whenever they like. Everyone they live with comes too, with the beds, the cupboards and what's in them. The rest of it starts empty: the washstand, the seats and the pictures stay behind.
+- **The old home stands empty** and goes back to the council. Giving it to somebody who needs it comes with part 7.
+- The same for townsfolk, whoever's plot it is.
+- Checked by `TestMovingIntoAHouse` and `TestAHouseholdMoves`.
+
+**Built, 28 December 2026: building days** (part 4's first piece; `building_day.go`, words in `building_day.sql`).
+- **`build day 1`, `2` or `3`** at your plot asks people for tomorrow, or two or three days off. One day at a time.
+- **Who comes:** people who know the builder and aren't at work, by how much they like them and how warm and outgoing they are. Family more readily. Eight at most, those who like them best first. Nobody who mistrusts them.
+- **What they do:** they walk there for ten and have a go at a time until two, by the same rolls as anyone, so a clumsy friend leaves flaws too. The council sends a load for each.
+- **What you see:** each go as it's done, and who's there when you look at the site.
+- **After an hour side by side** they like each other a little more, and the builder trusts them more.
+- A townsperson's plot works the same way once they ask for a day; townsfolk don't ask yet.
+- Still to come: food and talk, tired backs, tools, sites that stall.
+- Checked by `TestABuildingDay`.
+
 Owner's answers, 15 December 2026. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **Damaging doors, walls and things** (owner, 22 December 2026): townsfolk and players can damage and break doors, walls and other things, and mend them, by the materials' strength and wear ([materials](materials.md)). It lives in this pack; the brawler's pack depends on it for the breakage its fights cause.
 - **What can be built:** all of it.
@@ -318,6 +352,10 @@ Owner's answers, 15 December 2026. Most of the fire and building work is this pa
 - **Materials and money:** timber, stone, brick, glass and nails come through the supply chains as materials, and cost money. A broken chain stalls the job. The council pays for repairs after a disaster.
 - **The map changes within plots:** new buildings go on seeded free plots and the map updates. Streets stay as they are, so the town keeps its shape.
 - **Everything takes real ticks** ([no time jumps](law-and-combat.md)): a wall goes up course by course.
+- **Putting a house up** (owner, 27 December 2026, by the question tool):
+  - **About sixteen goes for one room, alone,** each about an hour of town time with a choice along the way: a week or more, so friends are worth having. More rooms take longer.
+  - **You pick when to move.** The new house is yours the day it's finished. When you move, the old home goes back to the council for somebody who needs it.
+  - **Materials come both ways.** The council sends some to the plot each morning, when the chain is working, and anything you've gathered or made can go in too.
 - **How a build plays by hand** (owner, 24 December 2026, by the question tool): a few choices along the way (which course next, mortar or dry stone, rush it or take care), each settled by a check with modifiers against a target number, and for the skilled parts (laying a level course, fitting a joint, hanging a door) a short mini-game in the game window, made from the [shared mini-game pieces](roadmap.md) of step 9. By roll, and for townsfolk, the same stages go by checks alone.
 - **Asking the council for a plot** (owner, 24 December 2026): anyone, player or townsperson, asks the [council](council-and-care.md) for a free plot and a plan. It says yes, no or not yet, by the town's need and its own members' natures, and a no can be asked again later. The political pack can change who decides.
 - **Designs** (owner, 24 December 2026): a few designs seeded by the era, the kind of building and the plot, with a few things to change (a room more or less, a porch, what it's built from). The seed gives only the town's first buildings and what's in them. **A new build starts empty** (owner, 24 December 2026): everything in it, the furniture, the cloth, the fittings, is crafted in the game and put there, by townsfolk or the player, so a whole building can be made from nothing seeded at all.

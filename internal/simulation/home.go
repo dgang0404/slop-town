@@ -517,7 +517,7 @@ func (b *Town) sleep(actorID string, actor SpatialEntity, nap bool) (spatialEffe
 			bedWalk := b.headToBedMessage()
 			return b.walkTowards(actorID, actor, next, dir, bedWalk, bedWalk, false)
 		}
-	} else if h := b.ownHome(); len(b.Lives) > 0 && actorID == b.playerID() && h != nil && b.homeAt(actor.Placement.Cell) == h {
+	} else if h := b.ownHome(); (len(b.Lives) > 0 || h != b.Home) && actorID == b.playerID() && h != nil && b.homeAt(actor.Placement.Cell) == h {
 		bed = b.livedBed(actor.Placement.Cell) // carry_on.go
 	} else if b.Home == nil || b.Home.Owner != actorID || !b.atHome(actor.Placement.Cell) {
 		if z := b.publicPlace(shelterKind); z != nil {

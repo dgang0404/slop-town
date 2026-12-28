@@ -349,7 +349,12 @@ func (b *Town) validTown() error {
 		id := h.Owner
 		kind := apartmentHome
 		cast := b.castHome(&h)
-		if cast {
+		if h.built() { // building_home.go
+			if err := b.validBuilt(&h); err != nil {
+				return err
+			}
+			kind = h.Kind
+		} else if cast {
 			if err := b.validCastHome(&h); err != nil {
 				return err
 			}
@@ -367,7 +372,7 @@ func (b *Town) validTown() error {
 			if err := b.validHousehold(members); !h.Vacant && err != nil {
 				return err
 			}
-			if len(members) > 2 {
+			if len(members) > 2 || h.Vacant && h.Kind == houseHome {
 				kind = houseHome
 			}
 		}
@@ -380,7 +385,7 @@ func (b *Town) validTown() error {
 		for _, m := range h.household() {
 			lives[m]++
 		}
-		if h.Kind != kind || !(b.townsperson(id) || cast) || h.FloorID != id+"-home" && !b.livedIn(&h) || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
+		if h.Kind != kind || !(b.townsperson(id) || cast || h.built()) || h.FloorID != id+"-home" && !b.livedIn(&h) && !h.built() || h.Host != "" || h.Reason != "" || len(h.Cells) != roomHeight {
 			return fmt.Errorf("invalid home for %q", id)
 		}
 		for y, line := range homeStyles[kind].plan {

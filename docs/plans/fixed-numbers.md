@@ -86,6 +86,26 @@ Breaking and mending buildings (building_parts.go). These are the same for every
 - `heavyHelps` (3) is what an axe, a pick, a hammer, a crowbar or a spade adds.
 - `unaskedAt` (9) is the number to beat for somebody to be glad you mended theirs without asking.
 
+Plots to build on (building_plots.go):
+- `mostDesigns` (3) is how many drawings the hall has up, few enough to read at a glance.
+- `fewestRooms` (1) and `mostRoom` (5) are the sizes a house can be planned.
+- `plotsKept` (2) is how few free plots make the council careful with them.
+
+Putting a house up (building_site.go):
+- `houseGoes` (16), `roomGoes` (4) and `porchGoes` (2) are how many goes a house takes: the owner chose sixteen for one room.
+- `buildAt` (10) and `buildBadAt` (2) are what a go has to beat, to be right and to stay up at all.
+- `weatherSlip` (2) is what rain, wind, snow or frost takes off.
+- `siteLoads` (2) is what the council sends of a morning, and `mostLoads` (6) all a plot has room for. Alone, a small house takes about eight days on those.
+- `flawsToPart` (3) is how many flaws leave a part of the finished house worn (building_home.go).
+- `siteOpens` (6) and `siteCloses` (21) are the hours there's light to build by.
+
+Building days (building_day.go):
+- `dayOpens` (10) and `dayCloses` (14) are the hours people come for: three or four goes each.
+- `daysAhead` (3) is as far off as one can be asked for.
+- `siteHandsMost` (8) is as many as there's room for, and `comesAt` (12) is what somebody has to beat to give up the morning.
+- `handsSeen` (3) is how many are named before it's "and others".
+- `siteUndone`, `siteFlawed`, `siteSound` and `siteFirst` only number how a go went.
+
 The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
 - `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.

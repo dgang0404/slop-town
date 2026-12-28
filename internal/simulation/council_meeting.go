@@ -180,6 +180,9 @@ func (b *Town) councilMattersFor(day int64) []CouncilMatter {
 	if x, ok := b.seatMatter(day); ok { // A seat that's come up goes first (council_seat.go).
 		out = append(out, x)
 	}
+	if x, ok := b.plotMatter(); ok { // Somebody wants to build (building_plots.go).
+		out = append(out, x)
+	}
 	if x, ok := b.helpMatter(); ok { // A business that's asked for help (trouble.go).
 		out = append(out, x)
 	}
@@ -224,6 +227,8 @@ func (b *Town) matterWords(x CouncilMatter) string {
 		return b.fillPhrase("council-matter-carrier", "another carrier for "+name+", whose deliveries keep going wrong", map[string]string{"place": name})
 	case "seat":
 		return b.seatWords(x)
+	case "plot":
+		return b.plotMatterWords(x.Subject)
 	case "help":
 		name := "a shop"
 		if bz := b.businessOn(x.Subject); bz != nil {
@@ -260,6 +265,8 @@ func (b *Town) matterLean(id string, x CouncilMatter, day int64) int {
 		lean += 1 + (e.Warm-5)/3 // Most want the shop's deliveries to come.
 	case "help":
 		lean += helpLean(e) // trouble.go
+	case "plot":
+		lean += b.plotLean(id, x.Subject)
 	case "taxes": // The warm want the public things paid for; the careful, their own money kept.
 		if x.Up {
 			lean += (e.Warm - e.Careful) / 2
@@ -425,6 +432,9 @@ func (b *Town) councilVote(primary Event, events []Event, clock *Timeline, g *Co
 		b.helpDecided(x.Subject, x.Passed, townDay(primary.Tick)) // trouble.go
 	}
 	c := b.Council.clone()
+	if x.Kind == "plot" && yes+no > 0 {
+		plotDecided(c, x.Subject, x.Passed, townDay(primary.Tick))
+	}
 	if x.Passed {
 		switch x.Kind {
 		case "wages":
@@ -451,6 +461,9 @@ func (b *Town) councilVote(primary Event, events []Event, clock *Timeline, g *Co
 	line := b.fillPhrase("council-carried", "Hands go up, {yes} to {no}. It's carried.", vars)
 	if !x.Passed {
 		line = b.fillPhrase("council-lost", "Hands go up, {yes} to {no}. It falls.", vars)
+	}
+	if x.Kind == "plot" && yes+no > 0 {
+		line += " " + b.plotVoted(x.Subject, x.Passed) // building_plots.go
 	}
 	if yes+no == 0 {
 		line = b.phrase("council-no-hands", "Too few of the council are here to decide it. It waits.")
@@ -527,6 +540,9 @@ func (b *Town) planCouncil(id, body string) (spatialEffect, *actionFailure) {
 	if body == "stand" {
 		return b.planStand(id) // council_seat.go
 	}
+	if what, _, _ := strings.Cut(body, " "); b.builds() && (what == "plot" || what == "plan") {
+		return b.planPlot(id, body) // building_plots.go
+	}
 	if !b.councilOffered(id) {
 		return spatialEffect{}, &actionFailure{code: "action_unavailable", message: b.phrase("fail-council", "There's no meeting here just now.")}
 	}
@@ -583,6 +599,9 @@ func (b *Town) validMeeting() error {
 			}
 		}
 	}
+	if !b.validBuilds() {
+		return fmt.Errorf("invalid plot to build on")
+	}
 	g := b.Meeting
 	if g == nil {
 		return nil
@@ -591,7 +610,7 @@ func (b *Town) validMeeting() error {
 		return fmt.Errorf("invalid meeting")
 	}
 	for _, x := range g.Matters {
-		if x.Kind != "wages" && x.Kind != "taxes" && x.Kind != "help" && x.Kind != "carrier" && x.Kind != "seat" {
+		if x.Kind != "wages" && x.Kind != "taxes" && x.Kind != "help" && x.Kind != "carrier" && x.Kind != "seat" && x.Kind != "plot" {
 			return fmt.Errorf("invalid matter %q", x.Kind)
 		}
 		for _, id := range x.Candidates {

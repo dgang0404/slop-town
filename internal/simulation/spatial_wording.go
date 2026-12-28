@@ -147,7 +147,7 @@ func (b *Town) homeExitStreetMessage() string {
 
 func homeEnterPhraseID(b *Town, home *Home, style homeStyle) string {
 	switch home.Kind {
-	case houseHome:
+	case houseHome, builtHome, builtTallHome:
 		return "spatial-home-enter-house"
 	case apartmentHome, flatHome:
 		return "spatial-home-enter-apartment"

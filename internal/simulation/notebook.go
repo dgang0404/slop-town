@@ -194,6 +194,12 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.chainPartKept(*event) // chain_parts.go
 	case partHit, partMended:
 		b.buildingChanged(*event, &effect.entity) // building_parts.go
+	case movedIn:
+		b.Entities[event.ActorID] = effect.entity
+		b.moveIn(event.ActorID) // building_home.go
+		effect.entity = b.Entities[event.ActorID]
+	case siteWorked:
+		b.workedOnSite(*event, &effect.entity) // building_site.go
 	case thingMade:
 		b.madeThing(*event, &effect.entity) // crafting.go
 	case rawSold:

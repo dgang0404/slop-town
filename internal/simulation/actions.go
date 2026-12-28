@@ -341,6 +341,12 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, part := range b.canMendParts(actorID) {
 		add(ActionMendPart, ActionArgs{Body: part}) // building_parts.go
 	}
+	if b.canMoveIn(actorID) {
+		add(ActionMoveIn, ActionArgs{}) // building_home.go
+	}
+	for _, body := range b.buildingWork(actorID) {
+		add(ActionBuild, ActionArgs{Body: body}) // building_site.go
+	}
 	for _, a := range b.makeable(actorID) {
 		add(ActionMake, a) // crafting.go
 	}
@@ -361,6 +367,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	}
 	if b.Entities[actorID].HandAsk != "" {
 		add(ActionPitchIn, ActionArgs{}) // shift_moments.go
+	}
+	for _, body := range b.buildOptions(actorID) {
+		add(ActionCouncil, ActionArgs{Body: body}) // building_plots.go
 	}
 	if b.standOffered(actorID) {
 		add(ActionCouncil, ActionArgs{Body: "stand"}) // council_seat.go
