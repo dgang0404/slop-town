@@ -68,7 +68,7 @@ These are proposals, not the owner's words:
 
 ## Results
 
-**Steps 1 and 2 are built (27 December 2026); steps 3 to 8 aren't.** There are no slops, magic or score yet.
+**Steps 1 to 3 are built (27 December 2026); steps 4 to 8 aren't.** There's one kind of slop so far, and a plain running score with no table.
 
 ### Step 1: the engine and the page
 
@@ -94,5 +94,18 @@ These are proposals, not the owner's words:
 - **Always a way through:** a lane 12 feet wide runs through the middle of every square and is never shut, and the rooms are joined like a maze with some loops.
 - **Checked by short tests, about 15 seconds in all:** for 36 seeds, three areas each, a walker separate from the engine found every floor, step, platform, bridge, balcony and pit reachable on foot by walking, jumping, ramps and stairs, and found nowhere to get stuck, even for someone thrown up by a bounce. The engine itself then walked through all three areas. Four players sent about at random on 12 seeds always had ground under them. The same was done for the street. Roofs that slope, and the tops of pillars, rocks, shards, crates and walls, are scenery and weren't required to be reachable.
 - **Time to draw one picture at 1920 by 1080**, as WebAssembly on the owner's laptop: about 4 ms in the biggest halls or caves (470 solids), 5 ms in the biggest city (724), and 7 ms from above that city's roofs. Whatever is wholly behind one nearer thing is now skipped. In the browser the middle time was 2 to 4 ms.
-- **A small hitch:** the next area but one is made as you come into an area. The biggest takes about 22 ms in the browser's WebAssembly, so a picture or two can be late there.
+- **A small hitch:** the next area but one is made as you come into an area. The biggest took about 22 ms in the browser's WebAssembly, so a picture or two could be late there. Step 3 shares most of that work out.
 - **Not done:** arches, rail tracks as solids, gas or water as anything but lines, and buildings bigger than one plot. Areas are laid out on squares, which shows in the straight lanes.
+
+### Step 3: magic, fighting and one slop
+
+- **To play:** `go run ./cmd/underslop`, or `-map room` to meet the slop at once. Left button casts, right button hits (hold half a second and let go for a heavy blow), middle button or `V` guards, `C` with a direction dodges, `1` to `5` and `Z` pick the magic, `Q` goes to the next, `E` uses its power, `R` and `F` drink. The pause screen lists them.
+- **Built by the numbers in mods.md:** 10 health, 10 shield that is also the mana, one health and two shield potions; the attack roll, glancing and critical hits, flanks, cover and aim; the ring; mana coming back; the six flight paths; fire's speed and being thrown back off walls, gas flight, the teleport with its preview, water's and ice's gifts, chill and soaking, and defending as slop; the waits on powers and on changing magic; ordinary and heavy blows; the dodge. Players and slops go through the same code.
+- **The slop** is the grade 1 Pursuer (fire, 3 health, 3 shield), one to an area, waiting by the way out. It comes when it sees you, sprints with fire's speed, throws fire, swings, holds an arm up before a heavy blow, and goes round pits it couldn't jump out of. If it loses sight of you it goes to where you were, looks about, and gives up. A burst one doesn't come back.
+- **The go** ends at no health, with the score and Play again, which makes a new map. Nothing is kept yet.
+- **Late pictures:** most of the work for the next area but one is now shared out over many steps. In one test on a busy computer the longest step was about a third of the time a whole area takes; it hasn't been timed on a quiet one.
+- **Numbers and choices that are ours, not the plan's:** the arcade's fighters have 5 in every stat, no skill, and a sword (5 feet, and its bonus when guarding), while the slop has bare hands (3 feet); a dodge takes a quarter of a second; a blow lands up to 45 degrees either side; more than 60 degrees from the front is a flank; a shot within 4 inches of the middle is well aimed; a soaking slows recovery and the power's wait by a quarter; being thrown off a wall lasts a second at most and needs 3 feet of free running first; there's a second between slop blasts at low health. The slop sees 100 feet, searches for 6 seconds, sprints from 25 feet and throws from 8 to 60. A slop is 10 points and a new area 10.
+- **Checked by short tests:** rolls, shield and ring, mana timing, every spell reaching its target and stopping at walls, blows, dodge, changing magic, powers, potions and the slop blast; four players and the slop doing everything at random for 40,000 steps never got inside a wall or each other; the same inputs still give the same game. Someone who stands still is beaten in about 5 to 13 seconds; a simple scripted fighter won 20 fights of 20.
+- **Checked in Chrome without a window, by a script:** casting, hitting, guarding, drinking, changing magic, the end of a go and Play again. The teleport was tried there once. Not checked: a real mouse, other browsers, how it feels, and flying or fire's speed in the browser.
+- **Not done:** the eight trial effects in mods.md (burning, stunning, blinding and the rest) beyond the agreed chill and soaking; slops finding their way through rooms to someone out of sight.
+- **To look at:** standing hard against a bare wall shows an empty screen, since a wall is only its edges. A teleport to the foot of a wall ends like that.
