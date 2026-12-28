@@ -111,6 +111,8 @@ var thingKinds = []ThingKind{
 	{ID: "telephone", Size: 1, MadeOf: []string{"bakelite", "brass", "plastic", "printed-resin"}, Craft: "watchmaker", Names: []string{"phone", "telephone"}},
 	{ID: "candles", Size: 1, MadeOf: []string{"beeswax", "tallow"}, Craft: "chandler", Names: []string{"box of candles", "candle"}},
 	{ID: "soap", Size: 1, MadeOf: []string{"soap"}, Craft: "chandler", Names: []string{"bar of plain soap", "bar of soap", "box of soap flakes"}},
+	{ID: "metal-bar", Size: 2, MadeOf: []string{"iron", "steel"}, Craft: "smithy", Names: []string{"iron bar"}},
+	{ID: "doorstop", Size: 3, MadeOf: []string{"granite", "slate", "marble"}, Craft: "mason", Names: []string{"stone doorstop", "doorstop"}},
 	{ID: "bag-of-nails", Size: 2, MadeOf: []string{"iron", "steel"}, Craft: "smithy", Names: []string{"bag of nails", "box of nails"}},
 	{ID: "buttons", Size: 1, MadeOf: []string{"brass", "china"}, Craft: "haberdasher", Names: []string{"box of odd buttons"}},
 	{ID: "tin-goods", Size: 1, MadeOf: []string{"tin"}, Craft: "chandler", Names: []string{"tin"}},

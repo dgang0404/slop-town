@@ -334,6 +334,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, g := range b.canGather(actorID) {
 		add(ActionGather, ActionArgs{Body: g.ID}) // gathering.go
 	}
+	for _, a := range b.makeable(actorID) {
+		add(ActionMake, a) // crafting.go
+	}
 	for _, a := range b.mendable(actorID) {
 		add(ActionMend, a) // condition.go
 	}

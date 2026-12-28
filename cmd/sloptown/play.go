@@ -916,6 +916,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join the class"
 	case simulation.ActionStall:
 		return "rent a stall"
+	case simulation.ActionMake:
+		return "make " + option.Args.Body
 	case simulation.ActionGather:
 		return "gather " + option.Args.Body
 	case simulation.ActionMend:
@@ -1753,7 +1755,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if r := strings.Join(rest, " "); r == "" || r == "at bench" || r == "at the bench" {
 			return simulation.ActionWork, simulation.ActionArgs{Task: "make"}, nil
 		}
-		return "", args, errors.New("Type make at the workplace's bench, or the work's own word, such as knead the dough.")
+		what := strings.Join(rest, " ") // crafting.go
+		for _, article := range []string{"a ", "an ", "the "} {
+			what = strings.TrimPrefix(what, article)
+		}
+		return simulation.ActionMake, simulation.ActionArgs{Body: what}, nil
 	case "let":
 		if strings.Join(rest, " ") == "my character do it" {
 			return simulation.ActionWork, simulation.ActionArgs{Stream: "auto"}, nil

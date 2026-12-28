@@ -131,6 +131,8 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
    - **Built, 27 December 2026.** The list of skills was already data (the `skill` table, from the mentors' work), read and grown in one place (`skills.go`), and packs could already add to it. The 21 crafts are now in it, from carpentry to candle making. Whoever keeps a shop starts skilled in what it mends. Mending a thing uses its craft's skill and grows it: a beginner who mends 40 things is at 8. The crafts have no lessons yet; those come with making things.
    - Test: the existing practice tests still pass, and a skill added by a test pack grows.
 5. **Crafting:** recipes, benches and rough-to-fine. Start with one craft from each family: a stool, a scarf, a pot.
+   - **First part built, 27 December 2026** (`crafting.go`): `make ITEM` at the bench of a trade that makes it, while somebody's there to lend it, with every part in your hands. Two first steps (a log into a length of timber; ore and coal into an iron bar) and ten things from wood, iron, clay and stone. Two small choices come up on the way (`make 1`, `make 2`), or `make auto` leaves it to the character. It comes out rough, plain or fine, looking closely says so, and it sells for less or more. Every go grows that craft's skill.
+   - Still to come: cloth, leather, glass, paper and the rest; townsfolk making things for their shops and at home; a present you made warming more; lessons in the crafts.
    - Test: a skilled maker makes fine things more often, inputs are used up, and a townsperson of the trade stocks their shop.
 6. **Packs meet here:** a small test pack adds a material and a kind of harm, and its things take that harm with no code of its own.
 

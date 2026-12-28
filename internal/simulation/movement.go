@@ -427,6 +427,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-gather-args", "Use gather and what you're after: wood, stone, ore, coal or clay.") // gathering.go
 		}
 		return b.planGather(view.ObserverID, actor, args.Body)
+	case ActionMake:
+		if args.Body == "" || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-make-args", "Use make and what you want to make, at the bench for it.") // crafting.go
+		}
+		return b.planMake(view.ObserverID, actor, args.Body)
 	case ActionMend:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) || args.Body != "" && args.Body != mendTrade {
 			return spatialEffect{}, b.invalidRequest("fail-mend-args", "Use mend and a thing you have, or have a thing mended.") // condition.go

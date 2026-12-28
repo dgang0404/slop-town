@@ -252,7 +252,7 @@ func (b *Town) mendPrice(e SpatialEntity) int64 {
 
 // wornPrice is a price for a thing in the state it's in.
 func (b *Town) wornPrice(price int64, e SpatialEntity) int64 {
-	return max(1, price*int64(conditionBroken-e.Condition)/conditionBroken)
+	return max(1, finishPrice(price, e)*int64(conditionBroken-e.Condition)/conditionBroken) // crafting.go
 }
 
 // craftSkill is the skill a craft grows (skills.go): its own name, as data in
