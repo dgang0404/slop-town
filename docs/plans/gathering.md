@@ -19,6 +19,7 @@ Owner, 16 December 2026. The first part is built (below). The places (the wood, 
 - **Tools:** an axe, a pick or a spade, at the hardware shop. They wear with use and can be mended.
 - **What you get** is a real thing, of a seeded material and with its weight: a log, a block of stone, a lump of ore, a sack of coal, a bucket of clay.
 - **Selling it:** `sell the log to NAME` at a trade that uses it, or on a market stall. On a day the trade's delivery didn't come it pays half as much again, it has what it needed, and its keeper thinks better of you.
+- **Also, the same day,** for making everything: bark, willow, copper ore, sand, flax and beeswax, with a sickle for the willow and flax ([materials](materials.md), "Crafting").
 - **Still to build:** townsfolk gathering in their own time (with making things, so they've a use for it); the sites supplying the trades by delivery; land that thins and comes back; land that's somebody's own; injuries; and the rest of the list below (sand, lime, peat, reeds, willow, salt, honey, bark, ice).
 
 ## What a town can gather

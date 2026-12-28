@@ -1811,7 +1811,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
 	case "gather": // gathering.go
 		if len(rest) == 0 {
-			return "", args, errors.New("Gather what? Wood, stone, ore, coal or clay, where there is some.")
+			return "", args, errors.New("Gather what? Wood, bark, willow, stone, ore, copper, coal, clay, sand, flax or beeswax, where there is some.")
 		}
 		return simulation.ActionGather, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "mend": // condition.go

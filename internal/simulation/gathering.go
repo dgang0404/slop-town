@@ -55,10 +55,16 @@ type Gathering struct {
 }
 
 var gatherings = []Gathering{
-	{"wood", "wood", "log", "axe", []string{"carpenter", "builders-yard", "upholsterer"}},
+	{"wood", "wood", "log", "axe", []string{"carpenter", "builders-yard", "upholsterer", "stationer"}},
+	{"bark", "wood", "bundle of bark", "axe", []string{"cobbler", "bindery"}},
+	{"willow", "wood", "bundle of willow", "sickle", []string{"carpenter", "haberdasher"}},
 	{"stone", "quarry", "block of stone", "pick", []string{"builders-yard"}},
 	{"ore", "mine", "lump of ore", "pick", []string{"smithy", "locksmith"}},
 	{"coal", "mine", "sack of coal", "pick", []string{"smithy", "pottery", "chandler"}},
+	{"copper", "mine", "lump of copper ore", "pick", []string{"watchmaker", "jeweller", "smithy"}},
+	{"sand", "clay-pit", "bucket of sand", "spade", []string{"builders-yard", "optician"}},
+	{"flax", "farm", "sheaf of flax", "sickle", []string{"haberdasher", "tailor", "milliner"}},
+	{"beeswax", "orchard", "cake of beeswax", "", []string{"chandler", "hardware-shop"}},
 	{"clay", "clay-pit", "bucket of clay", "spade", []string{"pottery", "builders-yard"}},
 }
 

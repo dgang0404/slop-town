@@ -8,28 +8,69 @@ import (
 	"testing"
 )
 
-// Every part of every recipe is itself made, gathered or bought, every maker
-// has a bench, and every craft has its choices.
-func TestRecipesHoldTogether(t *testing.T) {
+// Whatever there is in town can be made, and what it's made from leads back to
+// something gathered (the owner, 27 December 2026).
+func TestEverythingCanBeMade(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 7, TownLarge, 0, -1, nil)
 	b := c.town
-	seen := map[string]bool{}
-	for i := range thingRecipes {
-		r := &thingRecipes[i]
-		if seen[r.Makes] {
-			t.Error("two ways to make a", r.Makes)
+	raw := func(part string) bool {
+		return slices.ContainsFunc(gatherings, func(g Gathering) bool { return g.Name == part })
+	}
+	var walk func(name string, deep int)
+	walk = func(name string, deep int) {
+		r := b.recipeFor(name)
+		if r == nil || deep > 4 {
+			t.Error("no way to make a", name, deep)
+			return
 		}
-		seen[r.Makes] = true
-		craft := b.craftFor(r.Makes)
-		if len(mendersOf[craft]) == 0 || !r.Stuff && len(craftMoments[craft]) < makeAsks {
-			t.Error(r.Makes, "has no bench or no choices", craft)
+		craft := b.craftFor(name)
+		if len(mendersOf[craft]) == 0 || !r.Stuff && len(momentsOf(craft)) < makeAsks {
+			t.Error(name, "has no bench or no choices:", craft)
 		}
 		for _, part := range r.Parts {
-			raw := slices.ContainsFunc(gatherings, func(g Gathering) bool { return g.Name == part })
-			if !raw && recipeFor(part) == nil {
-				t.Error("nobody can make or gather a", part)
+			if b.kindOfThing(part) == nil {
+				t.Error("nobody knows what a", part, "is")
 			}
+			if !raw(part) {
+				walk(part, deep+1)
+			}
+		}
+	}
+	made, left := 0, []string{}
+	grown := func(name string) bool { // Flowers, herbs and medicines are grown or brewed; the toilets are part of the building.
+		k := b.kindOfThing(name)
+		return k == nil || len(k.MadeOf) == 0
+	}
+	for _, k := range thingKinds {
+		for _, name := range k.Names {
+			if grown(name) {
+				continue
+			}
+			switch {
+			case slices.Contains(notMade, name) || raw(name):
+				left = append(left, name)
+			default:
+				walk(name, 0)
+				made++
+			}
+		}
+	}
+	for _, w := range b.CatalogWares {
+		if !w.Food && !w.Drink && !grown(w.Name) && !raw(w.Name) && !slices.Contains(notMade, w.Name) {
+			walk(w.Name, 0)
+		}
+	}
+	t.Log(made, "things can be made; left out:", left)
+	if b.recipeFor("purple nonsense chair") != nil || b.recipeFor("block of stone") != nil {
+		t.Error("made what there isn't")
+	}
+	// What's made is offered by name, and none twice.
+	for i := range b.Businesses {
+		freeAt(b, b.playerID(), b.counterOf(&b.Businesses[i]))
+		ideas := b.makingIdeas(b.playerID())
+		if slices.Sort(ideas); len(slices.Compact(slices.Clone(ideas))) != len(ideas) {
+			t.Error("offered twice at the", b.Businesses[i].Kind)
 		}
 	}
 }
@@ -68,7 +109,7 @@ func TestMakingAThing(t *testing.T) {
 			b.Entities[fmt.Sprintf("town/part-%d", i)] = SpatialEntity{Kind: Item, Name: name, Portable: true, Material: map[bool]string{true: "iron", false: "pine"}[strings.Contains(name, "nails")], Placement: Placement{HolderID: me}}
 		}
 	}
-	if here, open := b.makesAt(me, recipeFor("footstool")); !here || !open {
+	if here, open := b.makesAt(me, b.recipeFor("footstool")); !here || !open {
 		t.Fatal("the bench isn't lent", here, open)
 	}
 

@@ -11,7 +11,7 @@ INSERT INTO pattern(id, body) VALUES
  ('fail-gather-shut','It isn''t safe with nobody about. Come back while they''re working.'),
  ('fail-gather-share','You''ve had your share for today. Leave some for everybody else.'),
  ('fail-gather-hands','You couldn''t carry a {thing} as well as what you have.'),
- ('fail-gather-args','Use gather and what you''re after: wood, stone, ore, coal or clay.'),
+ ('fail-gather-args','Use gather and what you''re after, where there is some.'),
  ('fail-raw-shut','{Name} isn''t buying just now.'),
  ('fail-raw-broke','{Name} would take the {thing}, but there isn''t the money in the till today.');
 INSERT INTO command_hint(prefix,hint) VALUES

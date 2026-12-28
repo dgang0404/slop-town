@@ -56,21 +56,49 @@ type Recipe struct {
 	Heavy bool     `json:"heavy,omitempty"` // Strength does it, not a neat hand.
 }
 
+// The first step of each material, and the things that need more than their
+// trade's material. Everything else of a kind is made of what its trade works
+// in (tradeStuff), so whatever's in town can be made.
 var thingRecipes = []Recipe{
 	{Makes: "length of timber", Parts: []string{"log"}, Stuff: true},
 	{Makes: "iron bar", Parts: []string{"lump of ore", "sack of coal"}, Of: "iron", Stuff: true},
+	{Makes: "brass bar", Parts: []string{"lump of copper ore", "sack of coal"}, Of: "brass", Stuff: true},
+	{Makes: "sheet of glass", Parts: []string{"bucket of sand", "sack of coal"}, Of: "glass", Stuff: true},
+	{Makes: "bolt of cloth", Parts: []string{"sheaf of flax"}, Of: "linen", Stuff: true},
+	{Makes: "roll of leather", Parts: []string{"bundle of bark"}, Of: "leather", Stuff: true}, // A plant leather (the owner, 27 December 2026).
+	{Makes: "ream of paper", Parts: []string{"log"}, Of: "paper", Stuff: true},
 
-	{Makes: "wooden spoon", Parts: []string{"length of timber"}},
 	{Makes: "footstool", Parts: []string{"length of timber", "bag of nails"}},
 	{Makes: "small shelf", Parts: []string{"length of timber", "bag of nails"}},
-	{Makes: "bag of nails", Parts: []string{"iron bar"}, Heavy: true},
-	{Makes: "iron hook", Parts: []string{"iron bar"}, Heavy: true},
-	{Makes: "fire poker", Parts: []string{"iron bar"}, Heavy: true},
-	{Makes: "mug", Parts: []string{"bucket of clay"}, Of: "earthenware"},
-	{Makes: "fruit bowl", Parts: []string{"bucket of clay"}, Of: "earthenware"},
-	{Makes: "vase", Parts: []string{"bucket of clay"}, Of: "earthenware"},
-	{Makes: "stone doorstop", Parts: []string{"block of stone"}, Heavy: true},
+	{Makes: "cushion", Parts: []string{"bolt of cloth", "reel of thread"}},
+	{Makes: "scarf", Parts: []string{"bolt of cloth", "reel of thread"}},
+	{Makes: "pair of gloves", Parts: []string{"bolt of cloth", "reel of thread"}},
+	{Makes: "mirror", Parts: []string{"sheet of glass", "length of timber"}, Of: "glass"},
+	{Makes: "picture", Parts: []string{"bolt of cloth", "length of timber"}, Of: "canvas"},
+	{Makes: "lantern", Parts: []string{"iron bar", "sheet of glass"}},
+	{Makes: "broom", Parts: []string{"length of timber", "bundle of willow"}},
+	{Makes: "pair of reading glasses", Parts: []string{"brass bar", "sheet of glass"}},
+	{Makes: "leather notebook", Parts: []string{"ream of paper", "roll of leather"}, Of: "leather"},
+	{Makes: "bar of soap", Parts: []string{"cake of beeswax"}, Of: "soap"},
 }
+
+// tradeStuff is what each craft works in. Of is the material it comes out as,
+// where that isn't the same.
+var tradeStuff = map[string]struct {
+	Part, Of string
+	Heavy    bool
+}{
+	"carpenter": {Part: "length of timber"}, "cooper": {Part: "length of timber"}, "basket maker": {Part: "bundle of willow"}, "painter": {Part: "bolt of cloth"},
+	"smithy": {Part: "iron bar", Heavy: true}, "mason": {Part: "block of stone", Heavy: true}, "glazier": {Part: "sheet of glass"}, "pottery": {Part: "bucket of clay", Of: "earthenware"},
+	"tailor": {Part: "bolt of cloth"}, "haberdasher": {Part: "bolt of cloth"}, "milliner": {Part: "bolt of cloth", Of: "felt"}, "ropemaker": {Part: "sheaf of flax", Of: "hemp"},
+	"cobbler": {Part: "roll of leather"}, "saddler": {Part: "roll of leather"}, "watchmaker": {Part: "brass bar"}, "jeweller": {Part: "brass bar"}, "optician": {Part: "brass bar"},
+	"bindery": {Part: "ream of paper"}, "printer": {Part: "ream of paper"}, "stationer": {Part: "ream of paper"}, "chandler": {Part: "cake of beeswax"},
+}
+
+// notMade are things that are more than what they're made of: somebody wrote
+// them, took them or cut them to fit, or a system of the game has them.
+var notMade = []string{"letter", "photograph", "newspaper", "magazine", "novel", "book", "guidebook", "map", "catalog", "ledger", "calendar", "postcard", "bundle of old postcards",
+	"key", "spare key", "lockpick", "star chart", "phone", "telephone", "type", "stone"}
 
 // Making is something part made, waiting on a choice.
 type Making struct {
@@ -85,7 +113,37 @@ type Making struct {
 // thing to do about it, and what comes of each.
 type craftMoment struct{ Ask, Good, Poor, SaidGood, SaidPoor string }
 
+// momentsOf are a craft's choices: its own, or those of a craft like it.
+func momentsOf(craft string) []craftMoment {
+	switch craft {
+	case "cooper", "basket maker":
+		craft = "carpenter"
+	case "haberdasher", "milliner", "ropemaker", "painter", "saddler", "cobbler":
+		craft = "tailor"
+	case "jeweller", "optician", "glazier":
+		craft = "watchmaker"
+	case "printer", "stationer", "chandler":
+		craft = "bindery"
+	}
+	return craftMoments[craft]
+}
+
 var craftMoments = map[string][]craftMoment{
+	"tailor": {
+		{"The piece is laid out, and it looks straight.", "pin it first", "cut by eye", "It shifts as you pin it, so it's as well you did.", "It shifts under the blade, and one side comes out longer."},
+		{"The stitches have begun to pull.", "undo the last few", "sew on", "It costs you ten minutes, and lies flat again.", "It puckers all along the seam."},
+		{"One seam will take most of the strain.", "go over it twice", "leave it at once", "It won't be that seam that goes first.", "You can already see daylight through it."},
+	},
+	"watchmaker": {
+		{"The last piece won't quite seat.", "take it out and look", "press harder", "There's a burr no bigger than a crumb. It goes in with a click.", "It goes in, and something bends to let it."},
+		{"Your hand isn't as steady as it was.", "rest it a minute", "get it over with", "The next part goes in first time.", "You slip, and leave a scratch across the front."},
+		{"It wants polishing.", "use the soft cloth", "use the coarse one", "It comes up so you can see your face.", "It's bright, and covered in fine scratches."},
+	},
+	"bindery": {
+		{"The edges don't quite meet.", "square them up", "trim it later", "Tapped on the bench, they come true.", "Later, there isn't enough left to trim."},
+		{"It's still wet.", "leave it under a weight", "carry on", "It dries as flat as a table.", "It cockles as it dries."},
+		{"There's a smudge starting in one corner.", "wash your hands", "work round it", "The rest stays clean.", "It's soon in all four corners."},
+	},
 	"carpenter": {
 		{"You've marked your line, and it looks right.", "measure it again", "cut now", "It was out by a thumb's width. Lucky you looked.", "The saw goes in, and you see it's a thumb's width out."},
 		{"There's a knot just where the join goes.", "turn the wood round", "work through it", "The other end is clean, and the join goes in sweetly.", "The knot fights you all the way, and the edge splinters."},
@@ -108,13 +166,54 @@ var craftMoments = map[string][]craftMoment{
 	},
 }
 
-func recipeFor(makes string) *Recipe {
+// recipeFor is how a thing's made, or nil: its own recipe, or its trade's
+// material for anything else of a kind the town knows.
+func (b *Town) recipeFor(makes string) *Recipe {
 	for i := range thingRecipes {
 		if thingRecipes[i].Makes == makes {
 			return &thingRecipes[i]
 		}
 	}
-	return nil
+	if slices.Contains(notMade, makes) || slices.ContainsFunc(gatherings, func(g Gathering) bool { return g.Name == makes }) {
+		return nil
+	}
+	kind := b.kindOfThing(makes)
+	if kind == nil || !slices.Contains(kind.Names, makes) && !slices.ContainsFunc(b.wares(), func(name string) bool { return name == makes }) {
+		return nil // Only what there really is, not “a purple nonsense chair”.
+	}
+	stuff, ok := tradeStuff[kind.Craft]
+	if !ok {
+		return nil
+	}
+	return &Recipe{Makes: makes, Parts: []string{stuff.Part}, Of: stuff.Of, Heavy: stuff.Heavy}
+}
+
+// wares are the names of everything the shops here sell.
+func (b *Town) wares() []string {
+	var out []string
+	for _, w := range b.CatalogWares {
+		out = append(out, w.Name)
+	}
+	return out
+}
+
+// makingIdeas are what's offered at a bench: the things with a recipe of their
+// own, and what that shop sells. Anything else can still be asked for by name.
+func (b *Town) makingIdeas(id string) []string {
+	bz := b.businessAt(b.Entities[id].Placement.Cell)
+	if bz == nil {
+		return nil
+	}
+	var out []string
+	for i := range thingRecipes {
+		out = append(out, thingRecipes[i].Makes)
+	}
+	for _, w := range b.CatalogWares {
+		if w.Kind == bz.Kind && !slices.Contains(out, w.Name) {
+			out = append(out, w.Name)
+		}
+	}
+	return out
 }
 
 // craftFor is the craft a thing is made by: whoever mends one can make one.
@@ -165,8 +264,11 @@ func (b *Town) makeable(id string) []ActionArgs {
 		return []ActionArgs{{Body: "1"}, {Body: "2"}, {Body: makeAuto}}
 	}
 	var out []ActionArgs
-	for i := range thingRecipes {
-		r := &thingRecipes[i]
+	for _, name := range b.makingIdeas(id) {
+		r := b.recipeFor(name)
+		if r == nil {
+			continue
+		}
 		if here, open := b.makesAt(id, r); !here || !open {
 			continue
 		}
@@ -180,7 +282,7 @@ func (b *Town) makeable(id string) []ActionArgs {
 // makingNow is what somebody has begun and is still standing over, or nil.
 func (b *Town) makingNow(id string) *Making {
 	e := b.Entities[id]
-	if e.Making == nil || e.Making.Cell != e.Placement.Cell || recipeFor(e.Making.Makes) == nil {
+	if e.Making == nil || e.Making.Cell != e.Placement.Cell || b.recipeFor(e.Making.Makes) == nil {
 		return nil
 	}
 	return e.Making
@@ -189,7 +291,7 @@ func (b *Town) makingNow(id string) *Making {
 // makingMoment is the choice in front of them, and whether the better thing to
 // do is offered first.
 func (b *Town) makingMoment(id string, m Making) (craftMoment, bool) {
-	moments := craftMoments[b.craftFor(m.Makes)]
+	moments := momentsOf(b.craftFor(m.Makes))
 	key := fmt.Sprintf("making/%s/%d", id, m.Began)
 	order := make([]string, len(moments))
 	for i := range order {
@@ -241,7 +343,7 @@ func (b *Town) planMake(id string, actor SpatialEntity, what string) (spatialEff
 	} else {
 		begun = nil
 	}
-	r := recipeFor(what)
+	r := b.recipeFor(what)
 	vars["thing"] = what
 	if r == nil || b.isChild(id) {
 		return no("fail-make-what", "You wouldn't know where to start with that.")
@@ -318,7 +420,7 @@ func (b *Town) madeID() string {
 
 // madeThing uses the parts up and puts the thing in their hands (notebook.go).
 func (b *Town) madeThing(event Event, e *SpatialEntity) {
-	r := recipeFor(event.Payload.Body)
+	r := b.recipeFor(event.Payload.Body)
 	if r == nil {
 		return
 	}
@@ -366,7 +468,7 @@ func (b *Town) validMade(id string, e SpatialEntity) error {
 	if e.Finish < finishPlain || e.Finish > finishFine || e.Kind != Item && (e.Finish != 0 || e.MadeBy != "") {
 		return fmt.Errorf("invalid making of %q", id)
 	}
-	if m := e.Making; m != nil && (e.Kind != Actor || recipeFor(m.Makes) == nil || m.Step < 0 || m.Step >= makeAsks || m.Bonus < -makeAsks || m.Bonus > makeAsks) {
+	if m := e.Making; m != nil && (e.Kind != Actor || b.recipeFor(m.Makes) == nil || m.Step < 0 || m.Step >= makeAsks || m.Bonus < -makeAsks || m.Bonus > makeAsks) {
 		return fmt.Errorf("invalid thing being made by %q", id)
 	}
 	return nil

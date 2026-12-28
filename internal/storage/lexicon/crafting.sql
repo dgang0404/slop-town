@@ -21,4 +21,13 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('make 2','do the second of the two'),
  ('make auto','let your character finish it');
 INSERT INTO shop_ware(kind,list_order,name,least,most) VALUES
- ('hardware-shop',23,'iron bar',4,8);
+ ('hardware-shop',23,'iron bar',4,8),
+ ('hardware-shop',24,'brass bar',6,12),
+ ('hardware-shop',25,'sickle',8,14),
+ ('haberdasher',20,'bolt of cloth',6,12),
+ ('cobbler',20,'roll of leather',7,14),
+ ('builders-yard',20,'sheet of glass',5,9),
+ ('stationer',20,'ream of paper',4,8),
+ ('carpenter',20,'bundle of willow',2,4),
+ ('pottery',20,'bucket of clay',2,4),
+ ('chandler',20,'cake of beeswax',3,6);

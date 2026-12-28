@@ -424,7 +424,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.planStall(view.ObserverID, actor) // market_stall.go
 	case ActionGather:
 		if args.Body == "" || args != (ActionArgs{Body: args.Body}) {
-			return spatialEffect{}, b.invalidRequest("fail-gather-args", "Use gather and what you're after: wood, stone, ore, coal or clay.") // gathering.go
+			return spatialEffect{}, b.invalidRequest("fail-gather-args", "Use gather and what you're after, where there is some.") // gathering.go
 		}
 		return b.planGather(view.ObserverID, actor, args.Body)
 	case ActionMake:
