@@ -584,7 +584,6 @@ function draw(view) {
   gameAnswered = false;
   drawWindow(view);
   if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
-  document.querySelector("main").classList.toggle("no-menu", !!view.no_menu && !!view.terminal);
   applyBeside();
   if (docked && view.turns !== listedAt) { // What can be done has changed; a reply just given stays.
     listedAt = view.turns;
@@ -825,10 +824,6 @@ function drawWalks(view) {
 // conversations (the owner's playtest, 19 December 2026).
 async function refreshMenu(turned, path) {
   if (!hasTerminal || gameEnded || starting) return;
-  if (lastView?.no_menu) { // From hard up the terminal is the menu; clicks on the map still fill it (owner, 26 December 2026).
-    el("actions").replaceChildren();
-    if (!windowView?.game) return; // A game's window needs its moves even so.
-  }
   const reading = ++menuRead;
   let tree;
   try {
@@ -839,7 +834,6 @@ async function refreshMenu(turned, path) {
   if (reading !== menuRead) return; // A later look draws its own.
   gameTree = tree;
   if (windowView?.game && windowTab === "game") drawGame(windowView.game);
-  if (lastView?.no_menu) return;
   const shown = JSON.stringify([tree, turned ? (lastView.options || []).map(o => [o.key, o.target]) : JSON.parse(menuShown || "[0,0]")[1]]);
   if (shown === menuShown) return;
   menuShown = shown;
@@ -1032,7 +1026,7 @@ async function submit(turn) {
   el("retry").hidden = true;
   el("keep-going").hidden = true;
   // Where they can be reached: on the map when the panel beside it is away.
-  const away = lastView?.no_menu || document.querySelector("main").classList.contains("big-map") && !el("play").offsetParent;
+  const away = document.querySelector("main").classList.contains("big-map") && !el("play").offsetParent;
   if (away) el("walk-bar").append(el("stop"), el("keep-going"));
   else el("talk-reply").before(el("stop"), el("keep-going"));
   el("stop").hidden = !journey;
@@ -1894,7 +1888,7 @@ try {
   draw(first);
   drawActions(first);
   busy = false;
-  el("act").hidden = !first.terminal || !!first.no_menu;
+  el("act").hidden = !first.terminal;
   el("all-commands").hidden = el("leave").hidden = el("beside").hidden = !first.terminal;
   saved = !!first.saved;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };

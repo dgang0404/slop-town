@@ -39,7 +39,7 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 	switch {
 	case line == "difficulty":
 		name := strings.ReplaceAll(level, "-", " ")
-		if scene.QuickCommands && noTakeBacks {
+		if scene.Kinda {
 			name = "kinda " + name
 		}
 		if seconds := simulation.ResponseSeconds(level); seconds > 0 {
@@ -48,11 +48,6 @@ func (s townSession) saveCommand(out io.Writer, line string) (bool, error) {
 			fmt.Fprintf(out, "Difficulty: %s. There are no take-backs: this save is the only one, and every visit carries it on.\n", name)
 		} else {
 			fmt.Fprintf(out, "Difficulty: %s. You can keep copies of this save with save as NAME and go back to one later. A copy is kept each morning too: type “how to play going back”.\n", name)
-		}
-		if !scene.QuickCommands {
-			fmt.Fprintln(out, "On the page there's no action menu beside the map: the terminal is the menu. A click on the map still puts what you can do into the command box.")
-		} else if noTakeBacks {
-			fmt.Fprintln(out, "On a kinda level you keep the action menu beside the map.")
 		}
 		if len(scene.Mods) > 0 {
 			var mods []string

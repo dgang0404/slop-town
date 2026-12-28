@@ -47,27 +47,17 @@ func LevelName(level string) string {
 }
 
 // Kinda reports whether a level was chosen with the kinda prefix.
+// It once kept things a plain level went without: the short commands, then the
+// action menu beside the map. Every level has both now (owner, 26 and 27
+// December 2026), so it's only a name.
 func Kinda(level string) bool { return strings.HasPrefix(level, kindaPrefix) }
-
-// QuickCommands reports whether a level keeps the action menu beside the
-// map: on easy and medium, and on a kinda level. From hard up the terminal
-// alone is the menu (owner, 26 December 2026). Once it also decided the
-// one-letter directions, which now work on every level. The arrow-key menu
-// is at every level, for screen readers (13 December 2026).
-func QuickCommands(level string) bool {
-	switch LevelName(level) {
-	case "", Easy, Medium:
-		return true
-	}
-	return Kinda(level)
-}
 
 // savedDifficulty is how a level is saved. Medium is saved as empty, like
 // every save made before difficulty existed. Kinda goes only on hard and up.
 func savedDifficulty(level string) (string, bool) {
 	if Kinda(level) {
 		base, ok := savedDifficulty(strings.TrimPrefix(level, kindaPrefix))
-		if !ok || Kinda(base) || QuickCommands(base) {
+		if !ok || Kinda(base) || !NoTakeBacks(base) {
 			return "", false
 		}
 		return kindaPrefix + base, true

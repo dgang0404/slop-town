@@ -96,12 +96,12 @@ button:disabled { opacity: .5; cursor: default }
 .map-bar .zoom button { padding: 4px 10px }
 main.big-map { grid-template-columns: minmax(0, 5fr) minmax(200px, 1fr) }
 main.big-map.with-terminal { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr) }
-@media (min-width: 901px) { /* One of three beside the big map, by its buttons; on hard, where there's no menu, the terminal. */
-  main.big-map.with-terminal:not(.beside-menu) #play, main.big-map.with-terminal.no-menu #play,
-  main.big-map.with-terminal:not(.beside-terminal):not(.no-menu) #terminal { display: none }
-  main.big-map.with-terminal:not(.no-menu) #all-commands { display: none } /* It's one of the three there. */
+@media (min-width: 901px) { /* One of three beside the big map, by its buttons. */
+  main.big-map.with-terminal:not(.beside-menu) #play,
+  main.big-map.with-terminal:not(.beside-terminal) #terminal { display: none }
+  main.big-map.with-terminal #all-commands { display: none } /* It's one of the three there. */
 }
-main:not(.big-map) #beside, main.no-menu #beside { display: none }
+main:not(.big-map) #beside { display: none }
 #beside { display: flex }
 @media (max-width: 900px) { #beside { display: none } } /* There the panels are tabs. */
 #beside button { border-radius: 0; border-left-width: 0 }
@@ -193,7 +193,6 @@ dialog::backdrop { background: var(--veil) }
 #map-hint { color: var(--chosen, #f0d070) }
 #walk-bar { position: sticky; bottom: 0; left: 0; display: flex; justify-content: center }
 #walk-bar > button { margin: 4px }
-main.no-menu #do { display: none } /* From hard up the terminal is the menu, so there's no empty box here. */
 .t-pick { cursor: pointer }
 .t-pick:hover, .t-pick:focus-visible { text-decoration: underline dotted; background: var(--button) }
 #minimap-field { flex: 1; min-height: 0; background: var(--deep); padding: 4px }
