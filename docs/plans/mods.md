@@ -1478,6 +1478,14 @@ The following are design proposals and open questions for playtesting. No combat
 5. **How long can a party keep going?** Check the trial bottle weights and decide which replacements can turn up underground. Test the proposed groups against solo travellers and parties.
 6. **How long should mastery take?** Compare solo play, parties and street training. At 1 XP a bout a melee-only town needs over four million bouts for mastery. Compare full bouts with ordinary street fights and check how much a small contribution earns.
 
+**Trying fights out** (owner, 28 December 2026: "a report that says how many times people had to switch magic and move to flank and use powers, pick something up, how many turns; all that data can tell us what is going on in the fight and if it is fun and balanced"). `sloptown fights` stages 18 sorts of fight many times over by the game's own rules (`internal/simulation/fight_trials.go`), with everyone moving as a townsperson would, and counts it all. It can't say whether a fight is fun. First run, 300 of each, seed 42:
+- **Even fights are even:** 51 in 100. They take 4 to 5 rounds one against one and 7 with three a side. Going first wins about 56 to 61 in 100, and 72 with three a side.
+- **Two on one is nearly hopeless:** 2 in 100, 18 for a practised fighter, and none with magic.
+- **Which magic beats which hardly counts.** Two the same came to 57 with these dice, and so did fire on gas and gas on electric. Water and ice did better (66) and electric did worse against ice, which it beats (43). Likely causes, not yet tried: the ring only counts once a shield is gone, water and ice have 3 more shield, and people change kind.
+- **Magic fights are samey:** about 2 different things done in each, against 3 to 5 in fights with fists. Townsfolk only use their powers to get away, never to fight, and hardly ever guard.
+- **The lead changes about once in two fights.**
+- **Not in it yet:** weapons and shields, friends beside each other, the arcade, and a player's own cleverness.
+
 **Balance check for step 13.** Compare time to win, attacks taken and XP per minute in both views, solo and in a party. Include misses, potion use, switching, armour and the ring. Check how often a boss takes someone down before they can respond and whether a beginner can skip most training by following an experienced party.
 
 ### A hard-life pack

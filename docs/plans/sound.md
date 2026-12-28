@@ -153,6 +153,19 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Waiting for the owner's ear:** which sounds are wrong, too loud or too much alike.
 - **Not built:** any of it in the game. Next are what can be heard from where the character is, your three songs and the player, and time going real.
 
+### Taking up music (owner, 28 December 2026)
+
+After hearing the listening page: "I love the sound. We need tons of music and a place to get more."
+
+- **Tons of music:** many more pieces, all from openly licensed or out-of-copyright scores, each credited.
+- **Where it comes from, by era:** the shops in the table above, with a music-box shop too, and in future towns a shop that sells downloads and the little player they go on (a made-up one, not a real product).
+- **Playing yourself:** you take up an instrument, learn scores and practise them. How well a piece goes is a roll with your skill in it, and you get better. The plan's rules for this are above ("Played by people").
+- **Pieces in parts:** a piece for more than one instrument needs somebody for each part. You can ask townsfolk who know theirs, and play it together.
+- **Where to play:** busking, the town square, a bar.
+- **Townsfolk too:** they take up instruments, practise and get good, and play together without you. Same rules for both.
+- **Music in a fight:** somebody can play while others fight, or set a music box going, which keeps the fight in real time. Perhaps a street gang that does just that. Goes with "A fight while a song is on", above, and [the brawler's pack](mods.md).
+- **They half notice:** now and then a townsperson says something like "time goes differently when there's music on", in their own way by their nature. A small wink at the player, never an explanation of the game.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.

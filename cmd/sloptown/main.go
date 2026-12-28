@@ -81,6 +81,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runCreep(args[1:], stdout, stderr)
 		case "balance":
 			return runBalance(args[1:], stdout, stderr)
+		case "fights":
+			return runFights(args[1:], stdout, stderr)
 		case "beats":
 			return runBeats(args[1:], stdout, stderr)
 		case "mods":
