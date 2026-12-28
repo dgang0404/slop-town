@@ -326,7 +326,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if !needPet && name == petFood {
 				continue
 			}
-			kept := bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) // Carried, not taken straight home.
+			kept := bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) || name == needed && len(homeProjects[name]) > 0 // Carried, not taken straight home.
 			if kept && (len(stock[name]) == 0 || b.canCarryThing(id, stock[name][0], b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}

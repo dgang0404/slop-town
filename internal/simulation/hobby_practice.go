@@ -72,10 +72,16 @@ func (b *Town) eveningPractice(scope Scope, id string, tick int64, planned spati
 		return spatialEffect{}
 	}
 	e := b.Entities[id]
-	if len(e.Hobbies) == 0 || !e.aware() || b.residentBusy(id, tick) || e.HeldUntil > 0 || b.onShift(id) {
+	if !e.aware() || b.residentBusy(id, tick) || e.HeldUntil > 0 || b.onShift(id) {
 		return spatialEffect{}
 	}
 	if home := b.homeAt(e.Placement.Cell); home == nil || !home.livesIn(id) {
+		return spatialEffect{}
+	}
+	if effect := b.homeMaking(id, e); effect.kind != "" {
+		return effect // crafting_home.go
+	}
+	if len(e.Hobbies) == 0 {
 		return spatialEffect{}
 	}
 	day := uint64(townDay(tick))

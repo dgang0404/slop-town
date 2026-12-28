@@ -108,6 +108,8 @@ Gathering (gathering.go). How long it takes, how often a day and how each go tur
 Making things (crafting.go). How long it takes, which choices come up and how it turns out are drawn by the seed; these are the rule everyone shares:
 - `makeAt` (9) is the number to beat for it not to come out rough, and `makeFineAt` (17) the number for fine.
 - `finishPlain` (0), `finishRough` (1) and `finishFine` (2) are only names for the three ways it can turn out.
+- `makingNeed` (4) is how much a crafty person who means to give a present wants something to make it from, beside the other needs in shops (shop_needs.go).
+- `madeAt` (9) is the number to beat for a present to warm somebody once more because whoever gave it made it, with `madeFine` (3) to the good for fine work.
 - `makeAsks` (2) is how many choices come up on the way.
 - `roughWorth` (60) and `fineWorth` (150) are what rough and fine work sells for, in a hundred of the usual price.
 

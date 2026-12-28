@@ -22,7 +22,7 @@ const ActionGift ActionKind = "gift"
 // Seeded: it draws its own (seeded_number.go).
 var glowOf = seededNumber{"birthday glow", 1, 2} // How much more charm someone has for a week, having given a birthday present.
 
-var presentIDs = []string{"words-present_given", "words-present_birthday", "present-glow", "present-birthday-received", "present-which", "fail-present-none", "fail-present-stranger", "fail-present-again"}
+var presentIDs = []string{"words-present_given", "words-present_birthday", "present-glow", "present-made", "present-birthday-received", "present-which", "fail-present-none", "fail-present-stranger", "fail-present-again"}
 
 // birthdayToday reports whether it's somebody's birthday.
 func (b *Town) birthdayToday(id string, tick int64) bool {
@@ -73,6 +73,9 @@ func (b *Town) planGift(id string, actor SpatialEntity, item, to string) (spatia
 	}
 	words := map[string]string{"name": name, "Name": capitalize(name), "item": b.Entities[item].Name}
 	effect.message = fillVars(b.pickWord(list, id+"/"+to), words) + b.giveIceLine(id, to, b.Entities[item])
+	if b.Entities[item].MadeBy == id {
+		effect.message += " " + b.fillPhrase("present-made", "{Name} can tell that you made it.", words) // crafting_home.go
+	}
 	if list == "present_birthday" {
 		effect.message += "\n" + b.phrase("present-glow", "You did that well, and it'll show on you all week.")
 	}

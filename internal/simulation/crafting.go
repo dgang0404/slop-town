@@ -201,12 +201,12 @@ func (b *Town) wares() []string {
 // own, and what that shop sells. Anything else can still be asked for by name.
 func (b *Town) makingIdeas(id string) []string {
 	bz := b.businessAt(b.Entities[id].Placement.Cell)
-	if bz == nil {
-		return nil
-	}
 	var out []string
 	for i := range thingRecipes {
 		out = append(out, thingRecipes[i].Makes)
+	}
+	if bz == nil {
+		return append(out, homeIdeas()...) // crafting_home.go
 	}
 	for _, w := range b.CatalogWares {
 		if w.Kind == bz.Kind && !slices.Contains(out, w.Name) {
@@ -247,7 +247,11 @@ func (b *Town) partsFor(id string, r *Recipe) (parts []string, missing string) {
 // makesAt reports whether this is made at the place somebody's in, and whether
 // there's anybody to lend the bench.
 func (b *Town) makesAt(id string, r *Recipe) (here, open bool) {
-	bz := b.businessAt(b.Entities[id].Placement.Cell)
+	at := b.Entities[id].Placement.Cell
+	if h := b.homeAt(at); h != nil && h == b.homeOf(id) && slices.Contains(homeCrafts, b.craftFor(r.Makes)) && !r.Stuff {
+		return true, true // crafting_home.go
+	}
+	bz := b.businessAt(at)
 	if bz == nil || !slices.Contains(mendersOf[b.craftFor(r.Makes)], bz.Kind) {
 		return false, false
 	}
@@ -431,6 +435,9 @@ func (b *Town) madeThing(event Event, e *SpatialEntity) {
 	made := SpatialEntity{Kind: Item, Name: r.Makes, Portable: true, MadeBy: event.ActorID, Finish: int(event.Payload.Value),
 		Material: b.madeFrom(r, parts), Placement: Placement{HolderID: event.ActorID}}
 	for _, part := range parts {
+		if who := b.Entities[part].GiftFor; who != "" {
+			made.GiftFor = who // Bought to make a present of (crafting_home.go).
+		}
 		b.makeGone(part)
 	}
 	b.Entities[b.madeID()] = made

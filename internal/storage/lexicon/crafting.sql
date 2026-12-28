@@ -6,6 +6,7 @@ INSERT INTO pattern(id, body) VALUES
  ('make-plain','It''s a {thing}, and a good honest one. It''ll do what it''s for.'),
  ('make-fine','You turn the {thing} over, looking for what''s wrong with it, and there''s nothing. It''s fine work, and it''s yours.'),
  ('make-asks','{ask} Do you {one} (make 1), or {two} (make 2)?'),
+ ('present-made','{Name} can tell that you made it.'),
  ('thing-rough','Whoever made it was still learning.'),
  ('thing-fine','It''s fine work. Whoever made it took their time.'),
  ('fail-make-args','Use make and what you want to make, at the bench for it.'),
