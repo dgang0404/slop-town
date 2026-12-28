@@ -1225,6 +1225,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "have a bath"
 	case simulation.ActionPlayPiece:
 		return "play piece " + option.Args.Body
+	case simulation.ActionAskPlay:
+		return "ask " + option.Args.Target + " to play " + option.Args.Body
 	case simulation.ActionPlaySong:
 		return "play song " + option.Args.Body
 	case simulation.ActionStopSong:
@@ -2171,6 +2173,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return "", args, errors.New("Use tell NAME about SOMEONE.")
 	case "ask":
+		if at := slices.Index(rest, "play"); at > 1 && rest[at-1] == "to" && at+1 < len(rest) && noun(rest[:at-1]) != "" { // simulation/playing_together.go
+			return simulation.ActionAskPlay, simulation.ActionArgs{Target: noun(rest[:at-1]), Body: strings.Join(rest[at+1:], " ")}, nil
+		}
 		if who, topic, ok := about(rest); ok && strings.Join(rest[len(rest)-3:], " ") != askNews {
 			return simulation.ActionSpeak, simulation.ActionArgs{Target: who, Speech: simulation.SpeechLine{Intent: simulation.AskAboutIntent, Topic: simulation.ByName + topic}}, nil
 		}

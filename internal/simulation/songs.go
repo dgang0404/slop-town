@@ -38,6 +38,7 @@ type Song struct {
 	ID, Title, Composer string
 	Minutes             int64
 	For                 string `json:",omitempty"` // What one person can play all of it on, with spaces between (playing_music.go).
+	Parts               string `json:",omitempty"` // For a piece that takes two or more, what each part can be played on, with | between (playing_together.go).
 	Hard                int    `json:",omitempty"` // How hard that is, from 1 to 10.
 }
 
@@ -65,6 +66,8 @@ type HeardSong struct {
 	In     int64  `json:"in"`               // Minutes it's been going.
 	Over   bool   `json:"over,omitempty"`   // The town's got to its end. Whoever plays the town quickly may still be hearing it.
 	From   int64  `json:"from,omitempty"`   // When somebody playing it began.
+	Hands  string `json:"hands,omitempty"`  // Who plays which part, on what and how badly, when it's several (playing_together.go).
+	With   string `json:"with,omitempty"`   // Who else is playing, and on what: "Bo on the piano".
 	Slips  int    `json:"slips,omitempty"`  // How badly it's being played, out of a hundred, by somebody's own hands (playing_music.go).
 	By     string `json:"by,omitempty"`     // Whoever that is, where they can be seen.
 	Yours  bool   `json:"yours,omitempty"`  // It's the listener.

@@ -25,7 +25,7 @@ export function hearMusic(heard) {
     } else if (one?.id !== h.ID || one.over && !h.over) { // Another piece, or the same one put on again.
       if (h.over) continue; // It was over before anybody here heard it.
       one?.audio.pause();
-      one = {id: h.ID, audio: new Audio("/music/" + encodeURIComponent(h.ID) + (h.ref.startsWith("playing/") ? `?on=${encodeURIComponent(h.player)}&slips=${h.slips || 0}&seed=${h.from || 0}` : ""))};
+      one = {id: h.ID, audio: new Audio("/music/" + encodeURIComponent(h.ID) + (h.ref.startsWith("playing/") ? `?on=${encodeURIComponent(h.player)}&slips=${h.slips || 0}&seed=${h.from || 0}${h.hands ? "&hands=" + encodeURIComponent(h.hands) : ""}` : ""))};
       if (h.in && !h.yours) one.audio.currentTime = h.in * 60; // Your own playing is heard from the first note.
       playing.set(h.ref, one);
       // A page may not play until it's been clicked or typed in.

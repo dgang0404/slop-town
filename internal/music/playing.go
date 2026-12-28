@@ -137,10 +137,31 @@ func (p *Piece) PlayedTogether(hands []Hand) ([]byte, error) {
 }
 
 // Hard is how hard a piece is to play, from 1 to 10: by how many notes come in a
-// second where it's busiest, how many at once, and how far apart they are.
+// second where it's busiest, how many at once, and how far apart they are. A piece in
+// parts is as hard as the hardest of them.
 func (p *Piece) Hard() int {
 	notes, _, _, err := p.Notes()
-	if err != nil || len(notes) == 0 {
+	if err != nil {
+		return 1
+	}
+	if len(p.Parts) < 2 {
+		return hardness(notes)
+	}
+	hard := 1
+	for i := range p.Parts {
+		var part []Note
+		for _, n := range notes {
+			if int(n.Part) == i {
+				part = append(part, n)
+			}
+		}
+		hard = max(hard, hardness(part))
+	}
+	return hard
+}
+
+func hardness(notes []Note) int {
+	if len(notes) == 0 {
 		return 1
 	}
 	window := int32(4 / Tick) // Four seconds.

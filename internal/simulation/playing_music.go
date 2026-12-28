@@ -55,6 +55,11 @@ type Performance struct {
 	At          CellPosition
 	From, Until int64
 	Slips       int `json:",omitempty"` // Out of a hundred.
+	// Played with others (playing_together.go).
+	Part  int          `json:",omitempty"`
+	Lead  string       `json:",omitempty"` // Whoever began it, when it's somebody else.
+	With  []PlayedPart `json:",omitempty"` // Everybody else, for whoever began it.
+	Rough int          `json:",omitempty"` // How it sounds, all told, out of a hundred.
 	// Played to people, out of doors or where they sit (busking.go).
 	Set     int      `json:",omitempty"` // Pieces before it, one after another.
 	Heard   []string `json:",omitempty"` // Who's made up their mind about it.
@@ -102,6 +107,12 @@ func (b *Town) addInstruments(all []Song) {
 				fit = append(fit, s)
 			}
 		}
+		var others []Song
+		for _, s := range all {
+			if s.partFor(on) && s.Minutes <= seededSong[1] && s.Hard <= skill+2 {
+				others = append(others, s)
+			}
+		}
 		if len(fit) == 0 {
 			continue // Nothing in town to play on it.
 		}
@@ -113,6 +124,9 @@ func (b *Town) addInstruments(all []Song) {
 		for n := 0; len(sheets) < b.numberOf(id, sheetsToStart) && len(fit) > 0; n++ {
 			j := int(seededSample(b.Seed, "sheets/"+id, uint64(n)) % uint64(len(fit)))
 			sheets, fit = append(sheets, Sheet{Song: fit[j]}), slices.Delete(fit, j, j+1)
+		}
+		if len(others) > 0 { // And one to play with somebody.
+			sheets = append(sheets, Sheet{Song: others[seededSample(b.Seed, "sheets/together/"+id, 0)%uint64(len(others))]})
 		}
 		e.Sheets = sheets
 		b.Entities[id] = e
@@ -134,7 +148,7 @@ func (b *Town) instrumentFor(id string, song Song) (ref string, ok bool) {
 	at, held := b.Entities[id].Placement.Cell, false
 	home := b.homeAt(at)
 	for other, e := range b.Entities {
-		if e.Kind == Actor || e.Gone || !song.suits(e.Name) || !slices.Contains(Instruments, e.Name) {
+		if e.Kind == Actor || e.Gone || !song.playable(e.Name) || !slices.Contains(Instruments, e.Name) {
 			continue
 		}
 		mine := e.Placement.HolderID == id
@@ -151,11 +165,14 @@ func (b *Town) instrumentFor(id string, song Song) (ref string, ok bool) {
 // noInstrument says where the one they'd play is, or what it could be.
 func (b *Town) noInstrument(id string, song Song) *actionFailure {
 	for _, name := range b.instrumentsOf(id) {
-		if song.suits(name) {
+		if song.playable(name) {
 			return &actionFailure{"target_unavailable", b.fillPhrase("fail-piece-home", "Your {instrument} is at home.", map[string]string{"instrument": name})}
 		}
 	}
 	fit := strings.Fields(song.For)
+	for _, part := range song.inParts() {
+		fit = append(fit, part...)
+	}
 	return &actionFailure{"target_unavailable", b.fillPhrase("fail-piece-where", "That needs {instruments}, and there isn't one here.",
 		map[string]string{"instruments": "a " + strings.Join(fit[:min(2, len(fit))], " or a ")})}
 }
@@ -185,6 +202,12 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	}
 	thing := b.Entities[ref]
 	words := map[string]string{"instrument": thing.Name, "title": sheet.Title, "composer": sheet.Composer}
+	alone := func() (spatialEffect, *actionFailure) {
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-piece-parts", "That one's in parts, for two players or more. Ask somebody near who has something to play it on.")
+	}
+	if who, _ := b.readyWith(id, sheet.Song, ref); sheet.Parts != "" && len(who) == 0 {
+		return alone()
+	}
 	if thing.Placement.HolderID == "" {
 		if at, dir, walks := b.washStep(actor.Placement.Cell, thing.Placement.Cell); walks {
 			actor.Seated = false
@@ -196,6 +219,14 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	slips := b.pieceSlips(id, actor, sheet)
 	was := actor.Playing
 	actor.Playing = &Performance{Song: sheet.Song, On: thing.Name, At: actor.Placement.Cell, From: b.now, Until: b.now + max(1, sheet.Minutes), Slips: slips}
+	begin, beginning := "piece-begin", "You play {title}, by {composer}, on the {instrument}."
+	if sheet.Parts != "" {
+		if !b.gather(id, ref, actor.Playing) {
+			return alone()
+		}
+		words["others"] = b.withOthers(actor.Playing, id)
+		begin, beginning = "together-begin", "You play {title}, by {composer}, on the {instrument}, with {others}."
+	}
 	b.carryOnSet(id, was, actor.Playing) // busking.go
 	actor.BusyWith, actor.BusyUntil = ActionPlayPiece, actor.Playing.Until-1
 	how, fallback := "piece-well", "It goes as it should."
@@ -205,17 +236,12 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	case slips >= noticeableSlip:
 		how, fallback = "piece-fair", "You stumble here and there, and keep going."
 	}
-	message := b.fillPhrase("piece-begin", "You play {title}, by {composer}, on the {instrument}.", words) + " " + b.phrase(how, fallback)
-	actor.Sheets = slices.Clone(actor.Sheets)
-	actor.Sheets[i].Plays++
-	if actor.Sheets[i].Plays == b.byHeart(id, sheet.Song) {
-		message += " " + b.phrase("piece-learned", "You didn't look at the sheet once. You know it by heart.")
+	message := b.fillPhrase(begin, beginning, words) + " " + b.phrase(how, fallback)
+	if n := len(sheet.inParts()) - 1 - len(actor.Playing.With); n > 0 {
+		message += " " + b.phrase("together-thin", "It sounds a little thin, with a part missing.")
 	}
-	if h := slices.IndexFunc(actor.Hobbies, func(h Hobby) bool { return h.Kind == "music" }); h >= 0 {
-		actor.Hobbies = slices.Clone(actor.Hobbies)
-		b.practice(&actor.Hobbies[h].Skill, &actor.Hobbies[h].Sessions, &actor.Hobbies[h].LastPractice, maxStat, b.now)
-	} else if len(actor.Hobbies) < 3 {
-		actor.Hobbies = append(slices.Clone(actor.Hobbies), Hobby{Kind: "music", Skill: 1, LastPractice: max(1, b.now)}) // Taken up.
+	if b.practisedPiece(id, &actor, sheet.Song) {
+		message += " " + b.phrase("piece-learned", "You didn't look at the sheet once. You know it by heart.")
 	}
 	return spatialEffect{kind: piecePlayed, message: message, entityID: id, entity: actor, payload: EventPayload{Target: ref, Body: sheet.ID}}, nil
 }
@@ -244,7 +270,7 @@ func (b *Town) performing(id string, tick int64) (p *Performance, over bool) {
 	if p = e.Playing; p == nil || e.Dead || tick < p.From || e.Placement.Cell != p.At {
 		return nil, false
 	}
-	if over = tick >= p.Until; !over && e.BusyWith != ActionPlayPiece {
+	if over = tick >= p.Until; !over && (e.BusyWith != ActionPlayPiece || p.Lead != "" && !b.stillLed(p, tick)) {
 		return nil, false // They stopped.
 	}
 	return p, over
@@ -254,8 +280,8 @@ func (b *Town) performing(id string, tick int64) (p *Performance, over bool) {
 // rules as a record on in a home, and as far along a street from where they stand.
 func (b *Town) playersNear(id string, at, outside CellPosition, mine *Home, tick int64) (heard []HeardSong) {
 	for other, e := range b.Entities {
-		if e.Playing == nil {
-			continue
+		if e.Playing == nil || e.Playing.Lead != "" {
+			continue // Whoever began it is heard with everybody's parts.
 		}
 		p, over := b.performing(other, tick)
 		if p == nil {
@@ -279,9 +305,9 @@ func (b *Town) playersNear(id string, at, outside CellPosition, mine *Home, tick
 		if near == 0 {
 			continue
 		}
-		song := HeardSong{Song: p.Song, Player: p.On, Ref: "playing/" + other, In: tick - p.From, From: p.From, Near: near, Over: over, Slips: p.Slips, Yours: other == id}
+		song := HeardSong{Song: p.Song, Player: p.On, Ref: "playing/" + other, In: tick - p.From, From: p.From, Near: near, Over: over, Slips: p.rough(), Hands: p.hands(), Yours: other == id || p.has(id)}
 		if other != id && near == MusicHere {
-			song.By = b.theName(other)
+			song.By, song.With = b.theName(other), b.withOthers(p, id)
 		}
 		heard = append(heard, song)
 	}
@@ -292,7 +318,9 @@ func (b *Town) playersNear(id string, at, outside CellPosition, mine *Home, tick
 // PieceHere is a piece somebody could play where they are.
 type PieceHere struct {
 	Song
-	On      string // What they'd play it on.
+	Ready   []string // In parts: who's said they'll play it, by name.
+	Ask     []string // And who could be asked.
+	On      string   // What they'd play it on.
 	ByHeart bool
 }
 
@@ -301,7 +329,19 @@ func (b *Town) PiecesHere(scene Scene) (pieces []PieceHere) {
 	id := scene.ObserverID
 	for _, sheet := range b.Entities[id].Sheets {
 		if ref, ok := b.instrumentFor(id, sheet.Song); ok {
-			pieces = append(pieces, PieceHere{sheet.Song, b.Entities[ref].Name, sheet.Plays >= b.byHeart(id, sheet.Song)})
+			piece := PieceHere{Song: sheet.Song, On: b.Entities[ref].Name, ByHeart: sheet.Plays >= b.byHeart(id, sheet.Song)}
+			if sheet.Parts != "" {
+				who, _ := b.readyWith(id, sheet.Song, ref)
+				for _, other := range who {
+					piece.Ready = append(piece.Ready, b.targetName(scene, other))
+				}
+				for _, t := range scene.Targets {
+					if b.canAskToPlay(id, t.Ref, sheet.Song) {
+						piece.Ask = append(piece.Ask, t.Name)
+					}
+				}
+			}
+			pieces = append(pieces, piece)
 		}
 	}
 	return pieces
@@ -317,8 +357,14 @@ func (b *Town) eveningPiece(scope Scope, id string, day uint64) (spatialEffect, 
 	if len(e.Sheets) == 0 {
 		return spatialEffect{}, false
 	}
-	sheet := e.Sheets[seededSample(b.Seed, "piece/evening/"+id, day)%uint64(len(e.Sheets))]
-	effect, failure := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionPlayPiece, Args: ActionArgs{Body: sheet.ID}})
+	if effect, ok := b.asksToPlay(scope, id, b.now); ok { // Somebody else at home to play with.
+		return effect, true
+	}
+	piece, ok := b.pieceAlone(id, "piece/evening/"+id, day)
+	if !ok {
+		return spatialEffect{}, false
+	}
+	effect, failure := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionPlayPiece, Args: ActionArgs{Body: piece}})
 	return effect, failure == nil
 }
 

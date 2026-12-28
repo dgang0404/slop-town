@@ -130,6 +130,7 @@ var helpSubjects = []helpSubject{
 		"join the class: the weekly evening class at the village hall, a different hobby each week, free",
 		"dance with NAME: at the village hall, on the weekly dance night",
 		"football, cricket: when people nearby are free; football no turns one down",
+		"ask NAME to play PIECE: play a piece in parts with somebody who has something here to play it on",
 		"lesson in music from NAME, coach NAME in music: pay for a lesson, or be paid for one",
 		"tip NAME, tip 2 to NAME: give something to whoever's just performed",
 		"perform: when there's a chance to play music, dance or show an interest",

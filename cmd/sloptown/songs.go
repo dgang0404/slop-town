@@ -25,6 +25,12 @@ var townSongs = func() []simulation.Song {
 		out[i] = simulation.Song{ID: p.ID, Title: p.Title, Composer: p.Composer, Minutes: int64((p.Lasts() + time.Minute - 1) / time.Minute)}
 		if alone := p.Alone(); len(alone) > 0 {
 			out[i].For, out[i].Hard = strings.Join(alone, " "), p.Hard()
+		} else if together := p.Together(); together != nil {
+			parts := make([]string, len(together))
+			for j, on := range together {
+				parts[j] = strings.Join(on, " ")
+			}
+			out[i].Parts, out[i].Hard = strings.Join(parts, "|"), p.Hard()
 		}
 	}
 	return out
@@ -81,7 +87,11 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 		case h.Yours: // Told as it's done.
 			continue
 		case h.By != "":
-			fmt.Fprintf(out, "%s is playing %s, by %s, on the %s.\n", capitalized(h.By), h.Title, h.Composer, h.Player)
+			with := ""
+			if h.With != "" {
+				with = ", with " + h.With
+			}
+			fmt.Fprintf(out, "%s is playing %s, by %s, on the %s%s.\n", capitalized(h.By), h.Title, h.Composer, h.Player, with)
 			continue
 		case h.PlayedBadly():
 			fmt.Fprintf(out, "You can hear somebody near having trouble with %s.\n", h.Title)
@@ -154,6 +164,21 @@ func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []me
 		note := fmt.Sprintf("%s, about %d %s; %s", p.Composer, p.Minutes, plural(int(p.Minutes), "minute", "minutes"), hardness(p.Hard))
 		if p.ByHeart {
 			note += "; you know it by heart"
+		}
+		if p.Parts != "" { // With somebody else (simulation/playing_together.go).
+			var ask []menuChoice
+			for _, name := range p.Ask {
+				ask = append(ask, explained("Ask "+name, "ask "+name+" to play "+p.ID, "they have something here to play it on"))
+			}
+			if len(ask) > 0 {
+				item := opens("Ask somebody to play "+p.Title+" with you", fmt.Sprintf("%s, %d parts; %s", p.Composer, 1+strings.Count(p.Parts, "|"), hardness(p.Hard)), ask)
+				item.of = p.On
+				items = append(items, item)
+			}
+			if len(p.Ready) == 0 {
+				continue
+			}
+			note += "; " + joinAnd(p.Ready) + " " + plural(len(p.Ready), "is", "are") + " ready"
 		}
 		item := explained("Play "+p.Title+" on the "+p.On, "play piece "+p.ID, note)
 		item.of = p.On
