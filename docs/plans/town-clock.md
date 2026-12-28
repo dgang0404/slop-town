@@ -231,6 +231,7 @@ The first part is built, 28 December 2026: `plan` in the terminal and the page's
 - **On a server the clock is steady.** Everyone's blocks play out side by side, and somebody is only asked when something needs them. When everyone's just passing time, it goes faster.
 - **A block and playing by hand change over at any time.** Stop one part way, do things yourself, then start another or carry on with the old one.
 - **Music you can hear makes a block real time, whoever's playing it,** townsfolk too (owner, 28 December 2026: "music needs to be real time, so if you hear it your block is real time until there is no more music"). It runs at the music's own speed until the piece ends or they're out of earshot, then goes on as fast as before. The same by hand. It comes with the town's sound (step 24), since until then there's nothing to hear; meanwhile a stage show in front of them stops the block.
+- **Long music is real time too,** until it stops or they're out of hearing (owner, by the question tool, 28 December 2026: an evening's piano isn't cut to one song).
 - **What stops a block:** when it matters. Trouble, big moments, somebody you know wanting to talk, news about people you care about, a choice that's yours. Strangers' small talk is answered for you.
 - **What you see:** the good bits as they happen, a few lines a block, with the map moving all the while.
 - **Money: never spent** by the character on their own.

@@ -134,6 +134,16 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
   - Suggested, not yet agreed: everybody hears the same piece at the same point in it; on a server a song plays at its own speed for whoever's near, while the shared clock goes on as it was ([town clock](town-clock.md)); listening is what those people are doing for that time.
 - **Anybody's music within earshot makes time real,** not only a song the player put on (owner, 28 December 2026: "if another townsfolk plays music it should slow down time"). How that goes with one shared clock on a server is to settle with multiplayer ([town clock](town-clock.md)).
 
+### Music comes first now (owner, 28 December 2026)
+
+"We should add music now to figure out the bugs now." Brought forward from step 24; the ambience stays there. The owner's picks, by the question tool:
+
+- **Your own songs and player first:** three songs picked in a new game, something of the era to play them on, and time going real while one plays. Music around town comes after.
+- **While there's music near you a block is real time until it stops,** however long that is: one town minute takes one real minute. Walk away or stop the block to have the pace back.
+- **Off until it's turned on.** The words say what's playing either way.
+- **On a server** (the owner's idea, 28 December 2026, not settled): the whole server in real time, so that nobody's music has to change anybody's clock. It would replace the steady day of 10 to 15 minutes there. A song is only its piece, place and starting time, and each player's own computer plays it from the right point.
+- **Shared with the arcade:** its instruments, its six pieces and its way of turning scores into notes ([arcade Underslop](arcade-underslop.md), step 8), so there's one music maker and one list of pieces.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.
