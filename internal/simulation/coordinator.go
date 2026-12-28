@@ -721,6 +721,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.buskLine(actorID, e, e.Payload.Target == actorID || scene.hasTarget(e.ActorID)); line != "" {
 				result.Message += "\n" + line // busking.go
 			}
+			if line := nextTown.musicNoticedLine(actorID, e); line != "" {
+				result.Message += "\n" + line // music_noticed.go
+			}
 			if e.Kind == "hobby_shown" && e.ActorID != actorID && e.Payload.Target != actorID {
 				if line := nextTown.showSeenLine(actorID, e); line != "" {
 					result.Message += "\n" + line
