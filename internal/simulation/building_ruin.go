@@ -18,6 +18,8 @@ import (
 //   - On the last go everyone inside gets out, with their things. They sleep at the
 //     shelter, and stay angry with whoever did it.
 //   - What was saved comes away in the hands. The rest is in the rubble, for anybody.
+//   - A shop can come down too, with any flat over it (the owner, 28 December 2026).
+//     It's shut till it's back, and some of those who work there come and help.
 //   - The council moves the household into an empty home if there's one. Its crew
 //     clears the rubble in a day or two, and puts the place back up; anybody can
 //     lend a hand at that.
@@ -57,13 +59,52 @@ type Ruin struct {
 	Up   int   `json:",omitempty"` // How much of it is back.
 }
 
-var ruinIDs = []string{"ruin-go", "ruin-slow", "ruin-hurt", "ruin-saved", "ruin-down", "ruin-down-people", "ruin-salvaged", "ruin-nothing", "ruin-helped", "ruin-helped-slip", "ruin-look-going", "ruin-look-rubble", "ruin-look-up", "ruin-seen",
-	"fail-ruin-where", "fail-ruin-over", "fail-ruin-basement", "fail-ruin-nowhere", "fail-ruin-already", "fail-ruin-salvage", "fail-ruin-again", "fail-ruin-dark", "fail-ruin-in"}
+var ruinIDs = []string{"ruin-go", "ruin-slow", "ruin-hurt", "ruin-saved", "ruin-down", "ruin-down-people", "ruin-salvaged", "ruin-nothing", "ruin-helped", "ruin-helped-slip", "ruin-look-going", "ruin-look-rubble", "ruin-look-up", "ruin-seen", "ruin-seen-again", "ruin-seen-salvage",
+	"fail-ruin-where", "fail-ruin-ground", "fail-ruin-shop-in", "fail-ruin-part", "fail-ruin-basement", "fail-ruin-nowhere", "fail-ruin-already", "fail-ruin-salvage", "fail-ruin-again", "fail-ruin-dark", "fail-ruin-in"}
 
 func (r Ruin) down() bool { return r.Down > 0 }
 
+// ruinDoor is the door a building goes by: a flat over a shop comes down with it.
+func (b *Town) ruinDoor(door string) string {
+	if h, ok := b.homeBehind(door); ok {
+		if bz := b.overShop(h); bz != nil {
+			return bz.Door
+		}
+	}
+	return door
+}
+
+// ruinPlace is what's in the building with this door: a home, or a shop and
+// whatever home is over it.
+func (b *Town) ruinPlace(door string) (homes []*Home, shop *Business) {
+	if door == "" {
+		return nil, nil
+	}
+	for i := range b.Businesses {
+		if bz := &b.Businesses[i]; bz.Door == door && !b.notShop(bz) {
+			shop = bz
+		}
+	}
+	for i := range b.Homes {
+		if h := &b.Homes[i]; h.Door == door || shop != nil && h.Over == shop.FloorID {
+			homes = append(homes, h)
+		}
+	}
+	return homes, shop
+}
+
+// standsAlone reports whether a shop is a building, and not ground with a gate.
+func standsAlone(bz *Business) bool { return bz.Kind != allotmentsKind && !farmPlace(bz) }
+
 // ruined reports whether the building behind this door is down.
-func (b *Town) ruined(door string) bool { return door != "" && b.Ruins[door].down() }
+func (b *Town) ruined(door string) bool {
+	return len(b.Ruins) > 0 && door != "" && b.Ruins[b.ruinDoor(door)].down()
+}
+
+// shopDown reports whether a shop's building is down.
+func (b *Town) shopDown(bz *Business) bool {
+	return len(b.Ruins) > 0 && bz != nil && b.Ruins[bz.Door].down()
+}
 
 // homeRuined reports whether somebody's home is down.
 func (b *Town) homeRuined(id string) bool {
@@ -90,9 +131,14 @@ func (b *Town) keepRuin(door string, r *Ruin) {
 	b.Ruins = next
 }
 
-// ruinNeed is how many goes a home takes, half what one its size takes to build.
-func (b *Town) ruinNeed(h *Home) int {
+// ruinNeed is how many goes a building takes, half what one its size takes to build.
+func (b *Town) ruinNeed(homes []*Home, shop *Business) int {
 	p := BuildPlan{Rooms: 1}
+	if shop != nil {
+		p.Rooms += fewestRooms + len(homes)
+		return p.goes() / downHalf
+	}
+	h := homes[0]
 	if x := b.buildOf(h.Owner); h.built() && x != nil {
 		p = x.Plan
 	} else if h.Kind == houseHome {
@@ -107,7 +153,7 @@ func (b *Town) ruinWork(id string) (out []string) {
 	if len(b.Ruins) == 0 || !b.outdoors(b.Entities[id].Placement.Cell) || b.isChild(id) || b.siteDark(b.now) {
 		return nil
 	}
-	switch r := b.Ruins[b.buildingAt(id)]; {
+	switch r := b.Ruins[b.ruinDoor(b.buildingAt(id))]; {
 	case !r.down():
 	case r.Up == 0 && r.Left > 0:
 		out = append(out, ruinSalvage)
@@ -126,13 +172,15 @@ func (b *Town) planTakeDown(id string, actor SpatialEntity, what string) (spatia
 	}
 	door := ""
 	if b.outdoors(actor.Placement.Cell) {
-		door = b.buildingAt(id)
+		door = b.ruinDoor(b.buildingAt(id))
 	}
-	h, home := b.homeBehind(door)
+	homes, shop := b.ruinPlace(door)
 	r, today := b.Ruins[door], townDay(b.now)
 	switch {
-	case !home:
-		return no("fail-ruin-where", "You'd need to be outside somebody's house, at the door.")
+	case len(homes) == 0 && shop == nil:
+		return no("fail-ruin-where", "You'd need to be outside a house or a shop, at the door.")
+	case shop != nil && !standsAlone(shop):
+		return no("fail-ruin-ground", "There's hardly a building here to take down.")
 	case b.siteDark(b.now):
 		return no("fail-ruin-dark", "It's too dark to see what would come down on you.")
 	case what == ruinSalvage && (!r.down() || r.Left == 0 || r.Up > 0):
@@ -146,7 +194,13 @@ func (b *Town) planTakeDown(id string, actor SpatialEntity, what string) (spatia
 	}
 	die := 1 + b.rangeFor(fmt.Sprintf("ruin/%s/%s/%d", id, what, b.now), 0, 19)
 	total := die + modifier(stat) + help + b.BodyModifier(id, b.now)
-	p, line := EventPayload{Target: door, Destination: actor.Placement.Cell, HolderID: h.FloorID}, ""
+	p, line := EventPayload{Target: door, Destination: actor.Placement.Cell}, ""
+	if shop != nil {
+		p.HolderID = shop.FloorID
+	} else {
+		p.HolderID = homes[0].FloorID
+	}
+	live := slices.ContainsFunc(homes, func(h *Home) bool { return len(h.household()) > 0 })
 	give := func() {
 		p.Body, line = b.savedThing(door, id), line+" "+b.phrase("ruin-saved", "A good piece comes away whole, and it's sound.")
 	}
@@ -168,17 +222,14 @@ func (b *Town) planTakeDown(id string, actor SpatialEntity, what string) (spatia
 		if r.down() {
 			return no("fail-ruin-already", "It's down already.")
 		}
-		if h.Over != "" {
-			return no("fail-ruin-over", "It's over a shop, and the one won't come down without the other.")
-		}
-		if b.Home != nil && b.Home.Host != "" && h.livesIn(b.Home.Host) {
+		if b.Home != nil && b.Home.Host != "" && slices.ContainsFunc(homes, func(h *Home) bool { return h.livesIn(b.Home.Host) }) {
 			return no("fail-ruin-basement", "Somebody's whole life is in the basement. It can't come down on top of that.")
 		}
-		if len(h.household()) > 0 && b.publicPlace(shelterKind) == nil {
+		if live && b.publicPlace(shelterKind) == nil {
 			return no("fail-ruin-nowhere", "People live here, and there's nowhere in town for them to go.")
 		}
 		if r.Need == 0 {
-			r.Need = b.ruinNeed(h)
+			r.Need = b.ruinNeed(homes, shop)
 		}
 		r.By, r.Last = id, today
 		line = b.phrase("ruin-slow", "You put your back into it for an hour, and it's still standing there.")
@@ -194,8 +245,8 @@ func (b *Town) planTakeDown(id string, actor SpatialEntity, what string) (spatia
 		}
 		if r.Goes >= r.Need {
 			r.Down, r.Left = today, r.Need
-			line += " " + b.phrase("ruin-down", "Then the rest of it goes, all together, and there's sky where there was a house.")
-			if len(h.household()) > 0 {
+			line += " " + b.phrase("ruin-down", "Then the rest of it goes, all together, and there's sky where there was a roof.")
+			if live || len(b.peopleOn(p.HolderID)) > 0 {
 				line += " " + b.phrase("ruin-down-people", "Everyone's out. They stand in the road with what they could carry, looking at you.")
 			}
 		}
@@ -231,35 +282,69 @@ func (b *Town) workedOnRuin(event Event, e *SpatialEntity) {
 	}
 	keep := *r
 	b.keepRuin(door, &keep)
-	h, ok := b.homeBehind(door)
+	homes, shop := b.ruinPlace(door)
+	ok := len(homes) > 0 || shop != nil
 	if !ok || was.down() {
 		if ok && keep.Up >= keep.Need {
 			b.standAgain(door)
 		}
 		return
 	}
-	if owner := b.mindsBuilding(door, id); owner != "" {
+	if owner := b.mindsRuin(homes, shop, id); owner != "" {
 		b.buildingHarm(event, owner, nil)
 	}
 	if keep.down() {
-		b.comeDown(h, id)
+		b.comeDown(homes, shop, id)
 	}
 }
 
-// comeDown gets everyone out, and leaves those who lived there angry.
-func (b *Town) comeDown(h *Home, by string) {
-	for _, who := range b.sortedActors() {
-		if w := b.Entities[who]; h.onFloor(w.Placement.Cell.FloorID) {
-			w.Placement, w.Asleep, w.WakeAt, w.Seated, w.HiddenBehind, w.BusyWith, w.BusyUntil = Placement{Cell: h.Outside}, false, 0, false, "", "", 0
-			b.Entities[who] = w
+// mindsRuin is who it's done to: one of the household, or anybody else who works
+// there. Working somewhere doesn't make it yours to pull down.
+func (b *Town) mindsRuin(homes []*Home, shop *Business, by string) string {
+	var whose []string
+	if shop != nil {
+		whose = staffOf(shop)
+	}
+	for _, h := range homes {
+		if !slices.Contains(h.household(), by) {
+			whose = append(whose, h.household()...)
 		}
 	}
-	household := h.household()
-	if slices.Contains(household, by) {
-		return
+	for _, id := range whose {
+		if e := b.Entities[id]; id != by && e.Kind == Actor && !e.Dead && !b.isChild(id) {
+			return id
+		}
 	}
-	for _, who := range household {
-		if who == b.playerID() || b.Entities[who].Dead {
+	return ""
+}
+
+// comeDown gets everyone out, and leaves those who lived or worked there angry.
+func (b *Town) comeDown(homes []*Home, shop *Business, by string) {
+	var angry []string
+	out := func(outside CellPosition, inside func(floor string) bool) {
+		for _, who := range b.sortedActors() {
+			if w := b.Entities[who]; w.Placement.HolderID == "" && inside(w.Placement.Cell.FloorID) {
+				w.Placement, w.Asleep, w.WakeAt, w.Seated, w.HiddenBehind, w.BusyWith, w.BusyUntil, w.GoingOut = Placement{Cell: outside}, false, 0, false, "", "", 0, false
+				b.Entities[who] = w
+			}
+		}
+	}
+	for _, h := range homes {
+		out(h.Outside, h.onFloor)
+		if !slices.Contains(h.household(), by) {
+			angry = append(angry, h.household()...)
+		}
+	}
+	if shop != nil {
+		out(shop.Outside, func(floor string) bool {
+			return floor == shop.FloorID || shop.Upstairs != nil && floor == roomsFloor(shop)
+		})
+		shop.Rooms = nil // Nobody has a room there tonight.
+		angry = append(angry, staffOf(shop)...)
+	}
+	slices.Sort(angry)
+	for _, who := range slices.Compact(angry) {
+		if who == by || who == b.playerID() || b.Entities[who].Kind != Actor || b.Entities[who].Dead {
 			continue // What the player feels is theirs.
 		}
 		b.trustLess(who, by, angerSteps)
@@ -270,14 +355,42 @@ func (b *Town) comeDown(h *Home, by string) {
 	}
 }
 
+// ruinTurn is somebody whose workplace is down, on a morning they've made up
+// their mind to help put it back: there, a go at a time.
+func (b *Town) ruinTurn(id string, e SpatialEntity, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
+	if minute := b.ClockMinute(tick); len(b.Ruins) == 0 || minute < dayOpens*60 || minute >= dayCloses*60 {
+		return spatialEffect{}, false
+	}
+	bz := b.workplaceOf(id)
+	if !b.shopDown(bz) || b.Ruins[bz.Door].Up == 0 || b.isChild(id) || !b.check("ruin/comes/"+id, uint64(townDay(tick)), comesAt, modifier(e.Careful), modifier(e.Warm)) {
+		return spatialEffect{}, false
+	}
+	if b.residentBusy(id, tick) {
+		return spatialEffect{}, true
+	}
+	at := e.Placement.Cell
+	if !b.outdoors(at) {
+		return act(Proposal{Action: ActionGoOut}), true
+	}
+	if b.ruinDoor(b.buildingAt(id)) == bz.Door {
+		return act(Proposal{Action: ActionTakeDown, Args: ActionArgs{Body: ruinAgain}}), true
+	}
+	next, dir, ok := b.routeStep(at, func(c CellPosition) bool { return c == bz.Outside })
+	if !ok {
+		return spatialEffect{}, false
+	}
+	effect, failure := b.walkTowards(id, e, next, dir, "", "", false)
+	return effect, failure == nil
+}
+
 // ruinRounds is the morning at each: neighbours put a half-done one right, the
 // council finds the household somewhere, and its crew clears up and builds.
 func (b *Town) ruinRounds(today int64) {
 	for _, door := range slices.Sorted(maps.Keys(b.Ruins)) {
 		r := b.Ruins[door]
-		h, ok := b.homeBehind(door)
+		homes, shop := b.ruinPlace(door)
 		switch {
-		case !ok:
+		case len(homes) == 0 && shop == nil:
 			b.keepRuin(door, nil)
 			continue
 		case !r.down():
@@ -296,8 +409,10 @@ func (b *Town) ruinRounds(today int64) {
 			}
 		}
 		b.keepRuin(door, &r)
-		if r.down() && len(h.household()) > 0 {
-			b.rehouse(h, today)
+		for _, h := range homes {
+			if r.down() && len(h.household()) > 0 {
+				b.rehouse(h, today)
+			}
 		}
 	}
 }
@@ -316,15 +431,22 @@ func (b *Town) rehouse(from *Home, today int64) {
 
 // standAgain is the place back as it was, for whoever lives there.
 func (b *Town) standAgain(door string) {
+	homes, _ := b.ruinPlace(door)
 	b.keepRuin(door, nil)
-	for _, p := range buildingParts {
-		b.keepPart(door, p.id, BrokenPart{})
+	doors := []string{door}
+	for _, h := range homes {
+		doors = append(doors, h.Door)
+	}
+	for _, d := range doors {
+		for _, p := range buildingParts {
+			b.keepPart(d, p.id, BrokenPart{})
+		}
 	}
 }
 
 // ruinLook is what's to be seen of it from the street.
 func (b *Town) ruinLook(door string) string {
-	switch r, ok := b.Ruins[door]; {
+	switch r, ok := b.Ruins[b.ruinDoor(door)]; {
 	case !ok:
 		return ""
 	case !r.down():
@@ -337,16 +459,23 @@ func (b *Town) ruinLook(door string) string {
 
 // ruinSeen is somebody at it where the player can see.
 func (b *Town) ruinSeen(viewer string, e Event) string {
-	if e.Kind != ruinWorked || e.ActorID == viewer || e.Payload.Ruin == nil || e.Payload.Ruin.Up > 0 || !slices.Contains(b.onlookers(e.ActorID), viewer) {
+	if e.Kind != ruinWorked || e.ActorID == viewer || e.Payload.Ruin == nil || !slices.Contains(b.onlookers(e.ActorID), viewer) {
 		return ""
 	}
 	address, _ := b.buildingAddress(e.Payload.Target)
-	return b.fillPhrase("ruin-seen", "{Name} is pulling {place} apart.", map[string]string{"Name": capitalize(b.theName(e.ActorID)), "place": address})
+	vars := map[string]string{"Name": capitalize(b.theName(e.ActorID)), "place": address}
+	switch r := e.Payload.Ruin; {
+	case r.Up > 0:
+		return b.fillPhrase("ruin-seen-again", "{Name} lends a hand putting {place} back up.", vars)
+	case r.down() && r.Left < r.Need:
+		return b.fillPhrase("ruin-seen-salvage", "{Name} is picking over what's left of {place}.", vars)
+	}
+	return b.fillPhrase("ruin-seen", "{Name} is pulling {place} apart.", vars)
 }
 
 func (b *Town) validRuins() bool {
 	for door, r := range b.Ruins {
-		if _, ok := b.homeBehind(door); !ok || !b.builds() || r.Need <= 0 || r.Goes < 0 || r.Goes > r.Need || r.Down < 0 || r.down() != (r.Goes == r.Need) || r.Left < 0 || r.Left > r.Need || r.Up < 0 || r.Up >= r.Need || !r.down() && r.Left+r.Up > 0 {
+		if homes, shop := b.ruinPlace(door); len(homes) == 0 && shop == nil || door != b.ruinDoor(door) || !b.builds() || r.Need <= 0 || r.Goes < 0 || r.Goes > r.Need || r.Down < 0 || r.down() != (r.Goes == r.Need) || r.Left < 0 || r.Left > r.Need || r.Up < 0 || r.Up >= r.Need || !r.down() && r.Left+r.Up > 0 {
 			return false
 		}
 	}

@@ -184,6 +184,9 @@ func (b *Town) partFail(id, part string) (string, *actionFailure) {
 	if door == "" {
 		return "", &actionFailure{"action_unavailable", b.phrase("fail-part-where", "Go up to a building first, or into it.")}
 	}
+	if b.ruined(door) {
+		return "", &actionFailure{"action_unavailable", b.phrase("fail-ruin-part", "There isn't enough of it standing for that.")} // building_ruin.go
+	}
 	return door, nil
 }
 

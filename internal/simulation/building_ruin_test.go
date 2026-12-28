@@ -127,7 +127,7 @@ func TestANightWithAHouseDown(t *testing.T) {
 	h := &b.Homes[i]
 	family := slices.Clone(h.Members)
 	b.keepRuin(h.Door, &Ruin{By: player, Need: 10, Goes: 10, Last: 1, Down: 1, Left: 10})
-	b.comeDown(h, player)
+	b.comeDown([]*Home{h}, nil, player)
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -155,5 +155,146 @@ func TestANightWithAHouseDown(t *testing.T) {
 			t.Log(id, c.town.isChild(id), e.Asleep, e.Placement.Cell, e.BusyWith)
 		}
 		t.Fatal("some of them had nowhere to sleep")
+	}
+}
+
+// A shop comes down with the flat over it: it's shut, its people are off work,
+// those who care to come and help, and then it's open again.
+func TestTakingAShopDown(t *testing.T) {
+	t.Parallel()
+	c, b, _ := buildingTown(t, 42)
+	var shop *Business
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if h := slices.IndexFunc(b.Homes, func(h Home) bool { return h.Over == bz.FloorID && len(h.household()) > 0 }); h < 0 || b.notShop(bz) || bz.Shut || len(bz.Helpers) == 0 || !standsAlone(bz) {
+			continue
+		}
+		withTraits(b, player, func(e *SpatialEntity) { e.Placement, e.Strength = Placement{Cell: bz.Outside}, maxStat })
+		if b.buildingAt(player) == bz.Door {
+			shop = bz
+			break
+		}
+	}
+	if shop == nil {
+		t.Skip("no shop with people over it")
+	}
+	door, keeper := shop.Door, shop.Worker
+	homes, _ := b.ruinPlace(door)
+	upstairs := homes[0].household()[0]
+	withTraits(b, keeper, func(e *SpatialEntity) { e.Placement, e.Asleep = Placement{Cell: shop.Entry}, false })
+	c.clock.tick = tickAt(3, 11*60)
+	b.now = c.clock.tick
+	do := func(what string) *actionFailure {
+		b.now++
+		effect, no := b.planTakeDown(player, b.Entities[player], what)
+		if no != nil {
+			return no
+		}
+		e := effect.entity
+		b.workedOnRuin(Event{ActorID: player, Tick: b.now, Payload: effect.payload}, &e)
+		e.BusyWith, e.BusyUntil, e.Hurt = "", 0, 0
+		b.Entities[player] = e
+		return nil
+	}
+	for n := 0; !b.shopDown(shop); n++ {
+		if no := do(""); no != nil || n > 120 {
+			t.Fatal(no, b.Ruins)
+		}
+	}
+	t.Log(b.shopName(shop), b.Ruins[door])
+	if !b.homeRuined(upstairs) || !b.shelterGuest(upstairs) || !b.distrusts(keeper, player) || b.Entities[keeper].Placement.Cell != shop.Outside {
+		t.Fatal("the shop's people, or those over it, are as they were")
+	}
+	if b.openAt(shop, b.now) || b.shopOpen(shop, b.now) || !b.offWork(keeper, 3) {
+		t.Fatal("open for business")
+	}
+	if _, no := b.enterBusiness(player, b.Entities[player], shop); no == nil {
+		t.Fatal("went into rubble")
+	} else {
+		t.Log(no.message)
+	}
+	if _, no := b.planBreakPart(player, b.Entities[player], "window"); no == nil {
+		t.Fatal("broke the window of a heap")
+	}
+	if !restores(t, b, c) {
+		t.Fatal(b.Validate())
+	}
+	for day := int64(4); b.Ruins[door].Up == 0; day++ {
+		b.now = tickAt(day, 10*60)
+		b.ruinRounds(day)
+	}
+	came := 0
+	for day := townDay(b.now); day < townDay(b.now)+20; day++ {
+		for _, id := range staffOf(shop) {
+			withTraits(b, id, func(e *SpatialEntity) { e.Placement, e.Asleep = Placement{Cell: shop.Outside}, false })
+			effect, ok := b.ruinTurn(id, b.Entities[id], tickAt(day, 10*60), func(p Proposal) spatialEffect {
+				effect, no := b.planTakeDown(id, b.Entities[id], p.Args.Body)
+				if no != nil {
+					t.Fatal(no)
+				}
+				return effect
+			})
+			if ok && effect.kind == ruinWorked {
+				came++
+			}
+		}
+	}
+	t.Log(came, "goes by its own people over twenty mornings")
+	if came == 0 {
+		t.Fatal("nobody came to help")
+	}
+	for day := townDay(b.now) + 1; b.shopDown(shop); day++ {
+		b.ruinRounds(day)
+	}
+	if b.homeRuined(upstairs) || b.closedForAWhile(shop) {
+		t.Fatal("it isn't back")
+	}
+}
+
+// A working day in a town with four shops down, the inn among them: nobody
+// walks into the rubble, and somebody who works at one comes to help.
+func TestADayWithShopsDown(t *testing.T) {
+	t.Parallel()
+	c, b, _ := buildingTown(t, 42)
+	var down []string
+	for i := range b.Businesses {
+		bz := &b.Businesses[i]
+		if b.notShop(bz) || bz.Shut || !standsAlone(bz) || len(bz.Helpers) == 0 || len(down) == 3 && bz.Kind != townInnKind || len(down) == 4 {
+			continue
+		}
+		homes, _ := b.ruinPlace(bz.Door)
+		b.keepRuin(bz.Door, &Ruin{By: player, Need: 12, Goes: 12, Last: 1, Down: 1, Up: 1})
+		b.comeDown(homes, bz, player)
+		down = append(down, bz.FloorID)
+		t.Log(b.shopName(bz), len(bz.Helpers)+1, "work there")
+	}
+	c.clock.tick = tickAt(1, 9*60+30)
+	b.now = c.clock.tick
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	helped := map[string]bool{}
+	for minute := 0; minute < 6*60; minute++ {
+		if result := c.Submit(player, spatialProposal(c, fmt.Sprint("day-", minute), ActionWait, ActionArgs{})); result.Status != "accepted" {
+			t.Fatal(minute, result)
+		}
+		b := c.town
+		for _, floor := range down {
+			if bz := b.businessOn(floor); b.shopDown(bz) && len(b.peopleOn(floor)) > 0 {
+				t.Fatal(b.peopleOn(floor), "in the rubble of", b.shopName(bz), "at", b.ClockMinute(c.clock.Tick()))
+			}
+		}
+		for id, e := range b.Entities {
+			if id != player && e.BusyWith == ActionTakeDown {
+				helped[id] = true
+			}
+		}
+	}
+	t.Log(len(helped), "came to help", c.town.Ruins)
+	if len(helped) == 0 {
+		t.Fatal("nobody came")
+	}
+	if !restores(t, c.town, c) {
+		t.Fatal(c.town.Validate())
 	}
 }
