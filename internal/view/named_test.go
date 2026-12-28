@@ -75,7 +75,7 @@ func TestThingsGetTheirPictures(t *testing.T) {
 		{"plant.tree", "Scots pine", "0-1.png"}, {"plant.tree", "coconut palm", "7-2.png"}, {"plant.tree", "Joshua tree", "7-1.png"},
 		{"plant.tree", "blue spruce", "1-1.png"}, {"plant.tree", "weeping willow", "2-2.png"}, {"plant.tree", "silver birch", "3-1.png"}, {"plant.tree", "oak", "4-2.png"},
 		{"plant.bush", "prickly pear", "6-1.png"}, {"plant.bush", "beech hedge", "12-6.png"}, {"plant.flowers", "row of sunflowers", "17-6.png"}, {"plant.flowers", "patch of ferns", "0-2.png"},
-		{"item", "potter's wheel", ""}, {"item", "bag of apples", "45-4.png"}, {"item", "pickaxe", "43-5.png"}, {"bench.station", "potter's_wheel", "15-11.png"}, {"bench.seat", "settee", "14-9.png"},
+		{"item", "sheet of glass", "22-3.png"}, {"item", "log", "13-14.png"}, {"item", "block of stone", "5-2.png"}, {"item", "potter's wheel", ""}, {"item", "bag of apples", "45-4.png"}, {"item", "pickaxe", "43-5.png"}, {"bench.station", "potter's_wheel", "15-11.png"}, {"bench.seat", "settee", "14-9.png"},
 	} {
 		if image, _ := drawn(tc[0], tc[1]); image != tc[2] {
 			t.Errorf("%s is drawn as %q, not %q", tc[1], image, tc[2])

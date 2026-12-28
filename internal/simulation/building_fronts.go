@@ -24,6 +24,47 @@ const (
 	BuildingOther  = "building"
 )
 
+// What a building or a plot looks like from the street, when it isn't simply
+// standing there (building_site.go, building_ruin.go, building_parts.go).
+const (
+	LookPlot     = "plot"     // Pegged out, with nothing on it.
+	LookGround   = "ground"   // Its footings.
+	LookWalls    = "walls"    // Walls going up.
+	LookRoof     = "roof"     // Walls, and beams across.
+	LookFittings = "fittings" // A house without its door and windows.
+	LookPulled   = "pulled"   // Part of it pulled down.
+	LookRubble   = "rubble"
+	LookWindow   = "window" // Whole, but for a broken window.
+)
+
+// buildingState is how the building behind a front door looks, or "".
+func (b *Town) buildingState(door string) string {
+	r, touched := b.Ruins[b.ruinDoor(door)]
+	switch {
+	case touched && !r.down():
+		return LookPulled
+	case touched && r.Up == 0:
+		return LookRubble
+	case touched:
+		return LookWalls
+	case b.partDown(door, "window"):
+		return LookWindow
+	}
+	return ""
+}
+
+// siteState is how a plot somebody's been given looks. A finished house nobody
+// has moved into has no state: it's a house.
+func (b *Town) siteState(x *Build) string {
+	switch {
+	case x.finished():
+		return ""
+	case x.Goes == 0:
+		return LookPlot
+	}
+	return b.stageAt(x.Plan, x.Goes).id
+}
+
 // buildingDepth is how many squares back from its door a building is drawn.
 const buildingDepth = 2
 
@@ -33,6 +74,7 @@ type ObservedBuilding struct {
 	Kind  string `json:"kind"`            // One of the Building words.
 	Name  string `json:"name"`            // As the door is seen: the bookshop, number 6.
 	Front bool   `json:"front,omitempty"` // The square right behind the door, where its picture goes.
+	State string `json:"state,omitempty"` // Less than whole, or not a building yet: one of the Look words.
 }
 
 // BeyondBuilding is a square of a building past the edge of the street's
@@ -80,10 +122,23 @@ func (v *SquareView) addBuildings(b *Town, actorID string, at CellPosition) {
 			continue
 		}
 		kind, name := b.buildingOf(actorID, id)
-		seen := ObservedBuilding{Door: id, Kind: kind, Name: name}
+		seen := ObservedBuilding{Door: id, Kind: kind, Name: name, State: b.buildingState(id)}
 		sights = append(sights, sight{door, back, seen})
 		seen.Front = true
 		put(step(door, back), seen)
+	}
+	if b.builds() && b.Council != nil {
+		for i := range b.Council.Builds {
+			x := &b.Council.Builds[i]
+			if x.Given == 0 || x.Door.FloorID != at.FloorID || !inGrid(x.Door) || !v.Squares[x.Door.Y][x.Door.X].InSight {
+				continue
+			}
+			name := b.phrase("building-site", "a building site")
+			if x.Asker == actorID {
+				name = b.phrase("building-site-yours", "your plot")
+			}
+			put(x.Door, ObservedBuilding{Door: "site/" + x.Asker, Kind: BuildingHouse, Name: name, Front: true, State: b.siteState(x)}) // In the gap itself: there's no door yet.
+		}
 	}
 	for _, s := range sights {
 		across := map[Direction][2]Direction{North: {East, West}, South: {East, West}, East: {North, South}, West: {North, South}}[s.back]

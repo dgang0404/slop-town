@@ -130,6 +130,7 @@ main.big-map.out-of-doors #maps .minimap { display: flex }
 .cell.player { outline: 2px solid var(--amber); outline-offset: -2px; background: var(--you-bg) }
 .chip { container-type: inline-size; position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0 }
 .sprite { display: inline-block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; mask: var(--image) center / contain no-repeat; background: var(--tint); image-rendering: pixelated }
+.sprite.mark { position: absolute; bottom: 0; right: 0; width: 50%; height: 50% }
 .count { position: absolute; bottom: 0; right: 0; font: bold clamp(4px, 48cqi, 10px)/1.1 monospace; background: var(--deep); color: #fff; border-radius: 2px; padding: 0 .05em }
 details { padding: 9px 14px; color: var(--muted) }
 #legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 10px; margin-top: 16px }

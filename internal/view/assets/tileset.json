@@ -500,6 +500,46 @@
       "label": "A yard",
       "image": "1-17.png",
       "color": "#7d5c4a"
+    },
+    "site.plot": {
+      "label": "A plot, pegged out",
+      "image": "19-16.png",
+      "color": "#c8b070"
+    },
+    "site.ground": {
+      "label": "Footings",
+      "image": "2-11.png",
+      "color": "#b0a898"
+    },
+    "site.walls": {
+      "label": "Walls going up",
+      "image": "1-11.png",
+      "color": "#d09a72"
+    },
+    "site.roof": {
+      "label": "Walls, and beams across",
+      "image": "22-12.png",
+      "color": "#c89a6e"
+    },
+    "site.fittings": {
+      "label": "A house with no door or windows yet",
+      "image": "2-20.png",
+      "color": "#d0a882"
+    },
+    "site.pulled": {
+      "label": "Partly pulled down",
+      "image": "6-15.png",
+      "color": "#c08a6a"
+    },
+    "site.rubble": {
+      "label": "Rubble",
+      "image": "16-12.png",
+      "color": "#a89888"
+    },
+    "site.window": {
+      "label": "A broken window",
+      "image": "13-18.png",
+      "color": "#d8e4ec"
     }
   },
   "figures": [
@@ -1610,6 +1650,60 @@
       }
     ],
     "item": [
+      {
+        "is": "sheet of glass",
+        "image": [
+          "22-3.png"
+        ],
+        "color": [
+          "#c0e0ea"
+        ]
+      },
+      {
+        "is": "log",
+        "image": [
+          "13-14.png"
+        ],
+        "color": [
+          "#a87848"
+        ]
+      },
+      {
+        "is": "block of stone",
+        "image": [
+          "5-2.png"
+        ],
+        "color": [
+          "#b0b0a8"
+        ]
+      },
+      {
+        "is": "lump of ore|lump of copper ore",
+        "image": [
+          "16-12.png"
+        ],
+        "color": [
+          "#b08868"
+        ]
+      },
+      {
+        "is": "bucket of clay|bucket of sand",
+        "image": [
+          "47-3.png"
+        ],
+        "color": [
+          "#c89868"
+        ]
+      },
+      {
+        "is": "iron bar|brass bar",
+        "image": [
+          "14-3.png"
+        ],
+        "color": [
+          "#c0c4cc"
+        ]
+      },
       {
         "is": "cheese",
         "image": [
