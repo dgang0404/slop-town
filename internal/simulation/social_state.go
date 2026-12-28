@@ -26,7 +26,7 @@ func (b *Town) validSocial(id string, e SpatialEntity) error {
 			return bad()
 		}
 		switch t.Topic {
-		case "time":
+		case "time", toothTrip:
 		case "casual":
 			// Someone waiting doesn't yet know why nobody came.
 			if !e.Dead && !b.Entities[t.Other].Dead && (!b.courtshipFree(id) || !b.courtshipFree(t.Other) || !b.adults(id, t.Other)) {

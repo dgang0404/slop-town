@@ -522,6 +522,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	lines = append(lines, b.stallLines(actorID, now)...)   // market_stall.go
 	lines = append(lines, b.laundryLines(actorID, now)...) // laundry.go
+	lines = append(lines, b.toothLines(actorID, now)...)   // teeth.go
 	if line := b.hallNotice(b.businessAt(at)); line != "" {
 		lines = append(lines, line) // hall_jumble.go
 	}

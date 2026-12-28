@@ -66,7 +66,7 @@ func (b *Town) WholePerson(id string, tick int64) []PersonFact {
 		if e.Placement.Cell.FloorID != "" {
 			now = append(now, b.whereWords(id, e.Placement.Cell.FloorID))
 		}
-		now = append(now, when(e.Asleep, "asleep"), when(e.HeldUntil > tick, "in the cell"), when(e.Hungry, "hungry"), when(e.Exhausted, "worn out from no sleep"),
+		now = append(now, when(e.Asleep, "asleep"), when(e.HeldUntil > tick, "in the cell"), when(e.Hungry, "hungry"), when(e.toothache(), "toothache"), when(e.Exhausted, "worn out from no sleep"),
 			when(e.Groggy, "groggy"), when(e.Irritable, "irritable after a bad night"), when(e.SocialWornOut, "worn out by people"),
 			when(e.Occupied, "something heavy on their mind"), when(e.Embarrassed > 0, "embarrassed"), when(e.Irritated > 0, "irritated"),
 			when(e.Pleased > 0, "pleased"), when(e.ToiletBy > 0 && tick >= e.ToiletBy, "needs the toilet"))

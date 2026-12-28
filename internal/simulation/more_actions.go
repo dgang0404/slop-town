@@ -112,6 +112,9 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		}
 		args := ActionArgs{Target: t.Ref}
 		offer(ActionTrain, args)
+		if b.canGoAlong(id, t.Ref) {
+			offer(ActionGoAlong, args) // teeth.go
+		}
 		offer(ActionWalkWith, args)
 		offer(ActionWalkWith, ActionArgs{Target: t.Ref, Body: "run"})
 		offer(ActionArrest, args)

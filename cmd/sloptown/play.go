@@ -1041,6 +1041,10 @@ func actionCommand(option simulation.ActionOption) string {
 			return "have glasses made"
 		}
 		return "eye test"
+	case simulation.ActionDentist:
+		return "see the dentist"
+	case simulation.ActionGoAlong:
+		return "go to the dentist with " + option.Args.Target
 	case simulation.ActionLaunder:
 		if option.Args.Body != "" {
 			return "leave my clothes"
@@ -1789,7 +1793,18 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
+	case "see": // teeth.go
+		if words := strings.Join(rest, " "); words != "the dentist" && words != "dentist" {
+			return "", args, errors.New("Use see the dentist, at the dentist's.")
+		}
+		return simulation.ActionDentist, args, nil
 	case "go", "walk", "move":
+		if verb == "go" { // go to the dentist with NAME (teeth.go).
+			words := strings.Fields(strings.Replace(strings.Join(rest, " "), "to the dentist's with", "to the dentist with", 1))
+			if len(words) > 4 && strings.Join(words[:4], " ") == "to the dentist with" && noun(words[4:]) != "" {
+				return simulation.ActionGoAlong, simulation.ActionArgs{Target: noun(words[4:])}, nil
+			}
+		}
 		if verb == "go" && len(rest) >= 2 && rest[0] == "in" && rest[1] == "with" { // brawl_trade.go
 			if noun(rest[2:]) == "" {
 				return "", args, errors.New("Use go in with NAME.")

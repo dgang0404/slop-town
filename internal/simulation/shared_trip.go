@@ -103,6 +103,9 @@ func (b *Town) sharedTripTurn(id string, e SpatialEntity, tick int64, act func(P
 		}
 		return c == bz.Outside || inReach(c, bz.Outside)
 	}
+	if t.Topic == toothTrip && there(at) {
+		return b.toothTripTurn(id, e, act) // teeth.go
+	}
 	if there(at) {
 		if there(z.Placement.Cell) && z.aware() {
 			if inReach(at, z.Placement.Cell) {

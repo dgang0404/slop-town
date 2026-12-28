@@ -88,6 +88,11 @@ Clean and dirty clothes (laundry.go). The same for everyone; what happens to the
 - `soiledByWear`, `soiledByWork`, `soiledByRain` and `soiledByEarth` are names for the four causes, kept as one bit each.
 - `launderOwn` (1) is the coins to wash them there yourself, and `launderDone` (1) what leaving them adds.
 
+Teeth (teeth.go). The same for everyone; whose tooth aches, who's scared and how long they put it off are each person's own:
+- `alongAt` (9) is the number to beat for somebody scared to let another person come along, with `alongFriend` (4) to the good from someone they like.
+- `checkUpCosts` (1) is the coins for a check-up. Being out of pain is free.
+- `checkedFactor` (3) is how many times rarer toothache is after a check-up.
+
 The evening class (hall_class.go): `classFrom` (seven o'clock), `classJoinTill` (a quarter to eight, the latest anyone's let in) and `classTill` (half past eight) are its hours.
 
 The jumble sale (hall_jumble.go): `jumbleTill` (one o'clock) is when it packs up, and `jumbleShare` (3) makes something handed in a third of its price new.

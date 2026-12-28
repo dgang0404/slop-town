@@ -42,7 +42,7 @@ func (b *Town) eat(actorID string, actor SpatialEntity, itemID string) (spatialE
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-not-carrying", "You aren't carrying that.")
 	}
 	return spatialEffect{kind: "item_eaten", payload: EventPayload{Target: itemID},
-		message:  b.eatLine(item) + b.eatIce(actorID, item) + b.togetherLine(b.mealCompanions(actorID, b.now)) + b.heavyAfter(actorID, item), // An egg is cracked open (food_eggs.go), shared (meals.go).
+		message:  b.eatLine(item) + b.eatIce(actorID, item) + b.chewLine(actorID) + b.togetherLine(b.mealCompanions(actorID, b.now)) + b.heavyAfter(actorID, item), // An egg is cracked open (food_eggs.go), shared (meals.go).
 		entityID: actorID, entity: actor}, nil
 }
 
@@ -55,8 +55,9 @@ func (b *Town) ate(event Event, eater *SpatialEntity) {
 	b.toiletAfterMeal(event.ActorID, eater, drink, event.Tick)                                 // toilet.go
 	b.shareMeal(eater, event.ActorID, b.mealCompanions(event.ActorID, event.Tick), event.Tick) // meals.go
 	eater.AteBy = event.Tick + 1
-	eater.Hungry, eater.DaysUnfed = false, 0 // Fed: the ailment is put right (hunger.go, famished.go).
-	b.ateIce(event.ActorID, eater, item)     // ice_cream.go
+	eater.Hungry, eater.DaysUnfed = false, 0   // Fed: the ailment is put right (hunger.go, famished.go).
+	b.ateIce(event.ActorID, eater, item)       // ice_cream.go
+	b.chewed(event.ActorID, eater, event.Tick) // teeth.go
 	if looseningDrink(item) {
 		b.loosen(event.ActorID, eater)  // mild_drink.go
 		b.tookAle(event.ActorID, eater) // heavy_drink.go

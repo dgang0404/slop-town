@@ -104,6 +104,9 @@ func (b *Town) longMinutesFor(id string, action ActionKind) int64 {
 	if action == ActionBathe && b.longMinutes(action) > 0 {
 		return b.minutesOf(id, batheTakes) // washing.go
 	}
+	if action == ActionDentist && b.longMinutes(action) > 0 {
+		return b.minutesOf(id, toothTakes) // teeth.go
+	}
 	return b.longMinutes(action)
 }
 

@@ -166,6 +166,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.banked(*event, &effect.entity) // bank.go
 	case innRoomLet:
 		b.innLet(*event, &effect.entity) // inn.go
+	case dentistSeen:
+		b.sawDentist(*event, &effect.entity) // teeth.go
+	case dentistTogether, dentistDeclined:
+		b.wentAlong(*event, &effect.entity)
 	case launderKind:
 		b.laundryPaid(*event, &effect.entity) // laundry.go
 	case eyesTested:

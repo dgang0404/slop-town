@@ -915,6 +915,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				stopped(StoppedByDanger, line)
 			}
 		}
+		if line := nextTown.toothTold(town, actorID); line != "" {
+			result.Message += "\n" + line // teeth.go
+		}
 		if line := nextTown.laundryTold(town, actorID); line != "" {
 			result.Message += "\n" + line // laundry.go
 		}

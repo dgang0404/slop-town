@@ -86,6 +86,7 @@ func (b *Town) townChanges(tick int64) {
 	b.toiletRounds(tick)
 	b.washRounds(tick)    // washing.go
 	b.clothesRounds(tick) // laundry.go
+	b.toothRounds(tick)   // teeth.go
 	b.breakRounds(tick)
 	b.holdGames(tick)
 	b.shopRounds(tick)

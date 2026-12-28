@@ -375,6 +375,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-eyes-args", "Use eye test, or have glasses made.")
 		}
 		return b.planEyeTest(view.ObserverID, args.Body) // spectacles.go
+	case ActionDentist:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-tooth-shut", "You can do that at the dentist's, while it's open.")
+		}
+		return b.planDentist(view.ObserverID, actor) // teeth.go
 	case ActionLaunder, ActionCollect:
 		if args != (ActionArgs{Body: args.Body}) || action == ActionCollect && args.Body != "" {
 			return spatialEffect{}, b.invalidRequest("fail-laundry-where", "You can wash your clothes at home, or at the laundry while it's open.")
@@ -609,7 +614,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
 		}
 		return b.planGrab(view.ObserverID, actor) // brawl_hand.go
-	case ActionDance, ActionRace, ActionDonate, ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionGoIn, ActionFetch, ActionHandOver, ActionBuyQuiet, ActionBreakIn, ActionPickLock, ActionAskPicks, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
+	case ActionGoAlong, ActionDance, ActionRace, ActionDonate, ActionOpen, ActionClose, ActionKnock, ActionExamine, ActionWater, ActionHarvest, ActionTake, ActionDiscreetTake, ActionDrop, ActionIntroduce, ActionGreet, ActionAskHand, ActionApproach, ActionHide, ActionRob, ActionLean, ActionGoIn, ActionFetch, ActionHandOver, ActionBuyQuiet, ActionBreakIn, ActionPickLock, ActionAskPicks, ActionPickPocket, ActionJoinGang, ActionReady, ActionPutAway, ActionFaceOne, ActionArrest, ActionWalkOut, ActionBuy, ActionBorrow, ActionRepay:
 		if action == ActionGreet {
 			args.Said = b.saidAllowed(args)
 		}
@@ -642,6 +647,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionAccuse {
 		return b.accuse(view, actor, args) // A mystery's ending (accuse.go).
+	}
+	if action == ActionGoAlong {
+		return b.planGoAlong(view.ObserverID, actor, args.Target) // teeth.go
 	}
 	if action == ActionStallPut {
 		return b.planStallPut(view.ObserverID, args.Target, args.Body) // market_stall.go

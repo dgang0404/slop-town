@@ -347,6 +347,10 @@ type SpatialEntity struct {
 	IceDay               int64               `json:",omitempty"` // The town day somebody last gave them the ice they like best (ice_cream.go).
 	SkyDay               int64               `json:",omitempty"` // The town day they last looked, and
 	SkySharedDay         int64               `json:",omitempty"` // last looked with somebody.
+	ToothSince           int64               `json:",omitempty"` // When a tooth started to ache, the day it last spoiled a meal, the day somebody last offered to go along, and the day of their last visit (teeth.go).
+	ToothFelt            int64               `json:",omitempty"`
+	ToothAsked           int64               `json:",omitempty"`
+	TeethDay             int64               `json:",omitempty"`
 	Soil                 int                 `json:",omitempty"` // How dirty their clothes are, what's dirtied them today, and until when they're just washed (laundry.go).
 	SoiledBy             uint8               `json:",omitempty"`
 	SoilDay              int64               `json:",omitempty"`
@@ -900,6 +904,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		b.giveWeakEyes()    // spectacles.go
+		b.startingTeeth()   // teeth.go
 		b.startingClothes() // laundry.go
 		b.addHome()         // Before the history: a basement's host knows the player.
 		b.addCastHomes()    // After the player's home, whose host is one of the townsfolk (cast_homes.go).
@@ -1595,6 +1600,9 @@ func (b *Town) Validate() error {
 		}
 		if err := b.validClothes(id, e); err != nil {
 			return err // laundry.go
+		}
+		if err := b.validTeeth(id, e); err != nil {
+			return err // teeth.go
 		}
 		if err := b.validPerception(id, e); err != nil {
 			return err

@@ -61,7 +61,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 12.3 | Farms, the mill and the goods yard | ✅ Completed |  |
 | 12.4 | The restaurant | ✅ Completed |  |
 | 12.5 | The council's shelter | ✅ Completed |  |
-| 12.6 | The rest of the missing places | 🟡 Pending | the arcade, allotments, village hall, swimming baths, observatory, ice-cream parlour and a few more are built; most of the two lists isn't |
+| 12.6 | The rest of the missing places | 🟡 Pending | the arcade, allotments, village hall, swimming baths, observatory, ice-cream parlour, inns, market hall, laundry, dentist's and a few more are built; most of the two lists isn't |
 | 12.6a | Supply chains and money | ✅ Completed | selling what you make waits for materials (step 13) |
 | 12.7 | Townsfolk going out in their free time | ✅ Completed | the inn and village hall join when they are built (12.6) |
 | 12.8 | Base-game gaps: more sports, waiting, who was seen where, secrets | ✅ Completed | built, 27 December 2026; courts as places of their own go with the missing places (12.6) |

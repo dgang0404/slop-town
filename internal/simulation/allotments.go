@@ -25,7 +25,7 @@ func ownPlotKind(kind string) bool { return kind == allotmentsKind || kind == gr
 // each kept by the next grown-up still free. A town whose places the player
 // chose keeps to its number.
 func (b *Town) addOwnPlots(chosen int, kinds []BusinessKind, free []int) error {
-	added := []string{allotmentsKind, greenhouseKind, goodsYardKind, villageHallKind, bathsKind, observatoryKind, iceParlourKind, townInnKind, marketKind, laundryKind}
+	added := []string{allotmentsKind, greenhouseKind, goodsYardKind, villageHallKind, bathsKind, observatoryKind, iceParlourKind, townInnKind, marketKind, laundryKind, dentistKind}
 	if chosen < 0 { // dining.go
 		if room := b.diningChoice(kinds); diningRoomKind(room) {
 			added = append(added, room)

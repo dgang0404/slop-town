@@ -724,6 +724,9 @@ func (b *Town) neededOuting(scope Scope, id string, e SpatialEntity, tick int64,
 		if effect, ok := b.laundryTurn(id, place, act); ok {
 			return effect // laundry.go
 		}
+		if effect, ok := b.dentistTurn(id, place, act); ok {
+			return effect // teeth.go
+		}
 		if effect, ok := b.errandBuy(id, e, place, tick, act); ok {
 			return effect // Something bought while they're there (lunch_out.go).
 		}
@@ -780,6 +783,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if place := b.eyesErrand(id, tick); place != "" {
 		return place // For glasses (spectacles.go).
+	}
+	if place := b.dentistErrand(id, tick); place != "" {
+		return place // teeth.go
 	}
 	if place := b.laundryErrand(id, tick); place != "" {
 		return place // With their washing (laundry.go).
