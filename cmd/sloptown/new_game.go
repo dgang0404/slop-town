@@ -39,6 +39,7 @@ type newGamePicks struct {
 	businesses                           int           // -1 for the seed's.
 	packs                                []string
 	self                                 simulation.Self // Who the player asked to be (you_menu.go).
+	skills                               map[string]bool // The skills they picked by hand; the rest even them out.
 	setup                                *simulation.TownSetup
 	step                                 int    // Where “Choose everything” has got to, or -1.
 	asking                               string // The adult pack waiting for an answer.
@@ -537,6 +538,9 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			}
 			say(choices[at].says(p) + ".")
 			p.note = "" // The form shows the pick itself.
+			if choices[at].fold == foldSkills && value != "" {
+				say(evenedOut)
+			}
 			if p.step == at && (!choices[at].many || value == "") {
 				if p.step++; !in.quiet() {
 					p.asks(choices, out)

@@ -25,6 +25,6 @@ var selfExplained = map[string]string{
 
 var foldExplained = map[string]string{
 	foldNature: "Your nature is how you lean, not how you feel today. Your mood moves all the time: up with good company and good news, down with slights, a bad night or too many people. With nothing new it drifts back toward even on its own, and your nature sets how fast. What you pick here is where you start, and each choice below says whether it can change. Everyone in town works the same way.",
-	foldSkills: "What you're good at counts in every check that uses it: a strong point makes it go well more often, never always. Time with people is how long company stays easy before you need a rest from it. Each strong point needs a skill that's not a strong point to go with it, and those are the ones you learn fastest, until they're about average.",
+	foldSkills: "What you're good at counts in every check that uses it: a strong point makes it go well more often, never always. Time with people is how long company stays easy before you need a rest from it. Pick what you'd like to be good at, and the rest fill themselves in to even it out: everyone in town starts with the same to go round. Each strong point has one that's not a strong point to go with it, and those are the ones you learn fastest, until they're about average.",
 	foldLife:   "On easy and medium, start with whatever you like. On hard and up you can have one of these, not two: plenty of money, a house, or everyone in town knowing you.",
 }

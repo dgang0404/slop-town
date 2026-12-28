@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestAFairStart(t *testing.T) {
 	t.Parallel()
@@ -34,6 +37,79 @@ func TestAFairStart(t *testing.T) {
 			if err := tc.self.Fair(level); (err == nil) != fair {
 				t.Error(tc.self, level, err)
 			}
+		}
+	}
+}
+
+// Everybody grown up starts with the same total, however it's shared out.
+func TestEveryoneStartsWithTheSameTotal(t *testing.T) {
+	t.Parallel()
+	setup := TownSetup{Town: TownCustom, Population: 60}
+	for _, self := range []*Self{nil, {Nature: map[string]string{"strength": SelfHigh, "walking": SelfHigh, "charm": SelfLow, "endurance": SelfLow}}} {
+		setup.Self = self
+		c, err := fullTown(setup).NewCoordinator(Scope{"town", "main"}, 11)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, shares, grown := c.town, map[string]bool{}, 0
+		for _, id := range b.Residents() {
+			e := b.Entities[id]
+			if b.isChild(id) {
+				continue
+			}
+			if e.WeakEyes > 0 { // As they were before (spectacles.go).
+				if e.squints() {
+					e.Perception += e.WeakEyes
+				} else {
+					e.Intellect -= glassesBonus
+				}
+			}
+			total := 0
+			for _, l := range abilitiesOf(&e) {
+				total += *l
+			}
+			if total != startTotal && e.WeakEyes == 0 || total < startTotal-1 || total > startTotal+2 {
+				t.Error(id, "has", total)
+			}
+			grown++
+			shares[fmt.Sprint(e.Strength, e.Walking, e.Intellect, e.Charm, e.Coordination, e.Perception, e.EmotionalEndurance)] = true
+		}
+		if len(shares) < grown*9/10 {
+			t.Error("they're all alike:", len(shares), "of", grown)
+		}
+		if me := b.Entities[b.playerID()]; self != nil && (me.Strength < 7 || me.Walking < 7 || me.Charm > 3 || me.EmotionalEndurance > 3) {
+			t.Error("the player asked for something else", me.Strength, me.Walking, me.Charm, me.EmotionalEndurance)
+		}
+	}
+}
+
+// Whatever the player picks by hand, the rest evens it out, or says it can't.
+func TestSkillsEvenOut(t *testing.T) {
+	names := SelfAbilities()
+	s, hand := &Self{}, map[string]bool{}
+	pick := func(name, level string) bool {
+		if s.Nature == nil {
+			s.Nature = map[string]string{}
+		}
+		s.Nature[name], hand[name] = level, true
+		return s.EvenSkills(hand, name)
+	}
+	for i := range 3 {
+		if !pick(names[i], SelfHigh) {
+			t.Fatal(i, s.Nature)
+		}
+		if strong, weak := s.SkillsPicked(); strong != i+1 || weak != i+1 || len(s.Nature) != len(names) {
+			t.Fatal(i, s.Nature)
+		}
+	}
+	if pick(names[3], SelfHigh) {
+		t.Fatal("four strong points", s.Nature)
+	}
+	s.Nature[names[3]] = SelfMiddle
+	for _, name := range names[4:] { // Changing the filled-in ones, one by one, still evens out.
+		pick(name, SelfMiddle)
+		if strong, weak := s.SkillsPicked(); strong != 3 || s.Nature[name] != SelfMiddle || weak > 3 {
+			t.Fatal(name, s.Nature)
 		}
 	}
 }

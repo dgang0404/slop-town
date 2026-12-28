@@ -926,6 +926,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.applyPlayerRoleAbilities(b); err != nil {
 			return nil, err
 		}
+		b.evenStarts()      // even_starts.go
 		b.giveWeakEyes()    // spectacles.go
 		b.startingTeeth()   // teeth.go
 		b.startingClothes() // laundry.go

@@ -201,6 +201,8 @@ func selfChoices(packs []string) []newGameChoice {
 
 	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
 		level(foldSkills, a[0], a[1], "not a strong point", "about average", "a strong point")
+		c := &out[len(out)-1]
+		c.set = pickSkill(a[0], c.set)
 	}
 
 	var hobbies, hopes []newGameOption
@@ -454,6 +456,41 @@ func (p *newGamePicks) askYou(asked []string) error {
 	return nil
 }
 
+const evenedOut = "The others are filled in to even it out, so you have all your points. Change any you like."
+
+// pickSkill sets one skill as the player picked it, and fills in the ones they
+// haven't picked (owner, 28 December 2026), so nobody has to work out what's left
+// to tick or starts weaker than they need to. Giving the last of them back to the
+// seed gives them all back.
+func pickSkill(name string, set func(*newGamePicks, string) error) func(*newGamePicks, string) error {
+	return func(p *newGamePicks, v string) error {
+		was, hand := maps.Clone(p.self.Nature), maps.Clone(p.skills)
+		if err := set(p, v); err != nil {
+			return err
+		}
+		if p.skills == nil {
+			p.skills = map[string]bool{}
+		}
+		if p.skills[name] = true; v == "" {
+			delete(p.skills, name)
+		}
+		if len(p.skills) == 0 {
+			for _, one := range simulation.SelfAbilities() {
+				delete(p.self.Nature, one)
+			}
+			return nil
+		}
+		if p.self.EvenSkills(p.skills, name) {
+			return nil
+		}
+		p.self.Nature, p.skills = was, hand
+		if v == simulation.SelfHigh {
+			return errors.New("That's as many strong points as you can have: each needs one that isn't. Change one of them first.")
+		}
+		return errors.New("That's as many as you can have that aren't strong points. Change one of them first.")
+	}
+}
+
 // foldSays is how much under a heading the player has picked.
 func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	n := 0
@@ -470,6 +507,8 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 		says = fmt.Sprintf("strong points %d, not strong %d", strong, weak)
 		if strong > weak {
 			says += fmt.Sprintf(": pick %d more that you're not strong at", strong-weak) // simulation/fair_start.go
+		} else if strong == weak {
+			says += ": all evened out"
 		}
 	}
 	return says
