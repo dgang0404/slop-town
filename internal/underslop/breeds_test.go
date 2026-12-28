@@ -76,24 +76,35 @@ func TestNoTwoSlopsAreAlike(t *testing.T) {
 	outline := func(i int) (on [2 * cells * cells]bool) {
 		var c Creature
 		c.become(i)
-		for _, s := range slopShape(nil, &c, Vec{}, 0, Vec{}) {
-			for view := range 2 {
-				low, high := math.Inf(1), math.Inf(-1)
-				for _, p := range s.Corners {
-					v := p.X
-					if view == 1 {
-						v = p.Y
-					}
-					low, high = min(low, v), max(high, v)
-				}
-				for x := range cells {
-					for z := range cells {
-						if v, up := float64(x-cells/2)/4+.125, float64(z)/4+.125; v > low && v < high && up > s.Bottom && up < s.Top {
+		fill := func(a, b, d Vec) { // By places on it close enough together.
+			u, v := b.sub(a), d.sub(a)
+			n := int(max(u.length(), v.length())/.12) + 1
+			for i := range n + 1 {
+				for j := range n + 1 - i {
+					at := a.add(u.scale(float64(i) / float64(n))).add(v.scale(float64(j) / float64(n)))
+					for view, x := range [2]float64{at.X, at.Y} {
+						x, z := int(math.Floor(x*4))+cells/2, int(at.Z*4)
+						if x >= 0 && x < cells && z >= 0 && z < cells {
 							on[(view*cells+z)*cells+x] = true
 						}
 					}
 				}
 			}
+		}
+		p := pose(&c, Vec{}, 0, Vec{})
+		m := Model(int(p.Model))
+		for i := 0; i < len(m); i += 3 {
+			fill(p.place(&m[i]), p.place(&m[i+1]), p.place(&m[i+2]))
+		}
+		var more mesh
+		for _, s := range added(nil, &c, Vec{}, 0) {
+			if tidy, err := s.tidy(); err == nil {
+				sh := makeShape(&tidy)
+				more.solid(&sh)
+			}
+		}
+		for i := 0; i < len(more.out); i += 3 {
+			fill(more.out[i].at(), more.out[i+1].at(), more.out[i+2].at())
 		}
 		return on
 	}
@@ -290,6 +301,69 @@ func TestBurstSlopsStayBurst(t *testing.T) {
 	for _, c := range g.Creatures {
 		if Breeds[c.Breed].Name == "Scout" {
 			t.Error("the burst one came back")
+		}
+	}
+}
+
+// The models are whole, face outwards, and are simpler far away. Every slop has
+// eyes, stands about as big as Breeds says, and is never quite still.
+func TestModels(t *testing.T) {
+	t.Parallel()
+	for n := range Models {
+		m := Model(n)
+		if len(m) == 0 || len(m)%3 != 0 || n >= int(forms) && len(m) > 3*1000 {
+			t.Fatalf("model %d has %d corners", n, len(m))
+		}
+		var mid Vec
+		for i := range m {
+			mid = mid.add(m[i].at().scale(1 / float64(len(m))))
+		}
+		outward := 0.0
+		for i := 0; i < len(m); i += 3 {
+			// Ahead, right and up make a mirror of the map, so this is the other way
+			// about from there.
+			outward += cross(m[i+1].at().sub(m[i].at()), m[i+2].at().sub(m[i].at())).dot(m[i].at().sub(mid))
+		}
+		if outward >= 0 {
+			t.Errorf("model %d is inside out", n)
+		}
+	}
+	for i := range Breeds {
+		b := &Breeds[i]
+		var c Creature
+		c.become(i)
+		c.Grounded = true
+		eyes, moved := 0, 0.0
+		wide, high := 0.0, 0.0
+		first := pose(&c, Vec{}, 0, Vec{})
+		for step := range int64(120) {
+			p := pose(&c, Vec{}, step, Vec{})
+			m := Model(int(p.Model))
+			for k := range m {
+				at := p.place(&m[k])
+				if step == 0 {
+					if m[k].Tone == toneEye {
+						eyes++
+					}
+					high = max(high, at.Z)
+					if at.Z > .15*b.Tall && at.Z < .5*b.Tall && m[k].Tone == toneBody {
+						wide = max(wide, min(math.Abs(at.X), math.Abs(at.Y)+100))
+					}
+				}
+				moved = max(moved, at.sub(first.place(&m[k])).length())
+			}
+		}
+		if eyes == 0 {
+			t.Errorf("%s has no eyes", b.Name)
+		}
+		if high < .85*b.Tall || high > 1.25*b.Tall {
+			t.Errorf("%s looks %.1f feet tall, not %.1f", b.Name, high, b.Tall)
+		}
+		if wide < .6*b.Girth {
+			t.Errorf("%s looks %.1f feet to the side, and is hit at %.1f", b.Name, wide, b.Girth)
+		}
+		if moved < .04*b.Tall {
+			t.Errorf("%s keeps still: %.2f feet", b.Name, moved)
 		}
 	}
 }

@@ -26,6 +26,7 @@ func main() {
 		last          int32
 		mesh          []underslop.Dot
 		moving, front []underslop.Dot
+		poses         []underslop.Pose
 		homes         []underslop.Home
 		air           [3]float64
 	)
@@ -113,6 +114,8 @@ func main() {
 		front = me.Front(front[:0], game.Steps, aspect, calm)
 		view.moving, view.movingCount = place(moving)
 		view.front, view.frontCount = place(front)
+		poses = append(poses[:0], scene.Slops...)
+		view.slops, view.slopsCount = int32(uintptr(unsafe.Pointer(unsafe.SliceData(poses)))), int32(len(poses))
 
 		worlds := game.Worlds()
 		view.worlds = int32(min(len(worlds), len(view.each)))
@@ -150,6 +153,12 @@ func main() {
 		tell()
 		return int(uintptr(unsafe.Pointer(&view)))
 	})
+	// model(n) gives where the corners of one of the slops' models are, and how
+	// many, the first time it's needed.
+	model := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		c := underslop.Model(a[0].Int())
+		return []any{int(uintptr(unsafe.Pointer(unsafe.SliceData(c)))), len(c)}
+	})
 	// calm(yes) leaves out what's there only for the feeling of speed.
 	still := js.FuncOf(func(_ js.Value, a []js.Value) any {
 		calm = a[0].Bool()
@@ -158,7 +167,7 @@ func main() {
 		}
 		return nil
 	})
-	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": still, "begin": begin, "state": where, "paint": paint, "frame": frame}))
+	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": still, "begin": begin, "state": where, "paint": paint, "model": model, "frame": frame}))
 	js.Global().Call("underslopReady")
 	select {}
 }
@@ -170,6 +179,7 @@ type view struct {
 	air                 [3]float32
 	moving, movingCount int32
 	front, frontCount   int32
+	slops, slopsCount   int32 // Poses, one for each slop near enough to see.
 	homes               int32
 	homeAt              [underslop.MostHomes][4]float32 // From the eye, and how far it reaches.
 	homeColour          [underslop.MostHomes][3]float32

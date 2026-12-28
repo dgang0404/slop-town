@@ -1,0 +1,16 @@
+models.bin holds the shapes of 24 monsters made by Quaternius and given to
+everyone under CC0 1.0 (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+  Alien, Alien_Tall, Bat, Bee, Cactus, Chicken, Crab, Cthulhu, Cyclops, Deer,
+  Demon, Ghost, GreenDemon, Mushroom, Panda, Penguin, Pig, Skull, YellowDragon,
+  Yeti
+    from https://opengameart.org/content/textured-cute-monster-pack
+    (the page gives the licence; the pack has no licence file)
+  Bat, Dragon, Skeleton, Slime
+    from https://opengameart.org/content/lowpoly-animated-monsters
+    ("Animated Monsters by Quaternius", https://www.patreon.com/quaternius)
+
+Downloaded 27 December 2026. Only the shapes are kept, and which parts are
+bodies, eyes, teeth and mouths. The Skeleton's eyes are ours. "convert" made
+the file.

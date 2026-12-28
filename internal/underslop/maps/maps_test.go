@@ -581,6 +581,106 @@ func TestSlopsAreTheBrightest(t *testing.T) {
 	}
 }
 
+// Each of the thirty is easy to tell from everything a map is made of, near and
+// far, in plain light and in the light round its own home: by how bright it
+// is, and not only by its colour, which some people can't tell. This works the colours out as page/web/draw.js does.
+func TestSlopsStandOut(t *testing.T) {
+	type colour [3]float64
+	bright := func(c colour) float64 { return .3*c[0] + .59*c[1] + .11*c[2] }
+	mix := func(a, b colour, k float64) (c colour) {
+		for i := range c {
+			c[i] = a[i] + (b[i]-a[i])*k
+		}
+		return c
+	}
+	type backdrop struct {
+		name string
+		c    colour
+		air  colour
+	}
+	var all []backdrop
+	gather := func(name string, w *underslop.World) {
+		d := w.Paint()
+		area, sum := map[colour]float64{}, 0.0
+		for i := 0; i < len(d); i += 3 {
+			k := float64(d[i].Light) / 255
+			u, v := [3]float32{d[i+1].X - d[i].X, d[i+1].Y - d[i].Y, d[i+1].Z - d[i].Z}, [3]float32{d[i+2].X - d[i].X, d[i+2].Y - d[i].Y, d[i+2].Z - d[i].Z}
+			x, y, z := float64(u[1]*v[2]-u[2]*v[1]), float64(u[2]*v[0]-u[0]*v[2]), float64(u[0]*v[1]-u[1]*v[0])
+			c := colour{math.Round(float64(d[i].R) * k), math.Round(float64(d[i].G) * k), math.Round(float64(d[i].B) * k)}
+			a := math.Sqrt(x*x+y*y+z*z) / 2
+			area[c], sum = area[c]+a, sum+a
+		}
+		air := w.Air()
+		for c, a := range area {
+			if a > sum/500 { // Not the smallest trimmings.
+				all = append(all, backdrop{name, c, colour{float64(air.R), float64(air.G), float64(air.B)}})
+			}
+		}
+	}
+	for seed := range int64(32) {
+		m, _ := NewUnderslop(seed).Area(0)
+		w, err := underslop.NewWorld(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gather(m.Name, w)
+	}
+	for _, m := range []underslop.Map{Street(), underslop.TestRoom()} {
+		w, err := underslop.NewWorld(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gather(m.Name, w)
+	}
+	for i := range underslop.Breeds {
+		name := underslop.Breeds[i].Name
+		land, _ := Named("room "+name, 1)
+		g, err := underslop.NewGame(land, 1, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		g.Players[0].Face = underslop.Degrees(0)
+		homes := g.Homes(nil, underslop.Vec{})
+		home := colour{float64(homes[0].Colour.R), float64(homes[0].Colour.G), float64(homes[0].Colour.B)}
+		var slop colour
+		seen := false
+		for turn := 0; turn < 360 && !seen; turn += 45 {
+			g.Players[0].Face = underslop.Degrees(float64(turn))
+			for _, p := range underslop.NewClock(g, 0).Scene().Slops {
+				seen = true
+				shade, n := 0.0, 0.0
+				for _, c := range underslop.Model(int(p.Model)) {
+					if c.Tone == 0 {
+						shade, n = shade+float64(c.Shade)/100, n+1
+					}
+				}
+				for k := range slop {
+					slop[k] = min(255, float64(p.Colour[k])*255*shade/n*(.35+.75*.84))
+				}
+			}
+		}
+		if !seen {
+			t.Fatalf("%s can't be seen in its room", name)
+		}
+		least, where := math.Inf(1), "" // How far apart in light alone, out of 255.
+		for _, b := range all {
+			for _, tint := range []float64{0, .3, .6} {
+				for _, fog := range []float64{0, .5, 1} {
+					s, m := mix(slop, b.air, .3*fog), mix(mix(b.c, home, tint), b.air, .85*fog)
+					apart := math.Abs(bright(s) - bright(m))
+					if apart < least {
+						least, where = apart, fmt.Sprintf("%s %.0f, tint %.1f, far %.1f", b.name, m, tint, fog)
+					}
+				}
+			}
+		}
+		t.Logf("%-20s %.0f: %s", name, least, where)
+		if least < 25 {
+			t.Errorf("%s hardly shows: %.0f, against %s", name, least, where)
+		}
+	}
+}
+
 func BenchmarkMakeBiggestCity(b *testing.B) {
 	u, n := biggest(b, 30, true)
 	for b.Loop() {

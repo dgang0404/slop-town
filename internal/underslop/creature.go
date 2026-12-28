@@ -67,6 +67,9 @@ const (
 	facingEnough = Turn(1200)
 )
 
+// lowRoom is the least room a slop needs over it, in feet. Ours.
+const lowRoom = 3.0
+
 // become makes a new slop one of the thirty.
 func (c *Creature) become(breed int) {
 	b := &Breeds[breed]
@@ -75,8 +78,9 @@ func (c *Creature) become(breed int) {
 	c.Slop, c.Grade = true, b.Grade
 	c.Tall, c.Girth = b.Tall, b.Girth
 	// A body goes through any way a player can: a big one only looks bigger, and
-	// is hit where it looks.
-	c.Stand, c.EyeUp = min(b.Tall, standHeight), min(b.Tall, standHeight)*.9
+	// is hit where it looks. Nor does a small one squeeze in under stairs, where
+	// there's no way on.
+	c.Stand, c.EyeUp = max(lowRoom, min(b.Tall, standHeight)), min(b.Tall, standHeight)*.9
 	c.Height, c.Eye = c.Stand, c.EyeUp
 	c.Reach = fistReach + max(0, b.Girth-bodyRadius)
 }

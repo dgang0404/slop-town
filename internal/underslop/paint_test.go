@@ -46,10 +46,6 @@ func TestFacesPointOutward(t *testing.T) {
 	}
 }
 
-func cross(a, b Vec) Vec {
-	return Vec{a.Y*b.Z - a.Z*b.Y, a.Z*b.X - a.X*b.Z, a.X*b.Y - a.Y*b.X}
-}
-
 func TestTheCameraSeesWhatItShould(t *testing.T) {
 	see := func(c Camera, v Vec) (x, y, depth, w float64) {
 		m := c.Matrix(16.0 / 9)
@@ -109,10 +105,15 @@ func TestPaint(t *testing.T) {
 		g.Creatures[0].become(i)
 		clock := NewClock(g, 0)
 		scene := clock.Scene()
-		if out := scene.Paint(nil, clock.Camera().Eye); len(out) < 48 || len(out)%3 != 0 {
-			t.Errorf("%s: %d corners", Breeds[i].Name, len(out))
+		if out := scene.Paint(nil, clock.Camera().Eye); len(scene.Slops) != 1 || len(out)%3 != 0 {
+			t.Errorf("%s: %d models and %d corners", Breeds[i].Name, len(scene.Slops), len(out))
 		}
-		if homes := g.Homes(nil, Vec{}); len(homes) != 1 || homes[0].Colour != Breeds[i].Magic.Colour() {
+		g.Players[0].Face, g.Creatures[0].Feet = Degrees(180), Vec{0, 60, 0}
+		if len(clock.Scene().Slops) != 0 {
+			t.Errorf("%s is drawn while it's behind", Breeds[i].Name)
+		}
+		g.Players[0].Face = 0
+		if homes := g.Homes(nil, Vec{}); len(homes) != 1 || homes[0].Colour != homeColour(Breeds[i].Magic) {
 			t.Errorf("%s: homes %v", Breeds[i].Name, homes)
 		}
 		g.Creatures[0].Health = 0

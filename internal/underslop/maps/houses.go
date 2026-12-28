@@ -62,7 +62,7 @@ const (
 // Eras are the eras a slop city mixes (docs/plans/arcade-underslop.md).
 var Eras = []Era{
 	{Name: "old stone", Low: 1, High: 2, Crooked: .3, Roof: Battlements, Panes: 2, PaneWide: 1.6, PaneHigh: 4, Sill: 3, Dress: Turrets,
-		Wall: c(0x6e, 0x66, 0x7c), Tiles: c(0x4c, 0x44, 0x60), Pieces: c(0x54, 0x4c, 0x66)},
+		Wall: c(0x74, 0x60, 0x90), Tiles: c(0x4c, 0x3c, 0x74), Pieces: c(0x54, 0x4c, 0x66)},
 	{Name: "timber-framed", Low: 2, High: 3, Step: .7, Crooked: .5, Roof: Steep, Panes: 2, PaneWide: 3, PaneHigh: 3, Sill: 3.5, Chimneys: 1, Dress: Beams,
 		Wall: c(0xa8, 0x90, 0x84), Tiles: c(0x7c, 0x3c, 0x58), Pieces: c(0x3c, 0x26, 0x2c)},
 	{Name: "brick terrace", Low: 3, High: 3, Crooked: .3, Roof: Hunched, Panes: 2, PaneWide: 3, PaneHigh: 5, Sill: 2.5, Chimneys: 2, Dress: Bands,
@@ -72,9 +72,9 @@ var Eras = []Era{
 	{Name: "fifties", Low: 1, High: 1, Roof: Slanting, Panes: 1, PaneWide: 14, PaneHigh: 4, Sill: 3, Chimneys: 1, Dress: Sign,
 		Wall: c(0x54, 0x90, 0x84), Tiles: c(0xb0, 0x50, 0x60), Pieces: c(0xc0, 0x98, 0x50)},
 	{Name: "modern block", Low: 3, High: 4, Roof: Plain, Panes: 3, PaneWide: 4, PaneHigh: 5, Sill: 2, Dress: Balconies,
-		Wall: c(0x74, 0x78, 0x8c), Tiles: c(0x50, 0x54, 0x68), Pieces: c(0x40, 0x5c, 0x94)},
+		Wall: c(0x64, 0x7c, 0xa8), Tiles: c(0x44, 0x58, 0x88), Pieces: c(0x40, 0x5c, 0x94)},
 	{Name: "colony pod", Low: 1, High: 1, Round: 10, Roof: Dome, Dress: Ports,
-		Wall: c(0x9c, 0x98, 0xa8), Tiles: c(0x78, 0x74, 0x94), Pieces: c(0xb4, 0x68, 0x40)},
+		Wall: c(0x78, 0x9c, 0xb8), Tiles: c(0x54, 0x74, 0xa8), Pieces: c(0xb4, 0x68, 0x40)},
 	{Name: "flood salvage", Low: 1, High: 2, Step: .4, Crooked: .9, Roof: Sheets, Panes: 1, PaneWide: 5, PaneHigh: 3, Sill: 3.5, Chimneys: 1, Dress: Patches,
 		Wall: c(0x88, 0x5c, 0x3c), Tiles: c(0x64, 0x70, 0x5c), Pieces: c(0x3c, 0x70, 0x70)},
 }

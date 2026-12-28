@@ -36,7 +36,30 @@ They're all in [mods](mods.md). Follow them, and don't invent new ones:
 - [The 30 slops](mods.md#thirty-slops-thirty-ways-to-fight), [their numbers](mods.md#first-stat-choices-for-all-30-slops), [how many turn up](mods.md#how-many-slops-turn-up-together).
 - [The map, the look and sneaking](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026).
 
-Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, experience, the battle screen, dying or 18+ goods, it means the pack, not this.
+The arcade has [the three missions](#the-missions-owner-27-december-2026) too: payloads, nests and breaches. Where mods.md speaks of what a payload carries, pay, materials, clearing or mending for the town, equipment, experience, the battle screen, dying or 18+ goods, it means the pack, not this.
+
+## The missions (owner, 27 December 2026)
+
+"the arcade should be able to do the missions as well, the payload escort but there is always an empty payload, and the slop nests and plugging up a breach is good in the arcade as well."
+
+**Not built.** They come after the map and the bigger areas, and before the end of the go and its score (step 5). One is picked before a go, beside the map and the weapon, and *just explore* is the game as it is today. They're the [three jobs](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026) of the deep road. The rules live in `internal/underslop` and are seeded like the rest. There's still no money, experience, material or anything to find.
+
+The owner's:
+
+1. **Escort a payload** from where you start to the way out. It's always empty: there's nothing in it, nothing to look inside and no reward from it. Slops go for it as well as for you.
+2. **Clear the slop nests:** destroy each nest in the area. A nest lets slops out until it's gone, and then [it stays gone](mods.md#nests-and-growing-up).
+3. **Plug a breach:** get to the broken place slops come in by, and hold it while it's mended. No building pack and no materials needed.
+
+Ours, the simplest we could think of, for the owner to change:
+
+- **The payload follows you.** It keeps close behind the nearest player at about 8 feet a second, half a walk, and stops when nobody is within 30 feet or a slop is right at it. If it knew the way by itself it would give away the way out, which has to be found every time.
+- **It can be stopped, never lost.** It has 60 health. At none it stands still until somebody stays beside it for 10 seconds, and then it goes on with half.
+- **Nests:** two to four in an area, more further in, away from the start and the way out. Each has 40 health, takes blows and magic like a slop, and lets out one grade 1 slop every 20 seconds, up to six of its own at once.
+- **The breach** is one in an area, and slops come in by it one at a time, every 15 seconds. It takes 45 seconds of somebody standing within 12 feet to mend. Leaving stops the mending and loses none of it, and slops come quicker while it goes on. Mended, it stays shut.
+- **The way out always works**, done or not, so nobody is stuck. A finished mission gives points, and the next area has the same mission again, harder.
+- **Finding them:** nothing points the way to a nest, a breach or the way out. Each goes on the map once you've seen it.
+
+
 
 ## How it's made
 
@@ -52,6 +75,7 @@ Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, 
 2. The seeded map, handed to the engine the same way any other map would be, with a small made-up street of buildings as a second one to prove it.
 3. Magic, the shield, potions, melee and blocking, against one slop.
 4. All 30 slops, and how many come at once.
+   - Then the map, the bigger areas, and [the missions](#the-missions-owner-27-december-2026).
 5. The go's end, the score, the machine at the arcade and its high-score table, and the typed command.
 6. Sneaking and the eye (built early, in step 4), spells meeting in flight, combined spells.
 7. Townsfolk as bots, up to four.
@@ -74,7 +98,9 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **Fire's two gears** ("maybe it's not that fast at first, it's still pretty fast and it lasts longer, then you can hit E again to go to that super fast mode"): **built.** `E` once runs at 36 feet a second for 30 seconds, `E` again at 52 (60 with the sprint) and uses the time up three times as fast, and once more goes back down.
 - **Three spells** ("fire should be shotgun, gas should be a bigger ball, electric should be way longer", since "it's hard to hit the gas guy"): **built.** Fire is strong up close, gas is a big slow ball that bursts, and electric has a long reach. For the first person these replace the flight table in mods.md.
 - **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): **built.** The owner changed this for the first person: in mods.md a teleport only lands on clear ground.
-- **The slops' shapes:** Quaternius's free models (CC0), in solid colour. To be built.
+- **The slops' shapes:** Quaternius's free models (CC0), in solid colour. **Built.**
+- **Standing out** ("we need to make sure the background is full colour and the slops stand out really good, some of them look like normal objects"): **built.**
+- **The missions** ("the arcade should be able to do the missions as well"): **not built.** See [the missions](#the-missions-owner-27-december-2026).
 - **What you hold:** picked at the start of each go, from a few that are a fair trade. **The rules are built** (sword, spear, hammer and bare hands); **picking isn't**, so everyone has the sword.
 - **Size of an area:** "way way way way bigger if we can". **Not finished.**
 - **Going back:** "you can go back, maybe you want to practise something or you think you forgot a slop". **Partly built:** you can walk back and beaten slops stay beaten.
@@ -86,7 +112,7 @@ These are proposals, not the owner's words:
 
 - **The score** is points for each slop beaten, doubling with its grade as its health does, and points for each new area reached.
 - **The way on** is always deeper: there's no last room, slops get harder the further in, and the go ends at no health or when the player leaves.
-- **The slops' shapes** start as our own simple solid shapes, one for each of the 30. The openly licensed models named in mods.md can replace them later.
+- **Which model each slop has,** and what we added to it: [the table below](#step-4-so-far-the-monsters).
 - **Time in town** passes for a go as it does for the arcade's cabinet now (`job_cabinet.go`).
 
 ## Results
@@ -225,3 +251,24 @@ Water, ice and slop fly as before. Every number here is ours, to change by play.
 
 - **Your own ball can't hurt you,** and it's slower than a sprint, so somebody who throws one standing still can run past it.
 - **To watch:** fire never beat the Healer (the grade 3 slop kind), which keeps its distance, though every other kind but slop always did. The Coordinator (grade 3 ice) beat nearly everyone. That may be the computer player's clumsiness; try them by hand. `UNDERSLOP_BOUTS=10 go test -run TestBouts -v ./internal/underslop` prints the tables again.
+
+### Step 4, so far: the monsters
+
+Every slop is one of Quaternius's free models, in the colour of its magic. Which is which is ours, by outline and by how each moves, for the owner to change. There are 24 different models for the 30, so six are used twice at another size and shape. What we added ourselves is in brackets. The bigger pack, Ultimate Monsters, couldn't be downloaded; when it can, its models can take over from the doubles.
+
+| Grade | Fire | Water | Ice | Electric | Gas | Slop |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Pursuer: Demon | Swarmer: Slime | Ambusher: Skull | Harasser: Alien | Scout: small Bat | Scavenger: Crab |
+| 2 | Pack leader: Deer | Lure: Penguin (a light on a pole) | Sentry: Panda (a shield) | Interceptor: Chicken | Skirmisher: Bee | Disruptor: Alien again, low and wide (a fin) |
+| 3 | Elementalist: Cactus | Bodyguard: Crab again, big | Coordinator: Green Demon (blocks round its head) | Breaker: Cyclops | Hunter: great Bat | Healer: Mushroom (a plus) |
+| 4 | Reinforcement leader: Yellow Dragon | Siegemaster: Pig (a ram) | Warden: Yeti | Executioner: Skeleton (a blade) | Strategist: Mushroom again, wide (threads) | Commander: Cyclops again (a flag) |
+| 5 | Conqueror: Dragon (a lance) | Behemoth: Cthulhu | Overlord: Demon again, huge (a crown) | Archmage: tall Alien (shards) | Puppetmaster: Ghost (hanging blocks) | Broodmaster: Slime again, huge (little ones) |
+
+- **None can pass for a thing.** All 30 have big eyes, and nearly all a mouth. They breathe, sway, bob or flap even when they stand still, and waddle, bounce, stomp or hover as they go. mods.md has no slop that hides as an object: the Ambusher hides behind things.
+- **Standing out:** a dark edge that gets thicker with distance, light on every side of them, shining eyes, and much less fading far off than the map has. Every colour of a map is held below a set brightness, and greys and near-black distances were given colour.
+- **Tested** against every colour that makes up more than a five-hundredth of a map, over the first areas of 32 seeds, the made-up street and the test room, near and far, in plain light and in the light of the slop's own home: each of the 30 differs in brightness alone by at least 25 of 255, without counting its colour. The nearest is a blue or orange slop on the palest ice. Outlines are tested as well: no two share more than 75%, and the closest are at 71%.
+- **Sizes** changed a little to suit the models. Most slops are wider than they were, so easier to hit.
+- **How it's kept:** `models/convert` reads the models and writes `models/models.bin` (397 KB), with the sources and licence beside it in `models/SOURCES.txt`. Only the shapes are kept. Past 70 feet a slop has a simpler shape of up to 1,000 faces, and slops behind you aren't drawn.
+- **Timed in Chrome** as before, at 1600 by 813 on this laptop's Intel Xe graphics, with 19 programs waiting for the processor: a big flooded cave 9.2 ms in the middle and 14.4 for the slowest 1 in 20; a slop city 8.4 and 15.4; the street 7.0 and 10.7. These were taken when the simpler shapes began at 45 feet, not 70. Not tried on an older or cheaper computer.
+- **Looked at in Chrome:** all 30 close to, some of them at 60 to 110 feet, and seven of them in each kind of area.
+- **Found on the way:** a slop under 3 feet tall could squeeze in under stairs where there's no way on, so all of them now need at least 3 feet of room.

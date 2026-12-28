@@ -30,12 +30,17 @@ const (
 	MostHomes = 8
 	homeReach = 26.0 // How far round them, in feet, and more for each grade.
 	homeMore  = 4.0
+
+	quietHue  = .9   // How much of its colour a map keeps.
+	quietFrom = 85.0 // Lighter than this, out of 255, it's held back,
+	quietMore = .3   // to this much of what's over.
+	homeLight = .8   // How light the slops' colour is on the places round them.
 )
 
-// ground is the colour behind everything if a map gives none: the town page's
-// dark green. rim is what goes round slops and what's in the hand.
+// ground is the colour behind everything if a map gives none: a green like the
+// town page's. rim is what goes round slops and what's in the hand.
 var (
-	ground = Colour{0x11, 0x1a, 0x17}
+	ground = Colour{0x1e, 0x40, 0x38}
 	rim    = Colour{0x0c, 0x0e, 0x12}
 )
 
@@ -190,6 +195,18 @@ func (m *mesh) loose(k Mark) {
 // Origin is where the places in a world's Paint are measured from.
 func (w *World) Origin() Vec { return Vec{(w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, w.lowest} }
 
+// soften gives a colour as a map shows it: full, but softer than any slop's, so that
+// slops always stand out.
+func soften(c Colour) Colour {
+	grey := .3*float64(c.R) + .59*float64(c.G) + .11*float64(c.B)
+	light := 1.0
+	if grey > quietFrom {
+		light = (quietFrom + (grey-quietFrom)*quietMore) / grey
+	}
+	soft := func(v uint8) uint8 { return uint8(max(0, min(255, (grey+(float64(v)-grey)*quietHue)*light))) }
+	return Colour{soft(c.R), soft(c.G), soft(c.B)}
+}
+
 // Paint is the whole of a map in triangles, which never change.
 func (w *World) Paint() []Dot {
 	m := mesh{origin: w.Origin()}
@@ -206,6 +223,11 @@ func (w *World) Paint() []Dot {
 	}
 	for _, f := range w.Map.Trim {
 		m.both(f.A, f.B, f.C, f.Colour, f.Light)
+	}
+	for i := range m.out {
+		d := &m.out[i]
+		c := soften(Colour{d.R, d.G, d.B})
+		d.R, d.G, d.B = c.R, c.G, c.B
 	}
 	return m.out
 }
@@ -263,12 +285,18 @@ func (g *Game) Homes(out []Home, eye Vec) []Home {
 			continue
 		}
 		seen = append(seen, k)
-		out = append(out, Home{c.post, homeReach + homeMore*float64(Breeds[c.Breed].Grade), c.Magic.Colour()})
+		out = append(out, Home{c.post, homeReach + homeMore*float64(Breeds[c.Breed].Grade), homeColour(c.Magic)})
 	}
 	slices.SortStableFunc(out, func(a, b Home) int {
 		return cmpFloat(a.At.sub(eye).length()-a.Reach, b.At.sub(eye).length()-b.Reach)
 	})
 	return out[:min(len(out), MostHomes)]
+}
+
+// homeColour is what a kind of magic turns the places round its slops.
+func homeColour(m Magic) Colour {
+	c := soften(m.Colour())
+	return Colour{uint8(float64(c.R) * homeLight), uint8(float64(c.G) * homeLight), uint8(float64(c.B) * homeLight)}
 }
 
 func cmpFloat(a, b float64) int {

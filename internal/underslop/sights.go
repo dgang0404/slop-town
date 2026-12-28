@@ -322,6 +322,7 @@ func (l *lines) watch(e *Eye, n int, steps int64, viewer Vec) {
 
 // Scene is everything that moves about.
 type Scene struct {
+	Slops  []Pose
 	Solids []Solid
 	Fills  []Fill
 	Lines  []Mark
@@ -333,7 +334,9 @@ func (c *Clock) Scene() Scene {
 	part := c.owed * StepsPerSecond
 	var s Scene
 	var l lines
-	eye := g.Players[c.Me].Feet
+	eye, cam := g.Players[c.Me].Feet, c.Camera()
+	sin, cos := cam.Face.sincos()
+	sinTilt, cosTilt := cam.Tilt.sincos()
 	for i := range g.Players {
 		if p := &g.Players[i]; i != c.Me && p.Health > 0 {
 			s.Solids = append(s.Solids, Figure(c.between(i), p.Height, playerColours[i])...)
@@ -348,13 +351,11 @@ func (c *Clock) Scene() Scene {
 			}
 		}
 		slop := &g.Creatures[i]
-		if at.sub(eye).length() > DrawDistance {
-			continue
+		if to := at.sub(cam.Eye); at.sub(eye).length() > DrawDistance || (to.X*sin+to.Y*cos)*cosTilt+to.Z*sinTilt < -2*p.Tall {
+			continue // Too far, or behind.
 		}
-		s.Solids = slopShape(s.Solids, slop, at, g.Steps, eye)
-		if at.sub(eye).length() < farOff {
-			l.eyesAt(slop, at)
-		}
+		s.Slops = append(s.Slops, pose(slop, at, g.Steps, cam.Eye))
+		s.Solids = added(s.Solids, slop, at, g.Steps)
 		if p.Guarding {
 			l.band(at.add(Vec{0, 0, p.Tall / 2}), Vec{1, 0, 0}, Vec{0, 1, 0}, p.Girth+.8, .3, 0, 8, 0, Colour{255, 255, 255}, 1)
 		}
