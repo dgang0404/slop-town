@@ -1,16 +1,42 @@
-models.bin holds the shapes of 24 monsters made by Quaternius and given to
+models.bin holds the shapes of 30 monsters made by Quaternius and given to
 everyone under CC0 1.0 (public domain):
 https://creativecommons.org/publicdomain/zero/1.0/
 
-  Alien, Alien_Tall, Bat, Bee, Cactus, Chicken, Crab, Cthulhu, Cyclops, Deer,
-  Demon, Ghost, GreenDemon, Mushroom, Panda, Penguin, Pig, Skull, YellowDragon,
-  Yeti
+  Alien, Bat, Bee, Chicken, Crab, Cthulhu, Deer, Demon, Ghost, Panda, Penguin,
+  Pig, Skull, YellowDragon, Yeti
     from https://opengameart.org/content/textured-cute-monster-pack
     (the page gives the licence; the pack has no licence file)
-  Bat, Dragon, Skeleton, Slime
+  Dragon, Skeleton, Slime
     from https://opengameart.org/content/lowpoly-animated-monsters
     ("Animated Monsters by Quaternius", https://www.patreon.com/quaternius)
+  from "Ultimate Monsters", by way of
+    https://poly.pizza/bundle/Ultimate-Monsters-Bundle-5oyGWAmOB6
+    (the page gives the licence), one file each:
+    Alien_Arms
+      https://static.poly.pizza/b048d82a-7fc2-4631-b859-4bde0ed19b59.glb
+    Alien_Horns
+      https://static.poly.pizza/0bb74be9-e9d1-4321-aedb-a9eccecb04a1.glb
+    Alpaking_Evolved
+      https://static.poly.pizza/c50fd18d-9441-491b-b2c0-835e6a8757e3.glb
+    Cat
+      https://static.poly.pizza/7ccb71fe-dabb-4a6f-a98a-8992bb5e6bc7.glb
+    Glub_Evolved
+      https://static.poly.pizza/27590c4e-41ee-41b5-aaaa-581de0031605.glb
+    Green_Blob
+      https://static.poly.pizza/64ab590e-1f77-4678-b357-78c430fd73bf.glb
+    Green_Spiky_Blob
+      https://static.poly.pizza/cd25a048-719e-4ec4-bbf5-a266776fe129.glb
+    Mushnub
+      https://static.poly.pizza/55c64684-49a4-4fcc-b393-113126add89b.glb
+    Mushnub_Evolved
+      https://static.poly.pizza/84bc88a5-22d8-44e6-af9b-58f8465eb238.glb
+    Mushroom_King
+      https://static.poly.pizza/798301fb-b950-460c-9c67-526621ad8500.glb
+    Orc_Enemy
+      https://static.poly.pizza/3076c5f7-9bdf-4c27-8083-f280ee6cd64b.glb
+    Wizard
+      https://static.poly.pizza/d206c071-7934-40eb-9091-35ebdf93c317.glb
 
-Downloaded 27 December 2026. Only the shapes are kept, and which parts are
-bodies, eyes, teeth and mouths. The Skeleton's eyes are ours. "convert" made
-the file.
+Downloaded 27 and 28 December 2026. Only the shapes are kept, and which parts are
+bodies, eyes, teeth and mouths. The Skeleton's eyes and the Sentry's shield are
+ours. "convert" made the file.

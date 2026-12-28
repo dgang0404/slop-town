@@ -13,7 +13,8 @@ type Breed struct {
 	Magic Magic
 	Stats Stats
 	// Tall and Girth are its size in feet, girth from the middle to the side.
-	// It's hit where it's drawn.
+	// It's hit where it's drawn. Every grade 5 is over 8 feet one way or the other
+	// (owner, 28 December 2026).
 	Tall, Girth float64
 	trade       trade
 	// near and far are how close it likes to be. With no far it closes in.
@@ -77,34 +78,34 @@ var Breeds = [...]Breed{
 	{"Ambusher", 1, Ice, Stats{4, 2, 2, 4, 1, 0}, 4, 1.3, ambushes, 0, 0, 0, gait{goes: 70, stops: 14}},
 	{"Harasser", 1, Electric, Stats{2, 4, 4, 2, 0, 1}, 4.4, 1.4, harasses, 35, 65, 120, gait{goes: 24, stops: 20, circle: 70}},
 	{"Scavenger", 1, Slop, Stats{3, 3, 2, 4, 0, 1}, 2.8, 1.5, scavenges, 15, 35, 150, gait{goes: 40, stops: 30}},
-	{"Pursuer", 1, Fire, Stats{4, 2, 4, 2, 1, 0}, 4.9, 1, chases, 0, 0, 180, gait{}},
+	{"Pursuer", 1, Fire, Stats{4, 2, 4, 2, 1, 0}, 5.2, 1.4, chases, 0, 0, 180, gait{}},
 
 	{"Pack leader", 2, Fire, Stats{4, 4, 4, 4, 2, 2}, 4.4, 1.6, leadsRound, 0, 0, 150, gait{hop: 90, weave: 120}},
 	{"Skirmisher", 2, Gas, Stats{3, 5, 5, 3, 1, 3}, 3.2, 1.3, perches, 20, 50, 100, gait{weave: 24, high: 7}},
 	{"Interceptor", 2, Electric, Stats{5, 3, 5, 3, 3, 1}, 3.6, 1.4, headsOff, 0, 0, 180, gait{weave: 20}},
 	{"Lure", 2, Water, Stats{4, 4, 3, 5, 2, 2}, 4.5, 1.7, lures, 0, 0, 120, gait{weave: 80, runs: 18}},
 	{"Sentry", 2, Ice, Stats{5, 3, 3, 5, 3, 1}, 5.4, 1.9, stands, 0, 0, 120, gait{runs: 14}},
-	{"Disruptor", 2, Slop, Stats{3, 5, 4, 4, 1, 3}, 2.4, 1.5, disrupts, 0, 0, 120, gait{weave: 36, goes: 60, stops: 12}},
+	{"Disruptor", 2, Slop, Stats{3, 5, 4, 4, 1, 3}, 2.4, 1.4, disrupts, 0, 0, 120, gait{weave: 36, goes: 60, stops: 12}},
 
-	{"Coordinator", 3, Ice, Stats{4, 6, 5, 5, 3, 5}, 5.9, 1.3, coordinates, 25, 50, 90, gait{circle: 160, runs: 30}},
+	{"Coordinator", 3, Ice, Stats{4, 6, 5, 5, 3, 5}, 6.4, 1.3, coordinates, 25, 50, 90, gait{circle: 160, runs: 30}},
 	{"Bodyguard", 3, Water, Stats{6, 4, 4, 6, 5, 3}, 5, 2.1, guards, 0, 0, 120, gait{runs: 26}},
-	{"Healer", 3, Slop, Stats{4, 6, 4, 6, 3, 5}, 6.4, 1.4, heals, 25, 50, 75, gait{weave: 60, goes: 50, stops: 10}},
+	{"Healer", 3, Slop, Stats{4, 6, 4, 6, 3, 5}, 5.2, 1.4, heals, 25, 50, 75, gait{weave: 60, goes: 50, stops: 10}},
 	{"Hunter", 3, Gas, Stats{6, 4, 5, 5, 5, 3}, 3.8, 1.3, hunts, 0, 0, 150, gait{weave: 90, high: 13}},
-	{"Breaker", 3, Electric, Stats{5, 5, 6, 4, 4, 4}, 6.6, 2.3, breaks, 0, 0, 120, gait{goes: 90, stops: 25}},
-	{"Elementalist", 3, Fire, Stats{4, 6, 6, 4, 3, 5}, 7.4, 1.4, times, 12, 26, 90, gait{circle: 110, weave: 44}},
+	{"Breaker", 3, Electric, Stats{5, 5, 6, 4, 4, 4}, 6.4, 2.6, breaks, 0, 0, 120, gait{goes: 90, stops: 25}},
+	{"Elementalist", 3, Fire, Stats{4, 6, 6, 4, 3, 5}, 7.6, 1.7, times, 12, 26, 90, gait{circle: 110, weave: 44}},
 
-	{"Commander", 4, Slop, Stats{5, 7, 6, 6, 5, 7}, 6.3, 2.2, commands, 18, 40, 90, gait{runs: 40}},
-	{"Strategist", 4, Gas, Stats{5, 7, 5, 7, 5, 7}, 4.1, 1.9, redirects, 18, 38, 100, gait{circle: 240, high: 16}},
+	{"Commander", 4, Slop, Stats{5, 7, 6, 6, 5, 7}, 7.4, 1.8, commands, 18, 40, 90, gait{runs: 40}},
+	{"Strategist", 4, Gas, Stats{5, 7, 5, 7, 5, 7}, 5, 1.7, redirects, 18, 38, 100, gait{circle: 240, high: 16}},
 	{"Siegemaster", 4, Water, Stats{7, 5, 6, 6, 7, 5}, 5, 2.1, besieges, 0, 0, 120, gait{runs: 22, goes: 110, stops: 20}},
 	{"Warden", 4, Ice, Stats{7, 5, 5, 7, 7, 5}, 8, 2.2, fallsBack, 14, 45, 90, gait{goes: 80, stops: 40}},
 	{"Reinforcement leader", 4, Fire, Stats{6, 6, 5, 7, 6, 6}, 6.5, 2, gathers, 0, 0, 120, gait{hop: 150}},
 	{"Executioner", 4, Electric, Stats{7, 5, 7, 5, 7, 5}, 8.4, 1.2, executes, 0, 0, 150, gait{runs: 12}},
 
 	{"Overlord", 5, Ice, Stats{7, 7, 6, 8, 8, 8}, 9.9, 2.6, holds, 0, 45, 90, gait{runs: 16, goes: 140, stops: 60}},
-	{"Broodmaster", 5, Slop, Stats{6, 8, 7, 7, 7, 9}, 5.7, 2.9, broods, 0, 45, 75, gait{runs: 10, weave: 100}},
+	{"Broodmaster", 5, Slop, Stats{6, 8, 7, 7, 7, 9}, 5.7, 3.9, broods, 0, 45, 75, gait{runs: 10, weave: 100}},
 	{"Conqueror", 5, Fire, Stats{8, 6, 7, 7, 9, 7}, 8.4, 1.8, conquers, 0, 0, 120, gait{hop: 200, weave: 160}},
-	{"Archmage", 5, Electric, Stats{6, 8, 8, 6, 7, 9}, 8.6, 2.1, oversees, 40, 85, 75, gait{circle: 300, goes: 30, stops: 60}},
-	{"Behemoth", 5, Water, Stats{8, 6, 6, 8, 9, 7}, 8, 2.6, charges, 0, 0, 0, gait{runs: 1}},
+	{"Archmage", 5, Electric, Stats{6, 8, 8, 6, 7, 9}, 8.6, 1.9, oversees, 40, 85, 75, gait{circle: 300, goes: 30, stops: 60}},
+	{"Behemoth", 5, Water, Stats{8, 6, 6, 8, 9, 7}, 8.8, 3, charges, 0, 0, 0, gait{runs: 1}},
 	{"Puppetmaster", 5, Gas, Stats{7, 7, 8, 6, 8, 8}, 9.2, 2, beckons, 25, 45, 90, gait{circle: 200, weave: 70, high: 11}},
 }
 

@@ -15,7 +15,7 @@ func duel(t *testing.T, away float64, m Magic) (*Game, *Fighter, *Fighter) {
 	o, p := &g.Creatures[0].Fighter, &g.Players[0]
 	g.Creatures[0].become(5)
 	o.arm(Breeds[5].Stats, 1000, 0, m)
-	o.ID, o.Slop = 99, true
+	o.ID, o.Slop, o.Girth = 99, true, bodyRadius // Weapons' reaches are to a body of the usual size.
 	p.Face = Degrees(90)
 	g.gather()
 	return g, p, o

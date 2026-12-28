@@ -647,6 +647,9 @@ func TestSlopsStandOut(t *testing.T) {
 		for turn := 0; turn < 360 && !seen; turn += 45 {
 			g.Players[0].Face = underslop.Degrees(float64(turn))
 			for _, p := range underslop.NewClock(g, 0).Scene().Slops {
+				if seen {
+					break // What it carries comes after it.
+				}
 				seen = true
 				shade, n := 0.0, 0.0
 				for _, c := range underslop.Model(int(p.Model)) {

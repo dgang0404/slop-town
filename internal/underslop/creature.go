@@ -85,6 +85,48 @@ func (c *Creature) become(breed int) {
 	c.Reach = fistReach + max(0, b.Girth-bodyRadius)
 }
 
+// drawIn has a boss squeeze itself in where there isn't room for all of it: by a
+// wall, through a door or under a low roof. It's hit where it's drawn, so it's a
+// smaller mark meanwhile. It swells out again more slowly.
+func (g *Game) drawIn(c *Creature) {
+	b, at := &Breeds[c.Breed], c.Feet
+	round, up := b.Girth, b.Tall
+	for _, l := range g.ground {
+		for _, n := range g.find.solids(l.world, at.X-b.Girth, at.Y-b.Girth, at.X+b.Girth, at.Y+b.Girth) {
+			s := &l.world.Map.Solids[n]
+			x, y, _, _, away := s.nearest(at.X, at.Y)
+			switch {
+			case away >= round || s.Bottom >= at.Z+up:
+			case s.Bottom >= at.Z+standHeight-hair:
+				up = s.Bottom - at.Z
+			case s.topAt(x, y) > at.Z+2: // It sits over anything lower.
+				round = max(away, bodyRadius)
+			}
+		}
+	}
+	const swells = .3
+	c.Girth, c.Tall = min(round, c.Girth+swells), min(up, c.Tall+swells)
+}
+
+// spacious says whether a boss has room to be all its size at a place.
+func (n *ways) spacious(p int32, b *Breed) bool {
+	if float64(n.head[p]) < b.Tall+1 {
+		return false
+	}
+	row := []int32{p}
+	for range int(math.Ceil(b.Girth / n.size)) {
+		var next []int32
+		for _, at := range row {
+			if !n.roomy(at) {
+				return false
+			}
+			next = append(next, n.link[at][:]...)
+		}
+		row = next
+	}
+	return true
+}
+
 // look is what a slop sees and hears of the players, and whom it picks.
 func (g *Game) look(c *Creature) {
 	b := &Breeds[c.Breed]

@@ -350,6 +350,7 @@ func (c *Clock) Scene() Scene {
 			continue // Too far, or behind.
 		}
 		s.Slops = append(s.Slops, pose(slop, at, now, cam.Eye))
+		s.Slops = carried(s.Slops, slop, at, now, cam.Eye)
 		s.Solids = added(s.Solids, slop, at, now)
 		if p.Guarding {
 			l.band(at.add(Vec{0, 0, p.Tall / 2}), Vec{1, 0, 0}, Vec{0, 1, 0}, p.Girth+.8, .3, 0, 8, 0, Colour{255, 255, 255}, 1)

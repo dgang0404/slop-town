@@ -91,10 +91,11 @@ func TestNoTwoSlopsAreAlike(t *testing.T) {
 				}
 			}
 		}
-		p := pose(&c, Vec{}, 0, Vec{})
-		m := Model(int(p.Model))
-		for i := 0; i < len(m); i += 3 {
-			fill(p.place(&m[i]), p.place(&m[i+1]), p.place(&m[i+2]))
+		for _, p := range carried([]Pose{pose(&c, Vec{}, 0, Vec{})}, &c, Vec{}, 0, Vec{}) {
+			m := Model(int(p.Model))
+			for i := 0; i < len(m); i += 3 {
+				fill(p.place(&m[i]), p.place(&m[i+1]), p.place(&m[i+2]))
+			}
 		}
 		var more mesh
 		for _, s := range added(nil, &c, Vec{}, 0) {
@@ -307,11 +308,54 @@ func TestBurstSlopsStayBurst(t *testing.T) {
 
 // The models are whole, face outwards, and are simpler far away. Every slop has
 // eyes, stands about as big as Breeds says, and is never quite still.
+// A boss is over 8 feet tall, or over 8 from side to side without its wings and
+// what it carries. It draws itself in to fit a doorway, and swells out after.
+func TestBosses(t *testing.T) {
+	t.Parallel()
+	m := Map{Name: "a doorway", Starts: []Start{{At: Vec{0, -20, 0}}}, Solids: []Solid{
+		Box(-30, -30, 30, 30, -1, 0, Colour{}), Box(-30, 0, -2.5, 1, 0, 20, Colour{}), Box(2.5, 0, 30, 1, 0, 20, Colour{}), Box(-2.5, 0, 2.5, 1, 8, 20, Colour{})}}
+	g := game(t, m, 1)
+	for i := range Breeds {
+		b := &Breeds[i]
+		if b.Grade != 5 {
+			continue
+		}
+		var c Creature
+		c.become(i)
+		widest := func() (wide float64) {
+			p := pose(&c, Vec{}, 0, Vec{})
+			for _, v := range Model(int(p.Model)) {
+				if math.Abs(float64(v.Y)) < kinds[i].wing && (v.Tone == toneBody || v.Tone >= toneEye) {
+					wide = max(wide, 2*math.Abs(p.place(&v).X))
+				}
+			}
+			return wide
+		}
+		wide := widest()
+		if b.Tall <= 8 && wide <= 8 {
+			t.Errorf("%s is only %.1f feet tall and %.1f wide", b.Name, b.Tall, wide)
+		}
+		c.Feet = Vec{0, .5, 0}
+		g.drawIn(&c)
+		if c.Girth > 2.5 || c.Tall > 8 {
+			t.Errorf("%s doesn't fit the doorway: %.1f to the side and %.1f tall", b.Name, c.Girth, c.Tall)
+		}
+		t.Logf("%-13s %.1f feet tall and %.1f wide, and %.1f by %.1f in a doorway", b.Name, b.Tall, wide, c.Tall, widest())
+		c.Feet = Vec{0, 15, 0}
+		for range 60 {
+			g.drawIn(&c)
+		}
+		if c.Girth != b.Girth || c.Tall != b.Tall {
+			t.Errorf("%s stays small", b.Name)
+		}
+	}
+}
+
 func TestModels(t *testing.T) {
 	t.Parallel()
 	for n := range Models {
 		m := Model(n)
-		if len(m) == 0 || len(m)%3 != 0 || n >= int(forms) && len(m) > 3*1000 {
+		if len(m) == 0 || len(m)%3 != 0 || n >= int(shapes) && len(m) > 3*1000 {
 			t.Fatalf("model %d has %d corners", n, len(m))
 		}
 		var mid Vec

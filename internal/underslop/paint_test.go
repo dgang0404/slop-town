@@ -105,7 +105,7 @@ func TestPaint(t *testing.T) {
 		g.Creatures[0].become(i)
 		clock := NewClock(g, 0)
 		scene := clock.Scene()
-		if out := scene.Paint(nil, clock.Camera().Eye); len(scene.Slops) != 1 || len(out)%3 != 0 {
+		if out := scene.Paint(nil, clock.Camera().Eye); len(scene.Slops) != 1+len(carried(nil, &g.Creatures[0], Vec{}, 0, Vec{})) || len(out)%3 != 0 {
 			t.Errorf("%s: %d models and %d corners", Breeds[i].Name, len(scene.Slops), len(out))
 		}
 		g.Players[0].Face, g.Creatures[0].Feet = Degrees(180), Vec{0, 60, 0}

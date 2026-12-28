@@ -1229,58 +1229,58 @@ For example, a fire Pursuer can grow into a Pack leader, Elementalist, Reinforce
 
 ##### Grade 1 — Common creatures
 
-| Role | Magic type | Behaviour | How to respond |
-| --- | --- | --- | --- |
-| Swarmer | Water | Rushes in with the crowd, using its extra health to fill gaps as others fall. | Draw the swarm through a narrow opening. |
-| Scout | Gas | Flies from ledge to ledge and alerts nearby slops when it spots a traveller. | Stay under cover until it passes. |
-| Ambusher | Ice | Hides behind a pillar and rushes out as someone passes. | Check recesses before moving past them. |
-| Harasser | Electric | Fires from the edge of a fight and teleports out of reach when approached. | Close in just after it lands. |
-| Scavenger | Slop | Retrieves dropped supplies for the group. On the way back it can shoot a wounded slop-type ally to heal it. | Recover dropped supplies before it reaches them. |
-| Pursuer | Fire | Sprints after wounded or fleeing travellers, often leaving the swarm behind. | Draw it round a corner and face it alone. |
+| Role | Magic type | Looks like | Behaviour | How to respond |
+| --- | --- | --- | --- | --- |
+| Swarmer | Water | Slime | Rushes in with the crowd, using its extra health to fill gaps as others fall. | Draw the swarm through a narrow opening. |
+| Scout | Gas | small Bat | Flies from ledge to ledge and alerts nearby slops when it spots a traveller. | Stay under cover until it passes. |
+| Ambusher | Ice | Skull | Hides behind a pillar and rushes out as someone passes. | Check recesses before moving past them. |
+| Harasser | Electric | Alien | Fires from the edge of a fight and teleports out of reach when approached. | Close in just after it lands. |
+| Scavenger | Slop | Crab | Retrieves dropped supplies for the group. On the way back it can shoot a wounded slop-type ally to heal it. | Recover dropped supplies before it reaches them. |
+| Pursuer | Fire | Cat | Sprints after wounded or fleeing travellers, often leaving the swarm behind. | Draw it round a corner and face it alone. |
 
 ##### Grade 2 — Small group specialists
 
-| Role | Magic type | Behaviour | How to respond |
-| --- | --- | --- | --- |
-| Pack leader | Fire | Sends followers down one fork and races down the other to flank the party. | Hold the junction before they meet again. |
-| Skirmisher | Gas | Fires from cover and flies to another perch before firing again. | Draw it into a low passage. |
-| Interceptor | Electric | Teleports ahead of fleeing travellers or into the path of approaching reinforcements. | Change direction as soon as it lands. |
-| Lure | Water | Advances into reach, then retreats towards companions waiting out of sight. | Let it retreat and watch where it goes. |
-| Sentry | Ice | Patrols entrances, raises the alarm and defends the doorway until help arrives. | Watch its patrol and slip past when it turns away. |
-| Disruptor | Slop | Circles behind the party to attack healers and defenders. Uses melee against slop-type targets to avoid healing them. | Keep someone watching the rear. |
+| Role | Magic type | Looks like | Behaviour | How to respond |
+| --- | --- | --- | --- | --- |
+| Pack leader | Fire | Deer | Sends followers down one fork and races down the other to flank the party. | Hold the junction before they meet again. |
+| Skirmisher | Gas | Bee | Fires from cover and flies to another perch before firing again. | Draw it into a low passage. |
+| Interceptor | Electric | Chicken | Teleports ahead of fleeing travellers or into the path of approaching reinforcements. | Change direction as soon as it lands. |
+| Lure | Water | Penguin, with a light on a pole | Advances into reach, then retreats towards companions waiting out of sight. | Let it retreat and watch where it goes. |
+| Sentry | Ice | Panda, with a shield | Patrols entrances, raises the alarm and defends the doorway until help arrives. | Watch its patrol and slip past when it turns away. |
+| Disruptor | Slop | horned one-eyed Alien, low and wide | Circles behind the party to attack healers and defenders. Uses melee against slop-type targets to avoid healing them. | Keep someone watching the rear. |
 
 ##### Grade 3 — Experienced fighters
 
-| Role | Magic type | Behaviour | How to respond |
-| --- | --- | --- | --- |
-| Coordinator | Ice | Calls for a water ally to target whoever is closing on the leader, then fires ice to freeze the attacker. | Put cover between yourself and the water caster. |
-| Bodyguard | Water | Stays beside a leader and intercepts incoming fire spells with water. | Close for melee or attack from another angle. |
-| Healer | Slop | Shoots injured slop-type allies to heal them, favouring the one missing most health that it can see. | Break the line of sight between it and the wounded. |
-| Hunter | Gas | Tracks isolated travellers from above and dives when they move away from cover. | Stay close enough to protect one another. |
-| Breaker | Electric | Teleports past cover to concentrate attacks on a heavily defended target, especially an ice type. | Guard the clear landing spots behind you. |
-| Elementalist | Fire | Looks for enemies weak to fire and times its shot with a gas ally to cause an explosion. | Spread out and interrupt one caster. |
+| Role | Magic type | Looks like | Behaviour | How to respond |
+| --- | --- | --- | --- | --- |
+| Coordinator | Ice | horned Alien with long arms | Calls for a water ally to target whoever is closing on the leader, then fires ice to freeze the attacker. | Put cover between yourself and the water caster. |
+| Bodyguard | Water | Orc, broad | Stays beside a leader and intercepts incoming fire spells with water. | Close for melee or attack from another angle. |
+| Healer | Slop | little Mushroom, with a plus | Shoots injured slop-type allies to heal them, favouring the one missing most health that it can see. | Break the line of sight between it and the wounded. |
+| Hunter | Gas | long winged Glub with several eyes | Tracks isolated travellers from above and dives when they move away from cover. | Stay close enough to protect one another. |
+| Breaker | Electric | green Blob, one great eye | Teleports past cover to concentrate attacks on a heavily defended target, especially an ice type. | Guard the clear landing spots behind you. |
+| Elementalist | Fire | spiky Mushroom | Looks for enemies weak to fire and times its shot with a gas ally to cause an explosion. | Spread out and interrupt one caster. |
 
 ##### Grade 4 — Commanders
 
-| Role | Magic type | Behaviour | How to respond |
-| --- | --- | --- | --- |
-| Commander | Slop | Organises a defensive line and gathers wounded slop types for a healing blast once other allies move clear. | Stay beyond the blast or approach as slop type. |
-| Strategist | Gas | Watches from above. When attackers settle behind cover, it redirects guards towards their exposed side. | Change positions after the guards move. |
-| Siegemaster | Water | Leads an assault on a defended entrance, blocking fire spells and rotating fresh attackers to the front. | Pressure the front line as it changes places. |
-| Warden | Ice | Guards nests, supplies and narrow passages, falling back from one covered position to the next. | Cut off the next refuge. |
-| Reinforcement leader | Fire | Runs between threatened entrances, gathering nearby groups to defend the entrance. | Watch the connecting routes and intercept the returning group. |
-| Executioner | Electric | Teleports past the front line to strike a wounded opponent before they can recover. | Shelter the wounded out of sight. |
+| Role | Magic type | Looks like | Behaviour | How to respond |
+| --- | --- | --- | --- | --- |
+| Commander | Slop | Mushroom King, with a flag | Organises a defensive line and gathers wounded slop types for a healing blast once other allies move clear. | Stay beyond the blast or approach as slop type. |
+| Strategist | Gas | flying Alpaking with several eyes | Watches from above. When attackers settle behind cover, it redirects guards towards their exposed side. | Change positions after the guards move. |
+| Siegemaster | Water | Pig, with a ram | Leads an assault on a defended entrance, blocking fire spells and rotating fresh attackers to the front. | Pressure the front line as it changes places. |
+| Warden | Ice | Yeti | Guards nests, supplies and narrow passages, falling back from one covered position to the next. | Cut off the next refuge. |
+| Reinforcement leader | Fire | yellow Dragon | Runs between threatened entrances, gathering nearby groups to defend the entrance. | Watch the connecting routes and intercept the returning group. |
+| Executioner | Electric | Skeleton, with a blade | Teleports past the front line to strike a wounded opponent before they can recover. | Shelter the wounded out of sight. |
 
 ##### Grade 5 — Bosses
 
-| Role | Magic type | Behaviour | How to respond |
-| --- | --- | --- | --- |
-| Overlord | Ice | Holds its lair entrance and sends guards out in groups while it defends and recovers shield. | Interrupt recovery between attacks. |
-| Broodmaster | Slop | Protects nests and hatchlings. It trades healing shots with slop-type guards and defends the brood with its blast. | Separate it from its healers and stay beyond the blast. |
-| Conqueror | Fire | Leads raids into neighbouring territory and sprints behind defenders who let its followers through. | Watch its route and keep a second exit open. |
-| Archmage | Electric | Teleports between overlooks to coordinate electric shots with water allies for a shock or ice allies to break shields. | Block its view of the target or separate the casters. |
-| Behemoth | Water | Uses its strength and extra health to lead a charge, driving intruders away from its territory. | Draw it beyond its guards before closing in. |
-| Puppetmaster | Gas | Watches from high galleries and signals a retreat to draw pursuers into an ambush below. | Check the galleries and side passages before following. |
+| Role | Magic type | Looks like | Behaviour | How to respond |
+| --- | --- | --- | --- | --- |
+| Overlord | Ice | Demon, with a crown | Holds its lair entrance and sends guards out in groups while it defends and recovers shield. | Interrupt recovery between attacks. |
+| Broodmaster | Slop | spiky Blob, low and very wide, with small slimes round it | Protects nests and hatchlings. It trades healing shots with slop-type guards and defends the brood with its blast. | Separate it from its healers and stay beyond the blast. |
+| Conqueror | Fire | Dragon, with a lance | Leads raids into neighbouring territory and sprints behind defenders who let its followers through. | Watch its route and keep a second exit open. |
+| Archmage | Electric | Wizard, with shards | Teleports between overlooks to coordinate electric shots with water allies for a shock or ice allies to break shields. | Block its view of the target or separate the casters. |
+| Behemoth | Water | Cthulhu, broad and tall | Uses its strength and extra health to lead a charge, driving intruders away from its territory. | Draw it beyond its guards before closing in. |
+| Puppetmaster | Gas | Ghost, with hanging blocks | Watches from high galleries and signals a retreat to draw pursuers into an ambush below. | Check the galleries and side passages before following. |
 
 #### First stat choices for all 30 slops
 
@@ -1495,7 +1495,7 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
   - **Coloured hidden-line wireframe** over real 3D geometry: walls, pillars, monsters and everything else block what's behind them, and only the edges the player can see are drawn. No textures, no complex lighting, no shadows.
   - **A frame-rate setting** (owner, 21 December 2026): players choose their frame rate, so a fast monitor can draw fast. Drawing runs apart from the game's fixed-step rules and the multiplayer sync: movement, combat, hits and collisions, and every seeded outcome step at the same fixed rate whatever the frame rate, so players with different settings play together fairly and the same seed always plays out the same.
   - **Light to run:** drawn on the CPU, so it runs on low-end computers; the renderer is written in Go, kept small, and fits the mod system (the arcade, the deep road and the arcade magic shooter share it).
-  - **The monsters:** the 30 above (five of each kind of magic, graded 1 to 5) are made by people, not generated: models from Quaternius's *Ultimate Monsters* and *LowPoly Animated Monsters* packs, which are openly licensed (CC0; the licence is checked and kept with them when they come in, as for any content), simplified into hidden-line wireframe models where needed. Where and when they turn up is still the underslop's procedure.
+  - **The monsters:** the 30 above (five of each kind of magic, graded 1 to 5) are made by people, not generated: models from Quaternius's *Ultimate Monsters*, *Textured Cute Monsters* and *LowPoly Animated Monsters* packs, which are openly licensed (CC0; the licence is checked and kept with them when they come in, as for any content), simplified into hidden-line wireframe models where needed. Where and when they turn up is still the underslop's procedure.
   - **Spells and blows:** simple geometric effects for all six kinds of spell (ice, water, fire, gas, electric and slop) and for melee.
   - **Each kind of magic its own look** (owner, 21 December 2026): every kind has its own animated wireframe and its own colour, with different sizes, shapes and movement in the animation, so each reads at a glance. Every crossing of streams (the synergies) has its own effect with its own wireframe too. Slop creatures' attacks use the same looks as the player's, by their kind.
   - **The places:** minimal and procedural: catacombs, abandoned subways, forgotten tunnels and the like. **The same in every era and climate** (owner, 21 December 2026): it's all untextured wireframe, so the tunnels don't need to fit any town's era or climate, and the underslop that links towns looks the same whichever towns it joins. The slop cities have eras of their own (22 December 2026), shown only in their shapes, never in textures.

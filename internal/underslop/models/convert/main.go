@@ -26,9 +26,12 @@ import (
 )
 
 // names are the models kept, in the order the game knows them by.
-var names = []string{"cute/Alien", "cute/Alien_Tall", "cute/Bat", "cute/Bee", "cute/Cactus", "cute/Chicken", "cute/Crab", "cute/Cthulhu", "cute/Cyclops",
-	"cute/Deer", "cute/Demon", "cute/Ghost", "cute/GreenDemon", "cute/Mushroom", "cute/Panda", "cute/Penguin", "cute/Pig", "cute/Skull",
-	"cute/YellowDragon", "cute/Yeti", "animated/Bat", "animated/Dragon", "animated/Skeleton", "animated/Slime"}
+var names = []string{"cute/Alien", "cute/Bat", "cute/Bee", "cute/Chicken", "cute/Crab", "cute/Cthulhu",
+	"cute/Deer", "cute/Demon", "cute/Ghost", "cute/Panda", "cute/Penguin", "cute/Pig", "cute/Skull",
+	"cute/YellowDragon", "cute/Yeti", "animated/Dragon", "animated/Skeleton", "animated/Slime",
+	"ultimate/Cat", "ultimate/Alien_Horns", "ultimate/Mushnub_Evolved", "ultimate/Orc_Enemy", "ultimate/Alien_Arms", "ultimate/Green_Blob",
+	"ultimate/Mushnub", "ultimate/Alpaking_Evolved", "ultimate/Mushroom_King", "ultimate/Wizard", "ultimate/Green_Spiky_Blob",
+	"ultimate/Glub_Evolved"}
 
 // What a face is. The game colours each kind its own way.
 const (
@@ -53,6 +56,7 @@ type face struct {
 	kind   int
 	shade  float64
 	island int
+	known  bool // Its material said what it is.
 }
 
 type model struct {
@@ -61,6 +65,9 @@ type model struct {
 }
 
 func read(path string) (*model, error) {
+	if _, err := os.Stat(path + ".glb"); err == nil {
+		return readPacked(path + ".glb")
+	}
 	data, err := os.ReadFile(path + ".obj")
 	if err != nil {
 		return nil, err
@@ -318,6 +325,12 @@ func (m *model) sort(hollow bool) {
 		f := &m.faces[i]
 		p := pieces[f.island]
 		b := bright(f.colour)
+		if f.known {
+			if f.shade = b / usual; f.kind != body {
+				f.shade = 1
+			}
+			continue
+		}
 		mean := p.bright / float64(p.faces)
 		mid := vec{}
 		for _, a := range f.at {

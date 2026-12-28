@@ -186,8 +186,16 @@ func (g *Game) people(l loaded, deep int) {
 		if len(lair.Slops) == 0 {
 			who = company(r, row, m.Leans)
 		}
-		p := &group{area: l.n, number: number, at: lair.At}
 		home := n.at(lair.At)
+		if len(who) > 0 && Breeds[who[0]].Grade == 5 { // A boss lives where there's room for it.
+			for _, near := range n.around(home, 1500) {
+				if n.spacious(near, &Breeds[who[0]]) {
+					home, lair.At = near, n.pos(near)
+					break
+				}
+			}
+		}
+		p := &group{area: l.n, number: number, at: lair.At}
 		p.home.begin(n, home, nil)
 		g.groups = append(g.groups, p)
 		spots := n.around(home, 700)

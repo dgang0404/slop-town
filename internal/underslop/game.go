@@ -292,6 +292,9 @@ func (g *Game) Step(inputs []Input) {
 	for i := range g.Creatures {
 		if c := &g.Creatures[i]; c.Health > 0 {
 			g.act(&c.Fighter, g.think(c))
+			if c.Grade == 5 && (g.Steps+int64(c.ID))%4 == 0 {
+				g.drawIn(c)
+			}
 		}
 	}
 	g.strides()

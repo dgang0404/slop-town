@@ -21,30 +21,41 @@ type form int
 
 const (
 	alien form = iota
-	tallAlien
 	smallBat
 	bee
-	cactus
 	chicken
 	crab
 	tentacles
-	cyclops
 	deer
 	demon
 	ghost
-	greenDemon
-	mushroom
 	panda
 	penguin
 	pig
 	skull
 	hornedDragon
 	yeti
-	greatBat
 	dragon
 	skeleton
 	slime
-	forms
+	cat
+	hornedAlien
+	spikyMushroom
+	orc
+	armedAlien
+	greenBlob
+	littleMushroom
+	alpaking
+	mushroomKing
+	wizard
+	spikyBlob
+	glub
+	forms // How many are in the file.
+)
+
+const (
+	shield = forms + iota // Made here (see shieldModel).
+	shapes
 )
 
 // tone is what a face of a model is.
@@ -71,14 +82,15 @@ type Corner struct {
 
 // Models is how many there are: each as it is, and then each again in fewer faces
 // for far away.
-const Models = 2 * int(forms)
+const Models = 2 * int(shapes)
 
 // Model is all the corners of one of them, three to a face.
 func Model(n int) []Corner { return models[n] }
 
 const (
 	farModel = 70.0 // How far off, in feet, a slop has fewer faces. Ours, for speed.
-	farCells = 10.0 // They're made by moving corners together, so many to its height.
+	farCells = 10.0 // They're made by moving corners together, so many to its height,
+	farFaces = 1000 // or fewer if that leaves more faces than this.
 )
 
 var models = readModels(modelFile)
@@ -108,14 +120,20 @@ func readModels(data []byte) (all [Models][]Corner) {
 			all[n] = append(all[n], c[0], c[1], c[2])
 			data = data[8:]
 		}
-		all[n+int(forms)] = simpler(all[n])
+		far := simpler(all[n], farCells)
+		for cells := farCells - 1; len(far) > 3*farFaces; cells-- {
+			far = simpler(all[n], cells)
+		}
+		all[n+int(shapes)] = far
 	}
+	all[shield] = shieldModel()
+	all[shield+shapes] = all[shield]
 	return all
 }
 
 // simpler moves all the corners in each small box of a model to one place, and
 // leaves out the faces that shrink to nothing. Eyes keep more of their shape.
-func simpler(from []Corner) (out []Corner) {
+func simpler(from []Corner, most float64) (out []Corner) {
 	type box struct {
 		x, y, z int
 		eye     bool
@@ -126,7 +144,7 @@ func simpler(from []Corner) (out []Corner) {
 		n   float64
 	}
 	in := func(c *Corner) box {
-		cells, eye := farCells, c.Tone >= toneEye
+		cells, eye := most, c.Tone >= toneEye
 		if eye {
 			cells *= 2
 		}
@@ -186,7 +204,7 @@ func (p *Pose) place(c *Corner) Vec {
 // pose works out how a slop stands: nobody ever keeps quite still.
 func pose(c *Creature, at Vec, step int64, eye Vec) Pose {
 	p, k := &c.Fighter, &kinds[c.Breed]
-	tall := Breeds[c.Breed].Tall
+	tall := c.Tall
 	time := float64(step)*dt + float64(c.ID)*1.7
 	speed := math.Hypot(p.Speed.X, p.Speed.Y)
 	going := min(1, speed/10)
@@ -229,7 +247,7 @@ func pose(c *Creature, at Vec, step int64, eye Vec) Pose {
 	}
 
 	high := tall * squash
-	wide := tall * k.wide / math.Sqrt(squash)
+	wide := Breeds[c.Breed].Tall * k.wide * c.Girth / Breeds[c.Breed].Girth / math.Sqrt(squash)
 	sp, cp := math.Sincos(pitch)
 	sr, cr := math.Sincos(roll)
 	// Ahead, right and up of the model, once it has leaned and rolled.
@@ -242,10 +260,103 @@ func pose(c *Creature, at Vec, step int64, eye Vec) Pose {
 		Turn:   [12]float32{float32(a.X), float32(r.X), float32(u.X), float32(to.X), float32(a.Y), float32(r.Y), float32(u.Y), float32(to.Y), float32(a.Z), float32(r.Z), float32(u.Z), float32(to.Z)},
 		Colour: [3]float32{float32(colour.R) / 255, float32(colour.G) / 255, float32(colour.B) / 255}}
 	if to.length() > farModel {
-		out.Model += int32(forms)
+		out.Model += int32(shapes)
 	}
 	if p.Struck > 0 && p.Struck/4%2 == 0 {
 		out.Lit = 1
+	}
+	return out
+}
+
+// carried is what a slop has with it that is a model too: the Sentry's shield,
+// and the Broodmaster's little ones.
+func carried(out []Pose, c *Creature, at Vec, step int64, eye Vec) []Pose {
+	p := &c.Fighter
+	time := float64(step)*dt + float64(c.ID)*1.7
+	sin, cos := p.Face.sincos()
+	put := func(f form, ahead, side, up, wide, high, lean float64, turn Turn, colour Colour) {
+		to := at.sub(eye).add(Vec{sin*ahead + cos*side, cos*ahead - sin*side, up})
+		s, k := (p.Face + turn).sincos()
+		sl, cl := math.Sincos(lean)
+		w, h := float32(wide), float32(high)
+		o := Pose{Model: int32(f), Wing: 9, Colour: [3]float32{float32(colour.R) / 255, float32(colour.G) / 255, float32(colour.B) / 255},
+			Turn: [12]float32{
+				float32(s*cl) * w, float32(k) * w, float32(-s*sl) * h, float32(to.X),
+				float32(k*cl) * w, float32(-s) * w, float32(-k*sl) * h, float32(to.Y),
+				float32(sl) * w, 0, float32(cl) * h, float32(to.Z)}}
+		if to.length() > farModel {
+			o.Model += int32(shapes)
+		}
+		if p.Struck > 0 && p.Struck/4%2 == 0 {
+			o.Lit = 1
+		}
+		out = append(out, o)
+	}
+	switch kinds[c.Breed].form {
+	case panda:
+		ahead, side, up := 1.5, 2.2, .3+.06*math.Sin(time*2)
+		if p.Guarding { // In front of its body, and still under its face.
+			ahead, side = 2.3, .9
+		}
+		if p.Held > 0 {
+			up += .8 * min(1, float64(p.Held)/heavySteps)
+		} else if p.Swung > 0 {
+			ahead += 1.2 * float64(p.Swung) / swingSteps
+		}
+		put(shield, ahead, side, up, 2.3, 2.5, .1, 1500, shieldColour)
+	case spikyBlob: // Little slimes hop round it.
+		near := c.Girth/Breeds[c.Breed].Girth*4.9 + .3
+		for n := range 4 {
+			round := time*.5 + float64(n)*math.Pi/2 + .3*math.Sin(float64(n)*2)
+			s, k := math.Sincos(round)
+			hop := math.Abs(math.Sin(time*4 + float64(n)*1.3))
+			high := [4]float64{1.5, 1.1, 1.7, 1.2}[n]
+			// It looks the way it's going.
+			put(slime, near*k, near*s, .7*hop, high*(1-.15*hop), high*(.85+.25*hop), 0, Turn(math.Round((round/(2*math.Pi)+.25)*float64(fullTurn)))&(fullTurn-1), c.Magic.Colour())
+		}
+	}
+	return out
+}
+
+// shieldColour is dark wood, which no magic is.
+var shieldColour = Colour{0x9a, 0x50, 0x28}
+
+// shieldModel is a shield, as wide and as high as 1: flat across the top and
+// coming to a point, with a pale rim and a boss. It faces ahead.
+func shieldModel() (out []Corner) {
+	face := func(t tone, shade uint8, at ...Vec) {
+		n := cross(at[2].sub(at[0]), at[1].sub(at[0]))
+		n = n.scale(127 / max(n.length(), 1e-12))
+		f := [3]int8{int8(n.X), int8(n.Y), int8(n.Z)}
+		for i := 2; i < len(at); i++ {
+			for _, v := range [3]Vec{at[0], at[i-1], at[i]} {
+				out = append(out, Corner{float32(v.X), float32(v.Y), float32(v.Z), f, t, f, shade})
+			}
+		}
+	}
+	// Round its edge from the middle of the top, by its right side to the point.
+	half := [][2]float64{{0, 1}, {.25, .96}, {.5, 1}, {.5, .62}, {.45, .4}, {.32, .2}, {.16, .07}, {0, 0}}
+	edge := append([][2]float64{}, half...)
+	for i := len(half) - 2; i > 0; i-- {
+		edge = append(edge, [2]float64{-half[i][0], half[i][1]})
+	}
+	const mid = .56
+	put := func(e [2]float64, in, ahead float64) Vec { return Vec{ahead, e[0] * in, mid + (e[1]-mid)*in} }
+	for i, a := range edge {
+		b := edge[(i+1)%len(edge)]
+		face(toneBody, 100, Vec{.1, 0, mid}, put(a, .84, .05), put(b, .84, .05))                // The front, bulging.
+		face(tonePale, 100, put(a, .84, .08), put(a, 1, .05), put(b, 1, .05), put(b, .84, .08)) // The rim,
+		face(tonePale, 100, put(a, .84, .05), put(a, .84, .08), put(b, .84, .08), put(b, .84, .05))
+		face(tonePale, 100, put(a, 1, .05), put(a, 1, -.03), put(b, 1, -.03), put(b, 1, .05))
+		face(toneBody, 60, Vec{-.03, 0, mid}, put(b, 1, -.03), put(a, 1, -.03)) // and the back.
+	}
+	for i := range 8 { // The boss.
+		ring := func(n int, r, ahead float64) Vec {
+			s, k := math.Sincos(float64(n) * math.Pi / 4)
+			return Vec{ahead, r * s, mid + r*k}
+		}
+		face(tonePale, 100, ring(i, .16, .08), ring(i+1, .16, .08), ring(i+1, .1, .19), ring(i, .1, .19))
+		face(tonePale, 100, Vec{.22, 0, mid}, ring(i, .1, .19), ring(i+1, .1, .19))
 	}
 	return out
 }
