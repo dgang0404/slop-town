@@ -38,29 +38,50 @@ func main() {
 		clock = underslop.NewClock(game, 0)
 		return nil
 	})
-	// reached() is how many areas have been come into.
-	reached := js.FuncOf(func(js.Value, []js.Value) any { return clock.Game.Reached })
+	// state is what the page shows round the picture, in the order below. The
+	// page reads it straight from the game's memory, as it does the picture.
+	var state [20]int32
+	tell := func() {
+		g := clock.Game
+		p := &g.Players[clock.Me]
+		over := 0
+		if g.Over {
+			over = 1
+		}
+		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.SwitchWait, p.PowerLeft(), p.PowerWait(),
+			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked} {
+			state[i] = int32(v)
+		}
+	}
+	where := js.FuncOf(func(js.Value, []js.Value) any { return int(uintptr(unsafe.Pointer(&state))) })
 	// size(width, height) sets the picture's size in dots.
 	size := js.FuncOf(func(_ js.Value, a []js.Value) any {
 		screen = underslop.NewFrame(a[0].Int(), a[1].Int())
 		return nil
 	})
-	// frame(seconds, forward, side, run, jump, duck, look, tilt) plays on by
-	// that long, draws, and says where in the game's memory the picture is, so
-	// the page needn't copy it. Look and tilt are whole 65536ths of a turn.
+	// frame(seconds, keys, magic, look, tilt) plays on by that long, draws, and
+	// says where in the game's memory the picture is, so the page needn't copy
+	// it. Keys has a bit for each, in the page's order. Look and tilt are whole
+	// 65536ths of a turn.
 	frame := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		keys := a[1].Int()
+		key := func(n int) bool { return keys>>n&1 == 1 }
+		way := func(more, less int) int8 { return int8(keys>>more&1 - keys>>less&1) }
 		clock.Advance(a[0].Float(), underslop.Input{
-			Forward: int8(a[1].Int()), Side: int8(a[2].Int()),
-			Run: a[3].Bool(), Jump: a[4].Bool(), Duck: a[5].Bool(),
-			Look: underslop.Turn(a[6].Int()), Tilt: underslop.Turn(a[7].Int()),
+			Forward: way(0, 1), Side: way(2, 3), Run: key(4), Jump: key(5), Duck: key(6),
+			Cast: key(7), Swing: key(8), Guard: key(9), Dodge: key(10), Power: key(11), Next: key(12),
+			DrinkHealth: key(13), DrinkShield: key(14), LetGo: key(15), Magic: underslop.Magic(a[2].Int()),
+			Look: underslop.Turn(a[3].Int()), Tilt: underslop.Turn(a[4].Int()),
 		})
 		if clock.Game.Err != nil {
 			panic(clock.Game.Err)
 		}
-		pen.Draw(clock.Game.Worlds(), clock.Others(), clock.Camera(), screen)
+		pen.Draw(clock.Game.Worlds(), clock.Scene(), clock.Camera(), screen)
+		pen.Overlay(&clock.Game.Players[clock.Me])
+		tell()
 		return int(uintptr(unsafe.Pointer(unsafe.SliceData(screen.Dots))))
 	})
-	js.Global().Set("underslop", js.ValueOf(map[string]any{"begin": begin, "reached": reached, "size": size, "frame": frame}))
+	js.Global().Set("underslop", js.ValueOf(map[string]any{"begin": begin, "state": where, "size": size, "frame": frame}))
 	js.Global().Call("underslopReady")
 	select {}
 }

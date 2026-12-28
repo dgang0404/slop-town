@@ -8,12 +8,25 @@
 body { margin: 0; overflow: hidden }
 [hidden] { display: none !important }
 #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block }
-#way-out, #pace, #notice { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
+#way-out, #notice, #score, #mine, #magic { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
 #way-out { top: 12px; right: 12px }
-#pace { bottom: 12px; left: 12px }
+#score { top: 12px; left: 12px }
+#mine { bottom: 12px; left: 12px }
+#magic { bottom: 12px; right: 12px; text-align: right }
+#mine p, #magic p { margin: 3px 0; min-height: 1.45em }
+#mine b { display: inline-block; width: 4.2em; font-weight: 600 }
+.bar { display: inline-block; min-width: 13.5em }
+.bar i { display: inline-block; width: .55em; height: .9em; margin-right: 3px; vertical-align: -.1em; border: 1px solid var(--bar) }
+.bar i.full { background: var(--bar) }
+#health { --bar: #ff7a7a } #shield { --bar: #60b0ff }
+#kinds span { margin-left: 8px; padding: 1px 7px; border: 1px solid transparent; border-radius: 5px; color: var(--kind) }
+#kinds .now { border-color: var(--kind); background: #000 }
+#kinds .not { opacity: .45 }
+#cross { position: fixed; top: 50%; left: 50%; width: 5px; height: 5px; margin: -3px; border: 1px solid #fff; border-radius: 50%; opacity: .8 }
+.tip { margin: 10px 0 0; color: var(--muted) }
 #notice { top: 30%; left: 50%; transform: translateX(-50%); font-size: 1.2rem }
 #panel {
-  position: fixed; inset: 0; margin: auto; width: min(34rem, calc(100vw - 32px)); height: fit-content; max-height: calc(100vh - 32px);
+  position: fixed; inset: 0; margin: auto; width: min(42rem, calc(100vw - 32px)); height: fit-content; max-height: calc(100vh - 32px);
   box-sizing: border-box; overflow: auto; padding: 20px 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
 }
 h1 { margin: 0; color: var(--amber) }

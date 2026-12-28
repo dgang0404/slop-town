@@ -9,14 +9,22 @@ const MOST_LINES = 1080; // The tallest picture drawn; a sharper screen stretche
 const TURN = 65536 / 360; // The game's units in a degree.
 
 const ABOUT = {
-  underslop: "Find the way on. There's always another area further in, and falling never hurts.",
-  street: "A made-up street with houses to go into. Falling never hurts.",
-  room: "A test room to try walking, jumping and bouncing in. Falling never hurts.",
+  underslop: "Burst the slops and find the way on. There's always another area further in, and falling never hurts.",
+  street: "A made-up street with houses to go into, and one slop. Falling never hurts.",
+  room: "A test room with one slop in it. Falling never hurts.",
 };
 
 let game = null, memory = null, picture = null, playing = false, begun = false, locked = false;
-let last = 0, look = 0, tilt = 0, running = false, hopped = false, coming = 0, areas = 0, fresh = false;
-const held = new Set();
+let last = 0, look = 0, tilt = 0, running = false, coming = 0, fresh = false;
+let state = null, shown = "", goes = 0, chosen = 0, ending = 0;
+const held = new Set(), tapped = new Set(); // Down now, and pressed since the last picture.
+
+// The keys in the order the game reads them, and what each kind of magic is called.
+const KEYS = [["KeyW"], ["KeyS"], ["KeyD"], ["KeyA"], ["running"], ["Space"], ["ShiftLeft", "ShiftRight"], ["Mouse0"], ["Mouse2"],
+  ["Mouse1", "KeyV"], ["KeyC"], ["KeyE"], ["KeyQ"], ["KeyR"], ["KeyF"], ["letgo"]];
+const PICKS = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, KeyZ: 6 };
+const KINDS = [["1", "Fire", "#ff7848"], ["2", "Water", "#58a8ff"], ["3", "Ice", "#d0f0ff"], ["4", "Electric", "#ffec60"], ["5", "Gas", "#80e888"], ["Z", "Slop", "#e890f8"]];
+const USED = new Set([...KEYS.flat(), ...Object.keys(PICKS), "KeyX"]);
 
 function fit() {
   const scale = Math.min(devicePixelRatio || 1, MOST_LINES / innerHeight);
@@ -28,20 +36,71 @@ function fit() {
 }
 
 function draw(seconds) {
-  const way = (more, less) => (held.has(more) ? 1 : 0) - (held.has(less) ? 1 : 0);
   // Only whole units go in; what's left of the mouse's movement waits.
   const l = Math.trunc(look), t = Math.trunc(tilt);
   look -= l; tilt -= t;
-  const at = underslop.frame(seconds, way("KeyW", "KeyS"), way("KeyD", "KeyA"), running,
-    hopped || held.has("Space"), held.has("ShiftLeft") || held.has("ShiftRight"), l, t);
+  let keys = 0;
+  KEYS.forEach((names, n) => { if (names.some((k) => held.has(k) || tapped.has(k))) keys |= 1 << n; });
+  const at = underslop.frame(seconds, keys, chosen, l, t);
+  tapped.clear();
+  chosen = 0;
   // The picture is read straight from the game's memory, which moves if it grows.
   if (!picture || picture.data.buffer !== memory.buffer || picture.data.byteOffset !== at) {
     const dots = new Uint8ClampedArray(memory.buffer, at, canvas.width * canvas.height * 4);
     picture = new ImageData(dots, canvas.width, canvas.height);
   }
-  hopped = false;
   paint.putImageData(picture, 0, 0);
-  if (underslop.reached() !== areas) pace();
+  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 17);
+  tell();
+}
+
+// tell shows how the player is doing. The page changes only when something has.
+function tell() {
+  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked] = state;
+  const whole = (steps) => Math.ceil(steps / 60);
+  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running].join();
+  if (now === shown) return;
+  shown = now;
+  bar("health", health, mostHealth);
+  bar("shield", shield, mostShield);
+  $("health-potions").textContent = "\u00d7" + red;
+  $("shield-potions").textContent = "\u00d7" + blue;
+  $("score").textContent = "Score " + score + (game.map === "underslop" ? ", area " + area : "");
+  $("state").textContent = [running ? "Running" : "Walking", drinking && "drinking", chilled && "chilled", soaked && "soaked"].filter(Boolean).join(", ");
+  $("kinds").replaceChildren(...KINDS.map(([key, name, colour], n) => {
+    const kind = document.createElement("span");
+    kind.textContent = key + " " + name;
+    kind.className = n + 1 === magic ? "now" : wait || n === 5 && shield < mostShield ? "not" : "";
+    kind.style.setProperty("--kind", colour);
+    return kind;
+  }));
+  const power = { 1: "Fire's speed", 4: "Electric leap", 5: "Gas flight", 6: "Slop blast" }[magic];
+  const words = [];
+  if (left) words.push(power + ": " + whole(left) + " left");
+  else if (power) words.push(power + (next ? ": ready in " + whole(next) : ": " + (magic === 6 ? "guard" : "E")));
+  if (wait) words.push("Change magic in " + whole(wait));
+  $("power").textContent = words.join(" · ");
+  if (over && !ending) {
+    ending = setTimeout(() => end(score, area, beaten), 1500);
+  }
+}
+
+function bar(name, has, most) {
+  const boxes = Array.from({ length: most }, (_, n) => {
+    const box = document.createElement("i");
+    if (n < has) box.className = "full";
+    return box;
+  });
+  $(name).replaceChildren(...boxes, most ? " " + has : "none");
+}
+
+function end(score, area, beaten) {
+  pause();
+  begun = false;
+  $("title").textContent = "The go is over";
+  $("about").textContent = "You scored " + score + ". You burst " + beaten + (beaten === 1 ? " slop" : " slops") + (game.map === "underslop" ? " and got to area " + area : "") + ".";
+  $("play").textContent = "Play again";
+  $("leave").hidden = false;
 }
 
 function tick(now) {
@@ -75,17 +134,20 @@ async function hold() { // Take hold of the mouse.
 async function play() {
   if (playing) return;
   if (!begun) {
-    underslop.begin(game.map, game.seed);
+    // Each go is a new Underslop. The first is the one the program named.
+    underslop.begin(game.map, String(BigInt.asIntN(64, BigInt(game.seed) + BigInt(goes++))));
     begun = true;
     running = false;
   }
+  shown = "";
   held.clear();
-  look = tilt = 0;
-  hopped = false;
+  if (running) held.add("running");
+  tapped.clear();
+  tapped.add("letgo"); // Whatever was held when it paused.
+  look = tilt = chosen = 0;
   playing = true;
   $("panel").hidden = true;
-  $("way-out").hidden = $("pace").hidden = false;
-  pace();
+  $("way-out").hidden = $("show").hidden = false;
   last = performance.now();
   coming = requestAnimationFrame(tick);
   hold(); // Before full screen, which uses up the click the browser wants for this.
@@ -100,14 +162,16 @@ function pause() {
   if (!playing) return;
   playing = false;
   cancelAnimationFrame(coming);
+  clearTimeout(ending);
+  ending = 0;
   held.clear();
   notice("");
   if (document.pointerLockElement) document.exitPointerLock();
   $("title").textContent = "Paused";
-  $("about").textContent = "The game waits for you. There's nothing to save yet.";
+  $("about").textContent = "The game waits for you.";
   $("play").textContent = "Carry on";
   $("leave").hidden = $("panel").hidden = false;
-  $("way-out").hidden = $("pace").hidden = true;
+  $("way-out").hidden = $("show").hidden = true;
   $("play").focus();
 }
 
@@ -121,12 +185,6 @@ function leave() {
   $("leave").hidden = true;
 }
 
-function pace() {
-  areas = underslop.reached();
-  const area = game.map === "underslop" ? ", area " + areas : "";
-  $("pace").textContent = (running ? "Running" : "Walking") + area;
-}
-
 addEventListener("keydown", (e) => {
   if (!playing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === "Escape") {
@@ -134,17 +192,26 @@ addEventListener("keydown", (e) => {
     pause();
     return;
   }
-  if (!["KeyW", "KeyA", "KeyS", "KeyD", "KeyX", "Space", "ShiftLeft", "ShiftRight"].includes(e.code)) return;
+  if (!USED.has(e.code)) return;
   e.preventDefault();
   if (e.repeat) return;
   if (e.code === "KeyX") {
     running = !running;
-    pace();
+    if (running) held.add("running"); else held.delete("running");
   }
-  if (e.code === "Space") hopped = true; // However quick the tap.
-  held.add(e.code);
+  if (PICKS[e.code]) chosen = PICKS[e.code];
+  press(e.code);
 });
+// A press counts however quick it is.
+function press(key) { held.add(key); tapped.add(key); }
 addEventListener("keyup", (e) => { held.delete(e.code); });
+addEventListener("mousedown", (e) => {
+  if (!playing) return;
+  e.preventDefault();
+  if (locked) press("Mouse" + e.button); // The click that takes hold of the mouse casts nothing.
+});
+addEventListener("mouseup", (e) => { held.delete("Mouse" + e.button); });
+addEventListener("contextmenu", (e) => { if (playing) e.preventDefault(); });
 addEventListener("mousemove", (e) => {
   if (!playing || !locked) return;
   if (fresh) { // Taking hold of the mouse can count as one great jump.

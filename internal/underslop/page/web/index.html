@@ -11,7 +11,19 @@
 <body>
   <canvas id="view" aria-label="What you can see in the Underslop"></canvas>
   <p id="way-out" hidden>Press <kbd>Esc</kbd> to pause or leave</p>
-  <p id="pace" hidden></p>
+  <div id="show" hidden>
+    <i id="cross"></i>
+    <p id="score"></p>
+    <div id="mine">
+      <p><b>Health</b> <span id="health" class="bar"></span> <kbd>R</kbd> <span id="health-potions"></span></p>
+      <p><b>Shield</b> <span id="shield" class="bar"></span> <kbd>F</kbd> <span id="shield-potions"></span></p>
+      <p id="state"></p>
+    </div>
+    <div id="magic">
+      <p id="power"></p>
+      <p id="kinds"></p>
+    </div>
+  </div>
   <p id="notice" role="status" hidden></p>
   <main id="panel">
     <h1 id="title">The Underslop</h1>
@@ -22,13 +34,19 @@
     </p>
     <h2>Controls</h2>
     <dl>
-      <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk</dd>
-      <dt>Mouse</dt><dd>Look around</dd>
-      <dt><kbd>X</kbd></dt><dd>Switch between walking and running</dd>
-      <dt><kbd>Space</kbd></dt><dd>Jump</dd>
-      <dt><kbd>Shift</kbd></dt><dd>Hold to duck</dd>
+      <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. <kbd>X</kbd> switches running on or off</dd>
+      <dt><kbd>Space</kbd></dt><dd>Jump, or go up when flying</dd>
+      <dt><kbd>Shift</kbd></dt><dd>Duck, or go down when flying</dd>
+      <dt><kbd>C</kbd> and a way to go</dt><dd>Dodge</dd>
+      <dt>Left mouse button</dt><dd>Cast a spell. It takes 1 shield</dd>
+      <dt>Right mouse button</dt><dd>Hit. Hold for half a second and let go to hit harder</dd>
+      <dt>Middle button or <kbd>V</kbd></dt><dd>Hold to guard. Your shield comes back faster</dd>
+      <dt><kbd>1</kbd> to <kbd>5</kbd>, <kbd>Z</kbd></dt><dd>Fire, water, ice, electric, gas, and slop. <kbd>Q</kbd> goes to the next</dd>
+      <dt><kbd>E</kbd></dt><dd>Fire: go fast. Gas: fly. Electric: hold to point at a place, let go to be there</dd>
+      <dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Drink a health or a shield potion</dd>
       <dt><kbd>Esc</kbd></dt><dd>Pause</dd>
     </dl>
+    <p class="tip">Ice beats water, water beats fire, fire beats gas, gas beats electric, electric beats ice. Slop needs no shield, but has none.</p>
     <h2>Settings</h2>
     <p class="setting"><label for="speed">Mouse speed</label> <input id="speed" type="range" min="1" max="10" value="4"></p>
     <p class="setting"><label for="rate">Pictures a second</label>
