@@ -512,6 +512,8 @@ One complete combat round covers one second, whether two fighters or twenty take
 
 Distances are feet per second in first person and feet per full turn in combat. A shorter distance is allowed. Use the actual path length so diagonal travel never grants extra distance.
 
+**First person is faster than the table** (owner, 27 December 2026, having played it: "walking speed is way too slow"). You always move at 14 feet a second, X sprints at 20, and fire's speed builds to 52, or 60 with the sprint, "like speed racer". The old 5 feet a second is "a good stealth speed", so it's what Caps Lock sneaks at. Turns keep the distances in the table. The arcade has no items to find and gives no slop material (owner, the same day).
+
 | Movement | Distance | Limit |
 | --- | ---: | --- |
 | Walk / run | 5 / 12 | Fire speed doubles these to 10 / 24 |
