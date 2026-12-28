@@ -91,6 +91,14 @@ Plots to build on (building_plots.go):
 - `fewestRooms` (1) and `mostRoom` (5) are the sizes a house can be planned.
 - `plotsKept` (2) is how few free plots make the council careful with them.
 
+Putting a house up (building_site.go):
+- `houseGoes` (16), `roomGoes` (4) and `porchGoes` (2) are how many goes a house takes: the owner chose sixteen for one room.
+- `buildAt` (10) and `buildBadAt` (2) are what a go has to beat, to be right and to stay up at all.
+- `weatherSlip` (2) is what rain, wind, snow or frost takes off.
+- `siteLoads` (2) is what the council sends of a morning, and `mostLoads` (6) all a plot has room for. Alone, a small house takes about eight days on those.
+- `flawsToPart` (3) is how many flaws leave a part of the finished house worn (building_home.go).
+- `siteOpens` (6) and `siteCloses` (21) are the hours there's light to build by.
+
 The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
 - `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.

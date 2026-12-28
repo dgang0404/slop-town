@@ -334,8 +334,8 @@ func (b *Town) doorsOn(floor string) []string { return b.onFloor(Door, floor) }
 func (b *Town) containersOn(floor string) []string { return b.onFloor(Container, floor) }
 
 // onFloor groups doors or containers by the floor they stand on, from the
-// same cache as idsOfKind, in ID order. Neither ever moves (only items are
-// carried, inventory.go), so the grouping holds while the cache does.
+// same cache as idsOfKind, in ID order. They only move with a
+// household to a new house, which clears this (building_home.go).
 func (b *Town) onFloor(kind EntityKind, floor string) []string {
 	ids := b.idsOfKind(kind) // Renews the cache if the turn or the town has changed.
 	if b.floorCache == nil || b.floorCacheKey != b.kindCacheKey {
@@ -435,6 +435,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	if self.Sky = b.skyLine(at, now, actorID); self.Sky != "" {
 		self.Weather = b.weatherAt(now)
+	}
+	if line := b.siteLook(at); line != "" {
+		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_site.go
 	}
 	lines := []string{b.perceptionDescription(self.Place)}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {

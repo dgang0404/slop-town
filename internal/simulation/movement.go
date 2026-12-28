@@ -440,6 +440,16 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-gather-args", "Use gather and what you're after, where there is some.") // gathering.go
 		}
 		return b.planGather(view.ObserverID, actor, args.Body)
+	case ActionMoveIn:
+		if args != (ActionArgs{}) {
+			return spatialEffect{}, b.invalidRequest("fail-move-in-none", "You've no new house to move into.") // building_home.go
+		}
+		return b.planMoveIn(view.ObserverID, actor)
+	case ActionBuild:
+		if args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("fail-build-site", "You'd need to be at a plot of your own. They're asked for at the hall.") // building_site.go
+		}
+		return b.planBuild(view.ObserverID, actor, args.Body)
 	case ActionMake:
 		if args.Body == "" || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-make-args", "Use make and what you want to make, at the bench for it.") // crafting.go

@@ -24,7 +24,7 @@ const (
 	plotsKept             = 2 // Free plots at which the council grows careful with them.
 )
 
-var plotAskIDs = []string{"build-designs", "build-design", "build-porch", "build-asked", "build-given", "build-plan", "build-plan-now", "build-raise", "build-carried", "build-lost", "fail-build-where", "fail-build-none", "fail-build-asked", "fail-build-which", "fail-build-plan", "fail-build-again", "fail-build-own"}
+var plotAskIDs = []string{"build-designs", "build-design", "build-porch", "build-asked", "build-given", "build-plan", "build-plan-now", "build-raise", "build-carried", "build-lost", "fail-build-where", "fail-build-none", "fail-build-asked", "fail-build-which", "fail-build-plan", "fail-build-again", "fail-build-own", "fail-build-begun"}
 
 // wallStuff is what a building's walls can be, those in the town's setting.
 var wallStuff = []string{"earthenware", "granite", "slate", "oak", "pine", "steel", "aluminium", "salvaged-alloy"}
@@ -63,6 +63,11 @@ type Build struct {
 	Asked   int64
 	Given   int64 `json:",omitempty"` // The day the council gave it.
 	Refused int64 `json:",omitempty"` // The day it last said no.
+	Goes    int   `json:",omitempty"` // Turns at it so far (building_site.go).
+	Loads   int   `json:",omitempty"` // Materials waiting there.
+	Flaws   int   `json:",omitempty"` // Things in it that aren't right.
+	Asking  int64 `json:",omitempty"` // When the go they're in the middle of began.
+	Done    int64 `json:",omitempty"` // The day it was finished.
 }
 
 // freePlots are the places on the streets with no door in them, that nobody's
@@ -160,8 +165,8 @@ func (b *Town) buildOptions(id string) (out []string) {
 	case !b.builds():
 		return nil
 	case x != nil && x.Refused == 0:
-		if x.Given == 0 {
-			return nil
+		if x.Given == 0 || x.Goes > 0 {
+			return nil // Once it's begun, the plan stands.
 		}
 		if x.Plan.Rooms < mostRoom {
 			out = append(out, "plan bigger")
@@ -199,6 +204,9 @@ func (b *Town) planPlot(id, body string) (spatialEffect, *actionFailure) {
 		vars := map[string]string{"design": b.planWords(x.Plan), "place": b.plotWords(x.Door)}
 		if rest == "" {
 			return b.councilEffect(id, nil, nil, b.fillPhrase("build-plan-now", "For {place}, you've planned {design}.", vars)), nil
+		}
+		if x.Goes > 0 {
+			return refuse("fail-build-begun", "It's begun now. It'll have to be what you planned.")
 		}
 		if !slices.Contains(b.buildOptions(id), body) {
 			return refuse("fail-build-plan", "You can plan it bigger or smaller, with a porch or without, or of something else.")
@@ -338,7 +346,7 @@ func (b *Town) validBuilds() bool {
 	}
 	seen, at := map[string]bool{}, map[CellPosition]bool{}
 	for _, x := range b.Council.Builds {
-		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 ||
+		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 || x.Goes < 0 || x.Loads < 0 || x.Loads > mostLoads || x.Flaws < 0 || x.Flaws > x.Goes || x.Asking < 0 || x.Given == 0 && x.Goes+x.Loads > 0 || (x.Done > 0) != x.finished() ||
 			x.Plan.Rooms < fewestRooms || x.Plan.Rooms > mostRoom || b.materialByID(x.Plan.Walls) == nil {
 			return false
 		}

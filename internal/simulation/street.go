@@ -255,8 +255,8 @@ func (b *Town) validStreet() error {
 	for _, h := range b.Homes {
 		i := plotAt(plots, h.Outside.FloorID, h.Number)
 		door := b.Entities[h.Door]
-		if i < 0 || numbers[plots[i]] || h.Door != h.Owner+"-door" && !b.livedIn(&h) || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
-			door.Name != b.doorName(&b.Homes[slices.IndexFunc(b.Homes, func(x Home) bool { return x.Owner == h.Owner })]) || h.Outside != b.outsideOf(plots[i]) {
+		if i < 0 || numbers[plots[i]] || h.Door != h.Owner+"-door" && !b.livedIn(&h) && !h.built() || door.Kind != Door || door.Placement != (Placement{Cell: plots[i].door}) ||
+			door.Name != b.doorName(&b.Homes[slices.IndexFunc(b.Homes, func(x Home) bool { return x.FloorID == h.FloorID })]) || h.Outside != b.outsideOf(plots[i]) {
 			return fmt.Errorf("invalid front door for %q", h.Owner)
 		}
 		numbers[plots[i]], doors[plots[i].door] = true, true

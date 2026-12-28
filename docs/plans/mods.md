@@ -312,6 +312,22 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - Townsfolk can be given plots by the same rules, and ask for them from part 7.
 - Checked by `TestAPlotFromTheCouncil`.
 
+**Built, 28 December 2026: putting it up** (`building_site.go`, words in `building_site.sql`).
+- **`build`** at your own plot starts a go and offers two ways to do it; `build 1`, `build 2` or `build auto` does it. Each takes about an hour and one load, in daylight.
+- **Sixteen goes for one room,** four more for each other and two for a porch: the ground, the walls, the roof, then the door and windows. What's up so far is seen from the street.
+- **Each go is a check** by strength or a neat hand, the trade's skill, how rested and fed they are, the weather and the choice. A poor one leaves a flaw. A bad one falls down: the load's lost, and off easy it hurts a little.
+- **The council sends two loads each morning,** unless the builder's yard went without. `build with a log` puts in what you've gathered or made.
+- In the test a beginner, rested and fed, got one room up in under twenty-five goes.
+- Still to come in this part: the mini-game, townsfolk seeing to their own plots (part 7), and changes to homes that stand already.
+- Checked by `TestPuttingAHouseUp` and `TestAnHourOfBuilding`.
+
+**Built, 28 December 2026: the finished house, and moving in** (`building_home.go`, words in `building_home.sql`).
+- **On the last go it's a real home:** a door in the street's wall, with its number, and a home behind it on one floor, or two with three rooms or more. Its flaws show as a worn door, window or wall, to be mended like any other.
+- **`move in`** at the door, whenever they like. Everyone they live with comes too, with the beds, the cupboards and what's in them. The rest of it starts empty: the washstand, the seats and the pictures stay behind.
+- **The old home stands empty** and goes back to the council. Giving it to somebody who needs it comes with part 7.
+- The same for townsfolk, whoever's plot it is.
+- Checked by `TestMovingIntoAHouse` and `TestAHouseholdMoves`.
+
 Owner's answers, 15 December 2026. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **Damaging doors, walls and things** (owner, 22 December 2026): townsfolk and players can damage and break doors, walls and other things, and mend them, by the materials' strength and wear ([materials](materials.md)). It lives in this pack; the brawler's pack depends on it for the breakage its fights cause.
 - **What can be built:** all of it.

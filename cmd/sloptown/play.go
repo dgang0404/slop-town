@@ -930,6 +930,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join the class"
 	case simulation.ActionStall:
 		return "rent a stall"
+	case simulation.ActionMoveIn:
+		return "move in"
+	case simulation.ActionBuild:
+		return strings.TrimSpace("build " + option.Args.Body)
 	case simulation.ActionMake:
 		return "make " + option.Args.Body
 	case simulation.ActionChainPart:
@@ -1835,6 +1839,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
+	case "build": // building_site.go
+		what := strings.Join(rest, " ")
+		if thing, ok := strings.CutPrefix(what, "with "); ok {
+			for _, article := range []string{"a ", "an ", "the "} {
+				thing = strings.TrimPrefix(thing, article)
+			}
+			what = "with " + thing
+		}
+		return simulation.ActionBuild, simulation.ActionArgs{Body: what}, nil
 	case "gather": // gathering.go
 		if len(rest) == 0 {
 			return "", args, errors.New("Gather what? Wood, bark, willow, stone, ore, copper, coal, clay, sand, flax or beeswax, where there is some.")
@@ -1854,6 +1867,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionDentist, args, nil
 	case "go", "walk", "move":
+		if verb == "move" && len(rest) == 1 && rest[0] == "in" { // building_home.go
+			return simulation.ActionMoveIn, args, nil
+		}
 		if verb == "go" { // go to the dentist with NAME (teeth.go).
 			words := strings.Fields(strings.Replace(strings.Join(rest, " "), "to the dentist's with", "to the dentist with", 1))
 			if len(words) > 4 && strings.Join(words[:4], " ") == "to the dentist with" && noun(words[4:]) != "" {

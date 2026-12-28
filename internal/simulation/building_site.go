@@ -1,0 +1,359 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"fmt"
+	"slices"
+)
+
+// Putting a house up by hand: the building pack's third part
+// (docs/plans/mods.md, "A building and construction pack"; the owner, 24 and 27
+// December 2026). Whoever the council gave a plot works on it a course at a
+// time: the ground, the walls, the roof, then the door and windows. Each go
+// uses one load of materials and takes about an hour, with a choice on the way,
+// and is settled by a check.
+//
+//   - A poor go still gets done, with a flaw left in it that shows later.
+//   - A bad one undoes itself: the load's lost, and off easy, so is a bit of skin.
+//   - Rain, wind, snow and frost make it harder, and there's no working in the dark.
+//   - Loads come from the council each morning, unless the builder's yard or the
+//     goods yard went without. What anybody's gathered or made can go in too.
+const (
+	ActionBuild ActionKind = "build"
+
+	siteWorked = "site_worked"
+	siteAsked  = "site_asked"
+
+	siteAuto = "auto" // Left to the character: no choice.
+
+	houseGoes   = 16 // Goes for one room (the owner, 27 December 2026),
+	roomGoes    = 4  // for each more,
+	porchGoes   = 2  // and for a porch.
+	buildAt     = 10 // To beat, for a course with nothing wrong with it.
+	buildBadAt  = 2  // To beat, on the same work, for it to stay up at all.
+	weatherSlip = 2  // What bad weather takes off.
+	siteLoads   = 2  // Loads the council sends of a morning.
+	mostLoads   = 6  // As many as a plot has room for.
+	siteOpens   = 6  // The hours there's light to build by.
+	siteCloses  = 21
+)
+
+var buildTakes = seededNumber{"a go at building takes", 50, 70}
+
+func init() {
+	longActionMinutes[ActionBuild], longActionVerb[ActionBuild] = int64(buildTakes.most), "building"
+}
+
+// siteStuff is what can go into a house: gathered, or a trade's material.
+var siteStuff = []string{"log", "length of timber", "block of stone", "bucket of clay", "sheet of glass", "iron bar", "bag of nails", "bucket of sand"}
+
+// siteStage is a part of the work, and the craft it belongs to. until is how far
+// through the whole it goes, in sixteenths.
+type siteStage struct {
+	id, craft string
+	until     int
+	heavy     bool
+	moments   []craftMoment
+}
+
+var siteStages = []siteStage{
+	{"ground", "mason", 3, true, []craftMoment{
+		{"The trench looks deep enough.", "dig until it's firm", "start filling it", "Another foot down it's solid, and doesn't give under your heel.", "The first stones settle, and go on settling."},
+		{"There's water standing in one corner.", "bail it out first", "work round it", "It's a cold, wet job, and then it's dry.", "By the end your corner's mostly mud."},
+	}},
+	{"walls", "mason", 10, true, []craftMoment{
+		{"This course looks level.", "check it with a line", "trust your eye", "It was running downhill. You put it right while it's easy.", "You step back, and it's running downhill."},
+		{"The corner's leaning, only a little.", "take it down and start it again", "straighten it with the next one", "It costs you, and it's true again.", "The next one leans as well."},
+		{"There's an hour's light left, and a lot still to lay.", "do half of it well", "rush the lot", "What's there is sound, and the rest can wait.", "It's all there, and some of it moves when you push."},
+	}},
+	{"roof", "carpenter", 13, false, []craftMoment{
+		{"The beam won't sit down in its notch.", "take a shaving off", "hit it", "It drops in with a thump you can feel in your feet.", "It goes in, and there's a crack you didn't have before."},
+		{"You're high up, and the wind's getting under things.", "tie everything down", "work faster", "It pulls at the ropes, and nothing goes.", "You spend half the time fetching things back up."},
+	}},
+	{"fittings", "carpenter", 16, false, []craftMoment{
+		{"The door catches at the bottom.", "take it off and plane it", "push it to", "It swings to with a click.", "It shuts, if you know how."},
+		{"There's a gap down one side of the window.", "pack it and seal it", "leave it for the paint", "You hold up a hand, and there's no draught.", "You hold up a hand, and there's a draught."},
+	}},
+}
+
+var siteIDs = []string{"build-asks", "build-flawed", "build-undone", "build-hurt", "build-put", "build-finished", "build-left", "build-look-empty", "build-look-ground", "build-look-walls", "build-look-roof", "build-look-fittings", "build-look-done",
+	"build-done-ground", "build-done-walls", "build-done-roof", "build-done-fittings", "fail-build-site", "fail-build-dark", "fail-build-loads", "fail-build-stuff", "fail-build-full", "fail-build-ready", "fail-build-choice"}
+
+// goes is how many turns at it a house takes.
+func (p BuildPlan) goes() int {
+	n := houseGoes + roomGoes*(p.Rooms-1)
+	if p.Porch {
+		n += porchGoes
+	}
+	return n
+}
+
+func (x *Build) finished() bool { return x.Given > 0 && x.Goes >= x.Plan.goes() }
+
+// stageAt is what's being done after so many goes.
+func (b *Town) stageAt(p BuildPlan, goes int) siteStage {
+	for _, s := range siteStages {
+		if goes*houseGoes < s.until*p.goes() {
+			if m := b.materialByID(p.Walls); s.id == "walls" && m != nil {
+				switch m.Family {
+				case "wood":
+					s.craft, s.heavy = "carpenter", false
+				case "metal":
+					s.craft = "smithy"
+				}
+			}
+			return s
+		}
+	}
+	return siteStages[len(siteStages)-1]
+}
+
+// siteAt is somebody's own plot, if they're at it.
+func (b *Town) siteAt(id string) *Build {
+	x := b.buildOf(id)
+	at := b.Entities[id].Placement
+	if !b.builds() || x == nil || x.Given == 0 || at.HolderID != "" || !b.outdoors(at.Cell) || !inReach(at.Cell, x.Door) {
+		return nil
+	}
+	return x
+}
+
+func (b *Town) siteDark(tick int64) bool {
+	m := b.ClockMinute(tick)
+	return m < siteOpens*60 || m >= siteCloses*60
+}
+
+// siteMoment is the choice in front of whoever's building, and whether the
+// better thing to do is offered first.
+func (b *Town) siteMoment(id string, x *Build) (craftMoment, bool) {
+	moments := b.stageAt(x.Plan, x.Goes).moments
+	key := fmt.Sprintf("build/%s/%d", id, x.Asking)
+	return moments[seededSample(b.Seed, key, 0)%uint64(len(moments))], b.rangeFor(key+"/side", 0, 1) == 0
+}
+
+// siteChoices are the two things to do about it, as offered.
+func (b *Town) siteChoices(id string) []string {
+	x := b.siteAt(id)
+	if x == nil || x.Asking == 0 {
+		return nil
+	}
+	q, first := b.siteMoment(id, x)
+	if first {
+		return []string{q.Good, q.Poor}
+	}
+	return []string{q.Poor, q.Good}
+}
+
+// siteThing is something in somebody's hands that could go into the house.
+func (b *Town) siteThing(id, name string) string {
+	for _, item := range b.sortedHeld(id) {
+		e := b.Entities[item]
+		if (name == "" || e.Name == name) && slices.Contains(siteStuff, e.Name) && e.Condition < conditionBroken {
+			return item
+		}
+	}
+	return ""
+}
+
+func (b *Town) sortedHeld(id string) (out []string) {
+	for item, e := range b.Entities {
+		if e.Kind == Item && !e.Gone && e.Placement.HolderID == id {
+			out = append(out, item)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// buildingWork is what somebody at their own plot can do there now.
+func (b *Town) buildingWork(id string) (out []string) {
+	x := b.siteAt(id)
+	if x == nil || x.finished() {
+		return nil
+	}
+	if x.Asking != 0 {
+		return []string{"1", "2", siteAuto}
+	}
+	if x.Loads > 0 && !b.siteDark(b.now) {
+		out = append(out, "")
+	}
+	if item := b.siteThing(id, ""); item != "" && x.Loads < mostLoads {
+		out = append(out, "with "+b.Entities[item].Name)
+	}
+	return out
+}
+
+func (b *Town) buildWeather() int {
+	if b.hasSky() && slices.Contains([]string{"rain", "snow", "wind", "frost"}, b.weatherAt(b.now)) {
+		return -weatherSlip
+	}
+	return 0
+}
+
+// planBuild is a go at one's own house, a choice on the way, or putting
+// something by for it.
+func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEffect, *actionFailure) {
+	vars := map[string]string{}
+	no := func(line, fallback string) (spatialEffect, *actionFailure) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase(line, fallback, vars)}
+	}
+	x := b.siteAt(id)
+	choice := what == "1" || what == "2" || what == siteAuto
+	switch {
+	case x == nil:
+		return no("fail-build-site", "You'd need to be at a plot of your own. They're asked for at the hall.")
+	case x.finished():
+		return no("fail-build-ready", "There's nothing left to do. It's finished.")
+	}
+	c := b.Council.clone()
+	x = &c.Builds[slices.IndexFunc(c.Builds, func(y Build) bool { return y.Asker == id })]
+	effect := func(kind, message string, p EventPayload) (spatialEffect, *actionFailure) {
+		p.Council = c
+		return spatialEffect{kind: kind, payload: p, entityID: id, entity: actor, message: message}, nil
+	}
+	if len(what) > 5 && what[:5] == "with " {
+		vars["thing"] = what[5:]
+		item := b.siteThing(id, what[5:])
+		switch {
+		case item == "":
+			return no("fail-build-stuff", "You'd want timber, stone, clay, sand, glass, iron or nails in your hands for that.")
+		case x.Loads >= mostLoads:
+			return no("fail-build-full", "There's no room for more until you've used some.")
+		}
+		x.Loads++
+		return effect(siteWorked, b.fillPhrase("build-put", "You put the {thing} with the rest. It'll do for the house.", vars), EventPayload{ItemID: item})
+	}
+	switch {
+	case what != "" && !choice:
+		return no("fail-build-stuff", "You'd want timber, stone, clay, sand, glass, iron or nails in your hands for that.")
+	case choice && x.Asking == 0:
+		return no("fail-build-choice", "You haven't started on anything yet.")
+	case x.Loads == 0:
+		return no("fail-build-loads", "There's nothing left to build with. The council sends more of a morning, or you could bring your own.")
+	case b.siteDark(b.now):
+		return no("fail-build-dark", "It's too dark to see what you're doing.")
+	}
+	stage := b.stageAt(x.Plan, x.Goes)
+	if !choice { // Begun, or gone back to.
+		if x.Asking == 0 {
+			x.Asking = b.now
+		}
+		q, first := b.siteMoment(id, x)
+		vars["ask"], vars["one"], vars["two"] = q.Ask, q.Good, q.Poor
+		if !first {
+			vars["one"], vars["two"] = q.Poor, q.Good
+		}
+		return effect(siteAsked, b.fillPhrase("build-asks", "{ask} Do you {one} (build 1), or {two} (build 2)?", vars), EventPayload{})
+	}
+	said, bonus := "", 0
+	if what != siteAuto {
+		q, first := b.siteMoment(id, x)
+		if said, bonus = q.SaidPoor+" ", -1; first == (what == "1") {
+			said, bonus = q.SaidGood+" ", 1
+		}
+	}
+	stat := actor.Coordination
+	if stage.heavy {
+		stat = b.strengthNow(actor)
+	}
+	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus}
+	p := EventPayload{Body: stage.craft}
+	key, tick := "build/go/"+id, uint64(b.now)
+	x.Asking = 0
+	x.Loads--
+	line := ""
+	switch { // One roll, as in crafting.go.
+	case b.check(key, tick, buildAt, mods...):
+		x.Goes++
+		line = b.stageDone(stage.id)
+	case b.check(key, tick, buildBadAt, mods...):
+		x.Goes++
+		x.Flaws++
+		line = b.stageDone(stage.id) + " " + b.phrase("build-flawed", "There's something not right in it that you can't put your finger on.")
+	default:
+		line = b.phrase("build-undone", "Then the whole of it slides, and comes down. That's a load gone, and it's all to do again.")
+		if b.difficulty() != Easy && actor.Hurt+1 < downAt {
+			actor.Hurt, actor.HurtTick = actor.Hurt+1, b.now
+			line += " " + b.phrase("build-hurt", "It catches your hand on the way.")
+		}
+	}
+	if x.finished() {
+		x.Done = townDay(b.now)
+		line += " " + b.phrase("build-finished", "You stand back, and there's nothing left to do. It's a house.")
+	} else if left := x.Plan.goes() - x.Goes; left > 0 {
+		vars["n"] = numberWords(left)
+		line += " " + b.fillPhrase("build-left", "By your reckoning, that leaves {n} more.", vars)
+	}
+	actor.BusyWith, actor.BusyUntil = ActionBuild, b.now+b.minutesOf(id, buildTakes)-1
+	return effect(siteWorked, said+line, p)
+}
+
+func (b *Town) stageDone(stage string) string {
+	switch stage {
+	case "ground":
+		return b.phrase("build-done-ground", "The footing's in, and it takes your weight.")
+	case "walls":
+		return b.phrase("build-done-walls", "The wall's that much higher.")
+	case "roof":
+		return b.phrase("build-done-roof", "There's more roof than there was, and less sky.")
+	}
+	return b.phrase("build-done-fittings", "Another thing's hung, and shuts the way it should.")
+}
+
+// workedOnSite is what comes of it (notebook.go). The site itself came with
+// the event (installCouncil).
+func (b *Town) workedOnSite(event Event, e *SpatialEntity) {
+	if item := event.Payload.ItemID; item != "" {
+		b.makeGone(item) // It's in the house now.
+		return
+	}
+	b.Entities[event.ActorID] = *e
+	b.practiseSkill(event.ActorID, craftSkill(event.Payload.Body), event.Tick, maxStat, false)
+	*e = b.Entities[event.ActorID]
+	b.raiseHouse(event.ActorID) // If that was the last of it (building_home.go).
+}
+
+// morningLoads is the council sending materials round to the plots.
+func (b *Town) morningLoads() {
+	if !b.builds() || b.Council == nil || slices.ContainsFunc(b.Shortages, func(s Shortage) bool {
+		return !s.Short && b.serviceKind(b.businessOn(s.Floor)) == "builders-yard"
+	}) {
+		return // The chain's broken, and the plots wait with everybody else.
+	}
+	c := b.Council.clone()
+	for i := range c.Builds {
+		if x := &c.Builds[i]; x.Given > 0 && !x.finished() {
+			x.Loads = max(x.Loads, min(mostLoads, x.Loads+siteLoads))
+		}
+	}
+	b.Council = c
+}
+
+// siteLook is what's to be seen of any building going up close by.
+func (b *Town) siteLook(at CellPosition) string {
+	if !b.builds() || b.Council == nil {
+		return ""
+	}
+	for i := range b.Council.Builds {
+		x := &b.Council.Builds[i]
+		if x.Given == 0 || !inReach(at, x.Door) {
+			continue
+		}
+		vars := map[string]string{"walls": b.wallWord(x.Plan.Walls), "a": indefinite(b.wallWord(x.Plan.Walls))}
+		switch stage := b.stageAt(x.Plan, x.Goes).id; {
+		case x.finished():
+			return b.fillPhrase("build-look-done", "A new house stands here, all {walls} and clean edges, with nobody in it yet.", vars)
+		case x.Goes == 0:
+			return b.phrase("build-look-empty", "There's a gap in the street here, pegged out with string.")
+		case stage == "ground":
+			return b.phrase("build-look-ground", "Somebody's dug a trench round a plot here, and begun to fill it.")
+		case stage == "walls":
+			return b.fillPhrase("build-look-walls", "There are walls going up here, {walls}, and not yet as high as a door.", vars)
+		case stage == "roof":
+			return b.fillPhrase("build-look-roof", "There are four {walls} walls here, and beams across the top.", vars)
+		default:
+			return b.fillPhrase("build-look-fittings", "There's {a} {walls} house here with holes where the door and windows go.", vars)
+		}
+	}
+	return ""
+}
