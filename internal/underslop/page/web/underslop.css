@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The town page's dark green (internal/view/web/view.css). */
+:root {
+  --deep: #111a17; --panel: #232e29; --line: #49534b; --fg: #eeeadd; --muted: #c0c8bb;
+  --amber: #ffcf80; --on-accent: #19221f; --button: #323f37; --button-line: #617063;
+  font: 17px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--deep);
+}
+body { margin: 0; overflow: hidden }
+[hidden] { display: none !important }
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block }
+#way-out, #pace, #notice { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
+#way-out { top: 12px; right: 12px }
+#pace { bottom: 12px; left: 12px }
+#notice { top: 30%; left: 50%; transform: translateX(-50%); font-size: 1.2rem }
+#panel {
+  position: fixed; inset: 0; margin: auto; width: min(34rem, calc(100vw - 32px)); height: fit-content; max-height: calc(100vh - 32px);
+  box-sizing: border-box; overflow: auto; padding: 20px 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+}
+h1 { margin: 0; color: var(--amber) }
+h2 { margin: 18px 0 6px; font-size: 1.05rem }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 }
+dd { margin: 0 }
+kbd { font: inherit; font-size: .9em; padding: 1px 7px; border: 1px solid var(--button-line); border-radius: 5px; background: var(--button) }
+.buttons { display: flex; gap: 12px }
+.setting { display: flex; justify-content: space-between; gap: 18px; margin: 6px 0 }
+button, select { font: inherit; color: var(--fg); background: var(--button); border: 1px solid var(--button-line); border-radius: 8px; padding: 6px 14px }
+button { font-size: 1.1rem; padding: 10px 24px; cursor: pointer }
+#play:enabled { background: var(--amber); color: var(--on-accent); border-color: var(--amber) }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px }

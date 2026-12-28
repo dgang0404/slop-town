@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Underslop</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="underslop.css">
+</head>
+<body>
+  <canvas id="view" aria-label="What you can see in the Underslop"></canvas>
+  <p id="way-out" hidden>Press <kbd>Esc</kbd> to pause or leave</p>
+  <p id="pace" hidden></p>
+  <p id="notice" role="status" hidden></p>
+  <main id="panel">
+    <h1 id="title">The Underslop</h1>
+    <p id="about">A test room to try walking, jumping and bouncing in. Falling never hurts.</p>
+    <p class="buttons">
+      <button id="play" disabled>Getting ready…</button>
+      <button id="leave" hidden>Leave</button>
+    </p>
+    <h2>Controls</h2>
+    <dl>
+      <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk</dd>
+      <dt>Mouse</dt><dd>Look around</dd>
+      <dt><kbd>X</kbd></dt><dd>Switch between walking and running</dd>
+      <dt><kbd>Space</kbd></dt><dd>Jump</dd>
+      <dt><kbd>Shift</kbd></dt><dd>Hold to duck</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Pause</dd>
+    </dl>
+    <h2>Settings</h2>
+    <p class="setting"><label for="speed">Mouse speed</label> <input id="speed" type="range" min="1" max="10" value="4"></p>
+    <p class="setting"><label for="rate">Pictures a second</label>
+      <select id="rate">
+        <option value="30">30, easiest on the computer</option>
+        <option value="60" selected>60</option>
+        <option value="0">As many as the screen shows</option>
+      </select></p>
+  </main>
+  <script src="wasm_exec.js"></script>
+  <script src="underslop.js"></script>
+</body>
+</html>
