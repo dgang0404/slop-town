@@ -302,6 +302,14 @@ Standing moves with the choices made at work and the stats that suit the job, fo
 
 ## How a shift plays (owner, 15 December 2026)
 
+**A shift is short and varied, and the night is yours (owner, 27 December 2026; the details by the question tool).** Not built yet: next after the building pack's first part.
+- **You pick from a few.** A shift offers more things to do than you need, and you choose which. Leaving some undone is fine.
+- **Two mini-games at most** in a shift, never needed: each can be left to the roll.
+- **A few talks,** and **one to three supply chain jobs,** in each of which you do one of the three parts: where it comes from, carrying it, or handing it out.
+- **The parts change hands every shift.** Everyone who fetches, carries or hands out goods on a chain moves to another part the next day, the player and townsfolk by the same rule, so nobody stands at the same thing day after day.
+- **Trained people keep their trade** (a nurse, a smith, a watchmaker), and take a turn carrying now and then.
+- **The rest of the shift runs by itself** until something happens, every tick played out, so the day goes by and the evening, when you pick what you do, comes round.
+
 The plan said which jobs a town has and who fills them, not what working one is like. The owner agreed the following.
 
 **Every job is built from a few shared kinds of task.** Each kind has its own words, tools, stats and timing for each job, given as data:
