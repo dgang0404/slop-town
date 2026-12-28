@@ -749,7 +749,7 @@ func (b *Town) recordWitnesses(event Event) {
 			return // Only topping the board is worth a look.
 		}
 		entry.Action = SightCabinetBest // job_cabinet.go
-	case racedKind, dancedKind, swamKind, stargazedKind, firesideKind:
+	case racedKind, dancedKind, swamKind, stargazedKind, firesideKind, siteWorked, ruinWorked:
 		b.noteOuting(event) // outing_news.go
 		return
 	case "actor_hid":
@@ -1061,7 +1061,7 @@ func (b *Town) validateNotebooks(tick int64) error {
 				introduced[e.Subject] = true
 			case ActionGoOut, ActionGoHome, ActionMove:
 				// Checked by validClueNote.
-			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky, SightStory, SightSong:
+			case SightRace, SightDive, SightFlop, SightDancing, SightRareSky, SightStory, SightSong, SightHouseUp, SightDown:
 				if err := b.validOutingSeen(e); err != nil {
 					return err
 				}

@@ -40,6 +40,10 @@ func TestOutingsAreNews(t *testing.T) {
 		b.recordWitnesses(Event{Kind: kind, Scope: scope, ActorID: one, Tick: b.now, Sequence: sequence, Payload: payload})
 	}
 	last := func() NotebookEntry { n := b.Notebooks[viewer]; return n[len(n)-1] }
+	house := Build{Asker: two, Given: 1, Plan: BuildPlan{Walls: "oak", Rooms: 1}}
+	house.Goes = house.Plan.goes()
+	begun := house
+	begun.Goes--
 	b.Notebooks = map[string][]NotebookEntry{}
 	for _, at := range []struct {
 		kind    string
@@ -53,6 +57,8 @@ func TestOutingsAreNews(t *testing.T) {
 		{swamKind, EventPayload{Body: diveBody, Verdict: "badly"}, SightFlop, one},
 		{dancedKind, EventPayload{Target: two, Verdict: "yes"}, SightDancing, one},
 		{stargazedKind, EventPayload{Verdict: "comet"}, SightRareSky, one},
+		{siteWorked, EventPayload{Target: two, Council: &Council{Builds: []Build{house}}}, SightHouseUp, one},
+		{ruinWorked, EventPayload{Target: "door", Ruin: &Ruin{By: one, Need: 4, Goes: 4, Down: townDay(b.now)}}, SightDown, one},
 	} {
 		before := len(b.Notebooks[viewer])
 		happens(at.kind, at.payload)
@@ -76,6 +82,8 @@ func TestOutingsAreNews(t *testing.T) {
 	happens(racedKind, EventPayload{Target: two, Verdict: "no"})
 	happens(dancedKind, EventPayload{Target: two, Verdict: "no"})
 	happens(swamKind, EventPayload{})
+	happens(siteWorked, EventPayload{Target: two, Council: &Council{Builds: []Build{begun}}})
+	happens(ruinWorked, EventPayload{Target: "door", Ruin: &Ruin{By: one, Need: 4, Goes: 3}})
 	happens(stargazedKind, EventPayload{Verdict: "moon"})
 	happens(stargazedKind, EventPayload{Verdict: nothingFound})
 	if len(b.Notebooks[viewer]) != noted {

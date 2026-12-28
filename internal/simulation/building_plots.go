@@ -264,6 +264,9 @@ func (b *Town) planPlot(id, body string) (spatialEffect, *actionFailure) {
 	c := b.Council.clone()
 	c.Builds = slices.DeleteFunc(c.Builds, func(y Build) bool { return y.Asker == id })
 	at := free[seededSample(b.Seed, "build/plot/"+id, uint64(b.now))%uint64(len(free))]
+	if c.Wants == id {
+		c.Wants = "" // They've asked (building_own.go).
+	}
 	c.Builds = append(c.Builds, Build{Asker: id, Door: at.door, Plan: designs[n-1], Asked: townDay(b.now)})
 	return b.councilEffect(id, nil, c, b.fillPhrase("build-asked", "You ask for {place}, to put up {design}. The clerk writes it down for the next meeting.",
 		map[string]string{"place": b.plotWords(at.door), "design": b.planWords(designs[n-1])})), nil

@@ -132,7 +132,7 @@ func (b *Town) stageAt(p BuildPlan, goes int) siteStage {
 // if they're at it.
 func (b *Town) siteAt(id string) *Build {
 	at := b.Entities[id].Placement
-	for _, x := range []*Build{b.buildOf(id), b.helpingAt(id)} {
+	for _, x := range []*Build{b.buildOf(id), b.helpingAt(id), b.openDayAt(id)} {
 		if b.builds() && x != nil && x.Given > 0 && at.HolderID == "" && b.outdoors(at.Cell) && inReach(at.Cell, x.Door) {
 			return x
 		}
@@ -456,7 +456,7 @@ func (b *Town) morningLoads(today int64) {
 // siteLook is what's to be seen of any building going up close by.
 func (b *Town) siteLook(at CellPosition, viewer string) string {
 	if x, look := b.siteSeen(at); x != nil {
-		return strings.TrimSpace(look + " " + strings.TrimSpace(b.siteLeft(x)+" "+b.siteHands(x, viewer)))
+		return strings.TrimSpace(look + " " + strings.TrimSpace(b.siteLeft(x)+" "+b.siteHands(x, viewer)+" "+b.noteOfDay(x, viewer)))
 	}
 	return ""
 }

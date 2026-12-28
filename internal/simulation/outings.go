@@ -147,6 +147,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.buildDayTurn(id, e, tick, act); ok {
 		return effect // A neighbour's house to put up (building_day.go).
 	}
+	if effect, ok := b.ownBuildTurn(id, e, tick, act); ok {
+		return effect // A house of their own to put up (building_own.go).
+	}
 	if effect, ok := b.ownMendTurn(id, e, tick, act); ok {
 		return effect // Something at home to mend (building_neglect.go).
 	}

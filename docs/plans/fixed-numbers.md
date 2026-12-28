@@ -115,6 +115,10 @@ Taking a building down (building_ruin.go):
 Empty buildings (building_neglect.go):
 - `badWeatherWears` (2) is how many times sooner something goes at one on a day of rain, wind, snow or frost.
 
+Townsfolk building on their own (building_own.go):
+- `wantsAt` (14) is what somebody has to beat to make up their mind to build, with their need, their nature and their skill to help.
+- `needsBetter` (5) and `fullHouse` (3) are what sleeping at the shelter or the inn, and a home with children in it, add to that.
+
 Sites that stall (building_stall.go):
 - `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
 - `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.
