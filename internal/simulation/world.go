@@ -626,6 +626,7 @@ type Town struct {
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
 	PlayerSpeech         string                      `json:",omitempty"` // The way the player picked to talk: a speech mod, "plain", or none for the seed's (speech_mods.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
+	Airs                 []Song                      `json:",omitempty"` // The music people in town have at home (neighbours_music.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity

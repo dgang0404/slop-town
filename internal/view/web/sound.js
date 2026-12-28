@@ -20,7 +20,9 @@ export function hearMusic(heard) {
   const near = new Set();
   for (const h of on ? last : []) {
     let one = playing.get(h.ref);
-    if (one?.id !== h.ID || one.over && !h.over) { // Another piece, or the same one put on again.
+    if (one && h.theirs && !one.audio.ended && !one.audio.error) {
+      // A neighbour's next piece waits for the last to finish, however fast the town goes.
+    } else if (one?.id !== h.ID || one.over && !h.over) { // Another piece, or the same one put on again.
       if (h.over) continue; // It was over before anybody here heard it.
       one?.audio.pause();
       one = {id: h.ID, audio: new Audio("/music/" + encodeURIComponent(h.ID))};

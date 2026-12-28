@@ -162,7 +162,8 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Heard** in the same room, from the next room, and along the street within three squares of the door.
 - **The clock** takes no notice. The page plays a piece to its end even when the town has got there first, and stops it when it's turned off or out of hearing.
 - **`sound on`** has the page play it. It's off until then, and the words say what's playing either way.
-- **Not yet:** records as things to buy, give and swap; townsfolk's own music; a wind-up running down; how people feel about it; and any of it in a terminal with no page.
+- **Other people's music** (`internal/simulation/neighbours_music.go`): some households have a piece or a few on of an evening, on about two evenings in five, more often where somebody's outgoing or plays. It's heard in their home, and faintly in the street by their door; it's off when nobody there is up; and it isn't yours to turn off. The page finishes one piece before going on to the next.
+- **Not yet:** records as things to buy, give and swap; townsfolk talking about what's on, or putting it on for a guest; a wind-up running down; how people feel about it; and any of it in a terminal with no page.
 
 **The town's own sounds, the first part built** (28 December 2026; `internal/simulation/sounds.go`, `cmd/sloptown/town_sounds.go`). With `sound on`, the page plays what the character can hear, and says it in words too ("You hear: …"), under any music:
 - rain and wind, faint indoors; birds by day, louder at first light in spring and summer and faint in winter, quiet in rain, fog and snow; crickets on summer nights;

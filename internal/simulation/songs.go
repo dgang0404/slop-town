@@ -31,7 +31,7 @@ const (
 var seededSong = [2]int64{2, 7} // Minutes.
 
 var songPhraseIDs = []string{"song-player", "song-player-detail", "song-walk", "song-on", "song-off",
-	"fail-song-where", "fail-song-unknown", "fail-song-same", "fail-song-quiet", "fail-song-args"}
+	"fail-song-where", "fail-song-theirs", "fail-song-unknown", "fail-song-same", "fail-song-quiet", "fail-song-args"}
 
 // Song is a piece of music as the town knows it.
 type Song struct {
@@ -60,9 +60,10 @@ type HeardSong struct {
 	Song
 	Player string `json:"player"` // What it's playing on, as it's said: "gramophone".
 	Ref    string `json:"ref"`
-	In     int64  `json:"in"`             // Minutes it's been going.
-	Over   bool   `json:"over,omitempty"` // The town's got to its end. Whoever plays the town quickly may still be hearing it.
-	Near   int    `json:"near"`           // MusicFaint, MusicNextRoom or MusicHere.
+	In     int64  `json:"in"`               // Minutes it's been going.
+	Over   bool   `json:"over,omitempty"`   // The town's got to its end. Whoever plays the town quickly may still be hearing it.
+	Theirs bool   `json:"theirs,omitempty"` // A neighbour's: one piece follows another by itself.
+	Near   int    `json:"near"`             // MusicFaint, MusicNextRoom or MusicHere.
 }
 
 func songPlayerID(floor string) string { return floor + "/song-player" }
@@ -95,6 +96,7 @@ func (p *SongPlayer) song(said string) *Song {
 // asked for by it and the seed's for the rest.
 func (b *Town) addSongs(all []Song) error {
 	h := b.Home
+	b.learnAirs(all) // neighbours_music.go
 	if len(all) == 0 || h == nil {
 		return nil
 	}
@@ -120,11 +122,17 @@ func (b *Town) addSongs(all []Song) error {
 	if !ok {
 		return nil
 	}
-	name, holds, _ := strings.Cut(b.lineAt("song-player", "gramophone, record", nil, wordMoment{stable: true, key: h.FloorID}), ", ")
+	name, holds := b.songPlayerWords(h)
 	b.Entities[songPlayerID(h.FloorID)] = SpatialEntity{Name: name, Kind: Bench, Placement: Placement{Cell: at},
 		CloseDetail: b.lineAt("song-player-detail", "your own, with your music in a stack beside it", nil, wordMoment{stable: true, key: h.FloorID}),
 		Songs:       &SongPlayer{Holds: holds, Songs: songs}}
 	return nil
+}
+
+// songPlayerWords are what a home's machine is called, and what goes on it.
+func (b *Town) songPlayerWords(h *Home) (name, holds string) {
+	name, holds, _ = strings.Cut(b.lineAt("song-player", "gramophone, record", nil, wordMoment{stable: true, key: h.FloorID}), ", ")
+	return name, holds
 }
 
 // squareFor is a free square in a home, against as many walls as can be. A flat or a
@@ -184,6 +192,11 @@ func (b *Town) songPlayerFor(id string) (string, SpatialEntity, bool) {
 // planSong puts a song on, or turns off the one that's playing: over to it first.
 func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEffect, *actionFailure) {
 	ref, machine, ok := b.songPlayerFor(id)
+	if h := b.homeAt(actor.Placement.Cell); !ok && h != nil {
+		if on := b.householdSong(h, b.now); on != nil && !on.Over {
+			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-theirs", "It's their music, in their home.")
+		}
+	}
 	if !ok {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-where", "There's nothing here to play music on. Yours is at home.")
 	}
@@ -257,6 +270,7 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 	if b.Home != nil {
 		listen(b.Home)
 	}
+	heard = append(heard, b.neighboursMusic(at, outside, mine, tick)...) // neighbours_music.go
 	for i := range b.Homes {
 		listen(&b.Homes[i])
 	}
@@ -271,7 +285,7 @@ func (b *Town) MusicAbout() bool {
 		e := b.Entities[songPlayerID(h.FloorID)]
 		return e.Songs != nil && e.Songs.On != ""
 	}
-	return b.Home != nil && on(b.Home) || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
+	return b.Home != nil && on(b.Home) || len(b.Airs) > 0 || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
 }
 
 // SongsHere are the songs by the machine where somebody is, what it's called, and
