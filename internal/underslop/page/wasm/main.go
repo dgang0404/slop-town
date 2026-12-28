@@ -60,12 +60,19 @@ func main() {
 		if p.Sneaking() {
 			sneaking = 1
 		}
+		gear, flying := 0, 0
+		if p.FlatOut {
+			gear = 1
+		}
+		if p.Flying() {
+			flying = 1
+		}
 		over := 0
 		if g.Over {
 			over = 1
 		}
 		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.SwitchWait, p.PowerLeft(), p.PowerWait(),
-			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me)} {
+			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying} {
 			state[i] = int32(v)
 		}
 	}

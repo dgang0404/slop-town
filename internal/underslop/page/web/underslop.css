@@ -8,7 +8,7 @@
 body { margin: 0; overflow: hidden }
 [hidden] { display: none !important }
 #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block }
-#way-out, #notice, #score, #noticed, #mine, #magic { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
+#way-out, #notice, #score, #noticed, #mine, #magic, #does { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
 #way-out { top: 12px; right: 12px }
 #score { top: 12px; left: 12px }
 #noticed { top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center }
@@ -19,6 +19,8 @@ body { margin: 0; overflow: hidden }
 #eye.half circle { r: 3px }
 #mine { bottom: 12px; left: 12px }
 #magic { bottom: 12px; right: 12px; text-align: right }
+#does { bottom: 120px; left: 50%; transform: translateX(-50%); text-align: center }
+#does:empty { display: none }
 #mine p, #magic p { margin: 3px 0; min-height: 1.45em }
 #mine b { display: inline-block; width: 4.2em; font-weight: 600 }
 .bar { display: inline-block; min-width: 13.5em }

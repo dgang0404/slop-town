@@ -42,6 +42,7 @@ type Creature struct {
 	was   Vec
 	aside int // Steps left of going round something.
 	left  bool
+	back  bool
 }
 
 // How they notice and look for people. The plan gives the manner and not these
@@ -57,6 +58,7 @@ const (
 	leash        = 45.0                // How far those who keep to a place go from it.
 	sprintFrom   = 25.0                // Fire's speed is used for further than this.
 	castReach    = 70.0
+	flatOutFrom  = 40.0 // Further off than this, fire slops go flat out.
 	chargeFrom   = 45.0
 	chargeWait   = 45 // The warning before a Behemoth's charge.
 	nerveNeeded  = 9
@@ -663,6 +665,14 @@ func (g *Game) travel(c *Creature, b *Breed, p *group, prey *Fighter, to goal, i
 		}
 	}
 
+	// A short one can walk in under the edge it means to hop onto. It comes out
+	// from under it first.
+	if hop && onWay && c.Grounded && at >= 0 && g.ceiling(&c.Fighter) < c.Feet.Z+dir.Z+c.Height {
+		if out := w.ways.pos(at).sub(c.Feet); math.Hypot(out.X, out.Y) > .2 {
+			dir, hop = out, false
+		}
+	}
+
 	// Someone jumping up keeps going for where they jumped to until they land.
 	if c.Grounded || flying {
 		c.hopping = hop && onWay
@@ -739,7 +749,9 @@ func (g *Game) travel(c *Creature, b *Breed, p *group, prey *Fighter, to goal, i
 		}
 	case Fire:
 		far := c.gap > sprintFrom || to == toHome || to == toBehind && c.gap > 12
-		if moving && in.Run && far && c.powerLeft == 0 && c.powerWait == 0 {
+		switch {
+		case !moving || !in.Run || c.powerWait > 0:
+		case c.powerLeft == 0 && far, c.powerLeft > 0 && c.FlatOut != (c.gap > flatOutFrom):
 			in.Power = !c.last.Power
 		}
 	}
@@ -792,12 +804,11 @@ func (g *Game) steer(c *Creature, in *Input, dir Vec, face bool) {
 }
 
 // unstick has a slop that's getting nowhere hop, and go round one side and then
-// the other. It gives friends in the way longer to move on, and never steps
+// the other, or back off. It gives friends in the way longer to move on, and never steps
 // aside over an edge.
 func (g *Game) unstick(c *Creature, in *Input) {
 	if !c.Grounded && !c.Flying() {
-		c.stuck, c.aside = 0, 0
-		return
+		return // A hop that only bumps its head mustn't count as getting on.
 	}
 	if c.Feet.sub(c.was).length() > 1 {
 		c.was, c.stuck = c.Feet, 0
@@ -813,7 +824,7 @@ func (g *Game) unstick(c *Creature, in *Input) {
 	}
 	if c.stuck > StepsPerSecond/3 {
 		c.stuck, c.aside = 0, 12+g.dice.IntN(25)
-		c.left = !c.left
+		c.left, c.back = !c.left, g.dice.IntN(3) == 0
 		in.Jump = c.Grounded
 	}
 	if c.aside > 0 {
@@ -821,6 +832,9 @@ func (g *Game) unstick(c *Creature, in *Input) {
 		f, s := -in.Side, in.Forward
 		if c.left {
 			f, s = in.Side, -in.Forward
+		}
+		if c.back { // From under something it can't get up past.
+			f, s = -in.Forward, -in.Side
 		}
 		sin, cos := (c.Face + in.Look).sincos()
 		way := Vec{sin*float64(f) + cos*float64(s), cos*float64(f) - sin*float64(s), 0}

@@ -5,26 +5,31 @@ import "math"
 
 // How fast everyone goes, in feet a second. "Walking speed is way too slow",
 // "always fast", and with fire's power "it should be like speed racer" (the
-// owner, 27 December 2026). The first two are what was agreed then; the rest is
-// ours, to change after playing it.
+// owner, 27 December 2026), and later that day "the speed could be a little
+// faster". They're ours, to change after playing it.
 const (
-	moveSpeed   = 14.0
-	sprintSpeed = 20.0
+	moveSpeed   = 17.0
+	sprintSpeed = 25.0
 	sneakSpeed  = 5.0 // "The speed I was walking at was a good stealth speed." Ducking is as slow.
-	// raceSpeed is what fire's speed builds up to, and raceSprint is with the
-	// sprint on. How quickly it gets there, how hard it can turn, which makes the
+	// Fire's speed has two gears: "maybe it's not that fast at first, it's still
+	// pretty fast and it lasts longer, then you can hit E again to go to that super
+	// fast mode" (the owner). The first goes at runSpeed, or runSprint with the
+	// sprint on, and the second at raceSpeed or raceSprint. How quickly it gets there, how hard it can turn, which makes the
 	// turns sweep, and how hard it brakes are in feet a second, each second.
+	runSpeed   = 36.0
+	runSprint  = 40.0
 	raceSpeed  = 52.0
 	raceSprint = 60.0
 	raceGain   = 45.0
 	raceTurn   = 150.0
 	raceBrake  = 110.0
-	// A slop goes by its Coordination: one with 2 runs at about 11, one with 4 at
-	// about 14, and one with 8 at about 19. So a quick one catches anyone who isn't
+	// A slop goes by its Coordination: one with 2 runs at about 13, one with 4 at
+	// about 17, and one with 8 at about 23. So a quick one catches anyone who isn't
 	// sprinting, a slow one never does, and only fire's speed catches a sprint.
-	slopRun      = 8.0
-	slopRunEach  = 1.4
-	slopRace     = 1.6 // Fire's speed for a slop, which has to find its way: this many times.
+	slopRun      = 9.7
+	slopRunEach  = 1.7
+	slopRush     = 1.35 // Fire's speed for a slop, which has to find its way: this many times.
+	slopRace     = 1.6  // And in its second gear.
 	slopWalkPart = .5
 )
 
@@ -60,18 +65,24 @@ func (p *Fighter) quickest(sprint bool) float64 {
 		if !sprint || p.Ducking {
 			return k * slopWalkPart
 		}
-		if p.racing() {
+		if p.racing() && p.FlatOut {
 			k *= slopRace
+		} else if p.racing() {
+			k *= slopRush
 		}
 		return k
 	}
 	switch {
 	case p.Height < p.Stand || p.sneaks:
 		return k * sneakSpeed
-	case p.racing() && sprint:
+	case p.racing() && p.FlatOut && sprint:
 		return k * raceSprint
-	case p.racing():
+	case p.racing() && p.FlatOut:
 		return k * raceSpeed
+	case p.racing() && sprint:
+		return k * runSprint
+	case p.racing():
+		return k * runSpeed
 	case sprint:
 		return k * sprintSpeed
 	}

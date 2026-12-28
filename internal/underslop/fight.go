@@ -45,6 +45,9 @@ const (
 	hurtDelay     = 180 // Steps before mana returns after a hit: 3 seconds.
 	castPause     = 60  // Steps recovery waits after a spell.
 	powerSteps    = 20 * StepsPerSecond
+	runSteps      = 30 * StepsPerSecond // Fire's speed, in its first gear. Ours.
+	flatOutUses   = 3                   // And this many times as fast in its second. Ours.
+	footNear      = 4.0                 // Look at a wall lower than this and a teleport goes to its foot. Ours.
 	powerWait     = 4 * StepsPerSecond
 	teleportReach = 100.0
 	climbSpeed    = 10.0 // "Movement and melee in both views".
@@ -112,6 +115,7 @@ type Combat struct {
 	SwitchWait int
 	powerWait  int // In quarters of a step, since a soaking slows it.
 	powerLeft  int
+	FlatOut    bool // Fire's second gear.
 	hurtWait   int
 	castWait   int
 	recovered  int
@@ -127,6 +131,7 @@ type Combat struct {
 	Soaked     int
 	// Landing is where a teleport would go, and CanLand whether it may.
 	Aiming, CanLand bool
+	InAir           bool // The landing is in the open air.
 	Landing         Vec
 	// HurtShield and HurtHealth fade after a hit from in front, the right,
 	// behind and the left.
@@ -159,8 +164,13 @@ func (p *Fighter) low(hundredths int) bool { return p.Shield*100 <= p.MaxShield(
 // Flying says whether gas is holding them up.
 func (p *Fighter) Flying() bool { return p.Magic == Gas && p.powerLeft > 0 }
 
-// PowerLeft is how many steps the power still lasts.
-func (p *Fighter) PowerLeft() int { return p.powerLeft }
+// PowerLeft is how many steps the power still lasts, as it's being used.
+func (p *Fighter) PowerLeft() int {
+	if p.racing() && p.FlatOut {
+		return p.powerLeft / flatOutUses
+	}
+	return p.powerLeft
+}
 
 // PowerWait is how many steps there are before the next use of a power.
 func (p *Fighter) PowerWait() int { return (p.powerWait + 3) / 4 }
@@ -203,7 +213,10 @@ func (g *Game) fight(p *Fighter, in Input) {
 	}
 	p.powerWait = max(0, p.powerWait-quarters)
 	if p.powerLeft > 0 {
-		if p.powerLeft--; p.powerLeft == 0 {
+		if p.powerLeft--; p.racing() && p.FlatOut {
+			p.powerLeft = max(0, p.powerLeft-flatOutUses+1)
+		}
+		if p.powerLeft == 0 {
 			p.endPower(false)
 		}
 	}
@@ -324,7 +337,7 @@ func (g *Game) switchMagic(p *Fighter, in Input) {
 // endPower ends a power and starts the wait for the next. Low mana lets them
 // off the wait, unless they cut the power short by changing magic.
 func (p *Fighter) endPower(cut bool) {
-	p.powerLeft = 0
+	p.powerLeft, p.FlatOut = 0, false
 	if cut || !p.low(30) {
 		p.powerWait = 4 * powerWait
 	}
@@ -335,21 +348,31 @@ func (g *Game) usePower(p *Fighter, in Input) {
 	pressed := in.Power && !p.last.Power
 	switch p.Magic {
 	case Fire, Gas:
-		if pressed && p.powerLeft == 0 && p.powerWait == 0 {
+		switch {
+		case !pressed:
+		case p.racing(): // Up a gear, or back down to stretch out what's left.
+			p.FlatOut = !p.FlatOut
+		case p.Flying(): // Down they drop, going on as fast as they were, to bounce.
+			p.endPower(false)
+		case p.powerWait > 0:
+		case p.Magic == Fire:
+			p.powerLeft = runSteps
+		default:
 			p.powerLeft = powerSteps
-			if p.Magic == Gas {
-				p.Grounded, p.Speed.Z, p.Peak, p.ping = false, 0, p.Feet.Z, 0
-			}
+			p.Grounded, p.Speed.Z, p.Peak, p.ping = false, 0, p.Feet.Z, 0
 		}
 	case Electric:
 		if in.Power && p.powerWait == 0 && (pressed || p.Aiming) {
 			p.Aiming = true
-			p.Landing, p.CanLand = g.landing(p)
+			p.Landing, p.CanLand, p.InAir = g.landing(p)
 		} else if p.Aiming {
 			p.Aiming = false
-			if p.Landing, p.CanLand = g.landing(p); p.CanLand {
+			if p.Landing, p.CanLand, p.InAir = g.landing(p); p.CanLand {
 				g.show(sight{what: sightTeleport, magic: Electric, at: p.Feet.add(Vec{0, 0, 3})})
-				p.Feet, p.Speed, p.Peak, p.Grounded, p.Bounces, p.ping, p.dodging = p.Landing, Vec{}, p.Landing.Z, true, 0, 0, 0
+				p.Feet, p.Peak, p.Grounded, p.Bounces, p.dodging = p.Landing, p.Landing.Z, !p.InAir, 0, 0
+				if !p.InAir { // In the air they go on as fast as they were.
+					p.Speed, p.ping = Vec{}, 0
+				}
 				g.show(sight{what: sightTeleport, magic: Electric, at: p.Feet.add(Vec{0, 0, 3})})
 				p.endPower(false)
 			}
@@ -358,25 +381,26 @@ func (g *Game) usePower(p *Fighter, in Input) {
 }
 
 // landing works out where a teleport would go: the floor looked at, the ledge
-// at the top of a wall looked at just below its edge, or else the foot of it.
-func (g *Game) landing(p *Fighter) (Vec, bool) {
+// at the top of a wall looked at just below its edge, or the foot of it if it's
+// looked at low down. Anywhere else it's the open air ("the player should be
+// able to teleport into the air", the owner, 27 December 2026), and it says so.
+func (g *Game) landing(p *Fighter) (at Vec, ok, air bool) {
 	eye := p.eyeAt()
 	end := eye.add(p.aim().scale(teleportReach + standEye))
 	t, n, on := g.ray(eye, end, 0)
-	if on == nil {
-		return Vec{}, false
-	}
 	hit := eye.toward(end, t)
 	var tries []Vec
-	if n.Z > .5 {
+	if on == nil {
+		t = teleportReach / (teleportReach + standEye)
+	} else if n.Z > .5 {
 		tries = append(tries, hit, g.eased(hit))
 	} else if n.Z > -.5 {
 		in := Vec{hit.X - n.X*bodyRadius, hit.Y - n.Y*bodyRadius, 0}
-		if top := on.topAt(in.X, in.Y); top-hit.Z < jumpHeight {
+		if top := on.topAt(in.X, in.Y); top-hit.Z < jumpHeight && g.within(in) != nil {
 			tries = append(tries, Vec{in.X, in.Y, top})
 		}
 		out := Vec{hit.X + n.X*(bodyRadius+.05), hit.Y + n.Y*(bodyRadius+.05), hit.Z}
-		if down, _, _ := g.ray(out, out.sub(Vec{0, 0, teleportReach}), 0); down < 1 {
+		if down, _, _ := g.ray(out, out.sub(Vec{0, 0, teleportReach}), 0); down*teleportReach < footNear {
 			out.Z -= down * teleportReach
 			tries = append(tries, out)
 		}
@@ -384,10 +408,43 @@ func (g *Game) landing(p *Fighter) (Vec, bool) {
 	for _, v := range tries {
 		v.Z += hair / 2
 		if v.sub(p.Feet).length() <= teleportReach && g.fits(p, v.X, v.Y, v.Z, standHeight) && g.sees(eye, v.add(Vec{0, 0, .3})) {
-			return v, true
+			return v, true, false
 		}
 	}
-	return hit, false
+	// The open air: as far along as there's room for all of them.
+	long := end.sub(eye).length()
+	for far := t * long; far > 2*bodyRadius; far -= .5 {
+		v := eye.add(p.aim().scale(far))
+		v.Z -= standHeight / 2
+		if v.sub(p.Feet).length() <= teleportReach && g.openAir(p, v) {
+			return v, true, true
+		}
+	}
+	return hit, false, false
+}
+
+// openAir says whether somebody can appear at a place off the ground: with room
+// round them, over ground that belongs to the map and isn't its outer wall, and
+// no higher than the highest thing there, so that nobody goes over the edge of a
+// place without a roof.
+func (g *Game) openAir(p *Fighter, v Vec) bool {
+	w := g.within(v)
+	if w == nil || v.Z <= w.lowest || v.Z >= w.highest-standHeight || !g.fits(p, v.X, v.Y, v.Z, standHeight) {
+		return false
+	}
+	_, _, on := g.ray(v, Vec{v.X, v.Y, w.lowest - 1}, 0)
+	return on != nil
+}
+
+// within finds the area a place is in, leaving out the outer walls.
+func (g *Game) within(v Vec) *World {
+	const edge = 3
+	for _, l := range g.ground {
+		if w := l.world; v.X > w.x0+edge && v.X < w.x1-edge && v.Y > w.y0+edge && v.Y < w.y1-edge {
+			return w
+		}
+	}
+	return nil
 }
 
 // eased moves a place on the floor clear of any wall it's too close to.

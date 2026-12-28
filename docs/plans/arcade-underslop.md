@@ -61,7 +61,7 @@ Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, 
 
 These replace anything older here or in mods.md that differs. Each says whether it's built.
 
-- **Speed** ("walking speed is way too slow"; "always fast"; "on fire power fast it should be like speed racer"): **built.** About 14 feet a second from the start, and `X` sprints at about 20. Fire's speed is a race.
+- **Speed** ("walking speed is way too slow"; "always fast"; "on fire power fast it should be like speed racer"): **built.** After "the speed could be a little faster" it's about 17 feet a second from the start, and `X` sprints at about 25. Sneaking stays at 5.
 - **Sneaking** ("the speed I was walking at was a good stealth speed"): **built**, at 5 feet a second, by the rules in [mods.md](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026) ("Sneaking in the underslop"): Caps Lock switches it on and off, being noticed is a check each time either moves, and an eye shows how noticed you are. Shift only ducks. A first blow from someone unnoticed counts for more, as in the town. The teams' part (each player seeing a sneaker by their own roll) waits for the teams.
 - **A map** ("players need a mini map that gets fills when they explore the underslop"): not built. The answers: a small round map in a corner that turns with you, and M opens the whole of what you've explored, floor by floor, while the game goes on. It shows the ways out you've found, the slops you can see now, and the areas you've left with slops alive in them. It never hints at a way out you haven't found.
 - **Colours by the slops** ("the full solid colour map should be closer colour coded to what slops are around"): **built.** An area wears the colours of the magic most of its slops have, and the ground and walls round each group's home take on that group's own colour. When the last of a group is burst, its colour goes.
@@ -71,9 +71,9 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **Bare walls:** faint lines were built, and full colour has replaced them: big blocks in two close tones show how near a wall is.
 - **Trial effects:** add them all, for players and slops alike. **Not built** beyond chill and soaking.
 - **The slop houses** ("can they look more evil, and make them all from different eras please"): **built.** This replaces one era for each city in mods.md. Every city mixes eight eras by the seed, and no two houses side by side are alike.
-- **Fire's two gears** ("maybe it's not that fast at first, it's still pretty fast and it lasts longer, then you can hit E again to go to that super fast mode"): to be built with the spells.
+- **Fire's two gears** ("maybe it's not that fast at first, it's still pretty fast and it lasts longer, then you can hit E again to go to that super fast mode"): **built.** `E` once runs at 36 feet a second for 30 seconds, `E` again at 52 (60 with the sprint) and uses the time up three times as fast, and once more goes back down.
 - **Three spells** ("fire should be shotgun, gas should be a bigger ball, electric should be way longer", since "it's hard to hit the gas guy"): to be built. Fire is strong up close, gas is a big slow ball that bursts, and electric has a long reach.
-- **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): to be built. For the first person this changes mods.md, where a teleport only lands on clear ground.
+- **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): **built.** The owner changed this for the first person: in mods.md a teleport only lands on clear ground.
 - **The slops' shapes:** Quaternius's free models (CC0), in solid colour. To be built.
 - **What you hold:** picked at the start of each go, from a few that are a fair trade. **The rules are built** (sword, spear, hammer and bare hands); **picking isn't**, so everyone has the sword.
 - **Size of an area:** "way way way way bigger if we can". **Not finished.**
@@ -170,3 +170,13 @@ These are proposals, not the owner's words:
 - **Now** they make for the nearest place they can walk to with a clear view of that person, best with room for a few of them, and fight from there. The distances are ours.
 - **Checked:** the test that failed passes unchanged (32 of 32 in the Underslop, 6 of 6 in the street). A new one puts somebody on top of each of the street's twelve houses, and all four slops come to where they can see them each time.
 - **The tests are quicker:** the engine's short set ran in 39 seconds, where it had taken about 230 on the same busy computer, with none dropped. They run side by side and share the maps they make. One long random walk is now four shorter ones from different seeds, as long all together.
+
+### Step 4, so far: faster, and what E does
+
+- **The speeds** are ours, to change by play: 17, 25 with the sprint, 36 at fire's first gear (40 with the sprint) and 52 or 60 flat out. Slops run faster by the same share, about a fifth, so the quick ones still catch anybody who isn't sprinting and none catches a sprint without fire's speed.
+- **Fire slops** use the same two gears and the same time: flat out when they're more than 40 feet off, and the first gear nearer.
+- **Leaving flight:** `E` ends it at once. You keep the speed you were going, fall, and bounce half as high. Coming down with Shift lands without a bounce. The wait afterwards is the ordinary 4 seconds.
+- **Leaping into the air:** look at open air and let go of `E`, up to electric's ordinary reach. Rings show where you'll be, with a line to the ground below. You keep your speed, fall and bounce. Looking at a floor, a ledge or the foot of a wall lands there, as before; higher up a wall, it leaves you in the air beside it. It never goes inside or through anything, over the outer wall or higher than the highest thing in the area: tested from 4,000 places each in a room with a roof and one without.
+- **On screen:** a line in the middle says what `E` does now, and while running or flying which gear it is, the seconds left and the keys.
+- **Not done:** slops leap only to the ground, as before.
+- **Found on the way:** a short slop could walk in under the edge of the floor above while hopping off some stairs, bump its head for ever and hold up everybody behind it. It now steps clear first, and a hop that gets nowhere no longer counts as getting on. The roof test makes three goes at each house.

@@ -341,6 +341,13 @@ func (c *Clock) Scene() Scene {
 			mark = Colour{150, 90, 90}
 		}
 		at := p.Landing.add(Vec{0, 0, .05})
+		if p.InAir { // Rings where the feet and the head will be, and a line to the ground.
+			l.band(at.add(Vec{0, 0, standHeight}), Vec{1, 0, 0}, Vec{0, 1, 0}, 1, .2, float64(g.Steps)*.05, 6, 0, mark, 1)
+			l.band(at.add(Vec{0, 0, standHeight / 2}), Vec{1, 0, 0}, Vec{0, 0, 1}, standHeight/2, .25, 0, 10, 0, mark, 1)
+			l.band(at.add(Vec{0, 0, standHeight / 2}), Vec{0, 1, 0}, Vec{0, 0, 1}, standHeight/2, .25, 0, 10, 0, mark, .8)
+			down, _, _ := g.ray(at, at.sub(Vec{0, 0, 200}), 0)
+			l.line(at, at.sub(Vec{0, 0, 200 * down}), mark)
+		}
 		spin := float64(g.Steps) * .05
 		l.band(at, Vec{1, 0, 0}, Vec{0, 1, 0}, 1, .2, spin, 6, 0, mark, 1)
 		if p.CanLand {

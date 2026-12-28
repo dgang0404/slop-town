@@ -6,13 +6,50 @@ import (
 	"testing"
 )
 
+// flatOut puts fire's speed on, in its second gear.
+func flatOut(g *Game) {
+	for _, on := range []bool{true, false, true} {
+		alone(g, 1, Input{Power: on})
+	}
+}
+
+// Fire's speed has a long quick gear and a short very quick one, and going back
+// down stretches what's left.
+func TestTwoGears(t *testing.T) {
+	lasts := func(presses ...int) (steps int, fastest float64) {
+		g := game(t, plain(), 1)
+		p := &g.Players[0]
+		p.Feet.Y = -480
+		alone(g, 1, Input{Power: true})
+		for p.powerLeft > 0 {
+			steps++
+			p.Feet.Y = min(p.Feet.Y, 400)
+			press := len(presses) > 0 && steps == presses[0]
+			if press {
+				presses = presses[1:]
+			}
+			alone(g, 1, Input{Forward: 1, Power: press})
+			fastest = max(fastest, p.Speed.Y)
+		}
+		return
+	}
+	long, quick := lasts()
+	short, quicker := lasts(2)
+	mixed, _ := lasts(2, 302)
+	near(t, "the first gear's seconds", float64(long)/60, 30, .2)
+	near(t, "its speed", quick, runSpeed, .1)
+	near(t, "the second gear's seconds", float64(short)/60, 10, .2)
+	near(t, "its speed", quicker, raceSpeed, .1)
+	near(t, "five seconds flat out and the rest not", float64(mixed)/60, 20, .3)
+}
+
 // Fire's speed builds up over a moment, sweeps round a turn, and dies down.
 func TestRacing(t *testing.T) {
 	t.Parallel()
 	g := game(t, plain(), 1)
 	p := &g.Players[0]
 	at := func() float64 { return math.Hypot(p.Speed.X, p.Speed.Y) }
-	alone(g, 1, Input{Power: true})
+	flatOut(g)
 	alone(g, 15, Input{Forward: 1})
 	if v := at(); v < moveSpeed || v > 35 {
 		t.Errorf("%.1f after a quarter of a second", v)
@@ -58,6 +95,10 @@ func TestRacingStopsAtThings(t *testing.T) {
 				p.Face = Degrees(angle)
 				c := NewClock(g, 0)
 				c.Advance(dt, Input{Power: true})
+				for p.powerLeft == 0 {
+					c.Advance(dt, Input{})
+				}
+				p.FlatOut = true
 				fastest := 0.0
 				for range int(4 * pictures) {
 					c.Advance(1/pictures, Input{Forward: 1, Run: true})
@@ -78,7 +119,7 @@ func TestRacingStopsAtThings(t *testing.T) {
 		o.Health = 1000
 		at, touched := o.Feet, false
 		p.Face = p.Face + p.bearing(at)
-		alone(g, 1, Input{Power: true})
+		flatOut(g)
 		for range 90 {
 			alone(g, 1, Input{Forward: 1, Run: true})
 			d := p.Feet.sub(at)
@@ -99,7 +140,7 @@ func TestWallsCanBeChained(t *testing.T) {
 	g := game(t, plain(Box(-30, -500, -29, 500, 0, 60, grey), Box(29, -500, 30, 500, 0, 60, grey)), 1)
 	p := &g.Players[0]
 	p.Face = Degrees(90)
-	alone(g, 1, Input{Power: true})
+	flatOut(g)
 	side, throws := int8(1), 0
 	for range 10 * StepsPerSecond {
 		was, before := p.ping, math.Hypot(p.Speed.X, p.Speed.Y)
@@ -141,7 +182,7 @@ func TestWhoCanCatchYou(t *testing.T) {
 	}
 	var c Creature
 	c.become(BreedNamed("Pursuer"))
-	if c.powerLeft = 1; c.quickest(true) <= sprintSpeed {
+	if c.powerLeft, c.FlatOut = 1, true; c.quickest(true) <= sprintSpeed {
 		t.Errorf("a Pursuer at fire's speed goes %.1f", c.quickest(true))
 	}
 }

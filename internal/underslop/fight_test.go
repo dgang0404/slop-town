@@ -256,10 +256,10 @@ func TestSwitching(t *testing.T) {
 }
 
 func TestPowers(t *testing.T) {
-	// Fire's speed is for 20 seconds, then 4 to wait.
+	// Fire's speed is for 30 seconds, then 4 to wait.
 	g, p, _ := duel(t, -40, Fire)
 	alone(g, 1, Input{Power: true})
-	alone(g, powerSteps, Input{})
+	alone(g, runSteps, Input{})
 	if p.powerLeft != 0 || p.PowerWait() == 0 {
 		t.Error("fire's speed didn't end")
 	}
@@ -299,12 +299,129 @@ func TestPowers(t *testing.T) {
 	}
 }
 
+// E ends a flight at once: they go on as fast as they were, drop, and bounce half
+// as high. Coming down with Shift lands without a bounce.
+func TestDroppingOutOfFlight(t *testing.T) {
+	g := game(t, plain(), 1)
+	p := &g.Players[0]
+	p.Magic = Gas
+	alone(g, 1, Input{Power: true})
+	alone(g, 120, Input{Jump: true})
+	alone(g, 10, Input{Forward: 1})
+	high := p.Feet.Z
+	alone(g, 1, Input{Forward: 1, Power: true})
+	if p.Flying() || p.PowerWait() > powerWait {
+		t.Fatalf("still flying, or a longer wait: %d", p.PowerWait())
+	}
+	top, was := 0.0, p.Feet.Y
+	for p.Bounces == 0 {
+		alone(g, 1, Input{})
+	}
+	if p.Feet.Y-was < 10 {
+		t.Errorf("only went on %.1f feet", p.Feet.Y-was)
+	}
+	for range 120 {
+		alone(g, 1, Input{})
+		top = max(top, p.Feet.Z)
+	}
+	near(t, "the bounce", top, high/2, .3)
+
+	g = game(t, plain(), 1)
+	p = &g.Players[0]
+	p.Magic = Gas
+	alone(g, 1, Input{Power: true})
+	alone(g, 60, Input{Jump: true})
+	alone(g, 90, Input{Duck: true})
+	if !p.Grounded || p.Bounces > 0 || p.Flying() {
+		t.Errorf("coming down gently: %+v", p.Feet)
+	}
+}
+
+// A teleport into the open air puts them where they look, still moving, and they
+// fall and bounce as ever.
+func TestTeleportingIntoTheAir(t *testing.T) {
+	g := game(t, plain(Box(-300, -300, 300, 300, 80, 82, grey)), 1)
+	p := &g.Players[0]
+	p.Magic, p.Tilt = Electric, Degrees(40)
+	alone(g, 30, Input{Forward: 1, Run: true})
+	alone(g, 5, Input{Forward: 1, Run: true, Power: true})
+	if !p.CanLand || !p.InAir {
+		t.Fatalf("it wasn't shown first: %+v", p)
+	}
+	to, going := p.Landing, p.Speed.Y
+	alone(g, 1, Input{Forward: 1, Run: true})
+	if d := p.Feet.sub(to).length(); d > 1 || p.Grounded || p.Speed.Y != going {
+		t.Errorf("%.1f feet from where it showed, on the ground %v, going at %.1f", d, p.Grounded, p.Speed.Y)
+	}
+	high, bounced, top := p.Peak, false, 0.0
+	if high < 40 {
+		t.Errorf("only %.1f feet up", high)
+	}
+	for range 6 * StepsPerSecond {
+		alone(g, 1, Input{})
+		if bounced = bounced || p.Bounces > 0; bounced {
+			top = max(top, p.Feet.Z)
+		}
+	}
+	near(t, "the bounce", top, high/2, .5)
+}
+
+// Wherever they look from and to, a teleport never ends inside anything or
+// outside the map, in the test room and in the same room with no roof.
+func TestTeleportsEndSomewhereGood(t *testing.T) {
+	room := TestRoom()
+	open := room
+	open.Solids = append(append([]Solid(nil), room.Solids[:4]...), room.Solids[5:]...)
+	r := newDice(4)
+	for name, m := range map[string]Map{"the room": room, "with no roof": open} {
+		g := game(t, m, 1)
+		p := &g.Players[0]
+		air, land := 0, 0
+		for range 4000 {
+			p.Feet, p.Magic, p.Aiming = Vec{r.Float64() * 100, r.Float64() * 80, r.Float64() * 30}, Electric, false
+			g.gather()
+			if !g.fits(p, p.Feet.X, p.Feet.Y, p.Feet.Z, standHeight) {
+				continue
+			}
+			p.Face, p.Tilt = Turn(r.IntN(65536)), Degrees(r.Float64()*170-85)
+			at, ok, up := g.landing(p)
+			if !ok {
+				continue
+			}
+			if up {
+				air++
+			} else {
+				land++
+			}
+			if !g.fits(p, at.X, at.Y, at.Z, standHeight) || at.X < 1 || at.X > 99 || at.Y < 1 || at.Y > 79 || at.Z < -6.1 || at.Z > 45.1 || at.sub(p.Feet).length() > teleportReach {
+				t.Fatalf("%s: from %+v to %+v", name, p.Feet, at)
+			}
+			if !g.sees(p.eyeAt(), at.add(Vec{0, 0, standHeight / 2})) && !g.sees(p.eyeAt(), at.add(Vec{0, 0, .3})) {
+				t.Fatalf("%s: through a wall, from %+v to %+v", name, p.Feet, at)
+			}
+		}
+		if air < 200 || land < 200 {
+			t.Errorf("%s: %d in the air and %d on the ground", name, air, land)
+		}
+	}
+	// Not into a slop.
+	g, p, o := duel(t, 12, Fire)
+	p.Magic = Electric
+	alone(g, 2, Input{Power: true})
+	alone(g, 1, Input{})
+	if d := p.Feet.sub(o.Feet); math.Hypot(d.X, d.Y) < 2*bodyRadius && math.Abs(d.Z) < standHeight {
+		t.Errorf("teleported into a slop: %+v", d)
+	}
+}
+
 func TestWallsThrowBackOnlyFiresSpeed(t *testing.T) {
 	for _, quick := range []bool{false, true} {
 		g := game(t, quiet(flat(Vec{}, Box(20, -50, 21, 50, 0, 60, grey))), 1)
 		p := &g.Players[0]
 		p.Face = Degrees(90)
-		alone(g, 1, Input{Power: quick})
+		if quick {
+			flatOut(g)
+		}
 		back := false
 		for range 180 {
 			alone(g, 1, Input{Forward: 1, Run: true})
@@ -428,7 +545,7 @@ func TestNobodyOvertakesTheirOwnSpell(t *testing.T) {
 			p := &g.Players[0]
 			p.Feet.Y = -300
 			if racing {
-				alone(g, 1, Input{Power: true})
+				flatOut(g)
 				alone(g, 90, Input{Forward: 1, Run: true})
 			}
 			p.Magic = m // The race carries on for a while on its own speed.

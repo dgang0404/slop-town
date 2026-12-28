@@ -105,8 +105,8 @@ func TestSpeeds(t *testing.T) {
 		in   Input
 		want float64
 	}{
-		{"go", Input{Forward: 1}, 14}, {"sprint", Input{Forward: 1, Run: true}, 20},
-		{"sprint cornerwise", Input{Forward: 1, Side: 1, Run: true}, 20}, {"sneak", Input{Forward: 1, Run: true, Sneak: true}, 5}, {"duck", Input{Forward: 1, Duck: true}, 5},
+		{"go", Input{Forward: 1}, 17}, {"sprint", Input{Forward: 1, Run: true}, 25},
+		{"sprint cornerwise", Input{Forward: 1, Side: 1, Run: true}, 25}, {"sneak", Input{Forward: 1, Run: true, Sneak: true}, 5}, {"duck", Input{Forward: 1, Duck: true}, 5},
 	} {
 		g := game(t, flat(Vec{}), 1)
 		for range StepsPerSecond {
@@ -119,7 +119,7 @@ func TestSpeeds(t *testing.T) {
 	for range StepsPerSecond {
 		g.Step([]Input{{Forward: 1}})
 	}
-	near(t, "walk up a ramp", g.Players[0].Feet.sub(Vec{0, 0, 10}).length(), 14, 0.02)
+	near(t, "go up a ramp", g.Players[0].Feet.sub(Vec{0, 0, 10}).length(), 17, 0.02)
 }
 
 // plain is a big level floor, with some things on it.
@@ -409,7 +409,7 @@ func TestAreasComeAndGo(t *testing.T) {
 		t.Fatal(err)
 	}
 	go5 := func(look Turn) {
-		for range 288 { // 96 feet.
+		for range int(math.Round(96 / sprintSpeed * StepsPerSecond)) { // 96 feet.
 			g.Step([]Input{{Forward: 1, Run: true, Look: look - g.Players[0].Face}})
 			if n := len(g.Worlds()); n > 3 {
 				t.Fatalf("%d areas kept at once", n)

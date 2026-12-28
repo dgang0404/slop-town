@@ -9,9 +9,9 @@ import (
 // World is one map made ready to walk in and draw. It never changes, so any
 // number of games and pictures can share one.
 type World struct {
-	Map    Map
-	shapes []shape
-	lowest float64
+	Map             Map
+	shapes          []shape
+	lowest, highest float64
 	// The ground is cut into squares, each listing what stands on it, so a big
 	// map costs no more than what's close by.
 	x0, y0, x1, y1 float64
@@ -49,7 +49,7 @@ func newMaker(m Map) (*maker, error) {
 	if len(m.Solids) == 0 {
 		return nil, fmt.Errorf("the map %q is empty", m.Name)
 	}
-	w := &World{Map: m, lowest: math.Inf(1)}
+	w := &World{Map: m, lowest: math.Inf(1), highest: math.Inf(-1)}
 	w.Map.Solids = make([]Solid, len(m.Solids))
 	x0, y0, x1, y1 := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
 	for i, s := range m.Solids {
@@ -60,7 +60,7 @@ func newMaker(m Map) (*maker, error) {
 		w.Map.Solids[i] = tidy
 		sh := makeShape(&w.Map.Solids[i])
 		w.shapes = append(w.shapes, sh)
-		w.lowest = min(w.lowest, sh.lo.Z)
+		w.lowest, w.highest = min(w.lowest, sh.lo.Z), max(w.highest, sh.hi.Z)
 		x0, y0, x1, y1 = min(x0, sh.lo.X), min(y0, sh.lo.Y), max(x1, sh.hi.X), max(y1, sh.hi.Y)
 	}
 	for i, k := range m.Marks {

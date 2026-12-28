@@ -70,17 +70,18 @@ func TestSlopsFindSomebodyTheyCantSee(t *testing.T) {
 }
 
 // Nobody is safe on a roof, with stairs to it or without: every slop comes to
-// where it can see them.
+// where it can see them, or waits right behind those there already.
 func TestRoofsAreNoRefuge(t *testing.T) {
 	for _, x := range []float64{20, 52, 84, 156, 188, 220} {
-		for _, y := range []float64{26, 90} {
-			t.Run(fmt.Sprintf("the house at %.0f, %.0f", x, y), func(t *testing.T) {
+		for n := range 2 * 3 { // Three goes at each.
+			y, seed := []float64{26, 90}[n%2], int64(n/2+1)
+			t.Run(fmt.Sprintf("the house at %.0f, %.0f, go %d", x, y, seed), func(t *testing.T) {
 				t.Parallel()
 				street := maps.Street()
 				street.Lairs = []underslop.Lair{
 					{Start: underslop.Start{At: underslop.Vec{X: 120, Y: 58}}, Slops: []string{"Pack leader", "Swarmer", "Swarmer", "Harasser"}},
 				}
-				g, err := underslop.NewGame(underslop.Only(street), 1, 1)
+				g, err := underslop.NewGame(underslop.Only(street), seed, 1)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -91,7 +92,7 @@ func TestRoofsAreNoRefuge(t *testing.T) {
 					g.Rouse()
 					g.Step(nil)
 					for i := range g.Creatures {
-						if n%10 == 0 && g.GotThere(i) {
+						if n%10 == 0 && (g.GotThere(i) || g.Queues(i)) {
 							got[i] = true
 						}
 					}

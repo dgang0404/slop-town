@@ -43,15 +43,15 @@ function draw(seconds) {
   tapped.clear();
   chosen = 0;
   painter.draw(memory.buffer, at, () => memory.buffer);
-  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 20);
+  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 22);
   tell();
 }
 
 // tell shows how the player is doing. The page changes only when something has.
 function tell() {
-  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed] = state;
+  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed, flatOut, flying] = state;
   const whole = (steps) => Math.ceil(steps / 60);
-  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed].join();
+  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed, flatOut, flying].join();
   if (now === shown) return;
   shown = now;
   bar("health", health, mostHealth);
@@ -59,7 +59,7 @@ function tell() {
   $("health-potions").textContent = "\u00d7" + red;
   $("shield-potions").textContent = "\u00d7" + blue;
   $("score").textContent = "Score " + score + (game.map === "underslop" ? ", area " + area : "");
-  $("state").textContent = [sneaking ? "Sneaking" : magic === 1 && left ? "Racing" : running ? "Sprinting" : "", unseen && "they never saw you coming", drinking && "drinking", chilled && "chilled", soaked && "soaked"].filter(Boolean).join(", ");
+  $("state").textContent = [sneaking ? "Sneaking" : magic === 1 && left ? (flatOut ? "Flat out" : "Racing") : running ? "Sprinting" : "", unseen && "they never saw you coming", drinking && "drinking", chilled && "chilled", soaked && "soaked"].filter(Boolean).join(", ");
   $("eye").setAttribute("class", ["shut", "half", "wide"][noticed]);
   $("eye-says").textContent = noticed === 2 ? "Noticed" : noticed ? "Something's looking" : sneaking ? "Unnoticed" : "";
   $("kinds").replaceChildren(...KINDS.map(([key, name, colour], n) => {
@@ -75,6 +75,11 @@ function tell() {
   else if (power) words.push(power + (next ? ": ready in " + whole(next) : ": " + (magic === 6 ? "guard" : "E")));
   if (wait) words.push("Change magic in " + whole(wait));
   $("power").textContent = words.join(" · ");
+  // What E does is said where it can't be missed.
+  const seconds = whole(left) + (whole(left) === 1 ? " second" : " seconds") + " left";
+  $("does").textContent = over ? "" : flying ? "Flying, " + seconds + ". Space: up. Shift: down. E: drop and bounce"
+    : magic === 1 && left ? (flatOut ? "Flat out, " + seconds + ". E: ease off, to last longer" : "Racing, " + seconds + ". E: flat out, for a third as long")
+    : next ? "" : { 1: "E: run fast", 4: "Hold E, look anywhere, even up in the air, and let go: leap there", 5: "E: fly" }[magic] || "";
   if (over && !ending) {
     ending = setTimeout(() => end(score, area, beaten), 1500);
   }

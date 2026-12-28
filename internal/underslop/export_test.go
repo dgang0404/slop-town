@@ -106,3 +106,18 @@ func (g *Game) MakingFor(i int) Vec {
 	t := &g.tracks[i]
 	return t.in.pos(t.goal)
 }
+
+// Queues says whether a slop is right by where it's going, with someone on the
+// spot already.
+func (g *Game) Queues(i int) bool {
+	t, c := &g.tracks[0], &g.Creatures[i]
+	if !t.outOfReach || c.Feet.sub(t.in.pos(t.goal)).length() > 10 {
+		return false
+	}
+	for j := range g.Creatures {
+		if j != i && g.Creatures[j].Feet.sub(t.in.pos(t.goal)).length() < lookoutNear {
+			return true
+		}
+	}
+	return false
+}

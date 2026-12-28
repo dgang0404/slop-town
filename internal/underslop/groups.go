@@ -391,7 +391,7 @@ func (g *Game) lookout(n *ways, place int32) int32 {
 		}
 		cost := s.far
 		for _, d := range lookoutRoom[1:] {
-			if !view(d) {
+			if !view(d) || !g.sees(n.pos(s.p).add(lookoutRoom[0]), n.pos(s.p).add(d)) {
 				cost += lookoutCramped
 			}
 		}
