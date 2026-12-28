@@ -73,6 +73,7 @@ var helpSubjects = []helpSubject{
 		"gather wood, bark, willow, stone, ore, copper, coal, clay, sand, flax or beeswax, out where it's found; then sell ITEM to a trade that uses it",
 		"make ITEM: at the bench of somebody whose trade it is, or at home for cloth, paper and baskets, with every part in your hands; make alone is your own job's work",
 		"mend ITEM, or have ITEM mended: things wear, and some break",
+		"break the door, break the window, break the wall, and mend them: with the building pack, at a building or in it",
 		"see the dentist; go to the dentist with NAME: when somebody's too scared to go alone",
 		"wash my clothes, collect my clothes: at home, or at the laundry, where leave my clothes has it done for you",
 		"wash, have a bath, look at myself: by a washstand, and the bath at home",

@@ -45,6 +45,9 @@ var guardedKinds = []string{"bank", "jeweller", "pawnshop", "casino", "locksmith
 
 // lockOf is what getting through a door has to beat.
 func (b *Town) lockOf(door string) int {
+	if b.partDown(door, "door") {
+		return 0 // building_parts.go
+	}
 	n := b.numberOf(door, lockHolds)
 	if _, _, _, shop := b.placeBehind(door); shop != nil && slices.Contains(guardedKinds, shop.Kind) {
 		n += strongLock

@@ -70,7 +70,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 13 | Shared systems for mods | 🟡 Pending | materials, wear and mending, gathering and making things are built |
 | 13a | Packs that fit together, on the new-game screen | 🟡 Pending | what a pack needs, what two packs open up, clashes, bundles |
 | 13b | The ghosts and ghouls pack, and the lore of slop | ⬜ Not started |  |
-| 13c | The building and construction pack | ⬜ Not started | moved here from step 19 |
+| 13c | The building and construction pack | 🟡 Pending | breaking and mending built; seven parts to go |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |
 | 15 | Clothes and furniture | ⬜ Not started |  |
 | 16 | The calendar | 🟡 Pending | birthdays and ages are built; the rest isn't |
@@ -173,7 +173,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
       - **Built, 27 December 2026** (`pack_fit.go`): the first three. A pack's file can say `goes_with`, `clashes_with` and `opens` ([content packs](../content-packs.md)). A clash is warned of, not refused. Nothing about an adult pack is told to somebody who hasn't said they're an adult. The owner's own packs don't say these things yet. **Bundles are built too** (`internal/content/bundle.go`, `cmd/sloptown/bundles.go`), with *A whodunit* and *Hedge and hearth*; the other agreed ones wait for their packs;
       - packs whose needs come from here: Slop Waves (the brawler's pack and the magic mod), and later the building pack for those that want it.
     13b. **[⬜ Not started]** **The ghosts and ghouls pack, and the lore of slop** (owner, 27 December 2026; [mods](mods.md#the-ghosts-and-ghouls-pack-and-the-lore-of-slop-owner-27-december-2026)): townsfolk's names for the 30 slop creatures, from public-domain folklore; where several packs name the same one, each person has their own word for it by the seed; and the many meanings of "slop" worked through the town's everyday talk.
-    13c. **[⬜ Not started]** **The building and construction pack** ([mods](mods.md#a-building-and-construction-pack)), moved here from step 19 (owner, 27 December 2026, by the question tool), so clothes and furniture (step 15) can use it. The [house fire](mods.md#a-house-fire-pack) pack stays in step 19 and uses the same shared system.
+    13c. **[🟡 Pending]** **The building and construction pack** ([mods](mods.md#a-building-and-construction-pack)), moved here from step 19 (owner, 27 December 2026, by the question tool), so clothes and furniture (step 15) can use it. The [house fire](mods.md#a-house-fire-pack) pack stays in step 19 and uses the same shared system.
 
     **The order inside step 13** (27 December 2026):
       1. materials and kinds of thing as data ([materials](materials.md#steps), step 1): built, 27 December 2026;

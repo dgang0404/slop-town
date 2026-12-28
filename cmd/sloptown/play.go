@@ -918,6 +918,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "rent a stall"
 	case simulation.ActionMake:
 		return "make " + option.Args.Body
+	case simulation.ActionBreakPart:
+		return "break the " + option.Args.Body
+	case simulation.ActionMendPart:
+		return "mend the " + option.Args.Body
 	case simulation.ActionGather:
 		return "gather " + option.Args.Body
 	case simulation.ActionMend:
@@ -1468,6 +1472,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if phrase := strings.Join(rest, " "); phrase == "the chest" || phrase == "chest" || phrase == "open the chest" { // brawl_chests.go
 			return simulation.ActionOpenChest, simulation.ActionArgs{Body: "force"}, nil
 		}
+		if part := buildingPart(rest); part != "" && verb == "break" { // building_parts.go
+			return simulation.ActionBreakPart, simulation.ActionArgs{Body: part}, nil
+		}
 		// break into DOOR (brawl_burglars.go).
 		if len(rest) > 0 && (rest[0] == "into" || rest[0] == "in" || rest[0] == "open") {
 			rest = rest[1:]
@@ -1815,6 +1822,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionGather, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "mend": // condition.go
+		if part := buildingPart(rest); part != "" { // building_parts.go
+			return simulation.ActionMendPart, simulation.ActionArgs{Body: part}, nil
+		}
 		if noun(rest) == "" {
 			return "", args, errors.New("What do you want to mend?")
 		}
@@ -2348,4 +2358,13 @@ func enterPlace(place string) (simulation.ActionKind, simulation.ActionArgs, err
 // magicKind reports a kind of magic by its name (brawl_magic.go).
 func magicKind(word string) bool {
 	return slices.Contains([]string{"fire", "water", "ice", "electric", "gas", "slop"}, word)
+}
+
+// buildingPart is the part of a building these words name, or "".
+func buildingPart(words []string) string {
+	part := strings.TrimPrefix(strings.Join(words, " "), "the ")
+	if part == "door" || part == "window" || part == "wall" {
+		return part
+	}
+	return ""
 }

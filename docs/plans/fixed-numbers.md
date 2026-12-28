@@ -73,6 +73,11 @@ Stories and songs at the inn (fireside.go). These weigh the same for everyone; t
 
 Speech mods (speech_mods.go): `twoWaysIn` (50) is the owner's "about 2 in 100" who talk in two ways and not one.
 
+Breaking and mending buildings (building_parts.go). These are the same for everyone; the people bring the rest:
+- `glassHolds` (5), `woodHolds` (12), `metalHolds` (16) and `stoneHolds` (18) are the numbers a blow has to beat on a window, a wooden door, a metal door and a wall.
+- `heavyHelps` (3) is what an axe, a pick, a hammer, a crowbar or a spade adds.
+- `unaskedAt` (9) is the number to beat for somebody to be glad you mended theirs without asking.
+
 The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
 - `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.
