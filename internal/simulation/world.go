@@ -357,6 +357,7 @@ type SpatialEntity struct {
 	IceDay               int64               `json:",omitempty"` // The town day somebody last gave them the ice they like best (ice_cream.go).
 	SkyDay               int64               `json:",omitempty"` // The town day they last looked, and
 	SkySharedDay         int64               `json:",omitempty"` // last looked with somebody.
+	Disturbed            int64               `json:",omitempty"` // When hammering last woke them (building_noise.go).
 	ToothSince           int64               `json:",omitempty"` // When a tooth started to ache, the day it last spoiled a meal, the day somebody last offered to go along, and the day of their last visit (teeth.go).
 	ToothFelt            int64               `json:",omitempty"`
 	ToothAsked           int64               `json:",omitempty"`

@@ -129,6 +129,10 @@ Extra rooms (building_room.go):
 - `roomRows` (3) is the new room's two rows of floor and the wall beyond.
 - `studyHelps` (10) gives one minute more for every ten read in a study.
 
+Building being heard (building_noise.go):
+- `hammerCarries` (6) is how many squares along the street an hour's hammering reaches somebody's front door.
+- `sleepsThrough` (11) is what a sleeper has to beat to sleep through it, so about half wake.
+
 Cellars (building_cellar.go):
 - `cellarDeep` (2) is a cellar's rows of squares, under the whole width of the house.
 - `dampNear` (4) is how many squares from the river the ground is too wet to dig.

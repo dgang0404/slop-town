@@ -132,6 +132,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	if event.Kind != "actor_went_home" {
 		b.eveningSighting(*event) // A mystery's evening (clues.go).
 	}
+	b.woken(*event) // building_noise.go
 	switch event.Kind {
 	case "show_entered":
 		if err := b.installEntry(*event); err != nil { // allotment_show.go

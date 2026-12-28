@@ -78,6 +78,8 @@ INSERT INTO pattern(id, body) VALUES
  ('extra-look-shed','There''s a shed beside it.'),
  ('extra-look-porch','It''s got a porch over the door.'),
  ('cellar-dug','The last bucket''s up, and the stair''s in. You''ve got a cellar: cool, dark, and shelved down one side.'),
+ ('noise-one','A window goes up along the street. It''s {name}. “Some of us are trying to sleep!”'),
+ ('noise-more','Windows go up along the street, one after another. You''ve woken half of it.'),
  ('cellar-look','It''s the cellar: cool, dark and quiet, and nobody sees in.'),
  ('cellar-shelves','cellar shelves'),
  ('extra-look-cellar','There''s a cellar under it.'),

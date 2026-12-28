@@ -385,7 +385,7 @@ func (b *Town) toothLook(id string) string {
 }
 
 func (b *Town) validTeeth(id string, e SpatialEntity) error {
-	if marks := []int64{e.ToothSince, e.ToothFelt, e.ToothAsked, e.TeethDay}; slices.Min(marks) < 0 || e.Kind != Actor && slices.Max(marks) > 0 {
+	if marks := []int64{e.Disturbed, e.ToothSince, e.ToothFelt, e.ToothAsked, e.TeethDay}; slices.Min(marks) < 0 || e.Kind != Actor && slices.Max(marks) > 0 {
 		return fmt.Errorf("invalid teeth for %q", id)
 	}
 	return nil
