@@ -284,7 +284,27 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 
 **Built in roadmap step 13** (owner, 27 December 2026, by the question tool; it was step 19), after materials, gathering and making things. Slop material is the best there is for fortifying.
 
-Owner's answers, 15 December 2026. Not built. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
+**The parts, in order:**
+
+1. **Breaking and mending** doors, windows and walls: built, 27 December 2026 (below).
+2. **A plot from the council, and a design** for it, with changes to homes.
+3. **Building it,** course by course, with the choices, the mini-game, the trades as skills, flaws and accidents.
+4. **Hands and materials:** raising days, sites that stall, tools, materials by the chains, and townsfolk mending by hand.
+5. **Inside and underneath:** the builder's own rooms, water, drains and chimneys.
+6. **Taking down,** rubble and salvage, roofs, empty buildings and neglect.
+7. **Townsfolk building on their own,** and how it shows on the map, in talk and in the news.
+8. **Slop material** in doors, walls, windows and roofs.
+
+**Built, 27 December 2026: breaking and mending** (`building_parts.go`, words in `building.sql`; the pack is `content/building`).
+- **`break the door`, `break the window`, `break the wall`,** at a building or in it: one blow, a check by strength and any heavy tool in hand against what the part is made of. A door or wall goes from whole to worn, damaged and broken; a window goes in one.
+- **Others see it, or hear it from inside.** They think less of whoever did it, the owner minds most, and a careful one fetches the law.
+- **What's broken counts.** A shop with its door down locks nobody out, a burglar walks in, and a home with a broken door or window is draughty, which makes for worse sleep.
+- **`mend the door`** takes the stuff it's made of and most of an hour, with one try a day for each part. Mending somebody else's unasked pleases some and annoys others, by nature.
+- **The builder's yard** takes what's broken before its everyday repairs. That's how townsfolk's own get mended for now.
+- **Townsfolk break things too,** by the same check: somebody in a temper after a fresh row may put the other one's window in.
+- Checked by `TestBreakingABuilding` and `TestABrokenShopDoor`.
+
+Owner's answers, 15 December 2026. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).
 - **Damaging doors, walls and things** (owner, 22 December 2026): townsfolk and players can damage and break doors, walls and other things, and mend them, by the materials' strength and wear ([materials](materials.md)). It lives in this pack; the brawler's pack depends on it for the breakage its fights cause.
 - **What can be built:** all of it.
   - repairs to anything damaged by fire, weather or wear: walls, roofs, windows, shopfronts, roads;
@@ -356,6 +376,11 @@ Owner's answers, 15 December 2026. **Adults only,** so it comes as a separate do
   - **Settled** (owner, 26 December 2026): every friend adds up. There are super close friends as well as close ones, and they can slip back to close. Some relationships are only worth 2, by how they stand. Friendship and love are even this way: the closest of either is worth the same.
   - **Built for street fights** (`internal/simulation/brawl_beside.go`): friends add 1, close friends 2, super close friends and couples 3, each the lower of how fond the two are of one another. A couple at odds, separated or not yet close is worth 2. Fondness already fades when people drift apart, so super close slips back to close. It counts those near, up, and fighting the same people, five to a side at most (so 12 more at the very most). It comes off a blow before the shield and the health, so losing it is never a wound, and it's whole again a while after it was last used.
   - **Five steps in place of three** (owner, 27 December 2026; built): 1 to 5 by the [five levels of friendship](relationships.md#five-levels-of-friendship-owner-27-december-2026-built-the-same-day), so 20 more at the very most.
+  - **It scales with how many are playing** (owner, 27 December 2026: "so the single play isnt messed up or mutiplayer too easy"): the arcade's Underslop, for one player to five. One player is the base and stays as it's balanced. More players mean more slops at once and harder missions, hardly any more health on each slop, and never more damage to each player. The numbers are set by trial, and are worked out with the arcade's missions.
+  - **The arcade has its own difficulties** (owner, 27 December 2026, by the question tool), picked on its start screen and nothing to do with the town's, since it's first person and not turn by turn:
+    - **Four:** easy, medium, hard and nightmare. As it plays now becomes hard, and medium is where it starts.
+    - **What changes:** how many slops and how tough; how hard they hit; how quick and clever they are (noticing, waiting between shots, missing, surrounding you); your potions and shield; and **how big the areas are**, since a bigger one means more travelling, more looking round, and more and harder slops to beat.
+    - **A last area:** after a set number of areas there's a big last fight. Win it and you've beaten the game, and you can go on, endlessly, for a high score.
   - **Harder raids for people who are close** (owner, 27 December 2026; not started): the Underslop and Slop Waves each get a harder version, like a small raid, made for a party of five who are really close. It pays a bigger haul of slop material, which comes from beating the harder version and not from the friendship itself. Anyone can try it with any party; it's just very hard without close friends. Townsfolk count, so it can be done in single player. How much harder and how much more it pays are settled when it's built, by playing it out with strangers, friends and the closest.
   - **Still proposed:** crossing streams adds 1 to the joined effect for friends and 2 for closer.
   - **Needed for the rest:** parties, crossing streams, and groups of three or more as one relationship (each person has one partner now).
@@ -524,6 +549,8 @@ Distances are feet per second in first person and feet per full turn in combat. 
 | Teleport | Up to 100 | Clear visible landing, measured in three dimensions |
 
 **Flight.** A diagonal climb shares the horizontal and vertical limits. For example, climbing 8 feet uses 80% of the vertical speed and leaves room to fly 3 feet horizontally at normal speed. The squares of the two fractions add to one. Use the same limit in first person. Hover while the power lasts. Landing descends towards the ground at the usual rate, continuing on later turns if necessary. Changing kind or running out of flight time starts a fall.
+
+**Teleport into the air** (owner, 27 December 2026), in the first person: a player can teleport into open air as well as onto ground, and falls from there.
 
 **Teleport.** Look at a visible landing or choose its number. Check space, range and a clear path through the scenery at release. Electric can cross gaps, pass occupied positions and reach ledges. It cannot go through a solid wall or finish inside another fighter. An invalid destination leaves the fighter in place and starts no cooldown.
 
@@ -1528,6 +1555,8 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
 
 ### The magic shooter (owner, 21 December 2026)
 
+**Missions in the arcade too** (owner, 27 December 2026): escorting a payload, which in the arcade is always empty; clearing slop nests; and plugging a breach. They need none of the packs there, and pay nothing.
+
 **Changed 27 December 2026 (owner):** the arcade's game is the whole Underslop, magic and slops included, in the base game whether or not the magical mod is on, with two shield potions, one health potion and nothing to find. See [the arcade's Underslop](arcade-underslop.md), which wins wherever this section differs.
 
 With the [magical mod](#a-magical-mod), the arcade's first-person underslop ("The long corridors", [pastimes](pastimes.md)) gains a shooting game played with spells, not guns. It runs on the same logic as the deep road ([above](#beyond-the-walls-two-monster-packs-owner-21-december-2026)), but with no brawler's fight: everything happens in the underslop. Without the magical mod the base game's underslop stays a walk with no shooting.
@@ -1630,7 +1659,7 @@ Every 18+ pack (the grown-up pack, and any other marked adult) never ships with 
 
 ## Bundles (owner request, 14 December 2026)
 
-With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. Not designed in detail or built. It comes with roadmap step 13a (owner, 27 December 2026), with the new-game screen showing what each pack needs, goes with and clashes with.
+With many packs, some stack better than others. Named bundles say which go together, so a player can pick one and a modder can make their own. **Built, 27 December 2026** (roadmap step 13a), with the new-game screen showing what each pack needs, goes with and clashes with. *A whodunit* and *Hedge and hearth* ship; each of the others is a small file to add when its packs exist.
 - **A bundle is a small file:** a name, a line about what kind of town it makes, and its packs in order. It holds no content of its own. `-mod` takes a bundle's ID like a pack's, and `mods` lists bundles with their packs.
 - **Packs say how they get on.** Beside "depends on", a pack can say what it **goes well with** and what it **doesn't work with** (two governments, two harsh climates). Bundles are built from these.
 - **packcheck checks a bundle:** every pack is there and loads, the order respects dependencies, nothing it holds clashes, and a town made from it on a few seeds validates and saves. A bundle that passes can be shared.

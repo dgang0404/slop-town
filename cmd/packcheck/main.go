@@ -69,8 +69,18 @@ func main() {
 		args = args[1:]
 	}
 	if len(args) != 1 {
-		fmt.Fprintln(os.Stderr, "usage: packcheck [-release] PACK_DIRECTORY_OR_ID")
+		fmt.Fprintln(os.Stderr, "usage: packcheck [-release] PACK_OR_BUNDLE")
 		os.Exit(2)
+	}
+	if _, err := content.Find(args[0]); err != nil {
+		if b, path, ok := content.FindBundle(args[0]); ok {
+			if err := checkBundle(b, release || shipped(path)); err != nil { // bundle.go
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			fmt.Printf("valid bundle: %s, %s\n", b.ID, strings.Join(b.Packs, ", "))
+			return
+		}
 	}
 	m, err := check(args[0], release)
 	if err != nil {

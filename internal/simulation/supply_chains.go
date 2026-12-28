@@ -227,6 +227,7 @@ type supplyChain struct {
 	customer       *Business
 	supplier       supplySource
 	goods, carrier string
+	collector      string // One of the shop's own, on a day they fetch it (chain_parts.go).
 	minute, until  int64  // Minutes of the day: setting off, and the last for handing over.
 	expected       int64  // The minute it would have set off on a good day, as the business knows it.
 	broken         string // What goes wrong today, if anything.
@@ -295,13 +296,14 @@ func (b *Town) supplierOptions(bz *Business) []supplyOption {
 				if made == "" {
 					continue
 				}
+				hands = b.withPlayer(b.businessOn(b.InteriorID), hands) // chain_parts.go
 				options = append(options, supplyOption{supplySource{b.InteriorID, workplaceSource, hands}, "basket of " + made})
 			}
 			continue
 		}
 		for i := range b.Businesses {
 			if s := &b.Businesses[i]; s.Kind == l.Supplier && s != bz && !b.notShop(s) && len(s.Helpers) > 0 {
-				options = append(options, supplyOption{supplySource{s.FloorID, s.Kind, s.Helpers}, l.Goods})
+				options = append(options, supplyOption{supplySource{s.FloorID, s.Kind, b.withPlayer(s, s.Helpers)}, l.Goods})
 			}
 		}
 	}
@@ -487,6 +489,7 @@ func (b *Town) supplyChainsOn(day int64) []supplyChain {
 			}
 		}
 		if chain != nil {
+			b.fetchedToday(chain, day, lo, end) // chain_parts.go
 			chains = append(chains, *chain)
 		}
 	}
@@ -523,6 +526,10 @@ func (b *Town) supplyRounds(tick int64) {
 		d.Waiting = false
 		to := b.chainCustomer(d.To)
 		takenIn := holder != "" && holder != d.Carrier && to != nil && worksAt(to, holder)
+		if holder != "" && holder == d.Carrier && to != nil && b.employedAt(to, holder) && b.seekThere(d.To, b.Entities[holder].Placement.Cell) {
+			takenIn = true // Fetched by the shop's own (chain_parts.go).
+			b.unload(d.Carrier, d.Item)
+		}
 		if holder != d.Carrier {
 			b.unload(d.Carrier, d.Item) // Handed over, or dropped.
 			d.Dropped = d.Dropped || !takenIn
@@ -532,7 +539,8 @@ func (b *Town) supplyRounds(tick int64) {
 			b.broughtIn(holder, d.Carrier) // Counted on (job_chain.go).
 			b.makeGone(d.Item)             // Taken in by whoever works there, and into the day's work.
 			if bz := b.businessOn(d.To); bz != nil {
-				b.restock(bz, day, d) // And onto the counter, paid for (shops.go).
+				turn := b.cameIn(bz, day, tick)                     // chain_parts.go
+				b.restock(bz, day, d, max(0, turn.Put)+turn.Packed) // And onto the counter, paid for (shops.go).
 			}
 			b.dropDeliveryRequest(d.To, day)
 		case tick <= d.Until:
@@ -558,6 +566,9 @@ func (b *Town) supplyRounds(tick int64) {
 		if noticed := b.noticedAt(c); minute >= noticed && minute < noticed+60 { // Out on a break just then, they notice when they're back.
 			b.askForDelivery(c, id, day)
 		}
+		if !sent && c.collector != "" && minute >= c.expected && minute < c.until-b.minutes(deliveryBeforeEnd) {
+			sent = b.sendCollector(c, id, tick, minute, day) // chain_parts.go
+		}
 		if !sent && c.broken != breakShort && minute == c.expected && minute < c.until-b.minutes(deliveryBeforeEnd) && !b.carrierFree(c, day) {
 			sent = b.setAside(c, id, tick, minute) // The carrier is late or off: it waits to go.
 		}
@@ -565,7 +576,7 @@ func (b *Town) supplyRounds(tick int64) {
 		if waiting < 0 && !sent && c.broken == breakShort && minute >= c.minute && minute < c.until-b.minutes(deliveryBeforeEnd) {
 			sent = b.redirect(c, id, tick, minute, day) // From another place with some to spare (goods_yard.go).
 		}
-		if waiting >= 0 {
+		if waiting >= 0 && (c.carrying() != b.playerID() || minute >= b.noticedAt(c)) { // Kept a while for the player whose turn it is.
 			b.sendCarter(&b.Deliveries[waiting], c, tick, minute, day) // goods_yard.go
 			b.lendHands(&b.Deliveries[waiting], day)                   // chain_helpers.go
 			b.askTrusted(&b.Deliveries[waiting], day)                  // trusted_carrier.go
@@ -585,11 +596,15 @@ func (b *Town) supplyRounds(tick int64) {
 		if sent && waiting < 0 || waiting >= 0 && b.Deliveries[waiting].Helper != "" || c.broken == breakShort || minute < c.minute || minute >= c.until-b.minutes(deliveryBeforeEnd) {
 			continue
 		}
+		if c.collector != "" && minute < b.noticedAt(c) || c.carrier == b.playerID() {
+			continue // The shop's own are to fetch it, or it's the player's to pick up.
+		}
 		e := b.Entities[c.carrier]
 		if !e.aware() || e.Dead || e.HeldUntil > 0 || e.PausedUntil > tick || !b.seekThere(c.supplier.floor, e.Placement.Cell) || b.offWork(c.carrier, day) ||
-			slices.ContainsFunc(b.Deliveries, func(d Delivery) bool { return d.Carrier == c.carrier && !d.Waiting }) {
-			continue // Not at work just now.
+			slices.ContainsFunc(b.Deliveries, func(d Delivery) bool { return d.Carrier == c.carrier && !d.Waiting || d.Helper == c.carrier }) {
+			continue // Not at work just now, or gone for another.
 		}
+		b.packedUp(c, day, tick) // chain_parts.go
 		item := SpatialEntity{Name: c.goods, Kind: Item, Portable: true}
 		if waiting >= 0 {
 			item = b.Entities[id] // Picked up from where it waited.
@@ -635,7 +650,7 @@ func (b *Town) deliveryTurn(id string, e SpatialEntity, act func(Proposal) spati
 	}
 	for _, worker := range staff {
 		w := b.Entities[worker]
-		if !w.aware() || w.Dead || !b.seekThere(d.To, w.Placement.Cell) || w.Placement.HolderID != "" {
+		if worker == id || !w.aware() || w.Dead || !b.seekThere(d.To, w.Placement.Cell) || w.Placement.HolderID != "" {
 			continue
 		}
 		if inReach(at, w.Placement.Cell) {
@@ -686,6 +701,9 @@ func (b *Town) validDeliveries() error {
 // held up, and at work today.
 func (b *Town) carrierFree(c supplyChain, day int64) bool {
 	e := b.Entities[c.carrier]
+	if c.carrier == b.playerID() {
+		return false // It's put by for them to take, or leave (chain_parts.go).
+	}
 	return c.broken != breakLate && e.aware() && !e.Dead && !b.offWork(c.carrier, day)
 }
 

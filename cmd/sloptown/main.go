@@ -83,6 +83,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runBeats(args[1:], stdout, stderr)
 		case "mods":
 			return runMods(args[1:], stdout, stderr)
+		case "newbundle":
+			return runNewBundle(args[1:], stdout, stderr) // bundles.go
 		case "newmod":
 			return runNewMod(args[1:], stdout, stderr)
 		case "jobs":

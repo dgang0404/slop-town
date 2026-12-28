@@ -190,6 +190,10 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.afterDrop(*event, &effect.entity) // condition.go
 	case thingsDug:
 		b.gathered(*event, &effect.entity) // gathering.go
+	case chainPartDone:
+		b.chainPartKept(*event) // chain_parts.go
+	case partHit, partMended:
+		b.buildingChanged(*event, &effect.entity) // building_parts.go
 	case thingMade:
 		b.madeThing(*event, &effect.entity) // crafting.go
 	case rawSold:

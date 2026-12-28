@@ -85,6 +85,9 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.glassesBack(id, e, act); ok {
 		return effect // glasses.go
 	}
+	if effect, ok := b.lashOut(id, e, act); ok {
+		return effect // building_parts.go
+	}
 	if effect, ok := b.burglarTurn(id, e, act); ok {
 		return effect // brawl_burglars.go
 	}

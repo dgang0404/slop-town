@@ -18,6 +18,7 @@ type YardRepair struct {
 	Site                  CellPosition
 	Posted, Next          int64
 	Left, Pieces          int
+	Door, Part            string `json:",omitempty"` // The broken part of a building it's for (building_parts.go).
 }
 
 func (b *Town) yardTrade(role string) bool {
@@ -40,6 +41,15 @@ func (b *Town) postRepair(tick int64) {
 		}
 	}
 	if len(yards) == 0 {
+		return
+	}
+	if door, part := b.brokenForYard(); part != nil { // What's broken comes before what's loose.
+		z := yards[0]
+		address, outside := b.buildingAddress(door)
+		stream := "yard/broken/" + strconv.FormatInt(tick, 10)
+		b.Repair = &YardRepair{Floor: z.FloorID, Site: outside, Address: address, Trade: part.trade, Door: door, Part: part.id, Posted: tick, Next: tick + b.minutesOf(stream, seededNumber{"work order interval", 125, 210}), Left: b.rangeFor(stream+"/work", 6, 13)}
+		b.Repair.Pieces = b.Repair.Left
+		b.note(z.Worker, "yard_posted", EventPayload{Body: part.trade, Shop: z.FloorID})
 		return
 	}
 	stream := "yard/orders/" + strconv.FormatInt(tick, 10)
@@ -86,7 +96,11 @@ func (b *Town) repairWords(key string) string {
 	if key == "fixed" && b.Phrases["yard-last"] != "" && seededSample(b.Seed, "yard/last", uint64(r.Posted))%2 == 0 {
 		key = "last"
 	}
-	return b.fillPhrase("yard-"+key, "There is a repair at {address}.", map[string]string{"address": r.Address, "fault": b.phrase("yard-"+r.Trade, "a loose frame")})
+	fault := b.phrase("yard-"+r.Trade, "a loose frame")
+	if r.Part != "" {
+		fault = b.phrase("part-fault-"+r.Part, "a broken "+r.Part)
+	}
+	return b.fillPhrase("yard-"+key, "There is a repair at {address}.", map[string]string{"address": r.Address, "fault": fault})
 }
 
 func (b *Town) yardTeacher(id string, z *Business) string {
@@ -221,6 +235,10 @@ func (b *Town) finishYardTurn(event Event) SpatialEntity {
 			job := *b.Repair
 			job.Left--
 			b.Repair = &job
+			if job.Left == 0 && job.Part != "" { // building_parts.go
+				b.keepPart(job.Door, job.Part, BrokenPart{})
+				b.partPutRight(job.Door, job.Part)
+			}
 			b.fineWork(id, event.Tick)
 			e = b.Entities[id]
 		}

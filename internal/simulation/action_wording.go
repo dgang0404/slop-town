@@ -404,6 +404,9 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, brokeSorryIDs...)
 	ids = append(ids, craftingIDs...)
 	ids = append(ids, gatherIDs...)
+	ids = append(ids, buildingIDs...)
+	ids = append(ids, chainPartIDs...)
+	ids = append(ids, shiftListIDs...)
 	ids = append(ids, jumbleIDs...)
 	ids = append(ids, euchrePhraseIDs...)
 	ids = append(ids, bridgePhraseIDs...)
@@ -559,12 +562,18 @@ func (b *Town) phraseWith(id, fallback string, vars map[string]string) string {
 
 // phraseBody is the catalog's phrase for id, or the fallback where the
 // catalog has none.
-func (b *Town) phraseBody(id, fallback string) string {
+func (b *Town) phraseBody(id, fallback string) string { return b.phraseBodyBy(id, fallback, "") }
+
+// phraseBodyBy is phraseBody as someone says it, or whoever is talking when
+// the line doesn't say (speech_mods.go).
+func (b *Town) phraseBodyBy(id, fallback, person string) string {
 	body := b.Phrases[id]
+	own, pack := b.speechLine(id, cmp.Or(person, b.talker))
+	body = cmp.Or(own, body)
 	if tracing() {
 		line := TraceLine{ID: id, Text: cmp.Or(body, fallback), Fallback: body == ""}
 		if b.Content != nil && body != "" {
-			line.Pack = b.Content.VoiceFrom[id] // pack_voice.go
+			line.Pack = cmp.Or(pack, b.Content.VoiceFrom[id]) // pack_voice.go
 		}
 		tellTrace(line)
 	}

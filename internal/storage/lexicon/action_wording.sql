@@ -1635,7 +1635,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('creep sheet','everything about everyone in town'),
  ('creep sheet here','everything about everyone you can see'),
  ('about me','who you are'),
- ('shift','check your working hours'),
+ ('shift','your hours today, and what there is to do'),
  ('mentor','a reminder from your mentor'),
  ('hobbies','list your hobbies'),
  ('search','look around the room for small things'),

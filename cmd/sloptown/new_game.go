@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -29,11 +30,13 @@ type newGamePicks struct {
 	seed                                 int64
 	town                                 string // As -town takes it.
 	difficulty, food, background, reason string
-	era, climate, region                 string // A setting or an era, a climate and a region; "" for the seed's (era_climate.go).
-	rowdy                                string // How rough the town is, with the brawler's pack (rowdy_choice.go).
-	talk, grewUp                         string // Who talks the town's way, and where the player grew up; "" for the usual (era_climate.go).
-	figure                               string // The player's figure on the map, from 1, or "" for the seed's (figure.go).
-	businesses                           int    // -1 for the seed's.
+	era, climate, region                 string        // A setting or an era, a climate and a region; "" for the seed's (era_climate.go).
+	rowdy                                string        // How rough the town is, with the brawler's pack (rowdy_choice.go).
+	speech                               string        // The way the player talks, of the ticked packs' (speech_choice.go).
+	took                                 time.Duration // How long the town took to make (make_time.go).
+	talk, grewUp                         string        // Who talks the town's way, and where the player grew up; "" for the usual (era_climate.go).
+	figure                               string        // The player's figure on the map, from 1, or "" for the seed's (figure.go).
+	businesses                           int           // -1 for the seed's.
 	packs                                []string
 	self                                 simulation.Self // Who the player asked to be (you_menu.go).
 	setup                                *simulation.TownSetup
@@ -193,7 +196,7 @@ func newGameChoices(packs ...string) []newGameChoice {
 				return nil
 			}},
 		eraChoice(), climateChoice(), regionChoice(), talkChoice(), grewUpChoice(), food, level, background, reason, figureChoice(),
-	}, append(rowdyChoices(packs), selfChoices(packs)...)...)
+	}, slices.Concat(rowdyChoices(packs), speechChoices(packs), selfChoices(packs))...)
 }
 
 // newSeed is a fresh seed, short enough to read out to a friend.
@@ -263,12 +266,20 @@ func capitalized(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
 // unless the player ticks it.
 func (p *newGamePicks) packMenu() []menuChoice {
 	var out []menuChoice
-	for _, m := range offeredPacks() {
+	offered := offeredPacks()
+	for _, o := range bundleOptions() { // bundles.go
+		out = append(out, menuChoice{label: o.Label, value: o.Value})
+	}
+	for _, m := range offered {
 		state := "not ticked"
 		if slices.Contains(p.packs, m.ID) {
 			state = "ticked"
 		}
-		out = append(out, menuChoice{label: packLabel(m) + " (" + state + ")", value: "pack " + m.ID})
+		label := packLabel(m) + " (" + state + ")"
+		if fits := packFits(m, offered, p.packs); fits != "" { // pack_fit.go
+			label += ": " + fits
+		}
+		out = append(out, menuChoice{label: label, value: "pack " + m.ID})
 	}
 	return out
 }
@@ -300,15 +311,19 @@ func (p *newGamePicks) packsSay() string {
 
 // tick turns a pack on or off and says so.
 func (p *newGamePicks) tick(id string) string {
+	if bundle, ok := strings.CutPrefix(id, bundleWord+" "); ok {
+		return p.tickBundle(bundle) // bundles.go
+	}
 	name := strings.ReplaceAll(id, "-", " ")
 	if i := slices.Index(p.packs, id); i >= 0 {
 		p.packs = slices.Delete(slices.Clone(p.packs), i, i+1)
-		return capitalized(name) + " isn't ticked."
+		return capitalized(name) + " isn't ticked" + p.dropWithout(id) + "." // pack_fit.go
 	}
 	if _, err := content.Find(id); err != nil {
 		return "There's no pack called " + name + "."
 	}
-	packs := append(slices.Clone(p.packs), id)
+	added := packNeeds(id, p.packs) // pack_fit.go
+	packs := append(slices.Clone(p.packs), append(added, id)...)
 	lists, err := composePacks(packs)
 	if err != nil {
 		return "That pack can't be used with the ones you've ticked: " + err.Error() + "."
@@ -318,7 +333,7 @@ func (p *newGamePicks) tick(id string) string {
 		return adultQuestion
 	}
 	p.packs = packs
-	return capitalized(name) + " is ticked."
+	return capitalized(name) + " is ticked" + withWhatItNeeds(added) + "." + packNews(id, offeredPacks(), p.packs) // pack_fit.go
 }
 
 const adultQuestion = "This is for adults. Are you 18 or over?"
@@ -453,7 +468,7 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 		said := strings.Join(strings.Fields(strings.ToLower(line)), " ")
 		word, value, _ := strings.Cut(said, " ")
 		at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == word && value != "" })
-		mine := p.asking != "" || at >= 0 || word == "pack" && value != "" || slices.Contains([]string{surpriseWord, everythingWord, makeTownWord}, said)
+		mine := p.asking != "" || at >= 0 || (word == "pack" || word == bundleWord) && value != "" || slices.Contains([]string{surpriseWord, everythingWord, makeTownWord}, said)
 		if mine && echo {
 			fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
 		}
@@ -483,11 +498,17 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 				continue
 			}
 			return nil
-		case word == "pack" && value != "":
+		case (word == "pack" || word == bundleWord) && value != "":
 			had := len(p.packs)
-			say(p.tick(strings.ReplaceAll(value, " ", "-")))
+			id := strings.ReplaceAll(value, " ", "-")
+			if word == bundleWord {
+				id = bundleWord + " " + id
+			}
+			say(p.tick(id))
 			if len(p.packs) != had {
-				p.note = ""
+				if p.packNote(had) { // The form shows the tick itself; anything more is said (pack_fit.go).
+					p.note = ""
+				}
 				p.settle()
 				choices = newGameChoices(p.packs...)
 			}
@@ -542,6 +563,7 @@ func (p *newGamePicks) apply() error {
 	s.Era, s.Setting = splitEra(p.era) // era_climate.go
 	s.Climate, s.Region = p.climate, p.region
 	s.TalkMix, s.GrewUp = p.talk, p.grewUp
+	s.Speech = p.speechPick()
 	s.Rowdiness = p.rowdy
 	s.Background, s.Reason = p.background, p.reason
 	s.Businesses, s.BusinessesChosen = max(p.businesses, 0), p.businesses >= 0
@@ -561,7 +583,7 @@ func (p *newGamePicks) newGame(scope simulation.Scope, in *lineInput, out io.Wri
 		if err := p.apply(); err != nil {
 			return p.seed, "", err
 		}
-		seed, line, err := chooseTown(p.setup, scope, p.seed, in, out, echo)
+		seed, line, err := chooseTown(p.setup, scope, p.seed, in, out, echo, &p.took)
 		p.seed, p.note = seed, ""
 		if errors.Is(err, simulation.ErrNameTaken) {
 			p.note = "Someone in this town is already called " + p.self.Name + ". Choose another name, or let the seed choose."

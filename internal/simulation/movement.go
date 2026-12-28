@@ -422,6 +422,19 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-stall", "You can rent a stall at the market hall, while it's open.")
 		}
 		return b.planStall(view.ObserverID, actor) // market_stall.go
+	case ActionChainPart: // chain_parts.go
+		if args != (ActionArgs{Body: args.Body}) || args.Body != partPack && args.Body != partPutOut {
+			return spatialEffect{}, b.invalidRequest("fail-chain-part", "There's nothing of yours to do with that just now. “shift” says what's yours today.")
+		}
+		return b.planChainPart(view.ObserverID, actor, args.Body)
+	case ActionBreakPart, ActionMendPart: // building_parts.go
+		if args.Body == "" || args != (ActionArgs{Body: args.Body}) {
+			return spatialEffect{}, b.invalidRequest("part-args", "Say which part of the building: the door, the window or the wall.")
+		}
+		if action == ActionMendPart {
+			return b.planMendPart(view.ObserverID, actor, args.Body)
+		}
+		return b.planBreakPart(view.ObserverID, actor, args.Body)
 	case ActionGather:
 		if args.Body == "" || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-gather-args", "Use gather and what you're after, where there is some.") // gathering.go

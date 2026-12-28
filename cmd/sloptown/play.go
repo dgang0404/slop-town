@@ -389,6 +389,20 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			typed, line = resumed, resumed // Back to the wait that stopped (keep_waiting.go).
 		}
+		if strings.HasPrefix(line, "shift ") {
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if town := sessionTown(s); town != nil {
+				command, say := shiftPick(town, scene, line)
+				if command == "" {
+					fmt.Fprintln(out, say)
+					continue
+				}
+				typed, line = command, command
+			}
+		}
 		if line == "carry on" {
 			command, say := s.waits.carryOn()
 			if command == "" {
@@ -427,7 +441,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if town := sessionTown(s); town != nil {
-				fmt.Fprintln(out, town.MyShift(scene))
+				fmt.Fprintln(out, shiftList(town, scene)) // shift_list.go
 			}
 			continue
 		case "mentor":
@@ -918,6 +932,15 @@ func actionCommand(option simulation.ActionOption) string {
 		return "rent a stall"
 	case simulation.ActionMake:
 		return "make " + option.Args.Body
+	case simulation.ActionChainPart:
+		if option.Args.Body == "pack" {
+			return "pack the goods"
+		}
+		return "put the goods out"
+	case simulation.ActionBreakPart:
+		return "break the " + option.Args.Body
+	case simulation.ActionMendPart:
+		return "mend the " + option.Args.Body
 	case simulation.ActionGather:
 		return "gather " + option.Args.Body
 	case simulation.ActionMend:
@@ -1468,6 +1491,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if phrase := strings.Join(rest, " "); phrase == "the chest" || phrase == "chest" || phrase == "open the chest" { // brawl_chests.go
 			return simulation.ActionOpenChest, simulation.ActionArgs{Body: "force"}, nil
 		}
+		if part := buildingPart(rest); part != "" && verb == "break" { // building_parts.go
+			return simulation.ActionBreakPart, simulation.ActionArgs{Body: part}, nil
+		}
 		// break into DOOR (brawl_burglars.go).
 		if len(rest) > 0 && (rest[0] == "into" || rest[0] == "in" || rest[0] == "open") {
 			rest = rest[1:]
@@ -1815,6 +1841,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 		return simulation.ActionGather, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "mend": // condition.go
+		if part := buildingPart(rest); part != "" { // building_parts.go
+			return simulation.ActionMendPart, simulation.ActionArgs{Body: part}, nil
+		}
 		if noun(rest) == "" {
 			return "", args, errors.New("What do you want to mend?")
 		}
@@ -2084,7 +2113,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errors.New("Use introduce yourself to NAME.")
 		}
 		return simulation.ActionIntroduce, simulation.ActionArgs{Target: noun(rest[2:])}, nil
+	case "pack": // chain_parts.go
+		if name := noun(rest); name != "goods" && name != "the goods" {
+			return "", args, errors.New("Use pack the goods, at work, when it's yours to do.")
+		}
+		return simulation.ActionChainPart, simulation.ActionArgs{Body: "pack"}, nil
 	case "put":
+		if phrase := strings.TrimPrefix(strings.Join(rest, " "), "the "); phrase == "goods out" {
+			return simulation.ActionChainPart, simulation.ActionArgs{Body: "put out"}, nil
+		}
 		if phrase := strings.Join(rest, " "); phrase == "on my glasses" || phrase == "my glasses on" || phrase == "on glasses" { // glasses.go
 			return simulation.ActionWearGlasses, simulation.ActionArgs{Body: "on"}, nil
 		}
@@ -2348,4 +2385,13 @@ func enterPlace(place string) (simulation.ActionKind, simulation.ActionArgs, err
 // magicKind reports a kind of magic by its name (brawl_magic.go).
 func magicKind(word string) bool {
 	return slices.Contains([]string{"fire", "water", "ice", "electric", "gas", "slop"}, word)
+}
+
+// buildingPart is the part of a building these words name, or "".
+func buildingPart(words []string) string {
+	part := strings.TrimPrefix(strings.Join(words, " "), "the ")
+	if part == "door" || part == "window" || part == "wall" {
+		return part
+	}
+	return ""
 }

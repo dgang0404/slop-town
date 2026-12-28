@@ -555,6 +555,7 @@ type Town struct {
 	residentIndex        map[string]int              // Where each person's home is in Homes, by who lives there (home.go); not saved.
 	residentsIndexed     int                         // How many homes that index was made from.
 	planCache            map[int]streetPlan          // The main street laid out, by its stations (street_plan.go); not saved.
+	talker               string                      // Who is speaking, while their words are worked out (speech_mods.go); not saved.
 	spellings            *speller                    // A Midwest speaker's spelling, read once (region.go); not saved.
 	lawOfficers          []int                       // The townsfolk the law takes on, while a town is made (law.go).
 	homeKind             string                      // The player's home to come, while a town is made, so the street keeps it a plot (street.go).
@@ -564,6 +565,8 @@ type Town struct {
 	Callouts             []Callout                   `json:",omitempty"` // Officers on their way to a shout for help (alarm.go).
 	Fights               []Fight                     `json:",omitempty"` // Blows of the last hour (fight.go).
 	Reactions            []Reaction                  `json:",omitempty"` // What people are doing about a fight (fight.go).
+	ChainTurns           map[string]ChainTurn        `json:",omitempty"` // Today's packing and putting out, by the place it's for (chain_parts.go).
+	Parts                map[string]BrokenPart       `json:",omitempty"` // Buildings' doors, windows and walls that are less than whole (building_parts.go).
 	Record               []Offence                   `json:",omitempty"` // Everyone taken away, and for what (arrest.go).
 	Deed                 *Deed                       `json:",omitempty"` // The town before the player's blow, while it can still be undone (rewind.go).
 	Keepsake             string                      `json:",omitempty"` // The keepsake offering to turn time back.
@@ -617,6 +620,7 @@ type Town struct {
 	Burglaries           []Burglary                  `json:",omitempty"` // With the brawler's pack (brawl_burglars.go).
 	Rowdiness            string                      `json:",omitempty"` // How rough the town is, with the brawler's pack; none is rowdy (brawl_town.go).
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
+	PlayerSpeech         string                      `json:",omitempty"` // The way the player picked to talk: a speech mod, "plain", or none for the seed's (speech_mods.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
@@ -691,6 +695,7 @@ type TownSetup struct {
 	// TalkMix is talkLocal or talkMixed, and GrewUp the region the player
 	// grew up in, or empty for the town's (region.go).
 	TalkMix, GrewUp string
+	Speech          string // The way the player talks: a speech mod's pack, PlainSpeech, or none for the seed's.
 	// Rowdiness is calm, rowdy or wild with the brawler's pack, or empty for
 	// rowdy (brawl_town.go).
 	Rowdiness string
@@ -863,6 +868,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 			return nil, err
 		}
 		if err := b.applyPackVoice(); err != nil { // How the packs tell it (pack_voice.go).
+			return nil, err
+		}
+		if err := b.pickSpeech(setup.Speech); err != nil { // speech_mods.go
 			return nil, err
 		}
 		b.nameWorkplacePhone() // workplace_name.go
@@ -1075,6 +1083,12 @@ func (b *Town) Validate() error {
 	}
 	if err := b.Rules.validate(); err != nil {
 		return err
+	}
+	if !b.validChainTurns() {
+		return fmt.Errorf("invalid turn at a supply chain")
+	}
+	if !b.validParts() {
+		return fmt.Errorf("invalid damage to a building")
 	}
 	if b.Shadow != nil {
 		if err := b.Shadow.validate(); err != nil {

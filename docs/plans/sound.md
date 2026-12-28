@@ -13,6 +13,8 @@ A town that sounds like itself: birds, footsteps, murmuring, animals, transport 
 
 ## Music
 
+**Music plays in real time on every difficulty** (owner, 27 December 2026): a piece lasts as long as it lasts, whether or not the game waits for you between actions.
+
 - **Sheet music as MIDI**, played well or badly by whoever plays it, the player or townsfolk: the arts pack ([mods](mods.md)).
 - **The player's own sound files** as records, tapes or CDs: the arts pack.
 
@@ -115,6 +117,20 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Who hears it:** everyone within earshot, by the hearing rules, and the words say it ("A gramophone is playing a waltz next door"). Music at home lifts the mood of those who like it, by nature. Neighbours who don't like it, at night, may knock.
 - **Townsfolk buy and play too,** by taste: a seeded liking for some moods and instruments, a few records at home, someone practising scales in the evening, the pub's piano player. A record you know someone loves is a gift that suits them.
 - **The music in the game window** (above) and the shop's stock come from the same `music` table, so a piece you hear at the arcade may be one you can buy.
+
+### Three songs of your own, and a player (owner, 27 December 2026)
+
+- **Three songs in a new game.** The player picks three out of a great many openly licensed classical pieces, all MIDI, or leaves them to the seed. They start with the three, and with something of the town's era to play them on, from the table above: a wind-up gramophone, a record player, a CD player.
+- **More music comes from the town:** from the shop, as presents, and by borrowing and swapping. Townsfolk have their own, by taste.
+- **Putting a song on is how a player makes time real.** While it plays, the town's clock runs at the speed of the player's own, on every difficulty, until the piece ends or they turn it off. It never makes time go faster than that, and never skips any: every tick is played out, as with any wait.
+- **First person is real time too,** with or without music.
+- **A fight while a song is on** (owner, 27 December 2026, by the question tool):
+  - **Real time, with a turn timer.** The clock keeps running. Each turn has a set time to choose in, and whoever hasn't chosen by then defends. Without a song on, fights stay turn by turn with no timer.
+  - **A calm song can stop a fight:** before it starts, somebody who likes the song has a better roll to back down.
+  - **A lively song helps:** somebody who likes the one playing gets a small bonus to hit, player and townsfolk alike.
+  - **The player can get broken:** a fight in the same room can knock it over, by the wear and breaking already built.
+  - To settle when it's built: how long a turn is on each difficulty, and more time, or none, for anyone who needs it, such as with a screen reader.
+- To settle when sound is built: whether the clock runs in real time for anybody's music within earshot, or only for a song the player put on.
 
 ### Steps
 

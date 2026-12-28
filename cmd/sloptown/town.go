@@ -281,11 +281,14 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 			}
 		}
 	}
+	var took time.Duration // To make a new town; none for one that's loaded.
+	loaded := !newGame(*path)
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
 		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, region: regionPick, rowdy: *rowdy, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
 		*seed, session.firstLine, err = picks.newGame(scope, session.input, stdout, *echo) // The new-game menu (new_game.go), then the preview.
-		session.figurePick = picks.figure                                                  // Kept in the save once it's there (figure.go).
+		took = picks.took
+		session.figurePick = picks.figure // Kept in the save once it's there (figure.go).
 		if errors.Is(err, errLeft) {
 			return 0 // Closed at the preview: nothing was begun, so nothing is saved.
 		}
@@ -379,6 +382,11 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	}
 	if *play && marked == nil && !*echo {
 		useSaveSettings(*path) // A new game is saved now: it keeps the settings it began with.
+		if loaded {
+			tellMadeIn(stdout, *path) // make_time.go
+		} else {
+			keepMadeIn(*path, took)
+		}
 	}
 	if *play {
 		// Everything from the first look on writes here, so the townsfolk's

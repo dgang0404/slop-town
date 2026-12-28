@@ -103,6 +103,7 @@ func (b *Town) jobGameTurn(id string, e *SpatialEntity, d catalog.Duty, m catalo
 		case "tending":
 			g.Level = jobLine / 2
 		}
+		b.playedAtWork(e) // shift_list.go
 		q = TaskChoice{Cell: e.Placement.Cell, Task: d.Action, Mode: "game", Began: b.now, Game: g}
 		e.Choice = q
 		start := b.lineAt("job-game-start-"+d.Kind, jobGameStarts[d.Kind], b.jobGameVars(id, q, m), wordMoment{person: id, key: "start", tick: b.now})

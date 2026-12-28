@@ -103,6 +103,12 @@ func (b *Town) canTalk(view Observation, listener string) bool {
 }
 
 func (b *Town) dialogueChoices(view Observation, listener string, includeWitnessQuestions bool) []DialogueChoice {
+	return talking(b, view.ObserverID, func() []DialogueChoice { // Their words, their way (speech_mods.go).
+		return b.dialogueChoicesNow(view, listener, includeWitnessQuestions)
+	})
+}
+
+func (b *Town) dialogueChoicesNow(view Observation, listener string, includeWitnessQuestions bool) []DialogueChoice {
 	if !b.canTalk(view, listener) {
 		return nil
 	}
@@ -540,7 +546,8 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 			effect, failure := b.transferReport(view, listener, line)
 			if failure == nil {
 				x := &effect.payload.Dialogue
-				x.Words, x.Reply = choice.Words, b.reportReply(view.ObserverID, listener, *x) // hard_news.go
+				x.Words = choice.Words
+				x.Reply = talking(b, listener, func() string { return b.reportReply(view.ObserverID, listener, *x) }) // hard_news.go
 				effect.message = b.dialogueMessage(*x, b.Entities[listener].Name)
 			}
 			return effect, failure
@@ -570,6 +577,10 @@ func (b *Town) speakPlain(view Observation, listener string, line SpeechLine) (s
 }
 
 func (b *Town) answer(speaker string, view Observation, choice DialogueChoice) Exchange {
+	return talking(b, view.ObserverID, func() Exchange { return b.answerNow(speaker, view, choice) }) // speech_mods.go
+}
+
+func (b *Town) answerNow(speaker string, view Observation, choice DialogueChoice) Exchange {
 	listener := view.ObserverID
 	line := choice.Line
 	x := Exchange{Words: choice.Words}

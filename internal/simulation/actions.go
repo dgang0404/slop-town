@@ -334,6 +334,13 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, g := range b.canGather(actorID) {
 		add(ActionGather, ActionArgs{Body: g.ID}) // gathering.go
 	}
+	if b.onShiftHere(actorID) {
+		offer(ActionChainPart, ActionArgs{Body: partPack}) // chain_parts.go
+		offer(ActionChainPart, ActionArgs{Body: partPutOut})
+	}
+	for _, part := range b.canMendParts(actorID) {
+		add(ActionMendPart, ActionArgs{Body: part}) // building_parts.go
+	}
 	for _, a := range b.makeable(actorID) {
 		add(ActionMake, a) // crafting.go
 	}

@@ -67,10 +67,10 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 12.8 | Base-game gaps: more sports, waiting, who was seen where, secrets | ✅ Completed | built, 27 December 2026; courts as places of their own go with the missing places (12.6) |
 | 12.9 | The walking level: fitness that grows by walking | ✅ Completed |  |
 | 12.10 | Five levels of friendship, with deeper talk | ✅ Completed |  |
-| 13 | Shared systems for mods | 🟡 Pending | materials are built; wear and mending next |
-| 13a | Packs that fit together, on the new-game screen | ⬜ Not started | what a pack needs, what two packs open up, clashes, bundles |
+| 13 | Shared systems for mods | 🟡 Pending | materials, wear and mending, gathering and making things are built |
+| 13a | Packs that fit together, on the new-game screen | 🟡 Pending | what a pack needs, what two packs open up, clashes, bundles |
 | 13b | The ghosts and ghouls pack, and the lore of slop | ⬜ Not started |  |
-| 13c | The building and construction pack | ⬜ Not started | moved here from step 19 |
+| 13c | The building and construction pack | 🟡 Pending | breaking and mending built; seven parts to go |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |
 | 15 | Clothes and furniture | ⬜ Not started |  |
 | 16 | The calendar | 🟡 Pending | birthdays and ages are built; the rest isn't |
@@ -165,21 +165,22 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
     **Townsfolk going out stays here** (owner, 22 December 2026, splitting the follow-ups by fit): townsfolk going out to the town's other spots comes with the new places to go to, right after the council ([follow-ups](follow-ups.md)). The other follow-ups moved: conversation to step 5, working together to step 6, wildlife to step 11.
     
 13. **[🟡 Pending]** **Shared systems for mods** (A8, [mods](mods.md), [materials](materials.md)): damage and condition, crafting recipes as data, chains with several inputs, skills as data, and **gathering raw materials** (wood, stone, clay, ore, coal and the rest, as a seventh kind of task that starts the supply chains; [gathering](gathering.md), owner 16 December 2026). **To settle here: several speech mods together** (owner, 21 December 2026): when mods from different makers each bring their own lines and words, how they merge and which wins (load order or best fit by era, region and nature; adding to a list or replacing it; two mods rewriting one line, mixed, chosen or flagged by packcheck; reading every combination a bundle loads). Talked through with the owner at this step. **Speech mods per person** (owner, 21 December 2026): with several speech mods ticked (the base English, the Midwest, an old-timey one), each townsperson and player talks in one of them, drawn by the seed at random, not by their nature; in the new game you can choose your own character's way of talking while everyone else keeps theirs. Every speech mod is vetted (its lines read filled, as the base game's are) before it can be ticked. **Also (owner, 22 December 2026):** packs that need other packs say so, starting with Slop Waves needing the brawler's pack and the magic mod, and the shared fight numbers the brawler's pack and the maze both use; Slop Waves itself stays in step 25.
-    13a. **[⬜ Not started]** **Packs that fit together, on the new-game screen** (owner, 27 December 2026). A pack already lists the packs it needs, and a new game loads them first and in order, or isn't made if one is missing. Still to build, so the player can see it and the right town comes out:
+    13a. **[🟡 Pending]** **Packs that fit together, on the new-game screen** (owner, 27 December 2026). A pack already lists the packs it needs, and a new game loads them first and in order, or isn't made if one is missing. Still to build, so the player can see it and the right town comes out:
       - ticking a pack ticks the ones it needs, and says so ("needs the grown-up pack"); unticking one says what else goes with it;
       - what another pack would open up, such as the drug trade, which needs two together;
       - packs say what they go well with and what they don't work with, and the screen warns before the town is made ([bundles](mods.md#bundles-owner-request-14-december-2026));
       - bundles: one name for a set that packcheck has checked together, offered on the same screen, and `newbundle` for making your own;
+      - **Built, 27 December 2026** (`pack_fit.go`): the first three. A pack's file can say `goes_with`, `clashes_with` and `opens` ([content packs](../content-packs.md)). A clash is warned of, not refused. Nothing about an adult pack is told to somebody who hasn't said they're an adult. The owner's own packs don't say these things yet. **Bundles are built too** (`internal/content/bundle.go`, `cmd/sloptown/bundles.go`), with *A whodunit* and *Hedge and hearth*; the other agreed ones wait for their packs;
       - packs whose needs come from here: Slop Waves (the brawler's pack and the magic mod), and later the building pack for those that want it.
     13b. **[⬜ Not started]** **The ghosts and ghouls pack, and the lore of slop** (owner, 27 December 2026; [mods](mods.md#the-ghosts-and-ghouls-pack-and-the-lore-of-slop-owner-27-december-2026)): townsfolk's names for the 30 slop creatures, from public-domain folklore; where several packs name the same one, each person has their own word for it by the seed; and the many meanings of "slop" worked through the town's everyday talk.
-    13c. **[⬜ Not started]** **The building and construction pack** ([mods](mods.md#a-building-and-construction-pack)), moved here from step 19 (owner, 27 December 2026, by the question tool), so clothes and furniture (step 15) can use it. The [house fire](mods.md#a-house-fire-pack) pack stays in step 19 and uses the same shared system.
+    13c. **[🟡 Pending]** **The building and construction pack** ([mods](mods.md#a-building-and-construction-pack)), moved here from step 19 (owner, 27 December 2026, by the question tool), so clothes and furniture (step 15) can use it. The [house fire](mods.md#a-house-fire-pack) pack stays in step 19 and uses the same shared system.
 
     **The order inside step 13** (27 December 2026):
       1. materials and kinds of thing as data ([materials](materials.md#steps), step 1): built, 27 December 2026;
-      2. damage, wear and mending, and skills as data (steps 2 to 4);
-      3. gathering, by hand or with a tool ([gathering](gathering.md));
-      4. making things, with recipes that need several ingredients, and selling them (step 5);
-      5. **everything in town can be made:** the check below;
+      2. damage, wear and mending, and skills as data (steps 2 to 4): built, 27 December 2026;
+      3. gathering, by hand or with a tool ([gathering](gathering.md)): the first part built, 27 December 2026;
+      4. making things, with recipes that need several ingredients, and selling them (step 5): built, 27 December 2026;
+      5. **everything in town can be made:** the check below: built, 27 December 2026, all but whole buildings, which are the building pack's;
       6. packs that fit together (13a), and speech mods for each person;
       7. the building pack (13c);
       8. the ghosts and ghouls pack and the lore of slop (13b).
@@ -189,7 +190,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
       - **Everything in town can be made,** from whole buildings down to small things, so no chain may end in something nobody can make or gather. A test walks every thing's recipe back to raw materials and fails on any dead end; a dead end means a new thing or recipe is needed. Only special things, such as the Creep Sheet that shows you your numbers, can't be made.
       - **Slop material is the best there is for fortifying.**
       - **What you gather** you can make things with, sell (to a trade, or on a market stall), or bring to a shop whose delivery didn't come. A tool gets more than bare hands, and it wears and can be mended.
-      - **Speech mods:** each townsperson talks in one, drawn by the seed, spread so that a town with several has a mix. About 2 in 100 use more than one. So two mods never fight over a line: each person says their own mod's, and the base game's where it has none.
+      - **Speech mods** (built, 27 December 2026: `speech_mods.go`; a pack says `speech` beside its `voice`. A few replies that don't say who speaks still come out in the town's own words): each townsperson talks in one, drawn by the seed, spread so that a town with several has a mix. About 2 in 100 use more than one. So two mods never fight over a line: each person says their own mod's, and the base game's where it has none.
     **Done when:** each is a pack list that a test pack adds to, without code that knows the pack.
     
 14. **[⬜ Not started]** **Hobbies, second part: in the new places**: the casino (D4, [casino](casino.md)), films, plays and the gym (D5), the library (D6, [town places](town-places.md); the barber's moved to the hair and nails pack, owner 20 December 2026), and the rest of the pastimes in [pastimes](pastimes.md)'s order (D4b). The Card Room's research (E5) is done by now.

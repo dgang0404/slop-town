@@ -15,6 +15,9 @@ The checker reads one regular file named `manifest.json` from the chosen directo
 | `id` | Stable pack ID. Start with a lowercase ASCII letter. Use lowercase letters, digits and single hyphens between segments. |
 | `version` | Positive integer pack revision. Increment it when publishing changed content. |
 | `dependencies` | Array of other pack IDs. Use `[]` for a standalone pack. Each ID must be unique and different from this pack's ID. |
+| `goes_with` | Optional. IDs of packs yours is good with. The new-game screen says so; nothing is loaded for it. |
+| `clashes_with` | Optional. IDs of packs yours doesn't suit, such as another climate. The screen warns whoever ticks both, and lets them. Saying it in one of the two is enough. |
+| `opens` | Optional. What there is only when other packs are on too: `[{"with": ["other-pack"], "gives": "a few words"}]`. The screen says it beside the pack, and again when the last of them is ticked. |
 | `adult` | Optional. `true` marks the pack as for adults. Absent or `false` means it is not. It is never on by default. The game asks once to confirm the player is 18 or over, and asks again when a save that names the pack is opened on a new machine. `packcheck -release` refuses an adult pack, and so does a pack found in `content/`. |
 
 ## Lists
@@ -59,6 +62,7 @@ A pack can also change the game's procedural lists with an optional `lists.json`
   - gestures `gesture-ID~VOICE`, with VOICE `plain`, `curt`, `warm`, `chatty` or `brief`;
   - retold questions `retold-TOPIC`;
   - how talk is told: `dialogue-say-reply`, `dialogue-ask-reply`, `dialogue-say-gesture`, `dialogue-ask-gesture`, `dialogue-retold-reply` and `dialogue-retold-gesture`.
+- **A way of talking.** `"speech": "Dockside"` beside the `voice` makes it some people's way of talking, not everybody's. With one such pack, all the townsfolk talk that way; with several, each person talks in one, drawn by the seed, and about 2 in 100 use two. Where theirs has no line, they say the town's. The player picks theirs on the new-game screen. Give it only lines that somebody says out loud, and leave none empty.
 - **Lines of its own.** `"lines": {"plain-hello": "A quiet hello."}` brings lines the catalog does not already have. Each id follows the pack id rules, and each line is checked like a voice line: printable text, no leading or trailing space, at most 240 characters. An id the game already tells is an error; reword that line with `voice` instead. The town saves the lines, so a save reads the same without the pack files.
 - **Order.** Packs apply in dependency order, each to the result of the ones before; packs that don't depend on each other apply in ID order.
 
@@ -84,6 +88,10 @@ Built 1 December 2026, so that anyone can make a mod and mods stack neatly.
 
 **Stacking mods.**
 - **Several packs:** repeat `-mod` (`-mod a -mod b`).
+- **Bundles:** a bundle is one name for packs that go well together. `go run ./cmd/sloptown newbundle my-bundle` starts `mods/my-bundle.bundle.json`: its `name`, an `about` line for the kind of town it makes, and its `packs`, each after whatever it needs.
+  - `-mod my-bundle` starts a game with all of them, and the new-game screen offers it among the packs.
+  - `go run ./cmd/packcheck my-bundle` checks that every pack is there and loads, that none comes before what it needs, that no two say they clash, and that three towns made with it are sound and can be saved and opened. A bundle that passes can be shared.
+  - A shipped bundle holds no adult pack.
 - **Building on another pack:** put that pack's ID in your manifest's `dependencies`. It is found and loaded first, without being named.
 - **Load order:** packs load in dependency order, and otherwise in ID order. Each changes the lists as the ones before left them, so a pack can `change` an entry another pack added.
 - **Clashes:** two packs that add the same ID clash, and the game names the pack and the list rather than guessing. To build on another pack's entry, depend on it and use `change`.

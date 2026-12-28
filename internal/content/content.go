@@ -29,13 +29,23 @@ type Manifest struct {
 	ID           string
 	Version      int
 	Dependencies []string
-	Adult        bool // For adults. Absent means no, and it is never on by default.
+	Adult        bool     // For adults. Absent means no, and it is never on by default.
+	GoesWith     []string // Packs it's good with. Only said, never loaded.
+	ClashesWith  []string // Packs it doesn't suit, such as another climate. Warned of, not refused.
+	Opens        []Opens  // What there is only with other packs beside it.
+}
+
+// Opens is something a pack brings only when every pack in With is on too.
+type Opens struct {
+	With  []string `json:"with"`
+	Gives string   `json:"gives"`
 }
 
 const (
 	manifestFile  = "manifest.json"
 	listsFile     = "lists.json"
 	manifestLimit = 64 << 10
+	givesLimit    = 80 // What a pack opens up is a few words.
 	listsLimit    = 256 << 10
 )
 
@@ -52,7 +62,8 @@ func ParseManifest(data []byte) (Manifest, error) {
 		"manifest_version": &m.Format, "content_api": &m.ContentAPI,
 		"id": &m.ID, "version": &m.Version, "dependencies": &m.Dependencies,
 	}
-	adultSeen := false
+	// These may be left out; each still only once.
+	optional := map[string]any{"adult": &m.Adult, "goes_with": &m.GoesWith, "clashes_with": &m.ClashesWith, "opens": &m.Opens}
 	for dec.More() {
 		key, err := dec.Token()
 		if err != nil {
@@ -62,14 +73,11 @@ func ParseManifest(data []byte) (Manifest, error) {
 		if !ok {
 			return m, fmt.Errorf("unknown or repeated manifest field %q", key)
 		}
-		if name == "adult" {
-			if adultSeen {
-				return m, fmt.Errorf("unknown or repeated manifest field %q", key)
+		if into := optional[name]; into != nil {
+			if err := dec.Decode(into); err != nil {
+				return m, fmt.Errorf("invalid %s: %w", name, err)
 			}
-			adultSeen = true
-			if err := dec.Decode(&m.Adult); err != nil {
-				return m, fmt.Errorf("invalid adult: %w", err)
-			}
+			delete(optional, name)
 			continue
 		}
 		if fields[name] == nil {
@@ -106,6 +114,25 @@ func ParseManifest(data []byte) (Manifest, error) {
 			return m, fmt.Errorf("invalid, repeated or self dependency %q", id)
 		}
 		seen[id] = true
+	}
+	good, bad := map[string]bool{m.ID: true}, map[string]bool{m.ID: true}
+	for _, id := range m.GoesWith {
+		if !simulation.ValidPackID(id) || good[id] {
+			return m, fmt.Errorf("invalid, repeated or self goes_with %q", id)
+		}
+		good[id] = true
+	}
+	for _, id := range m.ClashesWith {
+		if !simulation.ValidPackID(id) || bad[id] || good[id] || seen[id] {
+			return m, fmt.Errorf("invalid, repeated, self or contradictory clashes_with %q", id)
+		}
+		bad[id] = true
+	}
+	for _, o := range m.Opens {
+		if len(o.With) == 0 || strings.TrimSpace(o.Gives) == "" || len(o.Gives) > givesLimit || strings.ContainsAny(o.Gives, "{}\n") ||
+			slices.ContainsFunc(o.With, func(id string) bool { return !simulation.ValidPackID(id) || id == m.ID }) {
+			return m, fmt.Errorf("invalid opens %q", o.Gives)
+		}
 	}
 	return m, nil
 }
@@ -179,8 +206,9 @@ type lists struct {
 	Rules            simulation.ActivityRules                       `json:"rules"`
 	Shadow           *simulation.ShadowRates                        `json:"shadow"`
 	Words            []simulation.TaggedWord                        `json:"words"`
-	Voice            map[string]string                              `json:"voice"` // How the pack tells catalog lines, by id.
-	Lines            map[string]string                              `json:"lines"` // Lines the pack brings of its own, by id (pack_lines.go).
+	Voice            map[string]string                              `json:"voice"`  // How the pack tells catalog lines, by id.
+	Speech           string                                         `json:"speech"` // Names a way of talking: the voice is some people's, not everybody's.
+	Lines            map[string]string                              `json:"lines"`  // Lines the pack brings of its own, by id (pack_lines.go).
 }
 
 // parseLists reads the bytes of a pack's lists.json: one strict JSON object
@@ -233,6 +261,7 @@ func ReadPack(dir string) (Manifest, simulation.Pack, error) {
 		p.Materials, p.ThingKinds = l.Materials, l.ThingKinds
 		p.Wares = l.Wares
 		p.Lines = l.Lines
+		p.Speech = l.Speech
 	}
 	p.Species, err = readSpecies(root)
 	return m, p, err
@@ -356,7 +385,7 @@ func Resolve(names []string) ([]string, error) {
 		return m.Dependencies, nil
 	}
 	var queue []string
-	for _, name := range names {
+	for _, name := range expand(names) { // bundle.go
 		deps, err := add(name, true)
 		if err != nil {
 			return nil, err
@@ -442,6 +471,9 @@ func changedLists(p simulation.Pack) []string {
 	}
 	if len(p.Voice) > 0 {
 		names = append(names, "voice")
+	}
+	if p.Speech != "" {
+		names = append(names, "speech")
 	}
 	if len(p.Lines) > 0 {
 		names = append(names, "lines")
