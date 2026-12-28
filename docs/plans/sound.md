@@ -130,7 +130,9 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
   - **A lively song helps:** somebody who likes the one playing gets a small bonus to hit, player and townsfolk alike.
   - **The player can get broken:** a fight in the same room can knock it over, by the wear and breaking already built.
   - To settle when it's built: how long a turn is on each difficulty, and more time, or none, for anyone who needs it, such as with a screen reader.
-- To settle when sound is built: whether the clock runs in real time for anybody's music within earshot, or only for a song the player put on.
+- **Other people's music is heard too** (owner, 28 December 2026: "if someone is playing music out of a player u should hear it, or singing in the town square"): a record player or somebody singing is heard by everyone near enough, louder the closer they are, whoever put it on, a townsperson or another player.
+  - Suggested, not yet agreed: everybody hears the same piece at the same point in it; on a server a song plays at its own speed for whoever's near, while the shared clock goes on as it was ([town clock](town-clock.md)); listening is what those people are doing for that time.
+- **Anybody's music within earshot makes time real,** not only a song the player put on (owner, 28 December 2026: "if another townsfolk plays music it should slow down time"). How that goes with one shared clock on a server is to settle with multiplayer ([town clock](town-clock.md)).
 
 ### Steps
 

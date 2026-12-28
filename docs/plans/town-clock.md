@@ -219,3 +219,21 @@ The owner asked whether two minutes per turn, about 450 turns between 7:00 and 2
 - **Speed.** The simulation is fast enough: 240 turns of the practice workplace run in about a hundredth of a second.
 
 If playtests show days still feel long, the cheaper fixes are a `sleep` command and longer default waits, rather than a coarser turn. Changing to two minutes later is possible: the routine leg, the long-action minutes and the time of day are all written in minutes, so a minutes-per-turn setting would be one more `ClockRules` step.
+
+## Getting through a day (owner, 28 December 2026)
+
+Not built, except `build all day` (the building pack, [mods](mods.md)). The owner: "players get to choose where they spend time … we need a way to move through the day that is fun and easy, but time should slow down some time, like with music". A day must never take hundreds of commands. By the question tool, the same day:
+
+- **You pick a few blocks, then it plays.** The morning, the afternoon and the evening are each for something: building, work, friends, a hobby, rest. The character does it by the rules townsfolk already live by, and it stops when something needs the player. About 10 to 25 choices a day.
+- **Every tick is still played out.** A block is a run of ordinary actions, never a jump.
+- **Time slows down for** music and shows, for talking and friends, and for trouble (fights, fires, accidents, arrests).
+- **An ordinary day is about 10 to 15 minutes** of the player's own time, when nothing big happens. That leaves about half a second for a minute of the town, so the largest towns have to be timed first.
+- **On a server the clock is steady.** Everyone's blocks play out side by side, and somebody is only asked when something needs them. When everyone's just passing time, it goes faster.
+- **A block and playing by hand change over at any time.** Stop one part way, do things yourself, then start another or carry on with the old one.
+- **Music near you slows time, whoever's playing it,** townsfolk too, in a block or by hand, for as long as you're near enough to hear it. The real-time part comes with the town's sound (step 24); until then a song or a show near you is one of the things a block tells you about and stops for.
+- **What stops a block:** when it matters. Trouble, big moments, somebody you know wanting to talk, news about people you care about, a choice that's yours. Strangers' small talk is answered for you.
+- **What you see:** the good bits as they happen, a few lines a block, with the map moving all the while.
+- **Money: never spent** by the character on their own.
+- **Needs** (ours, for want of an answer): they eat what they have, wash, rest and use the toilet on their own. Hungry with nothing to eat, the block stops and asks, since they can't buy anything.
+- **Will blocks work with many players?** The owner chose them on that condition. Yes: nobody waits for anybody, and a block needs only the autopilot that [multiplayer](multiplayer.md) already plans.
+- **What doesn't carry over as it is: slow moments.** With one player the clock can slow for a talk or a song. With one clock for everybody it can't slow for two people without slowing the whole town, and at a 15-minute day a three-minute song would last nearly five hours of the town's. So a busy server's day has to be longer than 15 minutes, or its songs and talks have to take less of the town's time than they seem to. To settle at multiplayer, step 27.

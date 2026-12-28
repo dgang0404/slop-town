@@ -149,7 +149,7 @@ func (b *Town) answerKilling(tick int64) {
 			b.setPassing(p)
 			continue
 		}
-		if killer.down() || killer.WardUntil != 0 || !b.killingSeen(p) || slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Offender == p.By }) {
+		if b.shopDown(b.station()) || killer.down() || killer.WardUntil != 0 || !b.killingSeen(p) || slices.ContainsFunc(b.Callouts, func(c Callout) bool { return c.Offender == p.By }) {
 			continue
 		}
 		for _, id := range staffOf(b.station()) {

@@ -2,6 +2,9 @@
 -- Putting a house up, with the building pack (internal/simulation/building_site.go), in our own words.
 INSERT INTO pattern(id, body) VALUES
  ('build-asks','{ask} Do you {one} (build 1), or {two} (build 2)?'),
+ ('build-day-loads','That''s the last of what there was to build with.'),
+ ('build-day-dark','The light''s going, so you leave it there.'),
+ ('build-day-worn','You''ve done enough for one day.'),
  ('build-flawed','There''s something not right in it that you can''t put your finger on.'),
  ('build-undone','Then the whole of it slides, and comes down. That''s a load gone, and it''s all to do again.'),
  ('build-hurt','It catches your hand on the way.'),
@@ -30,5 +33,6 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('build','have a go at your own house, at your plot: about an hour, and a load of materials'),
  ('build 1','the first way, of the two'),
  ('build 2','the second way, of the two'),
+ ('build all day','go after go, until there''s nothing left to build with, the light goes, you''re worn out, or something happens'),
  ('build auto','let your character get on with it their own way'),
  ('build with','put something you''ve got towards the house, such as timber or stone');

@@ -101,7 +101,7 @@ var siteIDs = []string{"build-asks", "build-flawed", "build-undone", "build-hurt
 
 // goes is how many turns at it a house takes.
 func (p BuildPlan) goes() int {
-	n := houseGoes + roomGoes*(p.Rooms-1)
+	n := houseGoes + roomGoes*(p.Rooms-1) + floorGoes*p.Taller // building_tall.go
 	if p.Porch {
 		n += porchGoes
 	}
@@ -203,12 +203,12 @@ func (b *Town) buildingWork(id string) (out []string) {
 		return siteGameOptions(b.Entities[id]) // building_game.go
 	}
 	if x.Asker == id && x.Asking != 0 {
-		return []string{"1", "2", siteAuto}
+		return append([]string{"1", "2", siteAuto}, b.allDayOption(id)...)
 	}
 	if x.Loads > 0 && !b.siteDark(b.now) {
 		out = append(out, "")
 		if id == b.playerID() {
-			out = append(out, siteGame)
+			out = append(append(out, b.allDayOption(id)...), siteGame)
 		}
 	}
 	if item := b.siteThing(id, ""); item != "" && x.Loads < mostLoads {
@@ -252,6 +252,8 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	x := b.siteAt(id)
 	choice := what == "1" || what == "2" || what == siteAuto
 	switch {
+	case what == siteAllDay && x != nil && !x.finished():
+		what, choice = b.allDayGo(id, x) // building_all_day.go
 	case x == nil:
 		return no("fail-build-site", "You'd need to be at a plot of your own. They're asked for at the hall.")
 	case x.finished():
@@ -330,7 +332,7 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	if stage.heavy {
 		stat = b.strengthNow(actor)
 	}
-	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus}
+	mods := []int{modifier(stat), b.skillOf(id, craftSkill(stage.craft)) / 2, b.BodyModifier(id, b.now), b.buildWeather(), bonus, x.highUp(stage.id)}
 	if b.siteTool(id, stage.craft) != "" {
 		mods = append(mods, siteToolFor)
 	}

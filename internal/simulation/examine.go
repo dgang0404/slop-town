@@ -151,6 +151,9 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			if line := b.ruinLook(ref); line != "" {
 				finding += " " + line // building_ruin.go
 			}
+			if line := b.tallLook(ref); line != "" && !b.ruined(ref) {
+				finding += " " + line // building_tall.go
+			}
 			if line := b.buildingLook(ref); line != "" && !b.ruined(ref) {
 				finding += " " + line // building_parts.go
 			}

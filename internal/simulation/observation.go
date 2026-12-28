@@ -443,7 +443,11 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_site.go
 	}
 	if len(b.Ruins) > 0 && b.outdoors(at) {
-		self.Sky = strings.TrimSpace(self.Sky + " " + b.ruinLook(b.buildingAt(actorID))) // building_ruin.go
+		door, _ := b.ruinAt(actorID, ruinAgain) // What's down here, or else what's being pulled about.
+		if door == "" {
+			door = b.buildingAt(actorID)
+		}
+		self.Sky = strings.TrimSpace(self.Sky + " " + b.ruinLook(door)) // building_ruin.go
 	}
 	if line := b.roomLook(at); line != "" {
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_room.go

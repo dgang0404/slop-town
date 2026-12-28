@@ -93,6 +93,7 @@ Plots to build on (building_plots.go):
 
 Putting a house up (building_site.go):
 - `houseGoes` (16), `roomGoes` (4) and `porchGoes` (2) are how many goes a house takes: the owner chose sixteen for one room.
+- `floorGoes` (8) is how many more each floor put on top takes: the owner chose about eight (28 December 2026).
 - `buildAt` (10) and `buildBadAt` (2) are what a go has to beat, to be right and to stay up at all.
 - `weatherSlip` (2) is what rain, wind, snow or frost takes off.
 - `siteToolFor` (3) is what a tool of the craft adds: a trowel, spade, shovel, pick or hammer for a mason, and a hammer, saw, plane, chisel or mallet for a carpenter.
@@ -130,7 +131,7 @@ Extra rooms (building_room.go):
 - `studyHelps` (10) gives one minute more for every ten read in a study.
 
 Friends pulling a building down (building_down_help.go):
-- `downHandAt` (10) is what a friend beside you has to beat to join in, and `downMinded` (4) is what's taken off when it's somebody's home or work.
+- `longestRuinName`, `downHandAt` (10) is what a friend beside you has to beat to join in, and `downMinded` (4) is what's taken off when it's somebody's home or work.
 - `downHandNear` (2) is how many squares off they can be.
 
 Talk of buildings (building_talk.go):

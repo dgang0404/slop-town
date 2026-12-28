@@ -26,6 +26,9 @@ const (
 // workplaceOpen reports whether the workers keep their routine at this tick. On
 // the 24-turn day and in older minute-clock saves the workplace never closes.
 func (b *Town) workplaceOpen(tick int64) bool {
+	if b.shopDown(b.workplaceEntry()) {
+		return false // building_ruin.go
+	}
 	if !b.MinuteClock || b.ClockRules < openingHours {
 		return true
 	}

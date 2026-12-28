@@ -53,6 +53,7 @@ type BuildPlan struct {
 	Walls  string // The material, by ID.
 	Rooms  int
 	Porch  bool   `json:",omitempty"`
+	Taller int    `json:",omitempty"` // Floors on top of what a house of that size has (building_tall.go).
 	Inside string `json:",omitempty"` // The ground floor as drawn (building_inside.go); "" for rooms side by side.
 }
 
@@ -128,6 +129,9 @@ func (b *Town) designs() (out []BuildPlan) {
 func (b *Town) planWords(p BuildPlan) string {
 	walls := b.wallWord(p.Walls)
 	rooms := []string{"", "one room", "two rooms", "three rooms", "four rooms", "five rooms"}[min(max(p.Rooms, 0), mostRoom)]
+	if p.Taller > 0 {
+		rooms += b.fillPhrase("build-floors", " on {n} floors", map[string]string{"n": numberWords(p.floors())})
+	}
 	porch := ""
 	if p.Porch {
 		porch = b.phrase("build-porch", " and a porch")
@@ -191,6 +195,12 @@ func (b *Town) buildOptions(id string) (out []string) {
 			out = append(out, "plan smaller")
 		}
 		out = append(out, "plan porch")
+		if x.Plan.floors() < b.highestHouse() {
+			out = append(out, "plan taller") // building_tall.go
+		}
+		if x.Plan.Taller > 0 {
+			out = append(out, "plan lower")
+		}
 		for _, w := range b.wallsHere() {
 			if w != x.Plan.Walls {
 				out = append(out, "plan "+strings.ToLower(b.wallWord(w)))
@@ -227,6 +237,9 @@ func (b *Town) planPlot(id, body string) (spatialEffect, *actionFailure) {
 		if x.Goes > 0 {
 			return refuse("fail-build-begun", "It's begun now. It'll have to be what you planned.")
 		}
+		if rest == "taller" && x.Plan.floors() >= b.highestHouse() {
+			return refuse("fail-build-high", "Nobody round here builds higher than that.")
+		}
 		if !slices.Contains(b.buildOptions(id), body) {
 			return refuse("fail-build-plan", "You can plan it bigger or smaller, with a porch or without, or of something else.")
 		}
@@ -237,11 +250,18 @@ func (b *Town) planPlot(id, body string) (spatialEffect, *actionFailure) {
 		case "bigger":
 			plan.Rooms++
 			plan.Inside = ""
+			for plan.Taller > 0 && plan.floors() > b.highestHouse() {
+				plan.Taller-- // It has an upstairs of its own now.
+			}
 		case "smaller":
 			plan.Rooms--
 			plan.Inside = ""
 		case "porch":
 			plan.Porch = !plan.Porch
+		case "taller":
+			plan.Taller++
+		case "lower":
+			plan.Taller--
 		default:
 			for _, w := range b.wallsHere() {
 				if strings.ToLower(b.wallWord(w)) == rest {
@@ -371,7 +391,7 @@ func (b *Town) validBuilds() bool {
 	seen, at := map[string]bool{}, map[CellPosition]bool{}
 	for _, x := range b.Council.Builds {
 		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 || x.Goes < 0 || x.Loads < 0 || x.Loads > mostLoads+siteHandsMost || len(x.Coming) > siteHandsMost || x.Day < 0 || x.Fed < 0 || x.Last < 0 || x.Flaws < 0 || x.Flaws > x.Goes || x.Asking < 0 || x.Given == 0 && x.Goes+x.Loads > 0 || (x.Done > 0) != x.finished() || len(x.Fitted) > 0 && !x.finished() || len(x.lacks())+len(x.Fitted) != len(fittings) ||
-			x.Plan.Rooms < fewestRooms || x.Plan.Rooms > mostRoom || x.Plan.Inside != "" && !x.Plan.validInside(x.Plan.Inside) || b.materialByID(x.Plan.Walls) == nil {
+			x.Plan.Rooms < fewestRooms || x.Plan.Rooms > mostRoom || x.Plan.Taller < 0 || x.Plan.Taller > 0 && x.Plan.floors() > b.highestHouse() || x.Plan.Inside != "" && !x.Plan.validInside(x.Plan.Inside) || b.materialByID(x.Plan.Walls) == nil {
 			return false
 		}
 		seen[x.Asker] = true

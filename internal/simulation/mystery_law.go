@@ -72,7 +72,7 @@ func (b *Town) mysteryLaw(tick int64) {
 // ownUpTurn is the culprit's walk to the station to own up.
 func (b *Town) ownUpTurn(id string, e SpatialEntity, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	m := b.Mystery
-	if !b.mysteryLawOn() || id != m.Culprit || !m.OwningUp || m.over() {
+	if !b.mysteryLawOn() || id != m.Culprit || !m.OwningUp || m.over() || b.shopDown(b.station()) {
 		return spatialEffect{}, false
 	}
 	bz := b.station()

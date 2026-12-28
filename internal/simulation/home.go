@@ -118,24 +118,25 @@ type Home struct {
 	Owner        string // Whose home it is.
 	FloorID      string // The home's own floor plan.
 	Cells        [][]TownCell
-	Entry        CellPosition // Where the owner arrives when they go home.
-	Outside      CellPosition // Where they come out: on the street, or inside the workplace for a basement.
-	Host         string       `json:",omitempty"` // The resident whose place it is, for a basement.
-	Reason       string       `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
-	Number       int          `json:",omitempty"` // A townsperson's house number on the street.
-	Door         string       `json:",omitempty"` // A townsperson's front door.
-	Members      []string     `json:",omitempty"` // Everyone who lives there, Owner first, when more than one does.
-	OpenHouse    bool         `json:",omitempty"` // The household agreed that more than two grown-ups may live here.
-	Left         int64        `json:",omitempty"` // The day its people moved to a house they built (building_home.go),
-	Given        int64        `json:",omitempty"` // and the day the council gave it to somebody else (building_given.go).
-	SeeOut       bool         `json:",omitempty"` // The household agreed that someone may see a person who does not live here.
-	OtherFloorID string       `json:",omitempty"` // Upstairs, in a two-floor home (upstairs.go).
-	OtherCells   [][]TownCell `json:",omitempty"`
-	Over         string       `json:",omitempty"` // The shop a flat is over: its floor (upstairs.go).
-	Inside       string       `json:",omitempty"` // A built house's ground floor, as drawn (building_inside.go).
-	Cellar       [][]TownCell `json:",omitempty"` // Under a built house, once it's dug (building_cellar.go).
-	Room         string       `json:",omitempty"` // What the room built on at the back is (building_room.go).
-	Post         CellPosition `json:",omitzero"`  // Where the guest or the clerk spends the day: their seat at the table (cast_homes.go).
+	Entry        CellPosition   // Where the owner arrives when they go home.
+	Outside      CellPosition   // Where they come out: on the street, or inside the workplace for a basement.
+	Host         string         `json:",omitempty"` // The resident whose place it is, for a basement.
+	Reason       string         `json:",omitempty"` // Why the player is staying there: the ID of a hard-luck reason.
+	Number       int            `json:",omitempty"` // A townsperson's house number on the street.
+	Door         string         `json:",omitempty"` // A townsperson's front door.
+	Members      []string       `json:",omitempty"` // Everyone who lives there, Owner first, when more than one does.
+	OpenHouse    bool           `json:",omitempty"` // The household agreed that more than two grown-ups may live here.
+	Left         int64          `json:",omitempty"` // The day its people moved to a house they built (building_home.go),
+	Given        int64          `json:",omitempty"` // and the day the council gave it to somebody else (building_given.go).
+	SeeOut       bool           `json:",omitempty"` // The household agreed that someone may see a person who does not live here.
+	OtherFloorID string         `json:",omitempty"` // Upstairs, in a two-floor home (upstairs.go).
+	OtherCells   [][]TownCell   `json:",omitempty"`
+	Over         string         `json:",omitempty"` // The shop a flat is over: its floor (upstairs.go).
+	Inside       string         `json:",omitempty"` // A built house's ground floor, as drawn (building_inside.go).
+	Above        [][][]TownCell `json:",omitempty"` // Floors on top of the usual, in a built house (building_tall.go).
+	Cellar       [][]TownCell   `json:",omitempty"` // Under a built house, once it's dug (building_cellar.go).
+	Room         string         `json:",omitempty"` // What the room built on at the back is (building_room.go).
+	Post         CellPosition   `json:",omitzero"`  // Where the guest or the clerk spends the day: their seat at the table (cast_homes.go).
 }
 
 // hardLuck is one reason the player is down on their luck and staying in
@@ -255,6 +256,9 @@ func (b *Town) homeOnFloor(floor string) *Home {
 			if up := b.Homes[i].OtherFloorID; up != "" {
 				b.homeIndex[up] = i
 			}
+			for n := range b.Homes[i].Above {
+				b.homeIndex[aboveID(&b.Homes[i], n)] = i
+			}
 			if b.Homes[i].Cellar != nil {
 				b.homeIndex[cellarID(&b.Homes[i])] = i
 			}
@@ -334,7 +338,7 @@ func (b *Town) homePlace(cell CellPosition) PerceptionKind {
 	if home.OtherFloorID != "" && cell.FloorID == home.OtherFloorID {
 		rooms = style.otherRooms
 	}
-	if home.inCellar(cell) {
+	if home.inCellar(cell) || home.aboveOn(cell.FloorID) >= 0 {
 		return style.place // building_cellar.go
 	}
 	if home.inRoom(cell) { // building_room.go
@@ -426,7 +430,7 @@ func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *acti
 	if home == nil {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-no-home-here", "You have no home to go to here.")
 	}
-	if b.ruined(home.Door) {
+	if b.homeDown(home) {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-ruin-in", "There's only rubble there now. The shelter has a bed for you.")
 	}
 	at := actor.Placement.Cell

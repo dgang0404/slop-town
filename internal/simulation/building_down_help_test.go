@@ -31,7 +31,7 @@ func TestFriendsPullABuildingDown(t *testing.T) {
 		})
 	}
 	hour := func() string {
-		effect, no := b.planTakeDown(by, b.Entities[by], "")
+		effect, no := b.planTakeDown(by, b.Entities[by], b.ruinName(h.Door))
 		if no != nil {
 			t.Fatal(no)
 		}
@@ -69,10 +69,10 @@ func TestFriendsPullABuildingDown(t *testing.T) {
 	if joined == 0 {
 		t.Fatal("a friend never helps")
 	}
-	effect, no := b.planTakeDown(by, b.Entities[by], "")
+	effect, no := b.planTakeDown(by, b.Entities[by], b.ruinName(h.Door))
 	for no == nil && effect.payload.Hands == "" {
 		b.now++
-		effect, no = b.planTakeDown(by, b.Entities[by], "")
+		effect, no = b.planTakeDown(by, b.Entities[by], b.ruinName(h.Door))
 	}
 	if no != nil || effect.payload.Ruin.Goes < 1 {
 		t.Fatal("their hour didn't count", no)
