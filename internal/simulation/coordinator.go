@@ -586,7 +586,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 		}
 		interrupted, fought := false, false
-		stopped := func(by, line string) { scene.Interrupted = append(scene.Interrupted, Interruption{by, line}) } // interruption.go
+		stopped := func(by, line string) { scene.Interrupted = append(scene.Interrupted, Interruption{By: by, Line: line}) } // interruption.go
+		spoken := func(who, line string) {
+			scene.Interrupted = append(scene.Interrupted, Interruption{By: StoppedByPerson, Line: line, Who: who})
+		}
 		overheard := 0
 		for _, e := range events {
 			if e.Kind == "actor_attacked" { // fight.go
@@ -689,7 +692,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if e.Payload.Target == actorID && (e.Kind == CameToSee || e.Kind == "actors_conversed" && (e.Payload.Verdict == seekForChat || e.Payload.Verdict == seekForSorry || e.Payload.Verdict == seekForOwed)) {
 				interrupted = true
 				result.Message += "\n" + e.Payload.Body // Someone came to see them (seek.go).
-				stopped(StoppedByPerson, e.Payload.Body)
+				spoken(e.ActorID, e.Payload.Body)
 				result.TalkWith, result.TalkAbout = e.ActorID, cameAbout(e.Payload.Verdict)
 				if e.Payload.Dialogue.Open {
 					result.TalkAbout, _ = nextTown.respondLine(actorID, e.ActorID)
@@ -723,7 +726,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.euchreHeard(actorID, e); line != "" {
 				if e.Payload.Euchre != nil && e.Payload.Euchre.Asked == actorID {
 					interrupted = true
-					stopped(StoppedByPerson, line)
+					spoken(e.ActorID, line)
 				}
 				result.Message += "\n" + line // A game watched, or a fourth asked (cards_gather.go).
 			}
@@ -805,7 +808,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					}
 					result.Message += "\n" + line // A kickabout, seen or heard (football.go).
 					if e.Payload.Football.Asked == actorID {
-						stopped(StoppedByPerson, line)
+						spoken(e.ActorID, line)
 					}
 				}
 			}
@@ -819,7 +822,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					}
 					result.Message += "\n" + line
 					if e.Payload.Cricket.Asked == actorID {
-						stopped(StoppedByPerson, line)
+						spoken(e.ActorID, line)
 					}
 				}
 			}
@@ -860,7 +863,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + line // shift_moments.go
 				if x := e.Payload.Shift; x.Kind == "asked" && x.B == actorID {
 					interrupted = true
-					stopped(StoppedByPerson, line) // A coworker waits on an answer.
+					spoken(e.ActorID, line) // A coworker waits on an answer.
 				}
 			}
 			if line := nextTown.talkHeard(actorID, e); line != "" && overheard < overheardMost && !strings.Contains(result.Message, line) {
@@ -876,7 +879,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					interrupted = true
 					line := nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
 					result.Message += "\n" + line
-					stopped(StoppedByPerson, line)
+					spoken(e.ActorID, line)
 					if asksToWalk(e.Payload.Dialogue.Statement.Topic) {
 						result.TalkWith, result.TalkAbout = e.ActorID, WalkYesLine
 					}
@@ -905,7 +908,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					interrupted = true
 					line := nextTown.hobbyHeardLine(e) // They ask, or invite the player (hobby_share.go, hobby_show.go).
 					result.Message += "\n" + line
-					stopped(StoppedByPerson, line)
+					spoken(e.ActorID, line)
 				}
 			}
 		}
@@ -994,7 +997,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					line = capitalize(nextTown.theName(e.ActorID)) + " introduces " + nextTown.pronounReflexive(e.ActorID) + " to you."
 				}
 				result.Message += "\n" + line
-				stopped(StoppedByPerson, line)
+				spoken(e.ActorID, line)
 			}
 		}
 		if line := nextTown.walkRemark(town, actorID, next.Tick()); line != "" {
@@ -1065,7 +1068,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.Message += stop
 		}
 		if p.Action == ActionWork && p.Args.Until == "shift" && !interrupted {
-			nextTown.continueShift(town, scope, actorID, next.Tick(), events, scene, &result)
+			nextTown.continueShift(town, scope, actorID, next.Tick(), events, scene, p.Args.Stream == "auto", &result)
 		}
 		if d := p.Args.Direction; p.Action == ActionMove && (d == Up || d == Down) && !interrupted {
 			if _, climbed := town.stepFrom(town.Entities[actorID].Placement.Cell, d); !climbed {
@@ -1075,7 +1078,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		if bz := nextTown.businessAt(nextTown.Entities[actorID].Placement.Cell); p.Action == ActionGoOut && bz != nil && bz.Upstairs != nil && !interrupted {
 			result.ContinueWalk = true // Down from a room at an inn, then out of its door.
 		}
-		if p.Action == ActionGoField || p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel || p.Action == ActionHike {
+		if p.Action == ActionGoField || p.Action == ActionGoSpot || p.Action == ActionGoInto || p.Action == ActionGoHome || p.Action == ActionTravel || p.Action == ActionHike {
 			var paused bool
 			result.ContinueWalk, paused = nextTown.tripGoesOn(p, actorID, interrupted, events)
 			result.WalkPaused = paused

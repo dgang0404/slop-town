@@ -97,13 +97,16 @@ var helpSubjects = []helpSubject{
 		"about me: who you are",
 	}},
 	{"time", "waiting and the calendar", []string{
+		"plan: what you could spend today on; plan work, or plan work, building, friends, sleep for a whole day; it plays by itself and stops when something needs you",
+		"pace: how fast a planned day goes by; pace easy, pace steady, pace quick or pace flat out",
+		"carry on: back to your plan after a stop; carry on with the day, if something else is under way too; stop: drop the plan",
 		"wait: let a turn pass",
 		"wait 30, wait an hour, wait until noon, wait until 7pm: longer; it stops if something happens",
 		"keep waiting: go on with a wait that stopped early",
 		"time, or calendar: the time and today's date",
 	}},
 	{"work", "your job, and trying others", []string{
-		"go to work: walk there",
+		"go to work: walk there; go to my post: over to where you work, once you're in; go to my plot: to the house you're building",
 		"shift: your hours today and what there is to do, numbered; shift 1 does the first",
 		"pack the goods; put the goods out: your part of a delivery, when it's your turn",
 		"work: do the job, beside where it's done",

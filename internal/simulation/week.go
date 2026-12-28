@@ -67,7 +67,7 @@ func (b *Town) shiftPay(id string, j Contract, tick int64) {
 }
 
 // The ordinary arrival and interruption checks still run on every turn.
-func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, events []Event, scene Scene, r *Result) {
+func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, events []Event, scene Scene, serves bool, r *Result) {
 	if r.Message == "" || r.Status != "accepted" {
 		return
 	}
@@ -85,6 +85,9 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 		return
 	}
 	for _, t := range scene.Targets {
+		if serves {
+			break // Left to get on with it, they see to whoever comes in (day_blocks.go).
+		}
 		if t.Ref != id && b.Entities[t.Ref].aware() && !b.employedAt(z, t.Ref) && b.Entities[t.Ref].Placement.Cell.FloorID == z.FloorID {
 			r.ContinueWalk = false
 			r.Message += "\n" + b.jobLine(id, "customer", nil)

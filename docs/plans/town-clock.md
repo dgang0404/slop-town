@@ -222,7 +222,7 @@ If playtests show days still feel long, the cheaper fixes are a `sleep` command 
 
 ## Getting through a day (owner, 28 December 2026)
 
-Not built, except `build all day` (the building pack, [mods](mods.md)). The owner: "players get to choose where they spend time … we need a way to move through the day that is fun and easy, but time should slow down some time, like with music". A day must never take hundreds of commands. By the question tool, the same day:
+The first part is built, 28 December 2026: `plan` in the terminal and the page's menu (below, "What's built"), and `build all day` (the building pack, [mods](mods.md)). The owner: "players get to choose where they spend time … we need a way to move through the day that is fun and easy, but time should slow down some time, like with music". A day must never take hundreds of commands. By the question tool, the same day:
 
 - **You pick a few blocks, then it plays.** The morning, the afternoon and the evening are each for something: building, work, friends, a hobby, rest. The character does it by the rules townsfolk already live by, and it stops when something needs the player. About 10 to 25 choices a day.
 - **Every tick is still played out.** A block is a run of ordinary actions, never a jump.
@@ -230,10 +230,23 @@ Not built, except `build all day` (the building pack, [mods](mods.md)). The owne
 - **An ordinary day is about 10 to 15 minutes** of the player's own time, when nothing big happens. That leaves about half a second for a minute of the town, so the largest towns have to be timed first.
 - **On a server the clock is steady.** Everyone's blocks play out side by side, and somebody is only asked when something needs them. When everyone's just passing time, it goes faster.
 - **A block and playing by hand change over at any time.** Stop one part way, do things yourself, then start another or carry on with the old one.
-- **Music near you slows time, whoever's playing it,** townsfolk too, in a block or by hand, for as long as you're near enough to hear it. The real-time part comes with the town's sound (step 24); until then a song or a show near you is one of the things a block tells you about and stops for.
+- **Music you can hear makes a block real time, whoever's playing it,** townsfolk too (owner, 28 December 2026: "music needs to be real time, so if you hear it your block is real time until there is no more music"). It runs at the music's own speed until the piece ends or they're out of earshot, then goes on as fast as before. The same by hand. It comes with the town's sound (step 24), since until then there's nothing to hear; meanwhile a stage show in front of them stops the block.
 - **What stops a block:** when it matters. Trouble, big moments, somebody you know wanting to talk, news about people you care about, a choice that's yours. Strangers' small talk is answered for you.
 - **What you see:** the good bits as they happen, a few lines a block, with the map moving all the while.
 - **Money: never spent** by the character on their own.
 - **Needs** (ours, for want of an answer): they eat what they have, wash, rest and use the toilet on their own. Hungry with nothing to eat, the block stops and asks, since they can't buy anything.
 - **Will blocks work with many players?** The owner chose them on that condition. Yes: nobody waits for anybody, and a block needs only the autopilot that [multiplayer](multiplayer.md) already plans.
 - **What doesn't carry over as it is: slow moments.** With one player the clock can slow for a talk or a song. With one clock for everybody it can't slow for two people without slowing the whole town, and at a 15-minute day a three-minute song would last nearly five hours of the town's. So a busy server's day has to be longer than 15 minutes, or its songs and talks have to take less of the town's time than they seem to. To settle at multiplayer, step 27.
+
+**What's built** (`internal/simulation/day_blocks.go` chooses, `cmd/sloptown/day_blocks.go` plays it, 28 December 2026):
+- `plan` shows what today could go on; `plan work` is for this part of the day, and `plan work, friends, sleep` for the whole of it. The blocks are work, building (your own house), friends, a hobby, rest and sleep. Only what's possible today is offered.
+- Each block names the next ordinary command, which is checked and played like a typed one, a minute at a time. The rules stay the same, and nothing is decided that a typed command couldn't.
+- Any key, typed line or click on the page hands the day back between two minutes; `carry on` goes back to it, `stop` drops it.
+- With friends, it goes where they were last seen, or somewhere the player's character likes, walks up to them, and leaves the talk to the player.
+- `go to my plot`, `go to my post` and `go to my larder` came with it, and can be typed too.
+- A block that's over early leaves its time to the ones after it.
+- `pace` sets how fast a planned day goes by (`cmd/sloptown/day_pace.go`): `pace easy` (about 15 minutes), `pace steady` (about 10, the usual), `pace quick` (about 5) and `pace flat out`. Nights and piped lines aren't held back.
+- **Checked:** two days in a village of 15 through the terminal (a shift, meals, rest, bed), and a block played and stopped through the page. **Not yet timed:** the largest towns.
+- **Slower for talk:** a minute somebody speaks in lasts as long as it takes to read, up to four seconds. Trouble, a show, or somebody they know speaking stops the block altogether.
+- **A day off** is a book, a hobby or a while at the place they like best, changing from stretch to stretch by the seed, with a bath at the hour they'd have one.
+- **Still to do:** music in real time (step 24), tidying up in a block, townsfolk's own plans being asked about, and a line a day of how it went.

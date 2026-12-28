@@ -36,7 +36,9 @@ type turnNarrator struct {
 	skyKind    string // The time of day and weather that was.
 	gameShown  string // The game window as last drawn, or "" while it's closed (game_window.go).
 	animate    bool   // Draw the game window in, a line at a time: a real terminal, animations on.
-	autoplay   bool   // Card games are played by the character (autoplay on), with no window.
+	inBlock    bool   // A planned part of the day is playing (day_blocks.go).
+	block      blockTold
+	autoplay   bool // Card games are played by the character (autoplay on), with no window.
 }
 
 func (n *turnNarrator) narrLine(id, fallback string, vars map[string]string) string {
@@ -121,7 +123,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			fmt.Fprintln(out, message)
 			continuing, n.lastTold = true, nil
 		}
-	} else if (cmd.Action == simulation.ActionSleep || cmd.Action == simulation.ActionNap || cmd.Action == simulation.ActionGoHome || cmd.Action == simulation.ActionTravel || cmd.Action == simulation.ActionHike || cmd.Action == simulation.ActionToilet || cmd.Action == simulation.ActionWash || cmd.Action == simulation.ActionMirror || cmd.Action == simulation.ActionBathe || strings.HasPrefix(string(cmd.Action), "activity-")) && !turn.ContinueWalk && message != "" {
+	} else if (cmd.Action == simulation.ActionSleep || cmd.Action == simulation.ActionNap || cmd.Action == simulation.ActionGoHome || cmd.Action == simulation.ActionTravel || cmd.Action == simulation.ActionHike || cmd.Action == simulation.ActionGoSpot || cmd.Action == simulation.ActionToilet || cmd.Action == simulation.ActionWash || cmd.Action == simulation.ActionMirror || cmd.Action == simulation.ActionBathe || strings.HasPrefix(string(cmd.Action), "activity-")) && !turn.ContinueWalk && message != "" {
 		lines = append(lines, n.mark(message)) // Waking up ends a night's sleep, going in ends a walk home, arriving ends a fast travel, and a pack's activity ends with its last minute.
 	} else if cmd.Action == simulation.ActionSleep && strings.HasPrefix(message, "You lie down") || cmd.Action == simulation.ActionNap && message == n.town.NapBeginMessage() {
 		lines = append(lines, n.mark(message)) // Having walked to bed, lying down.
@@ -192,6 +194,7 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		}
 	}
 	lines = append(lines, self...)
+	own := len(lines) // What follows is what others are doing.
 
 	// An observed act accounts for the matching change in appearance.
 	explained := make(map[string]simulation.WitnessedAction)
@@ -454,6 +457,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 		} else {
 			lines = append(lines, message)
 		}
+	}
+	if n.inBlock {
+		lines = n.goodBits(lines[:min(own, len(lines))]) // day_blocks.go
 	}
 	if n.town.TellsOnce() {
 		told := lines

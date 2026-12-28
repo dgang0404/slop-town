@@ -4,7 +4,10 @@ package simulation
 // Interruption is something that stopped what the player was doing and leaves
 // the next move to them, apart from what they only notice in passing. Line is
 // as the turn's message says it.
-type Interruption struct{ By, Line string }
+type Interruption struct {
+	By, Line string
+	Who      string // Whoever spoke, when it was a person (day_blocks.go).
+}
 
 // What can stop the player.
 const (
