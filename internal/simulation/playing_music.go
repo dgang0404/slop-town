@@ -30,7 +30,7 @@ const (
 var sheetsToStart = seededNumber{"sheet music", 2, 4}
 
 var musicianPhraseIDs = []string{"instrument-detail", "piece-walk", "piece-begin", "piece-well", "piece-fair", "piece-badly", "piece-learned",
-	"fail-piece-where", "fail-piece-unknown", "fail-piece-args", "long-keep-playing-music", "long-finish-playing-music", "long-stop-playing-music"}
+	"fail-piece-where", "fail-piece-home", "fail-piece-unknown", "fail-piece-args", "long-keep-playing-music", "long-finish-playing-music", "long-stop-playing-music"}
 
 func init() {
 	longActionMinutes[ActionPlayPiece], longActionVerb[ActionPlayPiece] = seededSong[1], "playing-music" // Each piece's own.
@@ -55,6 +55,11 @@ type Performance struct {
 	At          CellPosition
 	From, Until int64
 	Slips       int `json:",omitempty"` // Out of a hundred.
+	// Played to people, out of doors or where they sit (busking.go).
+	Set     int      `json:",omitempty"` // Pieces before it, one after another.
+	Heard   []string `json:",omitempty"` // Who's made up their mind about it.
+	Taken   int64    `json:",omitempty"` // What they've given for it, after tax.
+	Counted bool     `json:",omitempty"` // It's over, and been told.
 }
 
 func instrumentID(owner string) string { return owner + "/instrument" }
@@ -115,6 +120,8 @@ func (b *Town) addInstruments(all []Song) {
 			CloseDetail: b.lineAt("instrument-detail", "well looked after", nil, wordMoment{stable: true, key: id})}
 		if thing.Weight == 0 {
 			thing.Kind, thing.Portable = Bench, false
+		} else if b.takesItAbout(id, on) {
+			thing.Placement = Placement{HolderID: id} // busking.go
 		}
 		b.Entities[instrumentID(id)] = thing
 	}
@@ -141,6 +148,18 @@ func (b *Town) instrumentFor(id string, song Song) (ref string, ok bool) {
 	return ref, ref != ""
 }
 
+// noInstrument says where the one they'd play is, or what it could be.
+func (b *Town) noInstrument(id string, song Song) *actionFailure {
+	for _, name := range b.instrumentsOf(id) {
+		if song.suits(name) {
+			return &actionFailure{"target_unavailable", b.fillPhrase("fail-piece-home", "Your {instrument} is at home.", map[string]string{"instrument": name})}
+		}
+	}
+	fit := strings.Fields(song.For)
+	return &actionFailure{"target_unavailable", b.fillPhrase("fail-piece-where", "That needs {instruments}, and there isn't one here.",
+		map[string]string{"instruments": "a " + strings.Join(fit[:min(2, len(fit))], " or a ")})}
+}
+
 // byHeart is how many times somebody has to play a piece to know it.
 func (b *Town) byHeart(id string, song Song) int {
 	return b.rangeFor("piece/heart/"+id+"/"+song.ID, 2+song.Hard/2, 4+song.Hard)
@@ -162,8 +181,7 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	}
 	ref, ok := b.instrumentFor(id, sheet.Song)
 	if !ok {
-		return spatialEffect{}, &actionFailure{"target_unavailable", b.fillPhrase("fail-piece-where", "That's for the {instruments}, and there isn't one here.",
-			map[string]string{"instruments": strings.Join(strings.Fields(sheet.For), " or the ")})}
+		return spatialEffect{}, b.noInstrument(id, sheet.Song)
 	}
 	thing := b.Entities[ref]
 	words := map[string]string{"instrument": thing.Name, "title": sheet.Title, "composer": sheet.Composer}
@@ -176,7 +194,9 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	}
 	b.finishStudy(id, &actor, b.now) // Reading put down first (reading.go).
 	slips := b.pieceSlips(id, actor, sheet)
+	was := actor.Playing
 	actor.Playing = &Performance{Song: sheet.Song, On: thing.Name, At: actor.Placement.Cell, From: b.now, Until: b.now + max(1, sheet.Minutes), Slips: slips}
+	b.carryOnSet(id, was, actor.Playing) // busking.go
 	actor.BusyWith, actor.BusyUntil = ActionPlayPiece, actor.Playing.Until-1
 	how, fallback := "piece-well", "It goes as it should."
 	switch {

@@ -111,7 +111,10 @@ func TestTownsfolkPlayOfAnEvening(t *testing.T) {
 			continue
 		}
 		withTraits(b, id, func(e *SpatialEntity) {
-			e.Asleep, e.Placement = false, Placement{Cell: b.Entities[instrumentID(id)].Placement.Cell}
+			e.Asleep, e.Placement = false, Placement{Cell: h.Entry}
+			if thing := b.Entities[instrumentID(id)]; thing.Placement.HolderID == "" { // Not one they take about (busking.go).
+				e.Placement = thing.Placement
+			}
 		})
 		effect, ok := b.eveningPiece(Scope{"town", "main"}, id, 1)
 		if !ok || effect.entity.Playing == nil || strings.ContainsAny(effect.message, "{}") {
