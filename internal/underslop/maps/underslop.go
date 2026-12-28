@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Package maps makes places for the first-person engine to walk round. It uses
+// the engine only as anyone outside it would: it hands over solids, lines and
+// starting places, and nothing else.
+package maps
+
+import (
+	"math/rand/v2"
+
+	"github.com/dgang0404/slop-town/internal/underslop"
+)
+
+// Kind is the kind of slop an area belongs to. It shows only in the area's
+// shapes and the colour of its lines.
+type Kind int
+
+// The six kinds of area (docs/plans/mods.md, "Different vibes for different
+// areas").
+const (
+	Hot       Kind = iota // Fire: vents and cinders.
+	Flooded               // Water: tunnels with sunken channels.
+	Frozen                // Ice: caverns of shards.
+	Crackling             // Electric: old workings.
+	Foggy                 // Gas: deep sumps.
+	City                  // Slop: a slop city.
+	kinds
+)
+
+var kindNames = [kinds]string{"hot vents", "flooded tunnels", "frozen caverns", "crackling workings", "foggy sumps", "slop city"}
+
+func (k Kind) String() string { return kindNames[k] }
+
+// look is an area's colours.
+type look struct{ wall, floor, line, rise, post, cover, ledge underslop.Colour }
+
+var looks = [kinds]look{
+	Hot: {wall: c(0xf0, 0x7a, 0x50), floor: c(0x9a, 0x50, 0x40), line: c(0x50, 0x2e, 0x28), rise: c(0xff, 0xcf, 0x80),
+		post: c(0xff, 0x9e, 0x60), cover: c(0xe8, 0xb8, 0x90), ledge: c(0xff, 0x8a, 0x8a)},
+	Flooded: {wall: c(0x5a, 0x9c, 0xf0), floor: c(0x3c, 0x6c, 0xa0), line: c(0x26, 0x40, 0x60), rise: c(0xff, 0xcf, 0x80),
+		post: c(0x80, 0xb8, 0xf0), cover: c(0x9a, 0xd0, 0xd8), ledge: c(0x70, 0xd0, 0xf0)},
+	Frozen: {wall: c(0xb4, 0xdc, 0xf4), floor: c(0x6e, 0x90, 0xa8), line: c(0x38, 0x4c, 0x5a), rise: c(0xff, 0xcf, 0x80),
+		post: c(0xe4, 0xf2, 0xff), cover: c(0xc8, 0xd4, 0xf4), ledge: c(0x9c, 0xe8, 0xe8)},
+	Crackling: {wall: c(0xf0, 0xdc, 0x60), floor: c(0x90, 0x86, 0x44), line: c(0x4a, 0x48, 0x2a), rise: c(0xf4, 0xa8, 0x60),
+		post: c(0xfc, 0xf0, 0xa0), cover: c(0xd0, 0xc8, 0x80), ledge: c(0xc8, 0xe0, 0x70)},
+	Foggy: {wall: c(0x7c, 0xd0, 0x80), floor: c(0x4c, 0x80, 0x54), line: c(0x2c, 0x48, 0x34), rise: c(0xff, 0xcf, 0x80),
+		post: c(0xa0, 0xe0, 0x90), cover: c(0xb0, 0xd0, 0x98), ledge: c(0x78, 0xe0, 0xb8)},
+	City: {wall: c(0xd8, 0x98, 0xf0), floor: c(0x7c, 0x5a, 0x90), line: c(0x42, 0x34, 0x50), rise: c(0xff, 0xcf, 0x80),
+		post: c(0xf0, 0xa8, 0xd8), cover: c(0xc0, 0xa8, 0xe8), ledge: c(0xf0, 0x90, 0xb8)},
+}
+
+func c(r, g, b uint8) underslop.Colour { return underslop.Colour{R: r, G: g, B: b} }
+
+// Everything is laid out on squares of 40 feet. A lane 12 feet wide runs
+// through the middle of every square each way and is never shut, so wherever
+// two squares join you can walk from one to the other. What stands in the way
+// goes in the blocks between the lanes. That's how every map can be walked
+// from end to end. The sizes are ours: the plan asks for wide halls, big rooms
+// often, height for flyers and several storeys, and gives no measurements.
+const (
+	square   = 40.0
+	lane     = 12.0
+	block    = (square - lane) / 2 // From a wall to the lane.
+	doorHigh = 10.0
+	storey   = 24.0 // From one cave floor to the next.
+	slab     = 2.0  // How thick the floor between them is.
+	deep     = 10.0 // How far the solid ground goes below the lowest floor.
+	pitDeep  = 6.0
+	passage  = 48.0 // How long the way from one area to the next is.
+	passWide = 16.0
+)
+
+// side is one of the four ways out of a square.
+type side int
+
+const (
+	east side = iota
+	north
+	west
+	south
+)
+
+func (s side) step() (dx, dy int) {
+	return [4]int{1, 0, -1, 0}[s], [4]int{0, 1, 0, -1}[s]
+}
+
+func (s side) opposite() side { return (s + 2) % 4 }
+
+// plan is what's settled about an area before its insides: enough to know
+// where the next one goes.
+type plan struct {
+	kind      Kind
+	city      bool
+	wide, far int // In squares, east and north.
+	storeys   int
+	at        underslop.Vec // The south-west corner, on the top floor.
+	// The way in is always the south-west square, on the top floor: from the
+	// west if the last area went on eastward, or from the south.
+	in      side
+	drop    float64 // How far down the passage to here goes.
+	out     side    // East or north, on the lowest floor.
+	outAt   int     // Which square along that side.
+	inLevel float64
+	exitAt  underslop.Vec // The middle of the way out, at its floor.
+}
+
+// Underslop is the Underslop for a seed: a chain of areas with no last one,
+// each made when it's asked for. The same seed always gives the same one.
+type Underslop struct {
+	seed  uint64
+	plans []plan
+}
+
+// NewUnderslop makes the Underslop for a seed.
+func NewUnderslop(seed int64) *Underslop { return &Underslop{seed: uint64(seed)} }
+
+// chance is the numbers drawn for one area, always the same for it.
+func (u *Underslop) chance(n int, salt uint64) *rand.Rand {
+	return rand.New(rand.NewPCG(u.seed, uint64(n)<<8|salt))
+}
+
+// planOf works out an area's plan. Each goes east or north of the last, never
+// back, so no two areas ever share the same ground.
+func (u *Underslop) planOf(n int) plan {
+	for len(u.plans) <= n {
+		i := len(u.plans)
+		r := u.chance(i, 0)
+		var p plan
+		p.in = west
+		for {
+			p.kind = Kind(r.IntN(int(kinds)))
+			if i == 0 || p.kind != u.plans[i-1].kind {
+				break
+			}
+		}
+		p.city = p.kind == City
+		p.storeys = 1
+		caves := map[Kind]int{Hot: 5, Flooded: 2, Frozen: 9, Crackling: 1, Foggy: 6}[p.kind] // In 10.
+		switch {
+		case p.city:
+			p.wide, p.far = 4+r.IntN(3), 4+r.IntN(3)
+		case r.IntN(10) < caves:
+			p.wide, p.far, p.storeys = 3+r.IntN(2), 3+r.IntN(2), 2+r.IntN(2)
+		default:
+			p.wide, p.far = 4+r.IntN(3), 4+r.IntN(3)
+		}
+		if i > 0 {
+			last := u.plans[i-1]
+			p.in = last.out.opposite()
+			p.drop = float64(r.IntN(6)) * 4
+			corner := last.exitAt
+			if p.in == west {
+				corner.X += passage
+				corner.Y -= square / 2
+			} else {
+				corner.Y += passage
+				corner.X -= square / 2
+			}
+			corner.Z -= p.drop
+			p.at = corner
+		}
+		p.out = side(r.IntN(2))
+		along := p.far
+		if p.out == north {
+			along = p.wide
+		}
+		p.outAt = r.IntN(along)
+		if along > 2 {
+			p.outAt = 1 + r.IntN(along-1)
+		}
+		floor := p.at.Z - float64(p.storeys-1)*storey
+		if p.out == east {
+			p.exitAt = underslop.Vec{X: p.at.X + float64(p.wide)*square, Y: p.at.Y + (float64(p.outAt)+.5)*square, Z: floor}
+		} else {
+			p.exitAt = underslop.Vec{X: p.at.X + (float64(p.outAt)+.5)*square, Y: p.at.Y + float64(p.far)*square, Z: floor}
+		}
+		u.plans = append(u.plans, p)
+	}
+	return u.plans[n]
+}
+
+// Area makes one area, with the passage that leads to it.
+func (u *Underslop) Area(n int) (underslop.Map, bool) {
+	if n < 0 {
+		return underslop.Map{}, false
+	}
+	p := u.planOf(n)
+	b := build(p, n == 0, u.chance(n, 1))
+	return b.m, true
+}
