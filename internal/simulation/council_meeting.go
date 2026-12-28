@@ -83,7 +83,7 @@ func (b *Town) councilFortnightly() bool { return seededSample(b.Seed, "council/
 
 // meetingDay reports whether the council meets on this day.
 func (b *Town) meetingDay(day int64) bool {
-	if b.hall() == nil || (day-1)%7 != b.councilWeekday() {
+	if b.hall() == nil || b.shopDown(b.hall()) || (day-1)%7 != b.councilWeekday() {
 		return false
 	}
 	return !b.councilFortnightly() || (day-1)/7%2 == 0

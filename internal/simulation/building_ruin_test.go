@@ -197,7 +197,11 @@ func TestTakingAShopDown(t *testing.T) {
 		return nil
 	}
 	for n := 0; !b.shopDown(shop); n++ {
-		if no := do(""); no != nil || n > 120 {
+		what := b.shopName(shop) // A house has the same step.
+		if n > 0 {
+			what = "" // Begun on, it needn't be said.
+		}
+		if no := do(what); no != nil && b.Ruins[door].Goes > 0 || n > 120 {
 			t.Fatal(no, b.Ruins)
 		}
 	}

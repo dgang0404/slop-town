@@ -43,6 +43,8 @@ INSERT INTO pattern(id, body) VALUES
  ('fit-lacks-drain','no drain'),
  ('fail-wash-dry','There''s no water laid on here yet.');
 INSERT INTO pattern(id, body) VALUES
+ ('fail-ruin-which','There''s more than one here: {places}. Say which.'),
+ ('fail-ruin-needed','Not this one. Somebody''s going to need it tonight.'),
  ('fail-ruin-where','You''d need to be outside a house or a shop, at the door.'),
  ('fail-ruin-dark','It''s too dark to see what would come down on you.'),
  ('fail-ruin-salvage','There''s nothing here to save.'),
@@ -53,7 +55,6 @@ INSERT INTO pattern(id, body) VALUES
  ('ruin-helped-slip','You hold what you''re told to hold, and it''s no quicker for having you there.'),
  ('ruin-helped','You take one end and somebody takes the other, and up it goes.'),
  ('fail-ruin-already','It''s down already.'),
- ('fail-ruin-basement','Somebody''s whole life is in the basement. It can''t come down on top of that.'),
  ('fail-ruin-nowhere','People live here, and there''s nowhere in town for them to go.'),
  ('ruin-slow','You put your back into it for an hour, and it''s still standing there.'),
  ('fail-ruin-ground','There''s hardly a building here to take down.'),

@@ -933,7 +933,16 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionMoveIn:
 		return "move in"
 	case simulation.ActionTakeDown:
-		return map[string]string{"": "take down the house", "salvage": "salvage", "again": "build again"}[option.Args.Body]
+		switch body := option.Args.Body; body {
+		case "salvage":
+			return body
+		case "again":
+			return "build again"
+		case "":
+			return "take down the house"
+		default:
+			return "take down the " + body
+		}
 	case simulation.ActionBuild:
 		return strings.TrimSpace("build " + option.Args.Body)
 	case simulation.ActionMake:
@@ -2185,7 +2194,17 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		return simulation.ActionDiscreetTake, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "open", "close", "take", "drop", "examine", "water", "harvest", "call":
 		if verb == "take" && len(rest) > 0 && (rest[0] == "down" || len(rest) < 4 && rest[len(rest)-1] == "down") {
-			return simulation.ActionTakeDown, args, nil // building_ruin.go
+			what := strings.Join(slices.DeleteFunc(slices.Clone(rest), func(w string) bool {
+				return slices.Contains([]string{"down", "the", "a", "an", "this", "that", "it", "my", "building"}, w)
+			}), " ")
+			switch what { // building_ruin.go
+			case "":
+			case "house", "home", "cottage", "flat", "place":
+				what = "house"
+			case "shop", "store", "business": // Any other word is the place's own name, or a house's number.
+				what = "shop"
+			}
+			return simulation.ActionTakeDown, simulation.ActionArgs{Body: what}, nil
 		}
 		if verb == "take" && len(rest) > 1 && (rest[0] == "a" || rest[0] == "the") && rest[1] == "room" { // inn.go
 			if len(rest) == 2 {

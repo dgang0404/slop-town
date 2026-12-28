@@ -426,7 +426,7 @@ func (b *Town) goHome(actorID string, actor SpatialEntity) (spatialEffect, *acti
 	if home == nil {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-no-home-here", "You have no home to go to here.")
 	}
-	if b.ruined(home.Door) {
+	if b.homeDown(home) {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-ruin-in", "There's only rubble there now. The shelter has a bed for you.")
 	}
 	at := actor.Placement.Cell

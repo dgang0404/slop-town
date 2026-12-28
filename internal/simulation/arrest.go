@@ -62,7 +62,7 @@ func (b *Town) started(at CellPosition, tick int64) (offender, victim string, ha
 // near a place.
 func (b *Town) fetchLaw(at CellPosition, caller string, tick int64) bool {
 	bz := b.station()
-	if bz == nil {
+	if bz == nil || b.shopDown(bz) { // Nowhere to hold anybody until it's back (building_ruin.go).
 		return false
 	}
 	offender, victim, harm := b.started(at, tick)
@@ -87,7 +87,7 @@ func (b *Town) fetchLaw(at CellPosition, caller string, tick int64) bool {
 // reaching them.
 func (b *Town) pursue(id string, e SpatialEntity, c Callout, tick int64, act func(Proposal) spatialEffect) (spatialEffect, bool) {
 	them := b.Entities[c.Offender]
-	if them.HeldUntil > 0 || them.Kind != Actor || tick-c.Since > b.minutes(pursueFor) && !c.ForGood {
+	if b.shopDown(b.station()) || them.HeldUntil > 0 || them.Kind != Actor || tick-c.Since > b.minutes(pursueFor) && !c.ForGood {
 		b.endCallout(id)
 		return spatialEffect{}, false
 	}

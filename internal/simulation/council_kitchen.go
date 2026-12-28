@@ -33,7 +33,7 @@ var foodSuppliers = []string{"greengrocer", "butcher", "fishmonger"}
 
 // kitchenServing reports whether the kitchen is serving at this minute.
 func (b *Town) kitchenServing(tick int64) bool {
-	if b.hall() == nil || !b.MinuteClock {
+	if b.hall() == nil || b.shopDown(b.hall()) || !b.MinuteClock {
 		return false
 	}
 	m, open := b.ClockMinute(tick), int64(b.number(kitchenOpenFor))

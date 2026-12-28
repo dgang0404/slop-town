@@ -130,7 +130,7 @@ Extra rooms (building_room.go):
 - `studyHelps` (10) gives one minute more for every ten read in a study.
 
 Friends pulling a building down (building_down_help.go):
-- `downHandAt` (10) is what a friend beside you has to beat to join in, and `downMinded` (4) is what's taken off when it's somebody's home or work.
+- `longestRuinName`, `downHandAt` (10) is what a friend beside you has to beat to join in, and `downMinded` (4) is what's taken off when it's somebody's home or work.
 - `downHandNear` (2) is how many squares off they can be.
 
 Talk of buildings (building_talk.go):

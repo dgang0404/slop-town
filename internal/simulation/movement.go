@@ -442,7 +442,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return b.planGather(view.ObserverID, actor, args.Body)
 	case ActionTakeDown:
-		if args != (ActionArgs{Body: args.Body}) || !slices.Contains([]string{"", ruinSalvage, ruinAgain}, args.Body) {
+		if args != (ActionArgs{Body: args.Body}) || len(args.Body) > longestRuinName {
 			return spatialEffect{}, b.invalidRequest("fail-ruin-where", "You'd need to be outside a house or a shop, at the door.") // building_ruin.go
 		}
 		effect, no := b.planTakeDown(view.ObserverID, actor, args.Body)
