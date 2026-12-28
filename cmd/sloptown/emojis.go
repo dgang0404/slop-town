@@ -13,9 +13,9 @@ import (
 
 // Emojis, for how a line lands (owner, 21 December 2026): the town fills
 // them from the lexicon's lists, beside the words; this switch leaves them
-// out. They're on unless turned off, kept with the player's settings. Set
-// to faces, a text face for the same feeling stands in each one's place,
-// such as ¯\_(ツ)_/¯ (owner, 24 December 2026).
+// out. They're on unless turned off, kept with the player's settings, and set
+// to faces unless pictures are asked for (owner, 28 December 2026): a text face
+// for the same feeling stands in each one's place, such as ¯\_(ツ)_/¯.
 type emojiSetting struct{ on, faces bool }
 
 func (e *emojiSetting) showing() bool { return e == nil || e.on }
@@ -23,7 +23,7 @@ func (e *emojiSetting) showing() bool { return e == nil || e.on }
 func emojisWanted() *emojiSetting {
 	var saved struct{ Emojis string }
 	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
-	return &emojiSetting{on: saved.Emojis != "off", faces: saved.Emojis == "faces"}
+	return &emojiSetting{on: saved.Emojis != "off", faces: saved.Emojis != "on" && saved.Emojis != "off"}
 }
 
 // shown is a turn's message as this setting shows it: the town's emoji, or

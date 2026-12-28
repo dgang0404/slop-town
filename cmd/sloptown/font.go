@@ -2,7 +2,6 @@
 package main
 
 import (
-	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -51,7 +50,7 @@ func readStyle() view.Style {
 		s.Size = textSizes[0]
 	}
 	if !slices.ContainsFunc(palettes, func(p paletteChoice) bool { return p.id == s.Palette }) {
-		s.Palette = ""
+		s.Palette = palettes[0].id
 	}
 	return s
 }
@@ -147,23 +146,24 @@ func fontMenu(web bool) []menuChoice {
 	}
 	var colours []menuChoice
 	for _, p := range palettes {
-		colours = append(colours, menuChoice{label: p.name + ", " + p.about, value: "palette " + cmp.Or(p.id, "usual")})
+		colours = append(colours, menuChoice{label: p.name + ", " + p.about, value: "palette " + p.id})
 	}
 	return []menuChoice{opens("The page's font", "including two that are easier to read", names), opens("The page's text size", "normal, large or larger", sizes), opens("The page's colours", "six palettes, the terminal's colours with them", colours), explained("Fonts for a terminal", "font", "free ones to set in the terminal's own settings")}
 }
 
 // Colour palettes for the page (owner, 23 December 2026): the dark green
-// stays, and five more join it. Each sets the page's colours and the colours
+// first, and five more. Kawaii is the usual one now (owner, 28 December 2026).
+// Each sets the page's colours and the colours
 // of the terminal shown on it together (view.css).
 type paletteChoice struct{ id, name, about string }
 
 var palettes = []paletteChoice{
-	{"", "Dark green", "the usual"},
+	{"kawaii", "Kawaii", "soft pastel pinks, mints and lilacs, the usual"},
+	{"dark", "Dark mode", "dark green, easy on the eyes"},
 	{"light", "Light", "dark text on a warm paper page"},
 	{"contrast", "High contrast", "black and white with strong bright highlights, for low vision"},
 	{"colour-blind", "Colour-blind safe", "names, speech and places easy to tell apart with the common kinds of colour blindness"},
 	{"night", "Night", "dim warm browns for late at night"},
-	{"kawaii", "Kawaii", "soft pastel pinks, mints and lilacs"},
 }
 
 // setPalette answers "palette" and "palette NAME".
@@ -180,12 +180,12 @@ func (s townSession) setPalette(line string) string {
 	if value == "" {
 		var names []string
 		for _, p := range palettes {
-			names = append(names, cmp.Or(p.id, "usual"))
+			names = append(names, p.id)
 		}
 		return says() + " Type palette and one of: " + strings.Join(names, ", ") + "."
 	}
 	i := slices.IndexFunc(palettes, func(p paletteChoice) bool {
-		return p.id == value || strings.EqualFold(p.name, value) || p.id == "" && value == "usual"
+		return p.id == value || strings.EqualFold(p.name, value) || p.id == "kawaii" && value == "usual"
 	})
 	if i < 0 {
 		return "There's no palette called " + value + " here."

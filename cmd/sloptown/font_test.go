@@ -16,7 +16,7 @@ import (
 func TestChoosingAFont(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
-	if got := readStyle(); got != (view.Style{Font: "usual", Size: "normal"}) {
+	if got := readStyle(); got != (view.Style{Font: "usual", Size: "normal", Palette: "kawaii"}) {
 		t.Fatal(got)
 	}
 	path, err := settingsPath()
@@ -33,7 +33,7 @@ func TestChoosingAFont(t *testing.T) {
 			}
 		}
 	}
-	if got := readStyle(); got != (view.Style{Font: "garamond", Size: "larger"}) || s.web.Style() != got {
+	if got := readStyle(); got != (view.Style{Font: "garamond", Size: "larger", Palette: "kawaii"}) || s.web.Style() != got {
 		t.Fatal(got, s.web.Style())
 	}
 	if data, _ := os.ReadFile(path); !strings.Contains(string(data), `"kept"`) {
@@ -89,14 +89,17 @@ func TestChoosingAPalette(t *testing.T) {
 		if out := s.setPalette(c.value); !strings.HasPrefix(out, "The page's colours are") || strings.Contains(out, "couldn't") {
 			t.Fatal(c.value, out)
 		}
-		if id := readStyle().Palette; id != "" && !strings.Contains(string(css), `:root[data-palette="`+id+`"]`) {
+		if id := readStyle().Palette; id != "dark" && !strings.Contains(string(css), `:root[data-palette="`+id+`"]`) {
 			t.Fatal("no colours on the page for", id)
 		}
 	}
 	if out := s.setPalette("palette night"); readStyle().Palette != "night" || s.web.Style().Palette != "night" {
 		t.Fatal(out)
 	}
-	if out := s.setPalette("palette usual"); readStyle().Palette != "" {
+	if out := s.setPalette("palette usual"); readStyle().Palette != "kawaii" {
+		t.Fatal(out)
+	}
+	if out := s.setPalette("palette dark mode"); readStyle().Palette != "dark" {
 		t.Fatal(out)
 	}
 	if out := s.setPalette("palette neon"); !strings.Contains(out, "no palette called") {
