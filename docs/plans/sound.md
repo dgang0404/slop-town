@@ -118,6 +118,14 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Townsfolk buy and play too,** by taste: a seeded liking for some moods and instruments, a few records at home, someone practising scales in the evening, the pub's piano player. A record you know someone loves is a gift that suits them.
 - **The music in the game window** (above) and the shop's stock come from the same `music` table, so a piece you hear at the arcade may be one you can buy.
 
+### Three songs of your own, and a player (owner, 27 December 2026)
+
+- **Three songs in a new game.** The player picks three out of a great many openly licensed classical pieces, all MIDI, or leaves them to the seed. They start with the three, and with something of the town's era to play them on, from the table above: a wind-up gramophone, a record player, a CD player.
+- **More music comes from the town:** from the shop, as presents, and by borrowing and swapping. Townsfolk have their own, by taste.
+- **Putting a song on is how a player makes time real.** While it plays, the town's clock runs at the speed of the player's own, on every difficulty, until the piece ends or they turn it off. It never makes time go faster than that, and never skips any: every tick is played out, as with any wait.
+- **First person is real time too,** with or without music.
+- To settle when sound is built: whether the clock runs in real time for anybody's music within earshot, or only for a song the player put on.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.
