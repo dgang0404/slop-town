@@ -84,6 +84,12 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
 
 ### Crafting
 
+**The owner's answers (27 December 2026, by the question tool):**
+- **Two steps** from raw to finished: raw stuff becomes a material (a log becomes planks; ore and coal an iron bar), and the material becomes the thing. Planks, bars and cloth can be bought in the shops, so the first step can be skipped.
+- **Leather is a plant leather** in the base game: from mushrooms, bark or cork, grown and gathered round town, like the make-believe food eggs. The hunting pack adds the real thing.
+- **A roll, plus one or two choices** on the way, as jobs work today: skill and stats make the roll, and the choices can help or hurt. Let my character play skips them.
+
+
 - **At a bench that fits,** with the inputs in hand: `make a stool` at the carpenter's bench, `make a scarf` with wool and needles, `make a pot` at the wheel.
 - **Every ingredient has to be there** (owner, 27 December 2026, by the question tool). If one didn't come, the thing isn't made until it does; nothing is swapped in.
 - **Everything in town can be made** (owner, the same day), from a building down to a small thing. Each recipe leads back to raw materials that the town can gather, grow or be sent. Only special things, such as the Creep Sheet, can't be made. Test: walk every thing's recipe back, and fail on a dead end.
