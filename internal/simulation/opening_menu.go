@@ -149,7 +149,7 @@ func (b *Town) actOf(line SpeechLine) talkAct {
 		return find("warn")
 	case LieIntent, rumorIntent:
 		return find("lie")
-	case apologyIntent:
+	case apologyIntent, brokeSorryIntent, brokePayIntent:
 		return find("apologise")
 	case thankIntent:
 		return find("thank")

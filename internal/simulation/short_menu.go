@@ -52,7 +52,7 @@ func (b *Town) ShortChoices(speaker, listener string, choices []DialogueChoice, 
 // shortRank orders lines for the short menu, lowest first; -1 leaves one out.
 func shortRank(line SpeechLine) int {
 	switch line.Intent {
-	case thingIntent, likeIntent:
+	case thingIntent, likeIntent, brokeSorryIntent, brokePayIntent:
 		return 0
 	case condoleIntent, consoleIntent, apologyIntent, shortIntent:
 		return 1

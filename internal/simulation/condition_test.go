@@ -181,13 +181,13 @@ func TestBreakingWhatsTheirs(t *testing.T) {
 		b.afterDrop(Event{Kind: "item_dropped", ActorID: me, Tick: b.now, Payload: EventPayload{Target: id}}, &e)
 		b.Entities[id] = e
 		line := b.brokeLine(&before, me, id)
-		if e.BrokenBy != me || line == "" {
-			t.Fatal(bz.Kind, e.BrokenBy, line)
+		if line == "" {
+			t.Fatal(bz.Kind)
 		}
 		if err := b.validCondition(id, e); err != nil {
 			t.Fatal(err)
 		}
-		if !e.Minded {
+		if b.Entities[bz.Worker].Breakages[id].By != me {
 			laughed++
 			continue
 		}
@@ -196,7 +196,7 @@ func TestBreakingWhatsTheirs(t *testing.T) {
 		actor := b.Entities[me]
 		b.mended(Event{Kind: thingMended, ActorID: me, Tick: b.now, Payload: EventPayload{Target: id}}, &actor)
 		b.Entities[me] = actor
-		if after := b.Entities[bz.Worker].Affection[me]; after <= fond && b.Entities[bz.Worker].HalfWarm[me] == half || b.Entities[id].BrokenBy != "" {
+		if after := b.Entities[bz.Worker].Affection[me]; after <= fond && b.Entities[bz.Worker].HalfWarm[me] == half || b.Entities[bz.Worker].Breakages != nil {
 			t.Error("not put right", fond, after)
 		}
 	}
