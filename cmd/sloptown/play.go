@@ -86,7 +86,8 @@ type townSession struct {
 	oneFree bool
 	clear   func()
 	act     func(townCommand) (simulation.Result, error)
-	waits   *waitLeft // The rest of a wait that stopped early, to keep waiting (keep_waiting.go).
+	tell    func(string) // A line of its own after a turn, or nil (town.go).
+	waits   *waitLeft    // The rest of a wait that stopped early, to keep waiting (keep_waiting.go).
 }
 
 func (s townSession) play(in io.Reader, out io.Writer) error {

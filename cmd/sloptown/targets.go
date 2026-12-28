@@ -40,6 +40,8 @@ type townCommand struct {
 	target, container, speech promptChoice
 	receipt                   *simulation.Receipt
 	continuation              bool
+	allDay                    bool // A day's building, begun when they were this hurt (all_day.go).
+	hurt                      int
 	said                      []simulation.SpeechLine // What has been said in this conversation, for the short menu.
 }
 
@@ -263,6 +265,9 @@ func (s townSession) execute(cmd townCommand) (result simulation.Result, err err
 	steps := 0
 	for {
 		r, err := s.act(cmd)
+		if err == nil && r.Status == "accepted" && !r.ContinueWalk && s.anotherGo(&cmd) { // all_day.go
+			continue
+		}
 		if err != nil || !r.ContinueWalk {
 			s.waits.remember(cmd, r) // keep_waiting.go
 			s.waits.rememberTask(cmd, r)

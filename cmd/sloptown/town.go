@@ -431,6 +431,10 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	if session.responseLimit > 0 {
 		session.clear = clearScreen(stdout)
 	}
+	session.tell = func(line string) {
+		session.flushNotices()
+		fmt.Fprintln(stdout, line)
+	}
 	session.act = func(cmd townCommand) (simulation.Result, error) {
 		var turn simulation.Turn
 		if cmd.receipt != nil {

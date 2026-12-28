@@ -229,5 +229,11 @@ Not built, except `build all day` (the building pack, [mods](mods.md)). The owne
 - **Time slows down for** music and shows, for talking and friends, and for trouble (fights, fires, accidents, arrests).
 - **An ordinary day is about 10 to 15 minutes** of the player's own time, when nothing big happens. That leaves about half a second for a minute of the town, so the largest towns have to be timed first.
 - **On a server the clock is steady.** Everyone's blocks play out side by side, and somebody is only asked when something needs them. When everyone's just passing time, it goes faster.
+- **A block and playing by hand change over at any time.** Stop one part way, do things yourself, then start another or carry on with the old one.
+- **Music near you slows time, whoever's playing it,** townsfolk too, in a block or by hand, for as long as you're near enough to hear it. The real-time part comes with the town's sound (step 24); until then a song or a show near you is one of the things a block tells you about and stops for.
+- **What stops a block:** when it matters. Trouble, big moments, somebody you know wanting to talk, news about people you care about, a choice that's yours. Strangers' small talk is answered for you.
+- **What you see:** the good bits as they happen, a few lines a block, with the map moving all the while.
+- **Money: never spent** by the character on their own.
+- **Needs** (ours, for want of an answer): they eat what they have, wash, rest and use the toilet on their own. Hungry with nothing to eat, the block stops and asks, since they can't buy anything.
 - **Will blocks work with many players?** The owner chose them on that condition. Yes: nobody waits for anybody, and a block needs only the autopilot that [multiplayer](multiplayer.md) already plans.
 - **What doesn't carry over as it is: slow moments.** With one player the clock can slow for a talk or a song. With one clock for everybody it can't slow for two people without slowing the whole town, and at a 15-minute day a three-minute song would last nearly five hours of the town's. So a busy server's day has to be longer than 15 minutes, or its songs and talks have to take less of the town's time than they seem to. To settle at multiplayer, step 27.

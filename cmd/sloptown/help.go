@@ -75,6 +75,7 @@ var helpSubjects = []helpSubject{
 		"mend ITEM, or have ITEM mended: things wear, and some break",
 		"council plot, at the hall: ask for ground to build on; council plan: change what you'll build, with the building pack, and council plan taller or lower for its floors; council plan open, side, back or hall, or council plan 3 2: draw the rooms; build knock north, build partition north: change them once it stands",
 		"build, at your plot: a go at your house, about an hour each; build with a log: put something you've got towards it",
+		"build all day: go after go at your plot, with what the council sent and what you've got on you, until something stops you",
 		"build day 1 (tomorrow), 2 or 3: ask everybody to come and help at your plot, and see who does",
 		"build lunch: hand the food you have round to everybody helping",
 		"build game: play a go as a short game of keeping it level (build up, down or hold; build auto to stop)",
