@@ -18,6 +18,9 @@ const (
 	ActionAskPlay ActionKind = "ask_to_play" // Target is who, Body the piece.
 
 	askedToPlay  = "asked_to_play" // Its Verdict is "yes" or "no".
+	cameInKind   = "came_in"       // Joining in: its Target is whoever began, its Body the instrument.
+	workWithin   = 45              // Minutes before their shift, when they won't start anything.
+	joinLeast    = 1               // Minutes that have to be left of a piece.
 	handsReach   = 4               // Squares from each other to play together.
 	thinPart     = 12              // Slips' worth, out of a hundred, that a missing part takes off how it's liked.
 	readyAgain   = 10              // Minutes they stay by after a piece, for another go.
@@ -33,13 +36,15 @@ var (
 	playsInHand = seededNumber{"asks others to play", 35, 70}      // Out of a hundred, for a townsperson with a piece in parts and company.
 )
 
+var joinsPieces = seededNumber{"joins in on an instrument", 9, 14} // To beat, for a yes: nobody's asked them.
+
 var togetherNatures = []string{"warm", "prickly", "plain"}
 
 var togetherPhraseIDs = func() (ids []string) {
 	for _, nature := range togetherNatures {
 		ids = append(ids, "together-yes-"+nature, "together-no-"+nature)
 	}
-	return append(ids, "together-ask", "together-begin", "together-thin", "together-shared", "fail-piece-parts", "fail-together-who", "fail-together-busy", "fail-together-answer",
+	return append(ids, "together-ask", "together-begin", "together-thin", "together-came-in", "together-join", "fail-together-join", "together-shared", "fail-piece-parts", "fail-together-who", "fail-together-busy", "fail-together-answer",
 		"fail-together-ready", "fail-together-home", "fail-together-instrument", "fail-together-full", "fail-together-one", "fail-together-args")
 }()
 
@@ -214,7 +219,7 @@ func (b *Town) planAskPlay(view Observation, actor SpatialEntity, who, piece str
 // nature, the work they're at and the hour.
 func (b *Town) playsAlong(id, who string) bool {
 	e, knows := b.Entities[who], 0
-	if b.onShift(who) || b.dueAtWork(who, b.now) {
+	if b.onShift(who) || b.workSoon(who, b.now) {
 		return false
 	}
 	if e.Affection[id] == 0 {
@@ -225,6 +230,13 @@ func (b *Town) playsAlong(id, who string) bool {
 		late = lateToPlay
 	}
 	return b.check("together/ask/"+who+"/"+id, uint64(b.now), b.numberOf(who, playAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows, late)
+}
+
+// workSoon is whether somebody's shift is on, or about to be.
+func (b *Town) workSoon(id string, tick int64) bool {
+	_, _, start, end, ok := b.workShiftOf(id)
+	minute := b.ClockMinute(tick)
+	return ok && !b.offWork(id, townDay(tick)) && minute < end && minute >= start-workWithin
 }
 
 // answeredToPlay has whoever said yes stay about, ready, and whoever said no not be
@@ -393,6 +405,131 @@ func (p *Performance) hands() string {
 		out = append(out, one(h))
 	}
 	return strings.Join(out, "~")
+}
+
+// freePart is a part of what somebody's leading that nobody has, for an instrument.
+func (b *Town) freePart(p *Performance, instrument string) (int, bool) {
+	for i, on := range p.Song.inParts() {
+		if i != p.Part && slices.Contains(on, instrument) && !slices.ContainsFunc(p.With, func(h PlayedPart) bool { return h.Part == i }) {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+// joinWith is what somebody could join in on, with whoever's leading a piece near them.
+func (b *Town) joinWith(id, lead string) (p *Performance, instrument string, part int, ok bool) {
+	if id == lead || b.isChild(id) || b.Entities[lead].Playing == nil {
+		return nil, "", 0, false
+	}
+	p, over := b.performing(lead, b.now)
+	if p == nil || over || p.Lead != "" || p.Parts == "" || p.has(id) || p.Until-b.now <= joinLeast || !b.playNear(p.At, b.Entities[id].Placement.Cell) {
+		return nil, "", 0, false
+	}
+	ref, ok := b.instrumentFor(id, p.Song)
+	if !ok || ref == b.instrumentUsed(lead, p.Song) || slices.ContainsFunc(p.With, func(h PlayedPart) bool { return b.instrumentUsed(h.Who, p.Song) == ref }) {
+		return nil, "", 0, false
+	}
+	instrument = b.Entities[ref].Name
+	part, ok = b.freePart(p, instrument)
+	return p, instrument, part, ok
+}
+
+func (b *Town) instrumentUsed(id string, song Song) string {
+	ref, _ := b.instrumentFor(id, song)
+	return ref
+}
+
+func (b *Town) canJoinIn(id, lead string) bool {
+	_, _, _, ok := b.joinWith(id, lead)
+	return ok
+}
+
+// takesPart is somebody's own playing, from the minute they come in.
+func (b *Town) takesPart(id string, e *SpatialEntity, p *Performance, lead, instrument string, part int) {
+	b.finishStudy(id, e, b.now)
+	e.Playing = &Performance{Song: p.Song, On: instrument, At: e.Placement.Cell, From: p.From, Until: p.Until, Slips: b.pieceSlips(id, *e, b.musicOf(id, p.Song)), Part: part, Lead: lead, Counted: true}
+	e.BusyWith, e.BusyUntil = ActionPlayPiece, p.Until-1
+	b.practisedPiece(id, e, p.Song)
+}
+
+// planJoinIn is joining in with whoever's playing a piece that has a part for you.
+func (b *Town) planJoinIn(view Observation, actor SpatialEntity, lead string) (spatialEffect, *actionFailure) {
+	id := view.ObserverID
+	if effect, ok := b.busyMinute(id, ActionPlayPiece); ok && actor.Playing != nil && actor.Playing.Lead == lead {
+		return effect, nil
+	}
+	p, instrument, part, ok := b.joinWith(id, lead)
+	words := map[string]string{"Name": capitalize(b.theName(lead)), "name": b.theName(lead), "instrument": instrument}
+	if !ok {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase("fail-together-join", "There's no part for you in anything {name} is playing.", words)}
+	}
+	words["title"] = p.Title
+	b.takesPart(id, &actor, p, lead, instrument, part)
+	return spatialEffect{kind: cameInKind, message: b.fillPhrase("together-join", "You come in on the {instrument}, and play {title} with {name}.", words), entityID: id, entity: actor,
+		payload: EventPayload{Target: lead, Body: instrument}}, nil
+}
+
+// tookUpPart gives whoever's joined in their part in the whole of it.
+func (b *Town) tookUpPart(event Event) {
+	id, lead := event.ActorID, b.Entities[event.Payload.Target]
+	mine := b.Entities[id].Playing
+	if event.Kind != cameInKind || mine == nil || lead.Playing == nil || lead.Playing.has(id) {
+		return
+	}
+	p := *lead.Playing // A copy: a staged town shares it.
+	p.With = append(slices.Clone(p.With), PlayedPart{Who: id, On: mine.On, Part: mine.Part, Slips: mine.Slips})
+	rough := p.Slips
+	for _, h := range p.With {
+		rough += h.Slips
+	}
+	p.Rough = min(100, rough/(1+len(p.With))+max(0, len(p.Song.inParts())-1-len(p.With))*thinPart)
+	lead.Playing = &p
+	b.Entities[event.Payload.Target] = lead
+	b.warmTo(id, event.Payload.Target)
+	b.warmTo(event.Payload.Target, id)
+}
+
+// joinsIn is townsfolk with something to play coming in by themselves on a part
+// nobody has, each making up their mind once a piece.
+func (b *Town) joinsIn(lead string, tick int64) {
+	p := b.Entities[lead].Playing
+	if p == nil || p.Lead != "" || p.Parts == "" || tick <= p.From || tick >= p.Until {
+		return
+	}
+	saved := b.now
+	b.now = tick
+	defer func() { b.now = saved }()
+	for _, id := range b.idsOfKind(Actor) {
+		if !b.isTownsfolk(id) || !b.Entities[id].aware() || b.Entities[id].HeldUntil > 0 || b.residentBusy(id, tick) || b.onShift(id) || b.workSoon(id, tick) {
+			continue
+		}
+		p, instrument, part, ok := b.joinWith(id, lead)
+		if !ok {
+			continue
+		}
+		e, knows := b.Entities[id], 0
+		if e.Affection[lead] == 0 {
+			knows = strangerPlay
+		}
+		if !b.check("together/joins/"+id+"/"+lead, uint64(p.From), b.numberOf(id, joinsPieces), e.Affection[lead], modifier(e.Outgoing), min(2, b.skillOf(id, "music")/3), knows, -p.rough()/20) {
+			continue
+		}
+		b.takesPart(id, &e, p, lead, instrument, part)
+		b.waitAbout(id, &e, p.Until+readyAgain)
+		b.Entities[id] = e
+		b.tookUpPart(Event{Kind: cameInKind, ActorID: id, Payload: EventPayload{Target: lead}})
+		b.note(id, cameInKind, EventPayload{Target: lead, Body: instrument})
+	}
+}
+
+// cameInLine is what whoever's playing, or by them, notices of it.
+func (b *Town) cameInLine(viewer string, event Event, sees bool) string {
+	if event.Kind != cameInKind || event.ActorID == viewer || !sees && event.Payload.Target != viewer {
+		return ""
+	}
+	who := b.theName(event.ActorID)
+	return b.fillPhrase("together-came-in", "{Name} comes in on the {instrument}.", map[string]string{"name": who, "Name": capitalize(who), "instrument": event.Payload.Body})
 }
 
 func (p *Performance) has(id string) bool {

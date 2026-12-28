@@ -414,6 +414,11 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			}
 		}
 	}
+	for _, t := range view.Targets {
+		if b.canJoinIn(actorID, t.Ref) {
+			offer(ActionPlayPiece, ActionArgs{Target: t.Ref}) // playing_together.go
+		}
+	}
 	if _, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
 		for _, song := range machine.Songs.Songs {
 			offer(ActionPlaySong, ActionArgs{Body: song.ID})

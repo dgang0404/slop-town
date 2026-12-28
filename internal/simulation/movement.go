@@ -274,6 +274,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return b.goToToilet(view.ObserverID, actor) // toilet.go
 	case ActionPlayPiece:
+		if args.Target != "" { // Joining in with somebody (playing_together.go).
+			if !validID(args.Target) || args != (ActionArgs{Target: args.Target}) {
+				return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
+			}
+			break
+		}
 		if p.ByName || args.Body == "" || args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-piece-args", "Say play piece and its name.")
 		}
@@ -764,6 +770,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionLesson || action == ActionCoach {
 		return b.planCoaching(view.ObserverID, actor, action, args.Target, args.Body) // coaching.go
+	}
+	if action == ActionPlayPiece {
+		return b.planJoinIn(view, actor, args.Target) // playing_together.go
 	}
 	if action == ActionAskPlay {
 		return b.planAskPlay(view, actor, args.Target, args.Body) // playing_together.go

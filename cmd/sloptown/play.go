@@ -1224,6 +1224,9 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionBathe:
 		return "have a bath"
 	case simulation.ActionPlayPiece:
+		if option.Args.Target != "" {
+			return "join in with " + option.Args.Target
+		}
 		return "play piece " + option.Args.Body
 	case simulation.ActionAskPlay:
 		return "ask " + option.Args.Target + " to play " + option.Args.Body
@@ -1546,6 +1549,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		// join the law, join the police, or the law's own name (join_law.go).
 		if len(rest) == 0 {
 			return "", args, errors.New("Type join the law.")
+		}
+		if len(rest) > 2 && rest[0] == "in" && rest[1] == "with" && noun(rest[2:]) != "" { // simulation/playing_together.go
+			return simulation.ActionPlayPiece, simulation.ActionArgs{Target: noun(rest[2:])}, nil
 		}
 		if with := slices.Index(rest, "with"); with == 0 || with == 1 && rest[0] == "up" { // join up with NAME (brawl_join.go).
 			if noun(rest[with+1:]) == "" {

@@ -53,14 +53,14 @@ func TestPlayingTogether(t *testing.T) {
 	if duet.ID == "" {
 		t.Fatal("no piece in parts to start with", b.Entities[player].Sheets)
 	}
-	b.now = tickAt(1, 14*60)
+	b.now = tickAt(1, 19*60)
 	withTraits(b, player, func(e *SpatialEntity) { e.Placement = b.Entities[instrumentID(player)].Placement })
 	if _, failure := b.planPiece(player, b.Entities[player], duet.ID); failure == nil {
 		t.Fatal("played a duet alone")
 	}
 	var friend string
 	for _, id := range b.sortedActors() {
-		if b.isTownsfolk(id) && !b.isChild(id) && !b.onShift(id) && !b.dueAtWork(id, b.now) {
+		if b.isTownsfolk(id) && !b.isChild(id) && !b.onShift(id) && !b.workSoon(id, b.now) {
 			friend = id
 			break
 		}
@@ -125,6 +125,10 @@ func TestPlayingTogether(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// Somebody by them with something for the part nobody has comes in by themselves.
+	if err := joinsBySelf(t, b, duet, friend); err != nil {
+		t.Fatal(err)
+	}
 	// Whoever leads leaves off, and it's over for them both.
 	me := b.Entities[player]
 	me.BusyWith, me.BusyUntil = "", 0
@@ -184,4 +188,55 @@ func TestTownsfolkPlayTogether(t *testing.T) {
 		return
 	}
 	t.Fatal("never played")
+}
+
+func joinsBySelf(t *testing.T, b *Town, duet Song, friend string) error {
+	t.Helper()
+	var third string
+	for _, id := range b.sortedActors() {
+		if b.isTownsfolk(id) && !b.isChild(id) && id != friend && !b.onShift(id) && !b.workSoon(id, b.now+1) {
+			third = id
+			break
+		}
+	}
+	if third == "" {
+		return fmt.Errorf("nobody free")
+	}
+	withTraits(b, third, func(e *SpatialEntity) {
+		e.Asleep, e.BusyWith, e.BusyUntil, e.Placement = false, "", 0, b.Entities[player].Placement
+	})
+	b.Entities["third/instrument"] = SpatialEntity{Name: "piano", Kind: Item, Portable: true, Placement: Placement{HolderID: third}}
+	if !b.canJoinIn(third, player) || b.canJoinIn(third, friend) {
+		return fmt.Errorf("can they join in? %v %v", b.canJoinIn(third, player), b.canJoinIn(third, friend))
+	}
+	effect, failure := b.planJoinIn(Observation{ObserverID: third}, b.Entities[third], player)
+	if failure != nil {
+		return fmt.Errorf("%v", failure)
+	}
+	t.Log(effect.message)
+	saved, me, them := b.now, b.Entities[player], b.Entities[third]
+	joined := 0
+	for tick := saved + 1; tick < saved+300; tick++ {
+		lead := *me.Playing
+		lead.From, lead.Until = tick-1, tick+3
+		e := me
+		e.Playing, e.BusyUntil = &lead, tick+2
+		b.Entities[player], b.Entities[third] = e, them
+		b.joinsIn(player, tick)
+		if p := b.Entities[player].Playing; len(p.With) > len(me.Playing.With) {
+			joined++
+			if mine := b.Entities[third].Playing; mine == nil || mine.Part != 1 || mine.Lead != player || p.Rough > 100 {
+				return fmt.Errorf("%+v", mine)
+			}
+			if b.canJoinIn(third, player) {
+				return fmt.Errorf("joined twice")
+			}
+		}
+	}
+	t.Log("joined in", joined, "of 299")
+	b.Entities[player], b.Entities[third], b.now = me, them, saved
+	if joined == 0 || joined > 200 {
+		return fmt.Errorf("joined in %d times of 299", joined)
+	}
+	return nil
 }

@@ -67,6 +67,7 @@ func (b *Town) carryOnSet(id string, was, now *Performance) {
 func (b *Town) buskRounds(tick int64) {
 	for _, id := range b.idsOfKind(Actor) {
 		b.playedOut(id, tick) // playing_together.go
+		b.joinsIn(id, tick)
 		if p := b.Entities[id].Playing; p == nil || p.Counted || tick <= p.From || !b.buskable(p.At) {
 			continue
 		}

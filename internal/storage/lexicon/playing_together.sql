@@ -10,6 +10,9 @@ INSERT INTO pattern VALUES
  ('together-no-plain','“{phrase:together-no-plain}” says {name}.'),
  ('together-begin','{phrase:together-ready} You play {title}, by {composer}, on the {instrument}, with {others}.'),
  ('together-thin','{phrase:together-thin}'),
+ ('together-came-in','{Name} {phrase:together-came-in} the {instrument}.'),
+ ('together-join','You {phrase:together-join} the {instrument}, and play {title} with {name}.'),
+ ('fail-together-join','There''s no part for you in anything {name} is playing, or nothing here to play it on.'),
  ('together-shared','Shared out, it''s {amount} each, after tax.'),
  ('fail-piece-parts','That one''s in parts, for two players or more. Ask somebody near who has something to play it on.'),
  ('fail-together-who','You can''t play it with {name}.'),
@@ -44,8 +47,15 @@ INSERT INTO slot_word VALUES
  ('phrase','together-ready','Somebody nods, and you''re off.','{}'),
  ('phrase','together-ready','You tune up, and agree how fast to take it.','{}'),
  ('phrase','together-ready','You count four, quietly.','{}'),
+ ('phrase','together-came-in','listens for a bar or two, then comes in on','{}'),
+ ('phrase','together-came-in','can’t leave it alone, and joins in on','{}'),
+ ('phrase','together-came-in','finds a gap in it, and comes in on','{}'),
+ ('phrase','together-join','wait for the right bar, and come in on','{}'),
+ ('phrase','together-join','find the part nobody has, and come in on','{}'),
+ ('phrase','together-join','nod, get a nod back, and come in on','{}'),
  ('phrase','together-thin','There''s a part missing, and you can hear where it should be.','{}'),
  ('phrase','together-thin','It sounds a little thin, with nobody on the other part.','{}'),
  ('phrase','together-thin','The gaps where another part should be stay gaps.','{}');
 INSERT INTO command_hint(prefix,hint) VALUES
+ ('join in with','there''s a part nobody has that you could play here'),
  ('ask * to play','the piece is in parts: they need something here to play it on');
