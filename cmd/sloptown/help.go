@@ -77,6 +77,8 @@ var helpSubjects = []helpSubject{
 		"build, at your plot: a go at your house, about an hour each; build with a log: put something you've got towards it",
 		"build day 1 (tomorrow), 2 or 3: ask everybody to come and help at your plot, and see who does",
 		"build lunch: hand the food you have round to everybody helping",
+		"build game: play a go as a short game of keeping it level (build up, down or hold; build auto to stop)",
+		"build take over: carry on with a house somebody else has left half built",
 		"move in, at a house you've built: live there, and give the old place back",
 		"break the door, break the window, break the wall, and mend them: with the building pack, at a building or in it",
 		"see the dentist; go to the dentist with NAME: when somebody's too scared to go alone",

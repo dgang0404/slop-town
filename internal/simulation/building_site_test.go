@@ -45,7 +45,7 @@ func TestPuttingAHouseUp(t *testing.T) {
 	}
 	b.morningLoads(townDay(b.now))
 	b.Entities["town/test-log"] = SpatialEntity{Kind: Item, Name: "log", Portable: true, Placement: Placement{HolderID: player}}
-	if got := b.buildingWork(player); !slices.Equal(got, []string{"", "with log", "day 1", "day 2", "day 3"}) {
+	if got := b.buildingWork(player); !slices.Equal(got, []string{"", siteGame, "with log", "day 1", "day 2", "day 3"}) {
 		t.Fatal(got)
 	}
 	t.Log(do("with log"))
@@ -136,5 +136,62 @@ func TestAnHourOfBuilding(t *testing.T) {
 	t.Log("busy until", e.BusyUntil, "from", was, *x)
 	if took := e.BusyUntil - was; x.Loads != 1+siteLoads || x.Asking != 0 || e.BusyWith != ActionBuild || took < int64(buildTakes.least) || took > int64(buildTakes.most)+5 {
 		t.Fatal("one go didn't use one load of the two and the morning's", *x)
+	}
+}
+
+// A go played by hand: a steady game builds as well as the best roll, and one
+// handed back goes by the dice.
+func TestAGoPlayedAsAGame(t *testing.T) {
+	t.Parallel()
+	c, b, _ := buildingTown(t, 42)
+	at := b.freePlots()[0]
+	cl := b.Council.clone()
+	cl.Builds = []Build{{Asker: player, Door: at.door, Plan: b.designs()[0], Asked: 1, Given: 1, Loads: 4}}
+	b.Council = cl
+	withTraits(b, player, func(e *SpatialEntity) { e.Placement = Placement{Cell: b.outsideOf(at)} })
+	c.clock.tick = tickAt(3, 11*60)
+	b.now = c.clock.tick
+	n := 0
+	act := func(body string) string {
+		t.Helper()
+		n++
+		r := c.Submit(player, spatialProposal(c, fmt.Sprint("game-", n), ActionBuild, ActionArgs{Body: body}))
+		if r.Status != "accepted" {
+			t.Fatal(body, r)
+		}
+		return r.Message
+	}
+	t.Log(act(siteGame))
+	if e := c.town.Entities[player]; !playingOnSite(e) || c.town.jobGameBoard(player) == nil || e.BusyWith == ActionBuild {
+		t.Fatal("no game")
+	}
+	last := ""
+	for playingOnSite(c.town.Entities[player]) && n < 20 {
+		b, e := c.town, c.town.Entities[player]
+		g := e.Choice.Game
+		low, high := jobSteady(g.Tier)
+		best, off := "hold", 99
+		for move, by := range map[string]int{"up": jobNudge, "down": -jobNudge, "hold": 0} {
+			d := g.Level + by + b.jobDrift(jobGameKey(player, e.Choice), g.Step) - (low+high)/2
+			if d = max(d, -d); d < off {
+				best, off = move, d
+			}
+		}
+		last = act(best)
+	}
+	x := c.town.buildOf(player)
+	t.Log(last, *x)
+	if x.Goes != 1 || x.Flaws != 0 || c.town.Entities[player].BusyWith != ActionBuild {
+		t.Fatal("a steady game didn't build well", *x)
+	}
+	withTraits(c.town, player, func(e *SpatialEntity) { e.BusyWith, e.BusyUntil = "", 0 })
+	act(siteGame)
+	loads := c.town.buildOf(player).Loads
+	act(siteAuto)
+	if x := c.town.buildOf(player); x.Loads != loads-1 || playingOnSite(c.town.Entities[player]) {
+		t.Fatal("handing it back did nothing", *x)
+	}
+	if err := c.town.Validate(); err != nil {
+		t.Fatal(err)
 	}
 }

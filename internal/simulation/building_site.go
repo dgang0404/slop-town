@@ -190,14 +190,23 @@ func (b *Town) sortedHeld(id string) (out []string) {
 // buildingWork is what somebody at their own plot can do there now.
 func (b *Town) buildingWork(id string) (out []string) {
 	x := b.siteAt(id)
+	if x == nil && b.siteToTake(id) != nil {
+		return []string{siteTakeOver} // building_stall.go
+	}
 	if x == nil || x.finished() {
 		return nil
+	}
+	if playingOnSite(b.Entities[id]) {
+		return siteGameOptions(b.Entities[id]) // building_game.go
 	}
 	if x.Asker == id && x.Asking != 0 {
 		return []string{"1", "2", siteAuto}
 	}
 	if x.Loads > 0 && !b.siteDark(b.now) {
 		out = append(out, "")
+		if id == b.playerID() {
+			out = append(out, siteGame)
+		}
 	}
 	if item := b.siteThing(id, ""); item != "" && x.Loads < mostLoads {
 		out = append(out, "with "+b.Entities[item].Name)
@@ -224,6 +233,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	vars := map[string]string{}
 	no := func(line, fallback string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase(line, fallback, vars)}
+	}
+	if what == siteTakeOver {
+		return b.planTakeOver(id, actor) // building_stall.go
 	}
 	x := b.siteAt(id)
 	choice := what == "1" || what == "2" || what == siteAuto
@@ -262,9 +274,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		return effect(siteWorked, b.fillPhrase("build-put", "You put the {thing} with the rest. It'll do for the house.", vars), EventPayload{ItemID: item})
 	}
 	switch {
-	case what != "" && !choice:
+	case what != "" && !choice && !siteGameMove(what):
 		return no("fail-build-stuff", "You'd want timber, stone, clay, sand, glass, iron or nails in your hands for that.")
-	case choice && what != siteAuto && x.Asking == 0:
+	case choice && what != siteAuto && x.Asking == 0, slices.Contains(siteGameMoves, what) && !playingOnSite(actor):
 		return no("fail-build-choice", "You haven't started on anything yet.")
 	case x.Loads == 0:
 		return no("fail-build-loads", "There's nothing left to build with. The council sends more of a morning, or you could bring your own.")
@@ -272,6 +284,15 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		return no("fail-build-dark", "It's too dark to see what you're doing.")
 	}
 	stage := b.stageAt(x.Plan, x.Goes)
+	die, played := 0, ""
+	if siteGameMove(what) { // building_game.go
+		var on bool
+		if die, played, on = b.siteGameTurn(id, &actor, stage, what); on {
+			return effect(siteAsked, played, EventPayload{})
+		}
+		what, choice = siteAuto, true
+	}
+	actor.Choice = TaskChoice{}
 	if !choice { // Begun, or gone back to.
 		if x.Asking == 0 {
 			x.Asking = b.now
@@ -284,6 +305,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		return effect(siteAsked, b.fillPhrase("build-asks", "{ask} Do you {one} (build 1), or {two} (build 2)?", vars), EventPayload{})
 	}
 	said, bonus := "", 0
+	if played != "" {
+		said = played + " "
+	}
 	if what != siteAuto {
 		q, first := b.siteMoment(id, x)
 		if said, bonus = q.SaidPoor+" ", -1; first == (what == "1") {
@@ -304,13 +328,24 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 		x.Asking = 0
 	}
 	x.Loads--
+	x.Last = townDay(b.now)
 	line := ""
-	switch { // One roll, as in crafting.go.
-	case b.check(key, tick, buildAt, mods...):
+	beats := func(target int) bool { // One roll, as in crafting.go, or the game's die.
+		if die == 0 {
+			return b.check(key, tick, target, mods...)
+		}
+		total := die
+		for _, m := range mods {
+			total += m
+		}
+		return die == 20 || die != 1 && total >= target
+	}
+	switch {
+	case beats(buildAt):
 		x.Goes++
 		p.Value = siteSound
 		line = b.stageDone(stage.id)
-	case b.check(key, tick, buildBadAt, mods...):
+	case beats(buildBadAt):
 		x.Goes++
 		x.Flaws++
 		p.Value = siteFlawed
@@ -376,6 +411,11 @@ func (b *Town) workedOnSite(event Event, e *SpatialEntity) {
 
 // morningLoads is the council sending materials round to the plots.
 func (b *Town) morningLoads(today int64) {
+	if b.builds() && b.Council != nil && len(b.Council.Builds) > 0 {
+		c := b.Council.clone()
+		b.weatherOnSites(c, today) // building_stall.go
+		b.Council = c
+	}
 	if !b.builds() || b.Council == nil || slices.ContainsFunc(b.Shortages, func(s Shortage) bool {
 		return !s.Short && b.serviceKind(b.businessOn(s.Floor)) == "builders-yard"
 	}) {
@@ -399,7 +439,7 @@ func (b *Town) morningLoads(today int64) {
 // siteLook is what's to be seen of any building going up close by.
 func (b *Town) siteLook(at CellPosition, viewer string) string {
 	if x, look := b.siteSeen(at); x != nil {
-		return strings.TrimSpace(look + " " + b.siteHands(x, viewer))
+		return strings.TrimSpace(look + " " + strings.TrimSpace(b.siteLeft(x)+" "+b.siteHands(x, viewer)))
 	}
 	return ""
 }

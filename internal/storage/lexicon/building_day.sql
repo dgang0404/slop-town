@@ -16,8 +16,25 @@ INSERT INTO pattern(id, body) VALUES
  ('build-lunch-short','You hand round what you''ve got. It doesn''t stretch to everybody, and those who have some pretend not to notice.'),
  ('fail-build-lunch','For that you''d want food on you, and somebody here helping who hasn''t had any.'),
  ('build-tired','Your back would like you to sit down.');
+INSERT INTO pattern(id, body) VALUES
+ ('fail-build-take','For that you''d need to be at a site that''s been left a good while, with no house of your own on the go.'),
+ ('build-taken-over','You pull the weeds out of the footings and stack what''s lying about. Somebody began this. You''ll finish it.'),
+ ('build-idle-open','Grass has come up through it. Whoever it was isn''t coming back to it, and nobody would mind if somebody else did.'),
+ ('build-idle','Nobody''s touched it for days.');
+INSERT INTO pattern(id, body) VALUES
+ ('build-game-fittings','the door'),
+ ('build-game-ground','the footing'),
+ ('build-game-walls','the course'),
+ ('build-game-roof','the beam'),
+ ('build-game-auto','Type “build up”, “build down” or “build hold”, or “build auto” to leave it to your hands.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('build day 1','ask everybody to come and help, tomorrow from ten'),
  ('build day 2','ask everybody to come and help, the day after tomorrow'),
  ('build day 3','ask everybody to come and help, in three days'),
- ('build lunch','hand your food round to everybody helping');
+ ('build lunch','hand your food round to everybody helping'),
+ ('build game','play this go as a short game of keeping it level'),
+ ('build up','push it up'),
+ ('build down','push it down'),
+ ('build hold','leave it as it is'),
+ ('build undo','take the last one back'),
+ ('build take over','carry on a house somebody else left');

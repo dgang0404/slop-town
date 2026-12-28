@@ -338,7 +338,9 @@ Owner's answers, 15 December 2026. Not built. Most of the fire and building work
 - **Lunch:** `build lunch` hands round whatever food the builder has on them, one each as far as it goes, once a day. Those who get some have eaten, enjoy the company, and like the builder more.
 - **Tools:** one of the craft's own in your hands or pockets helps with every go, and wears.
 - **Tired backs:** digging and heavy lifting tire anybody the way walking does, until they sit down.
-- Still to come: sites that stall, and townsfolk asking for a day themselves.
+- **`build game`** plays a go by hand: keep the footing, course, beam or door level with `build up`, `build down` and `build hold`, drawn as a gauge in the game window. It stands in for the die, so tools, skill and weather still count. `build auto` leaves it to the roll. Townsfolk always roll.
+- **A build that stops stays as a site.** After six to ten days with nobody working on it, by the seed, it looks left. Bad weather takes a little back now and then, never the footings. After twice as long, or once whoever asked for it has died, **`build take over`** at it makes it yours, flaws and all, if you've no house of your own on the go.
+- Still to come: townsfolk asking for a day themselves, with part 7.
 - Checked by `TestABuildingDay`.
 
 Owner's answers, 15 December 2026. Most of the fire and building work is this pack's, not the base game's: the fire station and builder's yard in step 12 are only the places and their everyday work, and the pack is worked out in roadmap step 13 with materials, clothes and furniture (owner, 20 December 2026).

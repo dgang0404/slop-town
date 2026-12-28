@@ -107,6 +107,10 @@ Building days (building_day.go):
 - `handsSeen` (3) is how many are named before it's "and others".
 - `siteUndone`, `siteFlawed`, `siteSound` and `siteFirst` only number how a go went.
 
+Sites that stall (building_stall.go):
+- `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
+- `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.
+
 The market hall (market.go):
 - `marketCropLeast` and `marketCropMost` (1 and 2) are what a bag of the town's own crop costs there, so it's never dearer than the greengrocer's.
 - `marketNewsOutgoing` (one above introverted) is how outgoing somebody is before they share their news there: all but the quietest.

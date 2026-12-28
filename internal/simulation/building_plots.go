@@ -72,6 +72,7 @@ type Build struct {
 	Coming  []string `json:",omitempty"` // Who's come to, that day,
 	Worked  []string `json:",omitempty"` // and who's had a go.
 	Fed     int64    `json:",omitempty"` // The last day they gave them lunch.
+	Last    int64    `json:",omitempty"` // The last day anybody worked on it (building_stall.go).
 }
 
 // freePlots are the places on the streets with no door in them, that nobody's
@@ -350,7 +351,7 @@ func (b *Town) validBuilds() bool {
 	}
 	seen, at := map[string]bool{}, map[CellPosition]bool{}
 	for _, x := range b.Council.Builds {
-		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 || x.Goes < 0 || x.Loads < 0 || x.Loads > mostLoads+siteHandsMost || len(x.Coming) > siteHandsMost || x.Day < 0 || x.Fed < 0 || x.Flaws < 0 || x.Flaws > x.Goes || x.Asking < 0 || x.Given == 0 && x.Goes+x.Loads > 0 || (x.Done > 0) != x.finished() ||
+		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 || x.Goes < 0 || x.Loads < 0 || x.Loads > mostLoads+siteHandsMost || len(x.Coming) > siteHandsMost || x.Day < 0 || x.Fed < 0 || x.Last < 0 || x.Flaws < 0 || x.Flaws > x.Goes || x.Asking < 0 || x.Given == 0 && x.Goes+x.Loads > 0 || (x.Done > 0) != x.finished() ||
 			x.Plan.Rooms < fewestRooms || x.Plan.Rooms > mostRoom || b.materialByID(x.Plan.Walls) == nil {
 			return false
 		}
