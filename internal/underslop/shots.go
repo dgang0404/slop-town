@@ -25,6 +25,7 @@ type shot struct {
 	dir    Vec
 	from   Vec // Where it was cast.
 	gone   float64
+	speed  float64
 	radius float64
 	damage int // Of the whole spell, for a clean hit.
 	bonus  int
@@ -68,7 +69,9 @@ func (g *Game) cast(p *Fighter) {
 	p.attackWait = p.chilled(attackEvery)
 	g.nextID++
 	dir := p.aim()
-	s := shot{magic: p.Magic, at: p.eyeAt(), from: p.eyeAt(), dir: dir, radius: shotRadius, damage: damage,
+	// It leaves with the caster's own speed that way as well, so that it always
+	// goes ahead of them at the same rate, even at fire's speed.
+	s := shot{speed: shotSpeed + max(0, p.Speed.X*dir.X+p.Speed.Y*dir.Y), magic: p.Magic, at: p.eyeAt(), from: p.eyeAt(), dir: dir, radius: shotRadius, damage: damage,
 		bonus: p.toHit(p.Stats.Magic), by: p.ID, slop: p.Slop, cast: g.nextID, sly: p.Sneaking(), step: g.Steps}
 	switch p.Magic {
 	case Gas:
@@ -108,13 +111,13 @@ func (g *Game) aimedAt(p *Fighter) Vec {
 // next is where a shot will be a step later.
 func (s *shot) next() Vec {
 	if s.magic != Water {
-		return s.at.add(s.dir.scale(min(shotSpeed*dt, shotRange-s.gone)))
+		return s.at.add(s.dir.scale(min(s.speed*dt, shotRange-s.gone)))
 	}
 	line := s.aimed.sub(s.from)
 	long := line.length()
-	// The slope of the arc here, so that it's 50 feet a second along the path.
+	// The slope of the arc here, so that the speed is the same along the path.
 	along := line.add(Vec{0, 0, 4 * arcRise * long * (1 - 2*s.part)})
-	part := s.part + min(shotSpeed*dt, shotRange-s.gone)/along.length()
+	part := s.part + min(s.speed*dt, shotRange-s.gone)/along.length()
 	at := s.from.add(line.scale(part))
 	at.Z += 4 * arcRise * long * part * (1 - part)
 	s.part = part

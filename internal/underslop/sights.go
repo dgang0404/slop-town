@@ -243,7 +243,7 @@ func (c *Clock) Scene() Scene {
 	}
 	for i := range g.shots {
 		b := g.shots[i]
-		b.at = b.at.add(b.dir.scale((part - 1) * shotSpeed * dt)) // It's part way here.
+		b.at = b.at.add(b.dir.scale((part - 1) * b.speed * dt)) // It's part way here.
 		if b.gone > 1.2 || b.by != g.Players[c.Me].ID {
 			l.shotLines(&b)
 		}

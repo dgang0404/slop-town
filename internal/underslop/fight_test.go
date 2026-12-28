@@ -413,3 +413,34 @@ func TestTheSlopGoesRoundThePit(t *testing.T) {
 	}
 	t.Errorf("after 15 seconds it had only got to %+v", c.Feet)
 }
+
+// A spell always leaves its caster behind at the same rate, however fast they
+// go. It once flew at 50 feet a second whatever they did, and somebody racing at
+// 60 overtook it.
+func TestNobodyOvertakesTheirOwnSpell(t *testing.T) {
+	for m := Fire; m <= Slop; m++ {
+		for _, racing := range []bool{false, true} {
+			g := game(t, plain(), 1)
+			p := &g.Players[0]
+			p.Feet.Y = -300
+			if racing {
+				alone(g, 1, Input{Power: true})
+				alone(g, 90, Input{Forward: 1, Run: true})
+			}
+			p.Magic = m // The race carries on for a while on its own speed.
+			going := p.Speed.Y
+			alone(g, 1, Input{Forward: 1, Run: true, Cast: true})
+			if m == Fire && racing && going < 59 {
+				t.Fatalf("only going at %.1f", going)
+			}
+			for n := 1; n <= 45 && len(g.shots) > 0; n++ {
+				ahead := g.shots[0].at.Y - p.Feet.Y
+				if want := shotSpeed * dt * float64(n); racing && m == Fire && math.Abs(ahead-want) > 1.5 || ahead < 0 {
+					t.Errorf("%s, racing %v: %.1f feet ahead after %d steps, not %.1f", m, racing, ahead, n, want)
+					break
+				}
+				alone(g, 1, Input{Forward: 1, Run: true})
+			}
+		}
+	}
+}
