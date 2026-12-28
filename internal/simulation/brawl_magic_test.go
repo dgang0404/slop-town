@@ -13,7 +13,7 @@ func TestTheRing(t *testing.T) {
 		from, to string
 		want     int
 	}{{kindWater, kindFire, 6}, {kindWater, kindGas, 4}, {kindFire, kindWater, 2}, {kindFire, kindFire, 1},
-		{kindIce, kindWater, 6}, {kindFire, kindGas, 6}, {kindGas, kindElectric, 6}, {kindElectric, kindIce, 6},
+		{kindIce, kindWater, 6}, {kindFire, kindGas, 6}, {kindGas, kindElectric, 6}, {kindElectric, kindIce, 8},
 		{kindSlop, kindFire, 4}, {kindFire, kindSlop, 4}} {
 		if got := ringed(4, c.from, c.to); got != c.want {
 			t.Error(c, got)
@@ -23,7 +23,7 @@ func TestTheRing(t *testing.T) {
 		t.Error("the least that gets through is 1, and nothing is nothing")
 	}
 	for _, k := range magicKinds {
-		if ringed(4, beatenBy(k), k) != 6 {
+		if ringed(4, beatenBy(k), k) < 6 {
 			t.Error(k, "isn't beaten by", beatenBy(k))
 		}
 	}
@@ -153,8 +153,17 @@ func TestChangingKind(t *testing.T) {
 			t.Error(k, failure, f)
 		}
 	}
-	// The shield comes back three turns after a hit, a point every two.
-	for wait, want := range map[int64]int{1: 2, 3: 2, 5: 3, 7: 4, 40: 10} {
+	// Behind a guard it's three points a turn, the waiting done, and none before.
+	for wait, want := range map[int64]int{1: 2, 3: 5} {
+		b.now = 100 + wait
+		f := Fighter{Health: 10, Kind: kindFire, Shield: 2, ShieldAt: 100, HitAt: 100}
+		b.recoverShield(&f)
+		if b.guardMagic(&f); f.Shield != want {
+			t.Errorf("on guard %d turns after a hit the shield is %d not %d", wait, f.Shield, want)
+		}
+	}
+	// The shield comes back two turns after a hit, a point a turn.
+	for wait, want := range map[int64]int{1: 2, 2: 2, 3: 3, 5: 5, 40: 10} {
 		f := Fighter{Health: 10, Kind: kindFire, Shield: 2, ShieldAt: 100, HitAt: 100}
 		b.now = 100 + wait
 		if b.recoverShield(&f); f.Shield != want {

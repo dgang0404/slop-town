@@ -1497,7 +1497,8 @@ The following are design proposals and open questions for playtesting. No combat
   | Electric against ice | 38 | 54 |
 
   - **Tried and left out:** twice the harm from the right kind won hardly more often and made fights a round shorter; half of the hit going past the shield made the right kind matter less.
-  - **Electric against ice is the odd one,** because ice has 3 more shield. With 1 more it's 59, and with none 65. To settle with the owner.
+  - **Electric does double to ice,** not half as much again, since ice has 3 more shield (owner, the same day: "just make electric do more damage to ice"): 64 in 100 with it. Ice and water keep their extra shield.
+  - **Shields come back faster** (owner, the same day): 2 turns after a hit, not 3, then a point a turn, not one every two, and three times as fast behind a guard, as in the arcade. No match-up moved by more than 2 in 100 for it. Townsfolk hardly guard for their shield's sake yet.
 - **What to do about it** (owner, the same day): make the right magic matter first, by trying a few ways and showing the numbers. **Two on one stays as hard as it is:** "that is how it is in real life; you've got to be way stronger to beat up two people at one time". And the player's character and townsfolk keep the same rules, since a character you've left becomes an ordinary townsperson.
 
 **Balance check for step 13.** Compare time to win, attacks taken and XP per minute in both views, solo and in a party. Include misses, potion use, switching, armour and the ring. Check how often a boss takes someone down before they can respond and whether a beginner can skip most training by following an experienced party.
