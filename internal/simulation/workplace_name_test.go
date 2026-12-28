@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"strings"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation/catalog"
+	"github.com/dgang0404/slop-town/internal/storage/lexicon"
+)
 
 func TestWorkplaceSlot(t *testing.T) {
 	t.Parallel()
@@ -26,5 +32,22 @@ func TestWorkplaceGoodsIsVersioned(t *testing.T) {
 	b.WorkplaceGoods = "bread"
 	if b.goods() != "bread" || b.goodsWords() != "How's the bread today?" {
 		t.Fatal("wrong goods:", b.goodsWords())
+	}
+}
+
+// A workplace the setup picks for itself has its spoken name, not its ID.
+func TestAPickedWorkplaceIsNamed(t *testing.T) {
+	t.Parallel()
+	setup := fullTown(TownSetup{Difficulty: Hard})
+	setup.Workplace = func(_ string, draw func(string) uint64) (catalog.Workplace, error) {
+		return lexicon.Workplace("music-room", draw)
+	}
+	c, err := setup.NewCoordinator(Scope{"town", "main"}, 41)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := c.town
+	if b.InteriorKind != "music-room" || strings.Contains(b.Workplace(), "-") {
+		t.Fatal(b.InteriorKind, b.Workplace())
 	}
 }

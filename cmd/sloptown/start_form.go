@@ -281,6 +281,9 @@ func previewForm(seed int64, lines, jobs, notes []string, chosen int, regenerate
 		if chosen > 0 && chosen <= len(notes) && notes[chosen-1] != "" {
 			work.Note = notes[chosen-1] // The ticked job's work, and its game.
 		}
+		if slices.ContainsFunc(jobs, func(j string) bool { return strings.Contains(j, " at number ") }) {
+			work.Note += " Where a town has two shops alike, the number is the shop's own, on its street."
+		}
 		f.Fields = []view.StartField{work}
 	}
 	f.Buttons = []view.StartOption{{Label: "Begin in this town", Value: beginWord, Main: true}}
