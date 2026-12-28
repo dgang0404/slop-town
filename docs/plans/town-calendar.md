@@ -117,6 +117,7 @@ Everything that names or counts days comes from the catalog, so a pack can chang
 ### In the simulation
 
 - **The date** (`calendar.go`):
+  - Dates are the normal ones, by month: "Tuesday 14 July", and a birthday is "14 July" (owner, 28 December 2026: 365 days in a year "like normal"). "Day 4 of summer" goes.
   - `Town.SeasonDays`, set once at a new game from the chosen length, or the seed's pick. A year is four seasons.
   - `dateAt(tick)` gives the date with the weekday's name.
   - Every place that assumed seven days asks `seasonDays()` instead: the bugs, the weather, the history, the journal's dates.
