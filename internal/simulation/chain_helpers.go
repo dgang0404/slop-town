@@ -48,7 +48,8 @@ func (b *Town) lendHands(d *Delivery, day int64) {
 	for _, id := range append(b.peopleOn(d.To), near...) {
 		e := b.Entities[id]
 		if id == b.playerID() || id == d.Carrier || !b.isTownsfolk(id) && !b.isTownsperson(id) || !e.aware() || e.Carrying != "" || e.HeldUntil > 0 || b.isChild(id) ||
-			worksAt(bz, id) || b.onShift(id) && !b.offWork(id, day) {
+			worksAt(bz, id) || b.onShift(id) && !b.offWork(id, day) ||
+			b.canCarryThing(id, d.Item, b.Entities[d.Item], false) != nil { // Nobody offers what they couldn't lift.
 			continue
 		}
 		if !slices.Contains(b.Quests[i].Told, id) {
@@ -60,6 +61,17 @@ func (b *Town) lendHands(d *Delivery, day int64) {
 			}
 		}
 	}
+}
+
+// takesIn reports whether this is a delivery for where they work: it goes
+// straight onto the counter, however heavy it is.
+func (b *Town) takesIn(id, item string) bool {
+	i := slices.IndexFunc(b.Deliveries, func(d Delivery) bool { return d.Item == item })
+	if i < 0 {
+		return false
+	}
+	to := b.chainCustomer(b.Deliveries[i].To)
+	return to != nil && worksAt(to, id)
 }
 
 // fetchTurn is a helper's move: to the delivery where it waits, to pick it

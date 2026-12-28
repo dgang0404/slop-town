@@ -62,7 +62,7 @@ func (b *Town) askTrusted(d *Delivery, day int64) {
 	}
 	for _, id := range near {
 		if id == keeper || id == d.Carrier || id == b.playerID() || // Not the one who is late with it.
-			slices.Contains(d.Asked, id) || !b.freeToCarry(id, day) || k.Trust[id] < trustedLevel {
+			slices.Contains(d.Asked, id) || !b.freeToCarry(id, day) || k.Trust[id] < trustedLevel || b.canCarryThing(id, d.Item, b.Entities[d.Item], false) != nil {
 			continue
 		}
 		if best == "" || k.Trust[id] > k.Trust[best] {

@@ -144,3 +144,26 @@ func TestAPacksMaterial(t *testing.T) {
 		t.Error(m, b.weightOf("town/orb", orb), b.materialLook("town/orb"))
 	}
 }
+
+// A shop takes in a delivery its keeper couldn't lift: it goes on the counter.
+func TestAHeavyDeliveryIsTakenIn(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 7, TownLarge, 0, -1, nil).town
+	b.now = tickAt(3, 11*60)
+	bz := &b.Businesses[0]
+	me := b.playerID()
+	freeAt(b, me, b.counterOf(bz))
+	freeAt(b, bz.Worker, b.counterOf(bz))
+	id := "town/heavy-crate"
+	b.Entities[id] = SpatialEntity{Kind: Item, Name: "crate of tools", Portable: true, Weight: 9, Placement: Placement{HolderID: me}}
+	keeper := b.Entities[bz.Worker]
+	keeper.Strength = 2
+	b.Entities[bz.Worker] = keeper
+	if _, no := b.give(me, b.Entities[me], id, bz.Worker); no == nil {
+		t.Error("lifted a crate too heavy for them")
+	}
+	b.Deliveries = append(b.Deliveries, Delivery{Item: id, Carrier: me, To: bz.FloorID, Until: b.now + 60})
+	if _, no := b.give(me, b.Entities[me], id, bz.Worker); no != nil {
+		t.Error("turned a delivery away:", no.message)
+	}
+}
