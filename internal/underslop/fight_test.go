@@ -167,7 +167,7 @@ func TestSpellsStopAtWalls(t *testing.T) {
 				if s.at.X > 20 {
 					t.Fatalf("%s went through a wall to %+v", m, s.at)
 				}
-				if m == Electric && s.gone > 25 && !s.turned {
+				if m == Electric && s.gone > 25 && s.turns == 0 {
 					t.Fatalf("electric didn't bounce")
 				}
 			}

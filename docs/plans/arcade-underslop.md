@@ -97,6 +97,9 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **The slop houses** ("can they look more evil, and make them all from different eras please"): **built.** This replaces one era for each city in mods.md. Every city mixes eight eras by the seed, and no two houses side by side are alike.
 - **Fire's two gears** ("maybe it's not that fast at first, it's still pretty fast and it lasts longer, then you can hit E again to go to that super fast mode"): **built.** `E` once runs at 36 feet a second for 30 seconds, `E` again at 52 (60 with the sprint) and uses the time up three times as fast, and once more goes back down.
 - **Three spells** ("fire should be shotgun, gas should be a bigger ball, electric should be way longer", since "it's hard to hit the gas guy"): **built.** Fire is strong up close, gas is a big slow ball that bursts, and electric has a long reach. For the first person these replace the flight table in mods.md.
+- **Water** ("the water ball should bounce a few times before it pops"): **built.** "A few" is taken as popping the third time it touches something, which is one number to change.
+- **Ice** ("ice should be a horizontal blade as the projectile"): **built.** For the first person this replaces the spear in mods.md.
+- **Slop's rate** ("slop should be able to fire faster, they have no shield, the healing defence isn't that big of a deal"): **built.**
 - **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): **built.** The owner changed this for the first person: in mods.md a teleport only lands on clear ground.
 - **The slops' shapes:** Quaternius's free models (CC0), in solid colour. **Built.**
 - **Standing out** ("we need to make sure the background is full colour and the slops stand out really good, some of them look like normal objects"): **built.**
@@ -209,12 +212,15 @@ These are proposals, not the owner's words:
 
 ### Step 4, so far: the three spells
 
-Water, ice and slop fly as before. Every number here is ours, to change by play. Players and slops use the same ones.
+Every number here is ours, to change by play. Players and slops use the same ones.
 
 | Spell | How it flies | What it does |
 | --- | --- | --- |
 | Fire | Nine sparks spread about 7 degrees each way, at 80 feet a second, for 45 feet | 1.8 times an ordinary spell when they all hit, up to 12 feet. Less and less to 40 feet |
 | Gas | One ball 3 feet across at 22 feet a second, for 110 feet. One every second and a half | Bursts on whatever it meets. All of an ordinary spell for whoever it touched, and down to half for those 8 feet away. Never its own side, nor through a wall |
+| Water | A ball at 50 feet a second that rises and falls to where it was aimed, then bounces off floors, walls and ceilings, with four fifths of its speed each time. It pops at the third touch, or on the first body it hits, or after 150 feet | An ordinary spell, however often it has bounced |
+| Ice | A flat blade 4 feet from side to side and 4 inches thick, straight, at 50 feet a second for 150 feet | An ordinary spell for everyone in its width, side by side. Over the low and under the high. It shatters on walls, but only its ends break off at the sides of a gap. If it beats everyone it hits, it goes on once at half |
+| Slop | Straight, at 50 feet a second for 150 feet. One every nine tenths of a second, where the rest are one a second (gas one and a half) | An ordinary spell, or healing for its own kind |
 | Electric | 900 feet a second for 300 feet | A bit over half an ordinary spell up to 15 feet, rising to 1.4 times at 110 |
 
 - **Mana** is 1 each, as for the others. Each makes one roll for each target in a cast.
@@ -251,6 +257,26 @@ Water, ice and slop fly as before. Every number here is ours, to change by play.
 
 - **Your own ball can't hurt you,** and it's slower than a sprint, so somebody who throws one standing still can run past it.
 - **To watch:** fire never beat the Healer (the grade 3 slop kind), which keeps its distance, though every other kind but slop always did. The Coordinator (grade 3 ice) beat nearly everyone. That may be the computer player's clumsiness; try them by hand. `UNDERSLOP_BOUTS=10 go test -run TestBouts -v ./internal/underslop` prints the tables again.
+
+### Step 4, so far: water's ball, ice's blade and slop's rate
+
+- **Bouncing round corners** works on purpose: in the tests a ball off a wall reaches a slop that a wall hides. A roll that misses lets the ball or blade go on past, as with every spell.
+- **The blade** gets no bonus for its width: one it only catches with an end is a glancing aim, and harder to land. Slops' own ice is the same blade, so it's harder to step out of the way of.
+- **Ice's strength was left alone.** Against single slops in 16 goes each, all kinds together, a clumsy player with ice won 94 in 100 at grade 2 and 54 at grade 3. The other spells won 82 to 85 and 32 to 42, leaving out slop.
+- **Fire against the grade 2 water slop** fell from 60 in 100 (10 goes) to 6 (16 goes). Its balls now come back off walls, and the Lure is another shape. Fire is meant to lose to water, but watch this one.
+- **Slop's rate was found by trial:** two fighters with the arcade's numbers, played by the same rules on open ground, 400 goes for each of the five others at 10, 25 and 40 feet, shots only. Before is a spell every 60 steps (one second). The rule was the slowest that comes to 45 to 55 in 100. 48 is dead even, and is one number to change.
+
+| Steps between spells | Slop wins, in 100 | Fire | Water | Ice | Electric | Gas |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60, before | 44 | 19, 44, 68 | 46, 91, 95 | 16, 26, 28 | 33, 14, 14 | 54, 54, 63 |
+| **54, now** | **47** | 24, 49, 76 | 46, 92, 97 | 21, 26, 34 | 36, 16, 13 | 54, 58, 63 |
+| 48 | 50 | 26, 52, 82 | 46, 94, 97 | 22, 28, 37 | 38, 21, 18 | 58, 62, 69 |
+| 42 | 53 | 31, 52, 84 | 48, 95, 98 | 25, 31, 40 | 44, 27, 24 | 64, 64, 71 |
+| 36 | 57 | 35, 60, 89 | 52, 95, 98 | 31, 36, 39 | 50, 31, 27 | 70, 70, 73 |
+
+- **Even only on the whole:** slop beats water nearly always from further off and loses to ice and electric. No rate alone puts that right.
+- **Mana:** slop's shots have never cost any, so it can keep the rate up for ever. Healing is as it was.
+- **The slops you fight** are under the same rule, but each throws at its own slower pace (75 to 150 steps), so nothing changes for them.
 
 ### Step 4, so far: the monsters
 

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package underslop
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // From docs/plans/mods.md, "Six flight paths to try".
 const (
@@ -14,12 +17,13 @@ const (
 	lowManaGive = 1
 )
 
-// flights are how each kind of spell flies. Fire, gas and electric were changed
-// for the first person by the owner (docs/plans/arcade-underslop.md): "fire
-// should be shotgun, gas should be a bigger ball, electric should be way
-// longer". Their numbers are ours, to change by play.
+// flights are how each kind of spell flies. All but slop were changed for the
+// first person by the owner (docs/plans/arcade-underslop.md): "fire should be
+// shotgun, gas should be a bigger ball, electric should be way longer", "the
+// water ball should bounce a few times before it pops" and "ice should be a
+// horizontal blade". Their numbers are ours, to change by play.
 var flights = [kindsOfMagic]struct{ speed, reach, radius float64 }{
-	Fire: {80, 45, .25}, Water: {shotSpeed, shotRange, shotRadius}, Ice: {shotSpeed, shotRange, shotRadius},
+	Fire: {80, 45, .25}, Water: {shotSpeed, shotRange, shotRadius}, Ice: {shotSpeed, shotRange, bladeThick},
 	Electric: {900, 300, shotRadius}, Gas: {22, 110, 1.5}, Slop: {shotSpeed, shotRange, shotRadius}}
 
 const (
@@ -33,9 +37,19 @@ const (
 	boltNear, boltFar         = .55, 1.4
 	boltNearFeet, boltFarFeet = 15.0, 110.0
 	// Gas bursts, hurting those within this many feet, half as much at the edge.
-	gasBurst = 8.0
-	gasEvery = 90 // Steps between one ball and the next; other spells take attackEvery.
+	gasBurst     = 8.0
+	waterTouches = 3    // Water pops the third time it meets something solid: our "a few".
+	waterKeeps   = .8   // How much of its speed it has after each bounce.
+	waterFalls   = 32.0 // From its first bounce on it falls like anything else, in feet a second each second.
+	bladeHalf    = 2.0  // Ice's blade reaches this far to each side of its middle, in feet,
+	bladeThick   = .15  // and this far up and down.
+	bladeSweep   = 3.0  // Whoever it would reach in this many feet more is hit with the first.
 )
+
+// castEvery is how many steps there are from one spell to the next. Slop is
+// quicker because it has no shield ("slop should be able to fire faster"): it's
+// the slowest that comes out about even with the rest in TestSlopRate.
+var castEvery = [kindsOfMagic]int{Fire: attackEvery, Water: attackEvery, Ice: attackEvery, Electric: attackEvery, Gas: 90, Slop: 54}
 
 // share is how much of an ordinary spell's damage this does after going so far.
 // It's out of one for each spark too.
@@ -66,8 +80,12 @@ type shot struct {
 	by     int // Who cast it, and whether a slop did.
 	slop   bool
 	cast   int
-	turned bool // Electric has bounced already.
-	past   int  // Whom ice has gone through.
+	turns  int   // How often electric or water has bounced.
+	past   []int // Whom it has gone through or missed.
+	// Ice's blade: which way is right, and how far it goes to the left and right.
+	side        Vec
+	left, right float64
+	halved      bool // It has been through somebody.
 	// Water's path: where along the line to the aimed point it is.
 	aimed Vec
 	part  float64
@@ -101,10 +119,7 @@ func (g *Game) cast(p *Fighter) {
 		p.Shield -= spellCost
 		p.castWait = castPause
 	}
-	p.attackWait = p.chilled(attackEvery)
-	if p.Magic == Gas {
-		p.attackWait = p.chilled(gasEvery)
-	}
+	p.attackWait = p.chilled(castEvery[p.Magic])
 	g.nextID++
 	dir, fly := p.aim(), flights[p.Magic]
 	sin, cos := p.Face.sincos()
@@ -130,6 +145,9 @@ func (g *Game) cast(p *Fighter) {
 		return
 	case Water:
 		s.aimed = g.aimedAt(p)
+	case Ice:
+		s.side, s.left, s.right = right, bladeHalf, bladeHalf
+		g.trim(&s)
 	}
 	g.shots = append(g.shots, s)
 }
@@ -152,7 +170,13 @@ func (g *Game) aimedAt(p *Fighter) Vec {
 
 // next is where a shot will be a step later.
 func (s *shot) next() Vec {
-	if s.magic != Water {
+	if s.magic == Water && s.turns > 0 {
+		v := s.dir.scale(s.speed)
+		v.Z -= waterFalls * dt
+		s.speed = max(v.length(), 1)
+		s.dir = v.scale(1 / s.speed)
+	}
+	if s.magic != Water || s.turns > 0 {
 		return s.at.add(s.dir.scale(min(s.speed*dt, s.reach-s.gone)))
 	}
 	line := s.aimed.sub(s.from)
@@ -196,10 +220,10 @@ func (g *Game) flyOne(s *shot) bool {
 		var met *Fighter
 		var off float64
 		for _, o := range g.bodies {
-			if o.ID == s.by || o.ID == s.past || o.Health <= 0 || o.Slop == s.slop && !(s.magic == Slop && o.Magic == Slop) {
+			if o.ID == s.by || slices.Contains(s.past, o.ID) || o.Health <= 0 || o.Slop == s.slop && !(s.magic == Slop && o.Magic == Slop) {
 				continue // Friends are never hurt, but slop can heal them.
 			}
-			if k, d, hit := meets(s.at, to, o, s.radius); hit && k <= t {
+			if k, d, hit := s.touches(s.at, to, o); hit && k <= t {
 				t, off, met, on = k, d, o, nil
 			}
 		}
@@ -217,24 +241,37 @@ func (g *Game) flyOne(s *shot) bool {
 		}
 		if met != nil {
 			s.at = here
+			if s.magic == Ice {
+				if !g.slice(s, met, off) {
+					return false
+				}
+				continue
+			}
 			if !g.strikeWith(s, met, off) {
 				return false
 			}
-			s.past = met.ID
+			s.past = append(slices.Clone(s.past), met.ID)
 			continue
 		}
 		if on == nil {
 			s.at = to
+			if s.magic == Ice {
+				g.trim(s)
+			}
 			return s.gone < s.reach-hair
 		}
-		if s.magic != Electric || s.turned {
-			g.show(sight{what: sightHit, magic: s.magic, at: here})
+		g.show(sight{what: sightHit, magic: s.magic, at: here})
+		s.turns++
+		left := step.length() * (1 - t)
+		switch {
+		case s.magic == Electric && s.turns == 1:
+			s.damage /= 2
+		case s.magic == Water && s.turns < waterTouches:
+			s.speed *= waterKeeps
+			left *= waterKeeps
+		default:
 			return false
 		}
-		g.show(sight{what: sightHit, magic: s.magic, at: here})
-		s.turned = true
-		s.damage /= 2
-		left := step.length() * (1 - t)
 		s.dir = s.dir.sub(n.scale(2 * s.dir.dot(n)))
 		s.at = here.add(n.scale(1e-3))
 		to = s.at.add(s.dir.scale(max(left, 1e-3)))
@@ -259,12 +296,79 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 	}
 	g.show(sight{what: sightHit, magic: s.magic, at: s.at})
 	g.hit(s, o, v, s.share())
-	if s.magic == Ice && o.Health == 0 && s.past == 0 && s.damage/2 > 0 {
-		s.damage /= 2
-		s.cast = g.newCast()
+	return false
+}
+
+// touches is where a shot going from a to b first meets a fighter, and how near
+// its middle comes to the middle of them, seen from above.
+func (s *shot) touches(a, b Vec, o *Fighter) (t, off float64, met bool) {
+	if s.magic != Ice {
+		return meets(a, b, o, s.radius)
+	}
+	// The blade is a level line across the way it flies. How far they are to its
+	// right and ahead of it:
+	to, d := o.Feet.sub(a), b.sub(a)
+	aside, ahead := to.X*s.side.X+to.Y*s.side.Y, to.Y*s.side.X-to.X*s.side.Y
+	past := max(0, aside-s.right, -s.left-aside)
+	if past > o.Girth {
+		return 0, 0, false
+	}
+	deep := math.Sqrt(o.Girth*o.Girth - past*past)
+	from, end := 0.0, 1.0
+	keep := func(low, high, by float64) bool {
+		if by == 0 {
+			return low <= 0 && high >= 0
+		}
+		from, end = max(from, min(low/by, high/by)), min(end, max(low/by, high/by))
+		return from <= end
+	}
+	if !keep(ahead-deep, ahead+deep, d.Y*s.side.X-d.X*s.side.Y) || !keep(to.Z-s.radius, to.Z+o.high()+s.radius, d.Z) {
+		return 0, 0, false
+	}
+	return from, math.Abs(aside), true
+}
+
+// trim breaks off as much of each end of ice's blade as is inside something, so
+// that it goes on through a gap narrower than itself.
+func (g *Game) trim(s *shot) {
+	t, _, _ := g.ray(s.at, s.at.sub(s.side.scale(s.left)), 0)
+	s.left *= t
+	t, _, _ = g.ray(s.at, s.at.add(s.side.scale(s.right)), 0)
+	s.right *= t
+}
+
+// slice is ice's blade meeting someone, and whoever is beside them. It says
+// whether the blade goes on: past those it missed, and at half its harm, once,
+// if everyone it hit is beaten.
+func (g *Game) slice(s *shot, first *Fighter, off float64) bool {
+	end, stopped, beaten, passed := s.at.add(s.dir.scale(bladeSweep)), false, false, slices.Clone(s.past)
+	one := func(o *Fighter, off float64) {
+		passed = append(passed, o.ID)
+		if !g.strikeWith(s, o, off) {
+			beaten = beaten || o.Health == 0
+			stopped = stopped || o.Health > 0
+		}
+	}
+	one(first, off)
+	if !stopped && !beaten {
+		s.past = passed // It missed. Those further on have their own turn.
 		return true
 	}
-	return false
+	for _, o := range g.bodies {
+		if o == first || o.ID == s.by || o.Health <= 0 || o.Slop == s.slop || slices.Contains(s.past, o.ID) {
+			continue
+		}
+		if k, off, met := s.touches(s.at, end, o); met && g.sees(s.at, s.at.toward(end, k).add(s.side.scale(max(-s.left, min(s.right, o.Feet.sub(s.at).dot(s.side)))))) {
+			one(o, off)
+		}
+	}
+	if stopped || s.halved || s.damage/2 == 0 {
+		return false
+	}
+	s.past, s.halved = passed, true
+	s.damage /= 2
+	s.cast = g.newCast()
+	return true
 }
 
 // burstGas is gas's ball going off: one roll for everyone near on the other

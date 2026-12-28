@@ -183,11 +183,26 @@ func (l *lines) shotLines(s *shot) {
 		for i := range 3 {
 			l.disc(s.at.sub(s.dir.scale(1+.6*float64(i))), side, up, .22-.05*float64(i), 0, 4, 0, c, .8)
 		}
-	case Ice: // A long faceted spear.
-		tip, tail := s.at.add(s.dir.scale(1.1)), s.at.sub(s.dir.scale(1.6))
-		ring := round(s.at, side, up, .3, turn/3, 4, 0)
-		l.cone(tip, ring, 4, c)
-		l.cone(tail, ring, 4, c)
+	case Ice: // A flat blade from side to side, its sharp edge ahead, as wide as what it hits.
+		up := cross(s.side, s.dir)
+		at := func(aside, ahead, high float64) Vec {
+			return s.at.add(s.side.scale(aside)).add(s.dir.scale(ahead)).add(up.scale(high))
+		}
+		for _, high := range [2]float64{bladeThick, -bladeThick} {
+			for _, end := range [2]float64{-s.left, s.right} {
+				light := 1.0
+				if high < 0 {
+					light = .6
+				} else if end > 0 {
+					light = .85
+				}
+				l.fill(at(0, .9, 0), at(end, -.2, 0), at(0, 0, high), c, light)
+				l.fill(at(0, 0, high), at(end, -.2, 0), at(0, -.5, 0), c, light*.75)
+			}
+		}
+		white := Colour{255, 255, 255}
+		l.line(at(-s.left, -.2, 0), at(0, .9, 0), white)
+		l.line(at(0, .9, 0), at(s.right, -.2, 0), white)
 	case Gas: // A big slow ball, rolling, with a hoop round it.
 		const across, high = 9, 5
 		at := func(i, j int) Vec {
@@ -368,7 +383,7 @@ func (c *Clock) Scene() Scene {
 	for i := range g.shots {
 		b := g.shots[i]
 		b.at = b.at.add(b.dir.scale((part - 1) * b.speed * dt)) // It's part way here.
-		if b.gone > max(1.2, 2.4*b.radius) && (b.magic != Fire || b.gone > 4) || b.by != g.Players[c.Me].ID {
+		if b.gone > max(1.2, 2.4*b.radius, 1.7*b.right) && (b.magic != Fire || b.gone > 4) || b.by != g.Players[c.Me].ID {
 			l.shotLines(&b)
 		}
 	}
