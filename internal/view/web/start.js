@@ -150,8 +150,7 @@ export function drawStart(form, send) {
   send = command => { drawn = ""; answer(command); };
   const focused = document.activeElement?.dataset?.key;
   const old = document.getElementById("start-body");
-  if (old) tops.set(page, old.scrollTop);
-  const wasAt = old?.contains(document.activeElement) ? document.activeElement.getBoundingClientRect().top : null;
+  if (old) tops.set(page, {top: old.scrollTop, key: old.contains(document.activeElement) ? focused : "", at: document.activeElement?.getBoundingClientRect().top});
   const body = make("div", {id: "start-body"});
   for (const line of form.lines || []) body.append(make("p", {}, line));
   let group = "";
@@ -173,18 +172,15 @@ export function drawStart(form, send) {
   }}, "Type instead"));
   const title = make("h1", {id: "start-title", tabIndex: -1}, form.title);
   start.replaceChildren(title, body, make("p", {id: "start-note", role: "status"}, form.note || ""), buttons);
-  if (page !== form.page) {
-    page = form.page;
-    title.focus({preventScroll: true});
-    body.scrollTop = tops.get(page) || 0; // Back from a question, where you were.
-    return;
-  }
-  body.scrollTop = tops.get(page) || 0;
-  const again = focused && [...start.querySelectorAll("[data-key]")].find(node => node.dataset.key === focused);
-  if (!again) return;
-  again.focus({preventScroll: true});
+  const was = tops.get(form.page) || {top: 0}, turned = page !== form.page;
+  page = form.page;
+  body.scrollTop = was.top; // Back from a question too, where you were.
   // What was picked stays under the pointer, whatever grew or shrank above it.
-  if (wasAt !== null && body.contains(again)) body.scrollTop += again.getBoundingClientRect().top - wasAt;
+  const find = key => key && [...start.querySelectorAll("[data-key]")].find(node => node.dataset.key === key);
+  const picked = find(was.key);
+  if (picked && body.contains(picked)) body.scrollTop += picked.getBoundingClientRect().top - was.at;
+  if (turned) title.focus({preventScroll: true});
+  else find(focused)?.focus({preventScroll: true});
 }
 
 // waitStart says what's happening while the game answers.
