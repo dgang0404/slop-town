@@ -5,8 +5,8 @@ import "testing"
 
 func TestFrameRateDoesNotChangeTheGame(t *testing.T) {
 	// 60 steps' worth of time, given out in different-sized pieces.
-	play := func(pictures int) Player {
-		c := NewClock(game(t, TestRoom(), 1), 0)
+	play := func(pictures int) Fighter {
+		c := NewClock(game(t, quiet(TestRoom()), 1), 0)
 		for range pictures {
 			c.Advance(4.0/float64(pictures), Input{Forward: 1, Run: true})
 		}

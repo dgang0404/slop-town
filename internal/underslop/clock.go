@@ -15,23 +15,27 @@ type Clock struct {
 
 	owed   float64 // Seconds not yet played.
 	asked  Input   // Asked for since the last step.
-	before []Player
+	before []Fighter
+	// slopsBefore is where the slops were a step ago.
+	slopsBefore []slopAt
+}
+
+type slopAt struct {
+	id   int
+	feet Vec
 }
 
 // NewClock starts a clock on a game for one of its players.
 func NewClock(g *Game, me int) *Clock {
-	return &Clock{Game: g, Me: me, before: append([]Player(nil), g.Players...)}
+	return &Clock{Game: g, Me: me, before: append([]Fighter(nil), g.Players...)}
 }
 
 // Advance plays the steps that fit in the seconds since the last picture. The
 // keys are as they are now; the look and tilt are how far the mouse has moved
 // since the last call. Nothing is lost between steps, however quick the tap.
 func (c *Clock) Advance(seconds float64, in Input) {
-	held := in.Jump
-	in.Look += c.asked.Look
-	in.Tilt += c.asked.Tilt
-	in.Jump = in.Jump || c.asked.Jump
-	c.asked = in
+	held := in
+	c.asked = in.with(c.asked)
 	if !(seconds > 0) {
 		return
 	}
@@ -39,12 +43,32 @@ func (c *Clock) Advance(seconds float64, in Input) {
 	for c.owed >= dt {
 		c.owed -= dt
 		copy(c.before, c.Game.Players)
+		c.slopsBefore = c.slopsBefore[:0]
+		for i := range c.Game.Creatures {
+			f := &c.Game.Creatures[i].Fighter
+			c.slopsBefore = append(c.slopsBefore, slopAt{f.ID, f.Feet})
+		}
 		var inputs [MaxPlayers]Input
 		inputs[c.Me] = c.asked
 		c.Game.Step(inputs[:len(c.Game.Players)])
+		c.asked = held
 		c.asked.Look, c.asked.Tilt = 0, 0
-		c.asked.Jump = held
 	}
+}
+
+// with adds what was asked for before and hasn't been played yet. Only the keys
+// that are pressed, not held, are kept, and how far the mouse has moved.
+func (in Input) with(was Input) Input {
+	in.Look += was.Look
+	in.Tilt += was.Tilt
+	for _, k := range [][2]*bool{{&in.Jump, &was.Jump}, {&in.Cast, &was.Cast}, {&in.Swing, &was.Swing}, {&in.Dodge, &was.Dodge},
+		{&in.Power, &was.Power}, {&in.Next, &was.Next}, {&in.LetGo, &was.LetGo}, {&in.DrinkHealth, &was.DrinkHealth}, {&in.DrinkShield, &was.DrinkShield}} {
+		*k[0] = *k[0] || *k[1]
+	}
+	if in.Magic == NoMagic {
+		in.Magic = was.Magic
+	}
+	return in
 }
 
 // Camera is what the player sees now, part way between the last two steps. The
@@ -68,17 +92,6 @@ func (c *Clock) eye(i int) Vec {
 	a, b := c.before[i].Eye, c.Game.Players[i].Eye
 	at.Z += a + (b-a)*c.owed*StepsPerSecond
 	return at
-}
-
-// Others is the shape of every other player, for the picture.
-func (c *Clock) Others() []Solid {
-	var out []Solid
-	for i := range c.Game.Players {
-		if i != c.Me {
-			out = append(out, Figure(c.between(i), c.Game.Players[i].Height, playerColours[i])...)
-		}
-	}
-	return out
 }
 
 // playerColours tell players apart until magic gives each their own.

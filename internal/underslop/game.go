@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/rand/v2"
 )
 
 // The rules' numbers. Those marked "plan" are in docs/plans/mods.md, under
@@ -66,12 +67,30 @@ type Input struct {
 	Run           bool
 	Jump          bool
 	Duck          bool
+	Cast          bool // One spell for each press.
+	// Swing is held to ready a blow and let go to strike.
+	Swing bool
+	Guard bool // Held.
+	Dodge bool
+	// Power uses the power of the magic in hand. The teleport is aimed while
+	// it's held and happens when it's let go.
+	Power bool
+	// LetGo drops a readied blow or an aimed teleport without doing it, as after
+	// a pause.
+	LetGo bool
+	// Magic changes to a kind of magic, and Next to the next of the five in the
+	// ring's keys. NoMagic is no change.
+	Magic Magic
+	Next  bool
+	// DrinkHealth and DrinkShield open a potion.
+	DrinkHealth, DrinkShield bool
 	// Look and Tilt are how far to turn right and up since the last step.
 	Look, Tilt Turn
 }
 
-// Player is where one player is and what they're doing.
-type Player struct {
+// Fighter is anyone in the game, player or slop: where they are and what
+// they're doing. The same rules hold for them all.
+type Fighter struct {
 	Feet     Vec // The middle of the ground under them.
 	Speed    Vec // In feet a second.
 	Face     Turn
@@ -86,8 +105,13 @@ type Player struct {
 	// Bounces counts the bounces since they last stood still on the ground.
 	Bounces int
 	// Area is the number of the area they're in.
-	Area     int
-	jumpHeld bool
+	Area int
+	Combat
+	last Input // The step before, to tell a press from a hold.
+	// free is how far they've gone since anything was last in the way.
+	free float64
+	// ping is how many steps are left of being thrown back off a wall.
+	ping int
 }
 
 // Game is one go. The same land, seed and inputs always give the same game.
@@ -95,10 +119,10 @@ type Player struct {
 // them all; a build for another kind of processor may round the last digit
 // another way.
 type Game struct {
-	// Seed is for everything drawn by chance. Nothing in the engine is yet.
+	// Seed is for everything drawn by chance.
 	Seed    int64
 	Steps   int64
-	Players []Player
+	Players []Fighter
 	// Reached is how many areas anyone has come into, the first included. An
 	// area is reached when someone's feet are first past its entrance; the
 	// passage leading to it doesn't count.
@@ -106,11 +130,27 @@ type Game struct {
 	// Err says why an area couldn't be made ready. The game shouldn't go on.
 	Err error
 
+	// Creatures are the slops about, and Beaten is how many have been burst.
+	Creatures []Creature
+	Beaten    int
+	// Over says every player is out of health.
+	Over bool
+
 	land   Land
 	ground []loaded // In order, the areas near anyone.
+	ahead  []loaded // Areas made ready early, or kept a little longer.
+	making *maker
+	ended  bool // There are no more areas further on.
 	worlds []*World
 	find   finder
 	close  []*Solid
+	bodies []*Fighter // Everyone who takes up room.
+	dice   *rand.Rand
+	shots  []shot
+	casts  []volley
+	nextID int
+	sights []sight
+	done   map[int]bool // The areas whose slop is beaten.
 }
 
 // NewGame puts one to four players at the starts of a land's first area.
@@ -118,7 +158,8 @@ func NewGame(land Land, seed int64, players int) (*Game, error) {
 	if players < 1 || players > MaxPlayers {
 		return nil, fmt.Errorf("%d players, not 1 to %d", players, MaxPlayers)
 	}
-	g := &Game{Seed: seed, Reached: 1, land: land, Players: make([]Player, players)}
+	g := &Game{Seed: seed, Reached: 1, land: land, Players: make([]Fighter, players),
+		dice: newDice(seed), done: map[int]bool{}}
 	if err := g.makeReady(); err != nil {
 		return nil, err
 	}
@@ -133,62 +174,146 @@ func NewGame(land Land, seed int64, players int) (*Game, error) {
 	g.Players = g.Players[:0]
 	for i := range players {
 		s := starts[i]
-		if !g.fits(-1, s.At.X, s.At.Y, s.At.Z, standHeight) {
+		g.gather()
+		if !g.fits(nil, s.At.X, s.At.Y, s.At.Z, standHeight) {
 			return nil, fmt.Errorf("start %d of the map %q is on top of another", i, first.Map.Name)
 		}
-		g.Players = append(g.Players, newPlayer(s))
+		p := newPlayer(s)
+		g.nextID++
+		p.ID = g.nextID
+		g.Players = append(g.Players, p)
 	}
+	g.gather()
+	g.hatch()
 	return g, nil
 }
 
-func newPlayer(s Start) Player {
-	return Player{Feet: s.At, Face: s.Face & (fullTurn - 1), Height: standHeight, Eye: standEye, Peak: s.At.Z, Grounded: true}
+// Points for the score, settled for now in docs/plans/arcade-underslop.md as
+// something for each slop and each new area. The sizes are ours.
+const (
+	slopPoints = 10 // Grade 1; it doubles with each grade.
+	areaPoints = 10
+)
+
+// Score is the points so far.
+func (g *Game) Score() int { return g.Beaten*slopPoints + (g.Reached-1)*areaPoints }
+
+func newDice(seed int64) *rand.Rand { return rand.New(rand.NewPCG(uint64(seed), 0x510b)) }
+
+func newPlayer(s Start) Fighter {
+	p := standAt(s)
+	p.arm(arcadeStats, playerHealth, playerShield, Fire)
+	p.Reach = swordReach
+	p.Sword = true
+	p.HealthPotions, p.ShieldPotions = healthPotions, shieldPotions
+	return p
+}
+
+func standAt(s Start) Fighter {
+	return Fighter{Feet: s.At, Face: s.Face & (fullTurn - 1), Height: standHeight, Eye: standEye, Peak: s.At.Z, Grounded: true}
+}
+
+// gather lists everyone who takes up room: those still in the fight.
+func (g *Game) gather() {
+	g.bodies = g.bodies[:0]
+	for i := range g.Players {
+		if p := &g.Players[i]; p.Health > 0 {
+			g.bodies = append(g.bodies, p)
+		}
+	}
+	for i := range g.Creatures {
+		if c := &g.Creatures[i]; c.Health > 0 {
+			g.bodies = append(g.bodies, &c.Fighter)
+		}
+	}
 }
 
 // Step moves the game on by one fixed step, one input for each player in
 // order. A missing input is a player doing nothing.
 func (g *Game) Step(inputs []Input) {
+	if g.Over {
+		g.age()
+		g.Steps++
+		return
+	}
+	g.gather()
 	for i := range g.Players {
 		var in Input
 		if i < len(inputs) {
 			in = inputs[i]
 		}
-		g.move(i, in)
+		if p := &g.Players[i]; p.Health > 0 {
+			g.act(p, in)
+			g.returnLost(p, i)
+		}
 	}
+	for i := range g.Creatures {
+		if c := &g.Creatures[i]; c.Health > 0 {
+			g.act(&c.Fighter, g.think(c))
+		}
+	}
+	g.fly()
+	g.age()
 	g.arrive()
+	g.sweep()
+	g.prepare()
 	g.Steps++
 }
 
-func turned(p *Player, look, tilt Turn) (Turn, Turn) {
+// act is one step for one fighter: what they do, then where they go.
+func (g *Game) act(p *Fighter, in Input) {
+	p.Face, p.Tilt = turned(p, in.Look, in.Tilt)
+	g.fight(p, in)
+	g.move(p, in)
+	p.last = in
+}
+
+// returnLost puts someone who has fallen out of the world back at the start of
+// their area, no worse off. It shouldn't be possible to.
+func (g *Game) returnLost(p *Fighter, i int) {
+	if here := g.area(p.Area); here != nil && p.Feet.Z < g.lowest()-lostBelow && i < len(here.Map.Starts) {
+		s := standAt(here.Map.Starts[i])
+		p.Feet, p.Speed, p.Peak, p.Grounded, p.Bounces = s.Feet, Vec{}, s.Peak, true, 0
+	}
+}
+
+func turned(p *Fighter, look, tilt Turn) (Turn, Turn) {
 	return (p.Face + look) & (fullTurn - 1), max(-maxTilt, min(maxTilt, p.Tilt+tilt))
 }
 
-func (g *Game) move(i int, in Input) {
-	p := &g.Players[i]
-	p.Face, p.Tilt = turned(p, in.Look, in.Tilt)
-
-	jump := in.Jump && !p.jumpHeld && p.Grounded
-	p.jumpHeld = in.Jump
+func (g *Game) move(p *Fighter, in Input) {
+	jump := in.Jump && !p.last.Jump && p.Grounded && !p.Flying()
 
 	// Duck on the ground only, and stand again as soon as there's room.
-	if in.Duck && p.Grounded && !jump {
+	if in.Duck && p.Grounded && !jump && !p.Flying() {
 		p.Ducking, p.Height = true, duckHeight
-	} else if p.Ducking && g.fits(i, p.Feet.X, p.Feet.Y, p.Feet.Z, standHeight) {
+	} else if p.Ducking && g.fits(p, p.Feet.X, p.Feet.Y, p.Feet.Z, standHeight) {
 		p.Ducking, p.Height = false, standHeight
 	}
 
 	// Steering works in the air too. With no key held there, keep going.
 	f, s := float64(sign(in.Forward)), float64(sign(in.Side))
+	var wish Vec
 	if f != 0 || s != 0 {
 		speed := walkSpeed
 		if in.Run && !p.Ducking {
 			speed = runSpeed
 		}
-		speed /= math.Sqrt(f*f + s*s)
+		speed *= p.pace() / math.Sqrt(f*f+s*s)
 		sin, cos := p.Face.sincos()
-		p.Speed.X, p.Speed.Y = (sin*f+cos*s)*speed, (cos*f-sin*s)*speed
-	} else if p.Grounded {
-		p.Speed.X, p.Speed.Y = 0, 0
+		wish = Vec{(sin*f + cos*s) * speed, (cos*f - sin*s) * speed, 0}
+	}
+	switch {
+	case p.dodging > 0:
+		p.dodging-- // The speed was set as it began.
+		if p.dodging == 0 {
+			p.Speed.X, p.Speed.Y = 0, 0
+		}
+	case p.ping > 0:
+		p.ping--
+		g.steerPing(p, wish)
+	case wish != Vec{} || p.Grounded || p.Flying():
+		p.Speed.X, p.Speed.Y = wish.X, wish.Y
 	}
 
 	if jump {
@@ -197,11 +322,15 @@ func (g *Game) move(i int, in Input) {
 	}
 
 	before := p.Feet
-	g.across(i)
-	if p.Grounded {
-		g.keepToGround(i, before)
+	if p.Flying() {
+		g.hover(p, in)
 	} else {
-		g.fall(i)
+		g.across(p)
+		if p.Grounded {
+			g.keepToGround(p, before)
+		} else {
+			g.fall(p)
+		}
 	}
 
 	eye := standEye
@@ -215,12 +344,78 @@ func (g *Game) move(i int, in Input) {
 	most := eyeSpeed * dt
 	p.Eye += max(-most, min(most, eye-p.Eye))
 	p.Eye = max(0.5, min(p.Height-0.1, p.Eye))
+}
 
-	if here := g.area(p.Area); here != nil && p.Feet.Z < g.lowest()-lostBelow && i < len(here.Map.Starts) {
-		area := p.Area
-		*p = newPlayer(here.Map.Starts[i])
-		p.Area = area
+// steerPing turns someone thrown back off a wall toward where they'd like to
+// go, without changing their speed.
+func (g *Game) steerPing(p *Fighter, wish Vec) {
+	speed, want := math.Hypot(p.Speed.X, p.Speed.Y), math.Hypot(wish.X, wish.Y)
+	if want == 0 || speed == 0 {
+		return
 	}
+	x := p.Speed.X/speed + wish.X/want*pingSteer*dt
+	y := p.Speed.Y/speed + wish.Y/want*pingSteer*dt
+	if l := math.Hypot(x, y); l > .01 {
+		p.Speed.X, p.Speed.Y = x/l*speed, y/l*speed
+	}
+}
+
+// pingOff throws someone running with fire's speed back off a wall, half as
+// fast as they hit it. Without that speed a wall is only a wall.
+func (g *Game) pingOff(p *Fighter, nx, ny float64) {
+	into := -(p.Speed.X*nx + p.Speed.Y*ny)
+	speed := math.Hypot(p.Speed.X, p.Speed.Y)
+	run := p.free
+	p.free = 0
+	if p.Magic != Fire || p.powerLeft == 0 || p.dodging > 0 || into <= walkSpeed || run < pingRun {
+		return
+	}
+	if speed *= pingBack; speed <= walkSpeed {
+		p.ping = 0 // No more than a walk: it's over.
+		return
+	}
+	x, y := p.Speed.X+2*into*nx, p.Speed.Y+2*into*ny
+	l := math.Hypot(x, y)
+	p.Speed.X, p.Speed.Y, p.ping = x/l*speed, y/l*speed, pingSteps
+}
+
+// hover is one step of gas flight. Going up or down shares the speed with going
+// along, and with no key held it stays where it is.
+func (g *Game) hover(p *Fighter, in Input) {
+	along := walkSpeed
+	if in.Run {
+		along = runSpeed
+	}
+	along *= p.pace()
+	climb := 0.0
+	if in.Jump {
+		climb = climbSpeed * p.pace()
+	}
+	if in.Duck {
+		climb -= climbSpeed * p.pace()
+	}
+	if climb != 0 && (p.Speed.X != 0 || p.Speed.Y != 0) && p.dodging == 0 {
+		a, b := math.Hypot(p.Speed.X, p.Speed.Y)/along, 1.0
+		share := 1 / math.Sqrt(a*a+b*b)
+		p.Speed.X, p.Speed.Y, climb = p.Speed.X*share, p.Speed.Y*share, climb*share
+	}
+	p.Grounded, p.Speed.Z, p.Bounces = false, 0, 0
+	g.across(p)
+	if z, _ := g.floor(p, hair); z > p.Feet.Z && g.fits(p, p.Feet.X, p.Feet.Y, z, p.Height) {
+		p.Feet.Z = z // Over ground that slopes up.
+	}
+	if climb > 0 {
+		p.Feet.Z = max(p.Feet.Z, min(p.Feet.Z+climb*dt, g.ceiling(p)-p.Height))
+	} else if climb < 0 {
+		to := p.Feet.Z + climb*dt
+		if z, _ := g.floor(p, hair); z >= to { // Down on the ground: landed.
+			p.Feet.Z, p.Grounded = z, true
+			p.endPower(false)
+		} else {
+			p.Feet.Z = to
+		}
+	}
+	p.Peak = p.Feet.Z
 }
 
 func (g *Game) lowest() float64 {
@@ -234,12 +429,11 @@ func (g *Game) lowest() float64 {
 func sign(v int8) int8 { return max(-1, min(1, v)) }
 
 // across moves a player over the ground, sliding along whatever is in the way.
-func (g *Game) across(i int) {
-	p := &g.Players[i]
+func (g *Game) across(p *Fighter) {
 	mx, my := p.Speed.X*dt, p.Speed.Y*dt
 	if p.Grounded {
 		// Distance is measured along the path, so a ramp takes longer.
-		if s := g.standingOn(i); s != nil && s.sloped() && (mx != 0 || my != 0) {
+		if s := g.standingOn(p); s != nil && s.sloped() && (mx != 0 || my != 0) {
 			rise := (mx*s.SlopeX + my*s.SlopeY) / math.Hypot(mx, my)
 			slow := 1 / math.Sqrt(1+rise*rise)
 			mx, my = mx*slow, my*slow
@@ -249,18 +443,30 @@ func (g *Game) across(i int) {
 	for range parts {
 		x, y := p.Feet.X+mx/float64(parts), p.Feet.Y+my/float64(parts)
 		free := false
+		wasX, wasY := p.Feet.X, p.Feet.Y
+		var wx, wy, most float64
 		for range 6 {
-			nx, ny, deep := g.deepest(i, x, y)
+			nx, ny, deep, wall := g.deepest(p, x, y)
 			if deep <= 0 {
 				free = true
 				break
 			}
+			if wall && deep > most {
+				wx, wy, most = nx, ny, deep
+			}
 			x, y = x+nx*(deep+1e-7), y+ny*(deep+1e-7)
 		}
-		if !free {
+		if free {
+			p.Feet.X, p.Feet.Y = x, y
+		}
+		if most > 0 {
+			g.pingOff(p, wx, wy)
+		} else {
+			p.free += math.Hypot(p.Feet.X-wasX, p.Feet.Y-wasY)
+		}
+		if !free || p.ping == pingSteps {
 			return
 		}
-		p.Feet.X, p.Feet.Y = x, y
 	}
 }
 
@@ -311,10 +517,9 @@ func (g *Game) around(x, y float64) []*Solid {
 }
 
 // deepest finds what a player's body would be furthest into at a place, and
-// the way out. Low steps don't count, and nor does ground sloping up in front
+// the way out, and whether it's part of the map. Low steps don't count, and nor does ground sloping up in front
 // of someone landing on it.
-func (g *Game) deepest(i int, x, y float64) (nx, ny, deep float64) {
-	p := &g.Players[i]
+func (g *Game) deepest(p *Fighter, x, y float64) (nx, ny, deep float64, wall bool) {
 	for _, s := range g.around(x, y) {
 		if s.Bottom >= p.Feet.Z+p.Height-hair {
 			continue
@@ -325,13 +530,12 @@ func (g *Game) deepest(i int, x, y float64) (nx, ny, deep float64) {
 			over = stepUp
 		}
 		if d := bodyRadius - away; d > deep && s.topAt(cx, cy) > p.Feet.Z+over {
-			nx, ny, deep = ox, oy, d
+			nx, ny, deep, wall = ox, oy, d, true
 		}
 	}
 	// Plan: fighters occupy space and can't push one another aside.
-	for j := range g.Players {
-		o := &g.Players[j]
-		if j == i || o.Feet.Z >= p.Feet.Z+p.Height-hair || o.Feet.Z+o.Height <= p.Feet.Z+hair {
+	for _, o := range g.bodies {
+		if o == p || o.Feet.Z >= p.Feet.Z+p.Height-hair || o.Feet.Z+o.Height <= p.Feet.Z+hair {
 			continue
 		}
 		dx, dy := x-o.Feet.X, y-o.Feet.Y
@@ -340,14 +544,14 @@ func (g *Game) deepest(i int, x, y float64) (nx, ny, deep float64) {
 			if away == 0 {
 				dx, away = 1, 1
 			}
-			nx, ny, deep = dx/away, dy/away, d
+			nx, ny, deep, wall = dx/away, dy/away, d, false
 		}
 	}
-	return nx, ny, deep
+	return nx, ny, deep, wall
 }
 
 // fits says whether a body of some height has room at a place.
-func (g *Game) fits(i int, x, y, z, height float64) bool {
+func (g *Game) fits(p *Fighter, x, y, z, height float64) bool {
 	for _, s := range g.around(x, y) {
 		if s.Bottom >= z+height-hair {
 			continue
@@ -356,9 +560,8 @@ func (g *Game) fits(i int, x, y, z, height float64) bool {
 			return false
 		}
 	}
-	for j := range g.Players {
-		o := &g.Players[j]
-		if j != i && o.Feet.Z < z+height-hair && o.Feet.Z+o.Height > z+hair && math.Hypot(x-o.Feet.X, y-o.Feet.Y) < 2*bodyRadius {
+	for _, o := range g.bodies {
+		if o != p && o.Feet.Z < z+height-hair && o.Feet.Z+o.Height > z+hair && math.Hypot(x-o.Feet.X, y-o.Feet.Y) < 2*bodyRadius {
 			return false
 		}
 	}
@@ -367,8 +570,7 @@ func (g *Game) fits(i int, x, y, z, height float64) bool {
 
 // floor is the highest thing to stand on under a player, no more than reach
 // above their feet, or minus infinity. Sloping ground may be a step higher.
-func (g *Game) floor(i int, reach float64) (z float64, on *Solid) {
-	p := &g.Players[i]
+func (g *Game) floor(p *Fighter, reach float64) (z float64, on *Solid) {
 	z = math.Inf(-1)
 	for _, s := range g.around(p.Feet.X, p.Feet.Y) {
 		cx, cy, _, _, away := s.nearest(p.Feet.X, p.Feet.Y)
@@ -383,23 +585,21 @@ func (g *Game) floor(i int, reach float64) (z float64, on *Solid) {
 			z, on = top, s
 		}
 	}
-	for j := range g.Players {
-		o := &g.Players[j]
-		if top := o.Feet.Z + o.Height; j != i && top > z && top <= p.Feet.Z+reach && math.Hypot(p.Feet.X-o.Feet.X, p.Feet.Y-o.Feet.Y) < 2*bodyRadius {
+	for _, o := range g.bodies {
+		if top := o.Feet.Z + o.Height; o != p && top > z && top <= p.Feet.Z+reach && math.Hypot(p.Feet.X-o.Feet.X, p.Feet.Y-o.Feet.Y) < 2*bodyRadius {
 			z, on = top, nil
 		}
 	}
 	return z, on
 }
 
-func (g *Game) standingOn(i int) *Solid {
-	_, on := g.floor(i, hair)
+func (g *Game) standingOn(p *Fighter) *Solid {
+	_, on := g.floor(p, hair)
 	return on
 }
 
 // ceiling is the lowest thing above a player's head.
-func (g *Game) ceiling(i int) float64 {
-	p := &g.Players[i]
+func (g *Game) ceiling(p *Fighter) float64 {
 	head := p.Feet.Z + p.Height - hair
 	low := math.Inf(1)
 	for _, s := range g.around(p.Feet.X, p.Feet.Y) {
@@ -409,9 +609,8 @@ func (g *Game) ceiling(i int) float64 {
 			}
 		}
 	}
-	for j := range g.Players {
-		o := &g.Players[j]
-		if j != i && o.Feet.Z >= head && math.Hypot(p.Feet.X-o.Feet.X, p.Feet.Y-o.Feet.Y) < 2*bodyRadius {
+	for _, o := range g.bodies {
+		if o != p && o.Feet.Z >= head && math.Hypot(p.Feet.X-o.Feet.X, p.Feet.Y-o.Feet.Y) < 2*bodyRadius {
 			low = min(low, o.Feet.Z)
 		}
 	}
@@ -420,24 +619,22 @@ func (g *Game) ceiling(i int) float64 {
 
 // keepToGround takes someone walking up and down ramps and stairs, or lets
 // them walk off an edge.
-func (g *Game) keepToGround(i int, before Vec) {
-	p := &g.Players[i]
-	z, _ := g.floor(i, stepUp)
-	if z > p.Feet.Z && !g.fits(i, p.Feet.X, p.Feet.Y, z, p.Height) {
+func (g *Game) keepToGround(p *Fighter, before Vec) {
+	z, _ := g.floor(p, stepUp)
+	if z > p.Feet.Z && !g.fits(p, p.Feet.X, p.Feet.Y, z, p.Height) {
 		p.Feet = before // No headroom up there.
-		z, _ = g.floor(i, hair)
+		z, _ = g.floor(p, hair)
 	}
 	if z < p.Feet.Z-stepUp {
 		p.Grounded, p.Speed.Z, p.Peak, p.Bounces = false, 0, p.Feet.Z, 0
-		g.fall(i)
+		g.fall(p)
 		return
 	}
 	p.Feet.Z = z
 }
 
 // fall moves someone in the air up or down, and lands or bounces them.
-func (g *Game) fall(i int) {
-	p := &g.Players[i]
+func (g *Game) fall(p *Fighter) {
 	from, speed := p.Feet.Z, p.Speed.Z
 	to := from + speed*dt - gravity*dt*dt/2 // Exact for a steady pull.
 	next := speed - gravity*dt
@@ -447,19 +644,19 @@ func (g *Game) fall(i int) {
 		if next <= 0 {
 			top = from + speed*speed/(2*gravity)
 		}
-		if roof := g.ceiling(i) - p.Height; top >= roof {
+		if roof := g.ceiling(p) - p.Height; top >= roof {
 			// Plan: a low ceiling stops the rise, and the next bounce is
 			// measured from the height reached.
 			top, to, next = max(from, roof), max(from, roof), 0
 		}
 		p.Peak = max(p.Peak, top)
 	}
-	z, _ := g.floor(i, hair)
+	z, _ := g.floor(p, hair)
 	if z < to || (next > 0 && z <= from) {
 		p.Feet.Z, p.Speed.Z = to, next
 		return
 	}
-	if z > from && !g.fits(i, p.Feet.X, p.Feet.Y, z, p.Height) {
+	if z > from && !g.fits(p, p.Feet.X, p.Feet.Y, z, p.Height) {
 		z = from // Wedged between a ramp and a low roof: rest where they are.
 	}
 	p.Feet.Z = z

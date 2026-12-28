@@ -39,13 +39,21 @@ func near(t *testing.T, what string, got, want, within float64) {
 	}
 }
 
+// quiet is a map with no slops in it.
+func quiet(m Map) Map {
+	m.Lairs = nil
+	return m
+}
+
 func randomInput(r *rand.Rand) Input {
-	return Input{Forward: int8(r.IntN(4)/2*2 - 1 + r.IntN(2)), Side: int8(r.IntN(3) - 1), Run: r.IntN(3) > 0,
+	one := func(in int) bool { return r.IntN(in) == 0 }
+	return Input{Cast: one(3), Swing: one(4), Guard: one(6), Dodge: one(5), Power: one(3), Magic: Magic(r.IntN(12)), Next: one(9),
+		DrinkHealth: one(20), DrinkShield: one(20), Forward: int8(r.IntN(4)/2*2 - 1 + r.IntN(2)), Side: int8(r.IntN(3) - 1), Run: r.IntN(3) > 0,
 		Jump: r.IntN(3) == 0, Duck: r.IntN(6) == 0, Look: Turn(r.IntN(8001) - 4000), Tilt: Turn(r.IntN(401) - 200)}
 }
 
 func TestSameInputsGiveTheSameGame(t *testing.T) {
-	play := func() []Player {
+	play := func() ([]Fighter, []Creature, int64) {
 		g, r := game(t, TestRoom(), 4), rand.New(rand.NewPCG(7, 7))
 		in := make([]Input, 4)
 		for n := range 6000 {
@@ -56,10 +64,11 @@ func TestSameInputsGiveTheSameGame(t *testing.T) {
 			}
 			g.Step(in)
 		}
-		return g.Players
+		return g.Players, g.Creatures, g.dice.Int64()
 	}
-	a, b := play(), play()
-	if !slices.Equal(a, b) {
+	a, slopsA, diceA := play()
+	b, slopsB, diceB := play()
+	if !slices.Equal(a, b) || !slices.Equal(slopsA, slopsB) || diceA != diceB {
 		t.Fatalf("two games with the same inputs differ:\n%+v\n%+v", a, b)
 	}
 }
@@ -201,6 +210,7 @@ func TestNobodyGetsIntoAnything(t *testing.T) {
 	g, r := game(t, TestRoom(), 4), rand.New(rand.NewPCG(3, 9))
 	in := make([]Input, 4)
 	highest, lowest, bounced := 0.0, 0.0, 0
+	flown, jumped, dodged, cast := 0, 0, 0, 0
 	steps := 120_000
 	if testing.Short() {
 		steps = 40_000
@@ -211,9 +221,39 @@ func TestNobodyGetsIntoAnything(t *testing.T) {
 				in[i] = randomInput(r)
 			}
 		}
+		// Nobody tires, so it goes on for as long as it's asked to. A burst slop
+		// comes back.
+		g.done = map[int]bool{}
+		g.hatch()
+		var bodies []*Fighter
+		var was []Vec
+		for i := range g.Players {
+			bodies = append(bodies, &g.Players[i])
+		}
+		for i := range g.Creatures {
+			bodies = append(bodies, &g.Creatures[i].Fighter)
+		}
+		for _, p := range bodies {
+			p.Health = p.MaxHealth
+			was = append(was, p.Feet)
+		}
 		g.Step(in)
-		for i, p := range g.Players {
+		cast = max(cast, len(g.shots))
+		bodies = bodies[:len(g.Players)]
+		for i := range g.Creatures {
+			bodies = append(bodies, &g.Creatures[i].Fighter)
+		}
+		for i, p := range bodies {
 			f := p.Feet
+			if p.Flying() {
+				flown++
+			}
+			if p.dodging > 0 {
+				dodged++
+			}
+			if i < len(g.Players) && f.sub(was[i]).length() > 5 {
+				jumped++
+			}
 			if f.X < 1-1e-5 || f.X > 99+1e-5 || f.Y < 1-1e-5 || f.Y > 79+1e-5 || f.Z < -6-1e-5 || f.Z+p.Height > 45+1e-5 {
 				t.Fatalf("step %d: player %d is outside the room: %+v", n, i, p)
 			}
@@ -225,13 +265,16 @@ func TestNobodyGetsIntoAnything(t *testing.T) {
 					t.Fatalf("step %d: player %d is inside solid %d: %+v", n, i, j, p)
 				}
 			}
-			for j, o := range g.Players[:i] {
+			for j, o := range bodies[:i] {
 				if math.Hypot(f.X-o.Feet.X, f.Y-o.Feet.Y) < 2*bodyRadius-1e-5 && f.Z < o.Feet.Z+o.Height-1e-5 && o.Feet.Z < f.Z+p.Height-1e-5 {
 					t.Fatalf("step %d: players %d and %d overlap:\n%+v\n%+v", n, i, j, p, o)
 				}
 			}
 			highest, lowest, bounced = max(highest, f.Z), min(lowest, f.Z), max(bounced, p.Bounces)
 		}
+	}
+	if flown == 0 || jumped == 0 || dodged == 0 || cast == 0 {
+		t.Errorf("not everything was tried: %d steps flown, %d teleports, %d steps dodging, %d spells at once", flown, jumped, dodged, cast)
 	}
 	if highest < 5 || lowest > -5 || bounced == 0 {
 		t.Errorf("the walk didn't cover much: %.1f to %.1f feet, %d bounces", lowest, highest, bounced)
@@ -241,7 +284,7 @@ func TestNobodyGetsIntoAnything(t *testing.T) {
 // TestTheWayUp walks the ramps to the perch, the stairs to the balcony, and
 // steps off the perch.
 func TestTheWayUp(t *testing.T) {
-	g := game(t, TestRoom(), 1)
+	g := game(t, quiet(TestRoom()), 1)
 	p := &g.Players[0]
 	to := func(x, y float64) {
 		t.Helper()
@@ -339,6 +382,9 @@ func TestAreasComeAndGo(t *testing.T) {
 		t.Errorf("after 96 feet: reached %d, in %d, made %v", g.Reached, g.Players[0].Area, made)
 	}
 	go5(Degrees(270)) // Back the way we came: those areas are made again.
+	if len(made) > 14 {
+		t.Errorf("areas were made more often than they need be: %v", made)
+	}
 	if g.Reached != 6 || g.Players[0].Area != 0 || g.area(0) == nil {
 		t.Errorf("back at the start: reached %d, in %d, made %v", g.Reached, g.Players[0].Area, made)
 	}

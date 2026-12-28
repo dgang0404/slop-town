@@ -17,7 +17,7 @@ func lit(f *Frame, x, y int) bool {
 func TestSolidsHideWhatIsBehind(t *testing.T) {
 	look := func(more ...Solid) int {
 		f := NewFrame(320, 200)
-		new(Renderer).Draw([]*World{world(t, flat(Vec{Y: -50}, more...))}, nil, Camera{Eye: Vec{0, 0, 5}}, f)
+		new(Renderer).Draw([]*World{world(t, flat(Vec{Y: -50}, more...))}, Scene{}, Camera{Eye: Vec{0, 0, 5}}, f)
 		n := 0
 		for y := range f.Height {
 			for x := range f.Width {
@@ -49,8 +49,8 @@ func TestDroppingHiddenThingsChangesNothing(t *testing.T) {
 		quick, slow := NewFrame(480, 270), NewFrame(480, 270)
 		for n := range 60 {
 			cam := Camera{Eye: Vec{2 + 90*r.Float64(), 9 + 20*r.Float64(), 1 + 38*r.Float64()}, Face: Turn(r.IntN(65536)), Tilt: Turn(r.IntN(8000) - 4000)}
-			new(Renderer).Draw(w, nil, cam, quick)
-			(&Renderer{keepHidden: true}).Draw(w, nil, cam, slow)
+			new(Renderer).Draw(w, Scene{}, cam, quick)
+			(&Renderer{keepHidden: true}).Draw(w, Scene{}, cam, slow)
 			differ := 0
 			for i := range quick.Dots {
 				if d := int(quick.Dots[i]) - int(slow.Dots[i]); d > 8 || d < -8 {
@@ -94,7 +94,7 @@ func benchmarkDraw(b *testing.B, m Map, eye Vec, width, height int) {
 	n := 0
 	for b.Loop() {
 		n++
-		r.Draw([]*World{w}, nil, Camera{Eye: eye, Face: Turn(n) * 257}, f)
+		r.Draw([]*World{w}, Scene{}, Camera{Eye: eye, Face: Turn(n) * 257}, f)
 	}
 }
 
@@ -121,7 +121,7 @@ func TestPictures(t *testing.T) {
 		"stairs": {Vec{20, 40, 5.5}, Degrees(310), Degrees(5)},
 	} {
 		f := NewFrame(1280, 720)
-		new(Renderer).Draw([]*World{w}, Figure(Vec{44, 47, 0}, standHeight, playerColours[1]), c, f)
+		new(Renderer).Draw([]*World{w}, Scene{Solids: Figure(Vec{44, 47, 0}, standHeight, playerColours[1])}, c, f)
 		out, err := os.Create(dir + "/" + name + ".png")
 		if err != nil {
 			t.Fatal(err)

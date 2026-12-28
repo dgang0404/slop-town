@@ -78,13 +78,13 @@ type Renderer struct {
 	tanX, tanY, thick float64
 }
 
-// Draw fills a picture with what the camera sees of some worlds, and of any
-// extra solids that move about in them.
+// Draw fills a picture with what the camera sees of some worlds, and of
+// whatever is moving about in them.
 //
 // Each edge is tested against the solids in front of it, working out exactly
 // which stretch each one hides, so the work goes by the number of edges and
 // not the size of the picture.
-func (r *Renderer) Draw(worlds []*World, extra []Solid, cam Camera, f *Frame) {
+func (r *Renderer) Draw(worlds []*World, scene Scene, cam Camera, f *Frame) {
 	r.frame, r.eye = f, cam.Eye
 	f.wipe()
 	if f.Width < 2 || f.Height < 2 {
@@ -108,8 +108,8 @@ func (r *Renderer) Draw(worlds []*World, extra []Solid, cam Camera, f *Frame) {
 			r.consider(&w.shapes[n])
 		}
 	}
-	for i := range extra {
-		if s, err := extra[i].tidy(); err == nil {
+	for i := range scene.Solids {
+		if s, err := scene.Solids[i].tidy(); err == nil {
 			sh := makeShape(&s)
 			r.consider(&sh)
 		}
@@ -141,6 +141,10 @@ func (r *Renderer) Draw(worlds []*World, extra []Solid, cam Camera, f *Frame) {
 			m := &w.marks[n]
 			r.line(m.edges[0].a, m.edges[0].b, m.colour, solid, -1)
 		}
+	}
+	for i := range scene.Lines {
+		m := &scene.Lines[i]
+		r.line(m.From, m.To, m.Colour, solid, -1)
 	}
 }
 

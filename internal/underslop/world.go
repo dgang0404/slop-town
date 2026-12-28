@@ -31,6 +31,23 @@ const (
 
 // NewWorld checks a map from outside and makes it ready.
 func NewWorld(m Map) (*World, error) {
+	made, err := newMaker(m)
+	if err != nil {
+		return nil, err
+	}
+	return made.finish(), nil
+}
+
+// maker makes a map ready a bit at a time. Finding the joins that shouldn't show
+// is most of the work, and that's what is shared out.
+type maker struct {
+	n       int
+	w       *World
+	find    finder
+	trimmed [][]edge
+}
+
+func newMaker(m Map) (*maker, error) {
 	if len(m.Solids) == 0 {
 		return nil, fmt.Errorf("the map %q is empty", m.Name)
 	}
@@ -63,29 +80,41 @@ func NewWorld(m Map) (*World, error) {
 	w.across, w.down = int((x1-x0)/w.square)+1, int((y1-y0)/w.square)+1
 	w.solidsIn, w.marksIn = w.sortInto(w.shapes), w.sortInto(w.marks)
 
-	var find finder
-	trimmed := make([][]edge, len(w.shapes))
-	for i := range w.shapes {
-		s := &w.shapes[i]
+	for i, s := range append(append([]Start(nil), m.Starts...), m.Lairs...) {
+		g := Game{ground: []loaded{{0, w}}}
+		if !finite(s.At.X, s.At.Y, s.At.Z) || !g.fits(nil, s.At.X, s.At.Y, s.At.Z, standHeight) {
+			return nil, fmt.Errorf("nobody can stand at start or lair %d of the map %q", i, m.Name)
+		}
+	}
+	return &maker{w: w}, nil
+}
+
+// work does the next few solids, and says when the world is ready.
+func (k *maker) work(count int) bool {
+	w := k.w
+	for ; count > 0 && len(k.trimmed) < len(w.shapes); count-- {
+		s := &w.shapes[len(k.trimmed)]
 		var beside []*shape
-		for _, j := range find.solids(w, s.lo.X-1, s.lo.Y-1, s.hi.X+1, s.hi.Y+1) {
+		for _, j := range k.find.solids(w, s.lo.X-1, s.lo.Y-1, s.hi.X+1, s.hi.Y+1) {
 			o := &w.shapes[j]
 			if o.lo.X <= s.hi.X+.1 && o.hi.X >= s.lo.X-.1 && o.lo.Y <= s.hi.Y+.1 && o.hi.Y >= s.lo.Y-.1 && o.lo.Z <= s.hi.Z+.1 && o.hi.Z >= s.lo.Z-.1 {
 				beside = append(beside, o)
 			}
 		}
-		trimmed[i] = dropSeams(s, beside)
+		k.trimmed = append(k.trimmed, dropSeams(s, beside))
 	}
-	for i := range trimmed {
-		w.shapes[i].edges = trimmed[i]
+	if len(k.trimmed) < len(w.shapes) {
+		return false
 	}
-	for i, s := range m.Starts {
-		g := Game{ground: []loaded{{0, w}}}
-		if !finite(s.At.X, s.At.Y, s.At.Z) || !g.fits(-1, s.At.X, s.At.Y, s.At.Z, standHeight) {
-			return nil, fmt.Errorf("nobody can stand at start %d of the map %q", i, m.Name)
-		}
+	for i := range k.trimmed {
+		w.shapes[i].edges = k.trimmed[i]
 	}
-	return w, nil
+	return true
+}
+
+func (k *maker) finish() *World {
+	k.work(len(k.w.shapes))
+	return k.w
 }
 
 func (w *World) squares(x0, y0, x1, y1 float64) (i0, j0, i1, j1 int) {

@@ -71,6 +71,8 @@ type Map struct {
 	Solids []Solid
 	Marks  []Mark
 	Starts []Start
+	// Lairs are where slops wait.
+	Lairs []Start
 	// Inside is the space that counts as being in this area, when it's one of
 	// several. A passage that leads to it is best left out.
 	Inside Space

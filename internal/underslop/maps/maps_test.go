@@ -318,13 +318,22 @@ func follow(t *testing.T, name string, g *underslop.Game, way []underslop.Vec) b
 	return true
 }
 
+// quiet is a land with its slops taken out, for tests that only walk.
+type quiet struct{ underslop.Land }
+
+func (q quiet) Area(n int) (underslop.Map, bool) {
+	m, ok := q.Land.Area(n)
+	m.Lairs = nil
+	return m, ok
+}
+
 func TestEveryAreaCanBeWalked(t *testing.T) {
 	const seeds, areas = 36, 3
 	for seed := range int64(seeds) {
 		t.Run("seed "+itoa(seed), func(t *testing.T) {
 			t.Parallel()
 			u := NewUnderslop(seed)
-			g, err := underslop.NewGame(NewUnderslop(seed), seed, 1)
+			g, err := underslop.NewGame(quiet{NewUnderslop(seed)}, seed, 1)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -393,7 +402,7 @@ func TestTheStreetCanBeWalked(t *testing.T) {
 	m := Street()
 	l := look{wall: m.Solids[1].Colour, floor: m.Solids[0].Colour, rise: c(0xff, 0xcf, 0x80), ledge: c(0xe0, 0x90, 0x80)}
 	way := check(t, "the street", m, l, m.Starts[0].At, underslop.Vec{X: 234, Y: 58}, underslop.Vec{}, underslop.Vec{X: 240, Y: 116})
-	g, err := underslop.NewGame(underslop.Only(m), 1, 1)
+	g, err := underslop.NewGame(quiet{underslop.Only(m)}, 1, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -447,7 +456,7 @@ func TestAreasNeverShareGround(t *testing.T) {
 // checks that there's always a floor under them.
 func TestNobodyFallsOut(t *testing.T) {
 	for seed := range int64(12) {
-		g, err := underslop.NewGame(NewUnderslop(seed), seed, 4)
+		g, err := underslop.NewGame(quiet{NewUnderslop(seed)}, seed, 4)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -554,7 +563,7 @@ func benchmarkBiggest(b *testing.B, city bool, high float64) {
 	for b.Loop() { // From the middle of every square in turn, looking all ways.
 		i++
 		eye := underslop.Vec{X: p.at.X + (float64(i%p.wide)+.5)*square, Y: p.at.Y + (float64(i/p.wide%p.far)+.5)*square, Z: p.at.Z + high}
-		pen.Draw(ws, nil, underslop.Camera{Eye: eye, Face: underslop.Turn(i * 7919 & 65535)}, f)
+		pen.Draw(ws, underslop.Scene{}, underslop.Camera{Eye: eye, Face: underslop.Turn(i * 7919 & 65535)}, f)
 	}
 }
 
@@ -583,7 +592,7 @@ func TestPictures(t *testing.T) {
 			t.Fatal(err)
 		}
 		f := underslop.NewFrame(1280, 720)
-		new(underslop.Renderer).Draw([]*underslop.World{w}, nil, c, f)
+		new(underslop.Renderer).Draw([]*underslop.World{w}, underslop.Scene{}, c, f)
 		out, err := os.Create(dir + "/" + name + ".png")
 		if err != nil {
 			t.Fatal(err)
@@ -609,4 +618,16 @@ func TestPictures(t *testing.T) {
 		}
 	}
 	draw("street", Street(), underslop.Camera{Eye: underslop.Vec{X: 10, Y: 56, Z: 5.5}, Face: underslop.Degrees(80)})
+}
+
+func TestASlopWaitsInEveryArea(t *testing.T) {
+	for seed := range int64(36) {
+		g, err := underslop.NewGame(NewUnderslop(seed), seed, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(g.Creatures) != 2 { // The first area and the next are ready.
+			t.Errorf("seed %d: %d slops", seed, len(g.Creatures))
+		}
+	}
 }

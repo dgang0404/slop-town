@@ -115,6 +115,14 @@ func build(p plan, first bool, r *rand.Rand) *builder {
 		}
 		b.m.Starts = append(b.m.Starts, underslop.Start{At: at, Face: underslop.Degrees(face)})
 	}
+	// The slop waits just inside the way out, where the lane is always clear.
+	lair := underslop.Vec{X: p.exitAt.X - p.at.X, Y: p.exitAt.Y - p.at.Y, Z: p.exitAt.Z - p.at.Z}
+	if p.out == east {
+		lair.X -= 10
+	} else {
+		lair.Y -= 10
+	}
+	b.m.Lairs = []underslop.Start{{At: lair, Face: underslop.Degrees(225)}}
 	lowest := -float64(p.storeys-1)*storey - 2*deep
 	b.m.Inside = underslop.Space{Lo: underslop.Vec{Z: lowest},
 		Hi: underslop.Vec{X: float64(p.wide) * square, Y: float64(p.far) * square, Z: 200}}
@@ -141,6 +149,9 @@ func (b *builder) done() {
 	}
 	for i := range b.m.Starts {
 		move(&b.m.Starts[i].At)
+	}
+	for i := range b.m.Lairs {
+		move(&b.m.Lairs[i].At)
 	}
 	move(&b.m.Inside.Lo)
 	move(&b.m.Inside.Hi)
