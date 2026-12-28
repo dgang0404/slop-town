@@ -30,9 +30,11 @@ func (b *Town) socialChoices(id, other string) []DialogueChoice {
 	if r := b.Entities[id].Record; r.Mistake != "" && r.Mistake != other && townDay(r.SawAt) == townDay(b.now) {
 		choices = append(choices, DialogueChoice{Line: SpeechLine{Topic: "work-slip", Intent: "personal", Tone: "plain"}, Words: b.jobLine(id, "saw", map[string]string{"who": b.theName(r.Mistake)})})
 	}
-	choices = append(choices, b.socialChoice(id, other, "shake", "personal"))
-	if b.knowsGreeting(id, other) {
-		choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
+	if !b.greetedNow(id, other) { // talk_acts.go
+		choices = append(choices, b.socialChoice(id, other, "shake", "personal"))
+		if b.knowsGreeting(id, other) {
+			choices = append(choices, b.socialChoice(id, other, "salute", "personal"))
+		}
 	}
 	if w := b.weddingToTell(id, other); w != nil {
 		words := b.lineAt("social-wed-news", "", map[string]string{"one": capitalized(b.theName(w.A)), "other": b.theName(w.Z)}, wordMoment{person: id, key: other, tick: b.now})

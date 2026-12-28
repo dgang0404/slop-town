@@ -170,6 +170,12 @@ func (b *Town) greetedNow(id, other string) bool {
 	return r.Greeted > 0 && b.now-max(r.Greeted, r.GreetNear) < b.minutesOf(id, greetApart)
 }
 
+// greeting is any way of saying hello: in words, by a handshake, taken or not, or
+// in a way two of them have.
+func greeting(line SpeechLine) bool {
+	return line.Intent == "greet" || line.Intent == "personal" && (line.Topic == "shake" || line.Topic == "salute")
+}
+
 // noteGreeted keeps a hello answered, on both sides: a townsperson's answer
 // comes with it, the player's in their own turn.
 func (b *Town) noteGreeted(event Event) {
@@ -177,7 +183,7 @@ func (b *Town) noteGreeted(event Event) {
 	if other == "" || b.Entities[other].Kind != Actor {
 		return
 	}
-	if event.Kind == "actor_introduced" || event.Payload.Dialogue.Statement.Intent == "greet" {
+	if event.Kind == "actor_introduced" || greeting(event.Payload.Dialogue.Statement) {
 		pairs := [][2]string{{id, other}, {other, id}}
 		if other == b.playerID() {
 			pairs = pairs[:1] // The player answers a hello in their own turn, and that keeps theirs.

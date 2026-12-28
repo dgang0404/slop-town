@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -149,6 +150,24 @@ func TestHelloAgainOnlyOnceApart(t *testing.T) {
 	}
 	if b.greetedNow(me, other) || b.greetedNow(other, me) {
 		t.Fatal("apart a while, and still no hello")
+	}
+}
+
+// A handshake is a hello, so there's one to a meeting (owner, 28 December 2026).
+func TestAHandshakeIsAHello(t *testing.T) {
+	t.Parallel()
+	b := townWith(t, 42, TownVillage, 0, -1, nil).town
+	me, other := b.playerID(), b.townsfolkIDs()[0]
+	b.now = 10 * 60
+	shakes := func(id, with string) bool {
+		return slices.ContainsFunc(b.socialChoices(id, with), func(c DialogueChoice) bool { return greeting(c.Line) })
+	}
+	if !shakes(me, other) || !shakes(other, me) {
+		t.Fatal("nobody can offer a hand")
+	}
+	b.noteGreeted(Event{Kind: "actors_conversed", ActorID: me, Tick: b.now, Payload: EventPayload{Target: other, Dialogue: Exchange{Statement: SpeechLine{Topic: "shake", Intent: "personal"}}}})
+	if !b.greetedNow(me, other) || shakes(me, other) || shakes(other, me) {
+		t.Fatal("shaken hands, and it's offered again")
 	}
 }
 
