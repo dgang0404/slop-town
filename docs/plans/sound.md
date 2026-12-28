@@ -13,6 +13,8 @@ A town that sounds like itself: birds, footsteps, murmuring, animals, transport 
 
 ## Music
 
+**Music plays in real time on every difficulty** (owner, 27 December 2026): a piece lasts as long as it lasts, whether or not the game waits for you between actions.
+
 - **Sheet music as MIDI**, played well or badly by whoever plays it, the player or townsfolk: the arts pack ([mods](mods.md)).
 - **The player's own sound files** as records, tapes or CDs: the arts pack.
 

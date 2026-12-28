@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"github.com/dgang0404/slop-town/internal/view"
@@ -37,15 +38,20 @@ func newGame(path string) bool {
 // chooseTown shows the preview and lets the player draw another town until
 // they begin. It returns the seed to make the town with, and the first command
 // when one was typed to begin.
-func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64, in *lineInput, out io.Writer, echo bool) (int64, string, error) {
+func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64, in *lineInput, out io.Writer, echo bool, took *time.Duration) (int64, string, error) {
 	regenerate := !simulation.NoTakeBacks(setup.Difficulty)
 	for {
+		started := time.Now()
 		c, err := setup.NewCoordinator(scope, seed)
 		if err != nil {
 			return seed, "", err
 		}
+		*took = time.Since(started)
 		fmt.Fprintf(out, "A look at your town (seed %d)\n", seed)
 		lines, note := c.Preview(), ""
+		if !echo { // make_time.go
+			lines = append([]string{"It took " + madeInWords(*took) + " to make."}, lines...)
+		}
 		for _, line := range lines {
 			fmt.Fprintln(out, "  "+line)
 		}

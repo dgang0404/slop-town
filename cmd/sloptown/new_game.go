@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/dgang0404/slop-town/internal/content"
 	"github.com/dgang0404/slop-town/internal/simulation"
@@ -29,11 +30,12 @@ type newGamePicks struct {
 	seed                                 int64
 	town                                 string // As -town takes it.
 	difficulty, food, background, reason string
-	era, climate, region                 string // A setting or an era, a climate and a region; "" for the seed's (era_climate.go).
-	rowdy                                string // How rough the town is, with the brawler's pack (rowdy_choice.go).
-	talk, grewUp                         string // Who talks the town's way, and where the player grew up; "" for the usual (era_climate.go).
-	figure                               string // The player's figure on the map, from 1, or "" for the seed's (figure.go).
-	businesses                           int    // -1 for the seed's.
+	era, climate, region                 string        // A setting or an era, a climate and a region; "" for the seed's (era_climate.go).
+	rowdy                                string        // How rough the town is, with the brawler's pack (rowdy_choice.go).
+	took                                 time.Duration // How long the town took to make (make_time.go).
+	talk, grewUp                         string        // Who talks the town's way, and where the player grew up; "" for the usual (era_climate.go).
+	figure                               string        // The player's figure on the map, from 1, or "" for the seed's (figure.go).
+	businesses                           int           // -1 for the seed's.
 	packs                                []string
 	self                                 simulation.Self // Who the player asked to be (you_menu.go).
 	setup                                *simulation.TownSetup
@@ -579,7 +581,7 @@ func (p *newGamePicks) newGame(scope simulation.Scope, in *lineInput, out io.Wri
 		if err := p.apply(); err != nil {
 			return p.seed, "", err
 		}
-		seed, line, err := chooseTown(p.setup, scope, p.seed, in, out, echo)
+		seed, line, err := chooseTown(p.setup, scope, p.seed, in, out, echo, &p.took)
 		p.seed, p.note = seed, ""
 		if errors.Is(err, simulation.ErrNameTaken) {
 			p.note = "Someone in this town is already called " + p.self.Name + ". Choose another name, or let the seed choose."

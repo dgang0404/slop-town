@@ -525,6 +525,8 @@ Distances are feet per second in first person and feet per full turn in combat. 
 
 **Flight.** A diagonal climb shares the horizontal and vertical limits. For example, climbing 8 feet uses 80% of the vertical speed and leaves room to fly 3 feet horizontally at normal speed. The squares of the two fractions add to one. Use the same limit in first person. Hover while the power lasts. Landing descends towards the ground at the usual rate, continuing on later turns if necessary. Changing kind or running out of flight time starts a fall.
 
+**Teleport into the air** (owner, 27 December 2026), in the first person: a player can teleport into open air as well as onto ground, and falls from there.
+
 **Teleport.** Look at a visible landing or choose its number. Check space, range and a clear path through the scenery at release. Electric can cross gaps, pass occupied positions and reach ledges. It cannot go through a solid wall or finish inside another fighter. An invalid destination leaves the fighter in place and starts no cooldown.
 
 **Roofs in town** (owner, 27 December 2026, by the question tool; not built yet). With the magical mod on, a fighter can land on a roof: gas by flying up and landing, electric by teleporting to one in sight.
@@ -1527,6 +1529,8 @@ The owner's reason nobody leaves, and the base game's reasons all still hold: an
 - Built with the shared systems (step 13: damage and condition, repairs, materials, chains), so barriers and breaches mend like anything else.
 
 ### The magic shooter (owner, 21 December 2026)
+
+**Missions in the arcade too** (owner, 27 December 2026): escorting a payload, which in the arcade is always empty; clearing slop nests; and plugging a breach. They need none of the packs there, and pay nothing.
 
 **Changed 27 December 2026 (owner):** the arcade's game is the whole Underslop, magic and slops included, in the base game whether or not the magical mod is on, with two shield potions, one health potion and nothing to find. See [the arcade's Underslop](arcade-underslop.md), which wins wherever this section differs.
 
