@@ -44,7 +44,7 @@ func TestTheYardSendsItsCarters(t *testing.T) {
 		t.Run(kind, func(t *testing.T) {
 			t.Parallel()
 			played := 0
-			for seed := int64(8); seed <= 80 && played < 4; seed++ {
+			for seed := int64(8); seed <= 160 && played < 4; seed++ {
 				c := townWith(t, seed, TownLarge, 0, -1, nil)
 				if !yardNeeded(c.town, kind) {
 					continue
