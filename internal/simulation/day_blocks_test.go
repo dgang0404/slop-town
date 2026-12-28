@@ -39,14 +39,28 @@ func TestTheNextThingInABlock(t *testing.T) {
 	if s := b.NextInBlock(at(noonMinute), BlockRest, so); !s.Over {
 		t.Fatal("a part of the day never ended", s)
 	}
-	if s := b.NextInBlock(at(10*60), BlockRest, so); s.Action != ActionGoHome {
+	if s := b.NextInBlock(at(10*60), BlockSleep, so); s.Action != ActionGoHome {
 		t.Fatal(s)
 	}
 	so.Failed = map[string]bool{BlockStep{Action: ActionGoHome}.Key(): true}
-	if s := b.NextInBlock(at(10*60), BlockRest, so); s.Action == ActionGoHome {
+	if s := b.NextInBlock(at(10*60), BlockSleep, so); s.Action == ActionGoHome {
 		t.Fatal("tried again what was refused")
 	}
 	so.Failed = nil
+
+	// Time off isn't all one thing, and it's the same again for the same minute.
+	did := map[ActionKind]bool{}
+	for minute := int64(9 * 60); minute < eveningMinute; minute += 10 {
+		so := BlockSoFar{Until: tickAt(3, eveningMinute)}
+		s := b.NextInBlock(at(minute), BlockRest, so)
+		if again := b.NextInBlock(at(minute), BlockRest, so); s.Over || s.Asks || again.Key() != s.Key() {
+			t.Fatal(minute, s, again)
+		}
+		did[s.Action] = true
+	}
+	if len(did) < 2 {
+		t.Fatal("a day off is all the same", did)
+	}
 
 	// Hungry with nothing to eat, it asks, once, and never offers to buy.
 	for item, x := range b.Entities {

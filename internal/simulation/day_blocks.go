@@ -31,7 +31,10 @@ const (
 	latestBlock   = 23*60 + 45 // An evening's end, for whoever goes to bed after midnight.
 )
 
-var blockLinger = seededNumber{"block linger", 10, 25} // Minutes spent somewhere before looking round again.
+var (
+	blockLinger  = seededNumber{"block linger", 10, 25}  // Minutes spent somewhere before looking round again.
+	blockStretch = seededNumber{"block stretch", 45, 90} // Minutes of a day off before something else takes their fancy.
+)
 
 var dayBlockIDs = []string{"block-hungry", "block-no-work", "block-work-done", "block-no-plot", "block-nobody", "block-no-friends", "block-hobby-none", "spot-plot", "spot-plot-there", "spot-post", "spot-post-there", "spot-larder", "fail-spot-larder", "fail-spot-plot", "fail-spot-post", "fail-spot-there"}
 
@@ -175,12 +178,50 @@ func (b Town) NextInBlock(scene Scene, block string, so BlockSoFar) BlockStep {
 		s, _ := can(ActionSleep, ActionArgs{})
 		return s
 	}
+	if day := townDay(b.now); e.BathedDay < day && b.atOwnHome(id) != nil && b.batheTime(id, e, day, b.ClockMinute(b.now), b.now) {
+		if s, ok := can(ActionBathe, ActionArgs{}); ok {
+			return s
+		}
+	}
+	if block == BlockRest {
+		if s, ok := b.blockLeisure(id, e, can); ok {
+			return s
+		}
+	}
 	for _, action := range []ActionKind{ActionGoHome, ActionStudy} {
 		if s, ok := can(action, ActionArgs{}); ok {
 			return s
 		}
 	}
 	return b.blockWait(so.Until)
+}
+
+// blockLeisure is time off that isn't a book at home: a hobby, or a while at the
+// place they like best. Which it is comes from the seed, their day and how far
+// through it they are, so a day off changes as it goes and no two are alike.
+// When it's a book's turn, or nothing else can be done, it leaves it to that.
+func (b *Town) blockLeisure(id string, e SpatialEntity, can blockCan) (BlockStep, bool) {
+	stretch := int64(b.numberOf(id, blockStretch))
+	turn := b.now / stretch
+	switch seededSample(b.Seed, "block/leisure/"+id, uint64(turn)) % 3 {
+	case 0:
+		for _, h := range e.Hobbies {
+			if s, ok := can(hobbyAction(h.Kind), ActionArgs{}); ok {
+				return s, true
+			}
+		}
+	case 1:
+		left := (turn+1)*stretch - b.now
+		bz := b.businessOn(b.favouritePlace(id))
+		if bz == nil || !b.openAt(bz, b.now+left) {
+			break
+		}
+		if e.Placement.Cell.FloorID == bz.FloorID {
+			return b.blockWait(b.now + min(left, int64(b.number(blockLinger)))), true
+		}
+		return can(ActionGoInto, ActionArgs{Target: bz.FloorID})
+	}
+	return BlockStep{}, false
 }
 
 type blockCan func(ActionKind, ActionArgs) (BlockStep, bool)

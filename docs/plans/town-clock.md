@@ -247,4 +247,6 @@ The first part is built, 28 December 2026: `plan` in the terminal and the page's
 - A block that's over early leaves its time to the ones after it.
 - `pace` sets how fast a planned day goes by (`cmd/sloptown/day_pace.go`): `pace easy` (about 15 minutes), `pace steady` (about 10, the usual), `pace quick` (about 5) and `pace flat out`. Nights and piped lines aren't held back.
 - **Checked:** two days in a village of 15 through the terminal (a shift, meals, rest, bed), and a block played and stopped through the page. **Not yet timed:** the largest towns.
-- **Still to do:** slower for talks and trouble, more variety on a day off (resting is mostly eating and reading), music in real time (step 24), a wash and tidying up in a block, townsfolk's own plans being asked about, and a line a day of how it went.
+- **Slower for talk:** a minute somebody speaks in lasts as long as it takes to read, up to four seconds. Trouble, a show, or somebody they know speaking stops the block altogether.
+- **A day off** is a book, a hobby or a while at the place they like best, changing from stretch to stretch by the seed, with a bath at the hour they'd have one.
+- **Still to do:** music in real time (step 24), tidying up in a block, townsfolk's own plans being asked about, and a line a day of how it went.

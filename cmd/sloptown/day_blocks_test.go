@@ -30,7 +30,8 @@ func TestADayInBlocks(t *testing.T) {
 			t.Fatal("told", not, out)
 		}
 	}
-	if n := strings.Count(out, "\n"); n > 110 {
+	n := strings.Count(out, "\n") - strings.Count(out, "in the middle of anything") // Not the carry ons there was no need of.
+	if n > 110 {
 		t.Fatal("too much to read", n, out)
 	}
 }

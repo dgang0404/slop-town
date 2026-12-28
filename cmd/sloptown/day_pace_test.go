@@ -28,9 +28,14 @@ func TestThePaceOfADay(t *testing.T) {
 	if clock != time.Unix(8, 0) || d.minuteFrom != clock {
 		t.Fatal(clock, d.minuteFrom)
 	}
+	d.told = &blockTold{words: 10} // Ten words said: time to read them, once.
+	d.hold(now, rest)
+	if clock != time.Unix(11, 0) || d.told.words != 0 {
+		t.Fatal(clock, d.told.words)
+	}
 	d.unpaced = true
 	d.hold(now, rest)
-	if clock != time.Unix(8, 0) {
+	if clock != time.Unix(11, 0) {
 		t.Fatal("a night was held back")
 	}
 	d.unpaced = false

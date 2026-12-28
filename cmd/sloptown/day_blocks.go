@@ -29,8 +29,9 @@ type dayPlan struct {
 	times      int         // How often it has.
 	asked      func() bool // Whether the player wants the day back, looked at between minutes.
 	speed      daySpeed
-	minuteFrom time.Time // When the minute now passing began.
-	unpaced    bool      // Nothing to watch: a night, or lines piped in.
+	minuteFrom time.Time  // When the minute now passing began.
+	unpaced    bool       // Nothing to watch: a night, or lines piped in.
+	told       *blockTold // What the narrator has told of it.
 }
 
 const planWord = "plan"
@@ -98,7 +99,7 @@ var blockNotes = map[string]string{
 	simulation.BlockBuilding: "go after go, while there's light and something to build with",
 	simulation.BlockFriends:  "go and find somebody you know; the talking is yours",
 	simulation.BlockHobby:    "at home, for this part of the day",
-	simulation.BlockRest:     "home, a book and a sit down, for this part of the day",
+	simulation.BlockRest:     "a book, a hobby, or a while somewhere you like",
 	simulation.BlockSleep:    "home to bed until you wake",
 }
 
@@ -179,6 +180,9 @@ func (s townSession) playDay(out io.Writer, last string) (townCommand, error) {
 		return townCommand{}, nil
 	}
 	p := simulation.Proposal{Action: step.Action, Args: step.Args}
+	if s.narrator != nil {
+		d.told = &s.narrator.block
+	}
 	d.unpaced = s.piped || step.Action == simulation.ActionSleep
 	again := step.Key() == d.lately
 	if d.times++; !again {
@@ -327,6 +331,7 @@ func lookNow(menu menuSource, keys <-chan keyboard.KeyEvent, typed <-chan string
 type blockTold struct {
 	lines map[string]bool
 	quiet int // Minutes since something overheard was told.
+	words int // What's been said since the player last had time to read it.
 }
 
 const overhearAgain = 30 // Minutes of the town's.
@@ -352,6 +357,9 @@ func (n *turnNarrator) goodBits(lines []string) (kept []string) {
 			n.block.lines = map[string]bool{}
 		}
 		n.block.lines[plain] = true
+		if strings.ContainsAny(plain, "“‘") {
+			n.block.words += len(strings.Fields(plain))
+		}
 		kept = append(kept, line)
 	}
 	return kept

@@ -65,10 +65,25 @@ func (s townSession) setPace(line string) string {
 	return fmt.Sprintf("A planned day's pace is %s: %s. The others are pace easy, pace steady, pace quick and pace flat out.", s.day.speed.name, s.day.speed.says)
 }
 
+// A minute somebody speaks in lasts as long as it takes to read ("time should
+// slow down some times", the owner, 28 December 2026), unless they've asked for
+// the day flat out.
+const (
+	readWord = 200 * time.Millisecond
+	readMost = 4 * time.Second
+)
+
+func (d *dayPlan) reading() time.Duration {
+	if d.told == nil || d.speed.minute == 0 {
+		return 0
+	}
+	return min(readMost, time.Duration(d.told.words)*readWord)
+}
+
 // hold lets the rest of a minute go by, looking to the player all the while.
 // It's whether they want the day back.
 func (d *dayPlan) hold(now func() time.Time, rest func(time.Duration)) bool {
-	ends := d.minuteFrom.Add(d.speed.minute)
+	ends := d.minuteFrom.Add(d.speed.minute + d.reading())
 	for {
 		if d.asked() {
 			d.on = false // What they typed is next.
@@ -77,6 +92,9 @@ func (d *dayPlan) hold(now func() time.Time, rest func(time.Duration)) bool {
 		left := ends.Sub(now())
 		if d.unpaced || left <= 0 {
 			d.minuteFrom = now()
+			if d.told != nil {
+				d.told.words = 0
+			}
 			return false
 		}
 		rest(min(left, lookEvery))
