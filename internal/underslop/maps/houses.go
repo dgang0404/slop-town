@@ -327,13 +327,13 @@ func (h *houseMaker) dress() {
 				h.box(x-off+1.1, y-w*.85, x-off+1.4, y+w*.85, lo, lo+2.4, h.Pieces)
 			}
 		case Patches:
-			for range 4 {
+			for i := range 4 {
 				v, u, a, b := h.between(3.5, w-2), h.between(1.5, 8), h.between(1, 2), h.between(.6, 1.4)
 				if h.r.IntN(2) == 0 {
 					v = -v
 				}
 				k, colour := h.between(-.6, .6), []underslop.Colour{h.Pieces, h.Tiles, c(0xa0, 0x70, 0x48)}[h.r.IntN(3)]
-				h.front(x+h.between(0, .04), colour, .9, y+v-a, lo+u-b-k, y+v+a, lo+u-b+k, y+v+a, lo+u+b+k, y+v-a, lo+u+b-k)
+				h.front(x+.02*float64(i), colour, .9, y+v-a, lo+u-b-k, y+v+a, lo+u-b+k, y+v+a, lo+u+b+k, y+v-a, lo+u+b-k)
 			}
 		}
 		// The two plain sides wear the same.
@@ -349,7 +349,7 @@ func (h *houseMaker) dress() {
 	switch h.Dress {
 	case Turrets:
 		for _, s := range []float64{-1, 1} {
-			cx, cy := x+w-.4, y+s*(w-.4)
+			cx, cy := x+w-.9, y+s*(w-.9)
 			h.add(underslop.Pillar(cx, cy, 2, 8, h.z, h.top+3.5, h.Pieces))
 			h.tube([]underslop.Vec{at(cx, cy, h.top+3.5), at(cx+h.between(-.8, .8), cy+h.between(-.8, .8), h.top+9)}, []float64{2.5, 0}, 8, h.Tiles)
 		}
@@ -434,7 +434,7 @@ func (h *houseMaker) claw(n int) {
 	x, y, w := h.storey(h.floors - 1)
 	cx, cy := x-w*.45, y+float64(1-2*(n%2))*w*.55
 	foot := h.top + 7.5
-	h.add(underslop.Pillar(cx, cy, 1.1, 5, h.top, foot, h.Wall))
+	h.add(underslop.Pillar(cx, cy, 1.1, 5, h.top+.4, foot, h.Wall)) // Its foot is in the roof, not in the ceiling.
 	lean := h.between(1, 2.5)
 	path := []underslop.Vec{at(cx, cy, foot), at(cx-.6, cy, foot+3), at(cx+lean*.4, cy, foot+6), at(cx+lean+1.5, cy, foot+7.5)}
 	h.tube(path, []float64{1.1, .9, .85, .8}, 6, h.Wall)
@@ -480,7 +480,7 @@ func (h *houseMaker) watchful() {
 // mouth is its doorway, with teeth and slop for some.
 func (h *houseMaker) mouth() {
 	const g = doorWide / 2
-	door, head := h.doorAt()+.1, h.z+doorTall
+	door, head := h.doorAt()+.17, h.z+doorTall
 	// Dark lips.
 	for _, s := range []float64{-1, 1} {
 		h.front(door, gloom, 1, s*(g+.6), h.z, s*g, h.z, s*g, head, s*(g+.6), head-.4)
@@ -504,7 +504,7 @@ func (h *houseMaker) mouth() {
 		long, middle = w, y
 		switch {
 		case h.Roof.flat():
-			edge = x + w + .1
+			edge = x + w + .21
 		case h.Roof == Slanting:
 			edge = x + w + 1.85
 		default:

@@ -357,7 +357,7 @@ func (b *builder) shell(first bool) {
 			from := math.NaN()
 			end := func(at float64) {
 				if !math.IsNaN(from) {
-					b.wall(d, float64(line)*square, from, at, low, high)
+					b.wall(d, float64(line)*square, from, at, low, high, b.look.wall)
 				}
 				from = math.NaN()
 			}
@@ -386,8 +386,9 @@ func (b *builder) shell(first bool) {
 				if open {
 					l, r := at+block, at+block+lane
 					end(l)
-					b.wall(d, float64(line)*square, l, r, low, level)
-					b.wall(d, float64(line)*square, l, r, level+doorHigh, high)
+					// What's stepped over is floor: its top is level with the floors it joins.
+					b.wall(d, float64(line)*square, l, r, low, level, b.floor)
+					b.wall(d, float64(line)*square, l, r, level+doorHigh, high, b.look.wall)
 					from = r
 				}
 			}
@@ -414,11 +415,11 @@ func (b *builder) shell(first bool) {
 }
 
 // wall is a piece of wall 2 feet thick along a line of the grid.
-func (b *builder) wall(d side, line, from, to, low, high float64) {
+func (b *builder) wall(d side, line, from, to, low, high float64, colour underslop.Colour) {
 	if d == east {
-		b.box(rect{line - 1, from, line + 1, to}, low, high, b.look.wall)
+		b.box(rect{line - 1, from, line + 1, to}, low, high, colour)
 	} else {
-		b.box(rect{from, line - 1, to, line + 1}, low, high, b.look.wall)
+		b.box(rect{from, line - 1, to, line + 1}, low, high, colour)
 	}
 }
 
@@ -450,13 +451,17 @@ func (b *builder) passageIn() {
 	}
 }
 
+// under is how far a ceiling hangs below the feet of the walls upstairs, so that
+// they don't show through it.
+const under = .05
+
 // floors lays the floor of every room round its pits and shafts.
 func (b *builder) floors() {
 	for i, rm := range b.rooms {
 		if rm.stairs {
 			continue
 		}
-		low := rm.floor - slab
+		low := rm.floor - slab - under
 		if rm.storey == b.storeys-1 {
 			low = b.base(rm.storey) - deep
 		}

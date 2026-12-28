@@ -120,7 +120,7 @@ func (b *builder) stairWell(rm room) {
 	x, y := (float64(rm.x)+.5)*square, (float64(rm.y)+.5)*square
 	const w = 8.0
 	in := h - w
-	low := foot - slab
+	low := foot - slab - under
 	if rm.storey+1 == b.storeys-1 {
 		low = foot - deep
 	}
@@ -135,8 +135,8 @@ func (b *builder) stairWell(rm room) {
 		underslop.Box(-h, in, -in, h, foot+17, foot+18, b.rise),
 		underslop.RampNorth(-h, -in, -in, in, foot+17, foot+24, foot+18, b.rise),
 		// The floor at the top, along the south and east sides.
-		underslop.Box(-h, -h, h, -in, foot+22, foot+24, b.floor),
-		underslop.Box(in, -in, h, h, foot+22, foot+24, b.floor),
+		underslop.Box(-h, -h, h, -in, foot+22-under, foot+24, b.floor),
+		underslop.Box(in, -in, h, h, foot+22-under, foot+24, b.floor),
 	)
 }
 
