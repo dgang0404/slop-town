@@ -148,3 +148,35 @@ func TestOpensIn(t *testing.T) {
 		t.Fatal("choosing a font forgot where the game opens", err)
 	}
 }
+
+// The settings come first on the new-game screen, change at once, and are kept.
+func TestSettingsOnTheNewGameScreen(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", home)
+	web := &mapOutput{Terminal: view.NewTerminal()}
+	in := newLineInput(strings.NewReader("palette night\ntext large\nfont plex\nemojis off\nsize 12\nsee the town\n"), io.Discard, web)
+	in.launched = true
+	f := in.settingsField()
+	if f.Title != "Settings" || !strings.HasPrefix(f.Says, "kawaii, normal text") {
+		t.Fatal(f.Says)
+	}
+	for _, field := range f.Fields {
+		ticked := 0
+		for _, o := range field.Options {
+			if o.Ticked {
+				ticked++
+			}
+		}
+		if ticked != 1 {
+			t.Error(field.Title, "has", ticked, "ticked")
+		}
+	}
+	p := &newGamePicks{businesses: -1}
+	if err := p.choose(in, io.Discard, false); err != nil || p.town != "12" {
+		t.Fatal(err, p.town)
+	}
+	if got := readStyle(); got.Palette != "night" || got.Size != "large" || got.Font != "plex" || web.Style() != got || emojisWanted().on {
+		t.Fatal("not kept", got, web.Style())
+	}
+}

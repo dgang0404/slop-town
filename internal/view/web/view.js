@@ -1503,6 +1503,12 @@ el("big-map").onclick = () => setBigMap(el("big-map").getAttribute("aria-pressed
 // Every command from the map: the terminal's whole menu, as "All commands…"
 // in What's near me, opened in one press.
 el("all-commands").onclick = () => { if (!blocked()) showCommands(); };
+// Settings, in one press from the top of the page (owner, 28 December 2026).
+el("settings").onclick = async () => {
+  if (blocked()) return;
+  await showCommands();
+  [...actList.children].find(button => button.firstChild?.textContent.trim() === "Settings…")?.click();
+};
 async function showCommands(quiet = false) {
   const revision = ++actRevision;
   actLook = null;
@@ -1828,6 +1834,7 @@ async function startGame() {
         return;
       }
       await read();
+      applyStyle(); // Its settings change the page at once (start_settings.go).
     } catch (err) {
       waitStart(false, err.message);
     } finally {
@@ -1889,7 +1896,7 @@ try {
   drawActions(first);
   busy = false;
   el("act").hidden = !first.terminal;
-  el("all-commands").hidden = el("leave").hidden = el("beside").hidden = !first.terminal;
+  el("all-commands").hidden = el("settings").hidden = el("leave").hidden = el("beside").hidden = !first.terminal;
   saved = !!first.saved;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
   while (!gameEnded) {

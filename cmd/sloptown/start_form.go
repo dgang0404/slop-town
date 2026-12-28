@@ -38,11 +38,11 @@ func (l *lineInput) ask(form func() *view.StartForm, menu menuSource, difficulty
 	for {
 		line, err := l.askOnce(func() *view.StartForm {
 			f := form()
-			if f.Page == "games" || f.Page == "choices" {
+			if f.Page == "games" {
 				f.Fields = append(f.Fields, opensField())
 			}
 			if f.Page == "choices" {
-				f.Fields = append(f.Fields, resolutionField()) // resolution.go
+				f.Fields = append([]view.StartField{l.settingsField()}, f.Fields...) // start_settings.go
 				f.Note = cmp.Or(note, f.Note)
 			}
 			return f
@@ -53,6 +53,12 @@ func (l *lineInput) ask(form func() *view.StartForm, menu menuSource, difficulty
 				note = saveErr.Error()
 			}
 			if !l.quiet() {
+				fmt.Fprintln(l.out, note)
+			}
+			continue
+		}
+		if said, ok := l.startSetting(line); err == nil && ok {
+			if note = said; !l.quiet() {
 				fmt.Fprintln(l.out, note)
 			}
 			continue

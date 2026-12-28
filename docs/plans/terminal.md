@@ -287,6 +287,7 @@ The simulation samples posture at the turn of the examination. A nearby personâ€
 - *The game*: difficulty and saving, the map key, and the Creep Sheet where the level allows it.
 - *How turns are told*: narration, emojis, private evenings, and the slotted words in {}.
 - *The look of the page*: fonts, text size, colours, your figure, animations.
+- *At the top* (owner, 28 December 2026): a Settings button at the top of the page while playing, and a Settings fold first on the new-game screen (`cmd/sloptown/start_settings.go`) with the colours, text size, font, emojis, where the game opens and slot resolution. Kawaii is softer and dimmer than it was.
 - *Playing*: playing cards yourself or not, the mouse, the clock, the tips, and slot resolution, which now has a note of its own, as the easy level asks of every command.
 
 Each setting still stays on its list once changed. `TestSettingsComeInGroups` checks the groups, their notes and where each setting is. Checked: build, vet and the short tests for cmd/sloptown. Not yet seen on the real page.
