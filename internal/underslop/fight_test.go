@@ -190,11 +190,11 @@ func TestBlows(t *testing.T) {
 		return
 	}
 	quick, most, wait := land(4, 3)
-	if quick < 40 || most != 8 || wait != attackEvery {
+	if quick < 40 || most != 10 || wait != attackEvery {
 		t.Errorf("a quick blow: %d of 80 hit, %d the most, %d steps to the next", quick, most, wait)
 	}
 	heavy, most, _ := land(4, heavySteps)
-	if heavy >= quick || most != 12 {
+	if heavy >= quick || most != 15 {
 		t.Errorf("a heavy blow: %d of 80 hit against %d, %d the most", heavy, quick, most)
 	}
 	if far, _, _ := land(5.5, 3); far != 0 {
@@ -383,7 +383,7 @@ func TestTheSlopFights(t *testing.T) {
 			o := g.Creatures[0].Feet
 			d := o.sub(p.Feet)
 			in := Input{Look: Turn(math.Atan2(d.X, d.Y)/(2*math.Pi)*float64(fullTurn)) - p.Face, Tilt: Turn(math.Atan2(d.Z-2.5, math.Hypot(d.X, d.Y))/(2*math.Pi)*float64(fullTurn)) - p.Tilt}
-			if near := d.length() < swordReach; near {
+			if near := d.length() < p.Reach; near {
 				in.Swing = n%2 == 0
 			} else if p.Shield > 3 {
 				in.Cast = n%2 == 0

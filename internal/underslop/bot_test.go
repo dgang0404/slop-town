@@ -44,7 +44,7 @@ func (b *Bot) Play(g *Game) Input {
 		}
 		wobble := func() float64 { return (b.r.Float64() - .5) * best * .12 }
 		ready := turn(foe.Feet.add(Vec{wobble(), wobble(), foe.Tall/2 + wobble()/2}))
-		near := best < swordReach+foe.Girth-bodyRadius
+		near := best < p.Reach+foe.Girth-bodyRadius
 		switch {
 		case near:
 			in.Swing = ready && g.Steps%2 == 0

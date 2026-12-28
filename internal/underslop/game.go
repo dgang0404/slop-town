@@ -215,8 +215,7 @@ func newDice(seed int64) *rand.Rand { return rand.New(rand.NewPCG(uint64(seed), 
 func newPlayer(s Start) Fighter {
 	p := standAt(s)
 	p.arm(arcadeStats, playerHealth, playerShield, Fire)
-	p.Reach = swordReach
-	p.Sword = true
+	p.Hold(Sword)
 	p.HealthPotions, p.ShieldPotions = healthPotions, shieldPotions
 	return p
 }

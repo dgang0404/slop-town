@@ -61,7 +61,7 @@ func (g *Game) cast(p *Fighter) {
 		p.Shield -= spellCost
 		p.castWait = castPause
 	}
-	p.attackWait = p.attackSteps()
+	p.attackWait = p.chilled(attackEvery)
 	g.nextID++
 	dir := p.aim()
 	s := shot{magic: p.Magic, at: p.eyeAt(), from: p.eyeAt(), dir: dir, radius: shotRadius, damage: damage,

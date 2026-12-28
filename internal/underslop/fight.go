@@ -51,7 +51,6 @@ const (
 	dodgeReach    = 6.0
 	dodgeWait     = 2 * StepsPerSecond
 	fistReach     = 3.0
-	swordReach    = 5.0
 	heavySteps    = StepsPerSecond / 2
 	heavyMiss     = 2 // What a heavy blow gives up in accuracy.
 	guardBonus    = 3 // "One attack in turns and in first person".
@@ -109,7 +108,7 @@ type Combat struct {
 	MaxHealth int
 	OwnShield int // The most shield before water's and ice's gift.
 	Reach     float64
-	Sword     bool
+	Weapon    Weapon
 
 	HealthPotions, ShieldPotions int
 
@@ -474,7 +473,7 @@ func within(a, most Turn) bool { return a >= -most && a <= most }
 // strike lands a blow on whoever is in reach and nearest the middle of the view.
 func (g *Game) strike(p *Fighter) {
 	p.Heavy = p.Held >= heavySteps
-	p.attackWait, p.Swung = p.attackSteps(), swingSteps
+	p.attackWait, p.Swung = p.chilled(arms[p.Weapon].every), swingSteps
 	var best *Fighter
 	var off Turn
 	for _, o := range g.bodies {
@@ -494,15 +493,15 @@ func (g *Game) strike(p *Fighter) {
 	}
 	bonus, defence := p.toHit(p.Stats.Fighting), best.defence(best.Stats.Fighting)
 	if p.Heavy {
-		bonus -= heavyMiss
+		bonus += arms[p.Weapon].surer - heavyMiss
 	}
 	if front := within(best.bearing(p.Feet), frontWidth); !front {
 		bonus += flankBonus
-	} else if best.Guarding && best.Sword {
+	} else if best.Guarding && arms[best.Weapon].guards {
 		defence += swordBonus
 	}
 	q := judge(g.roll(), bonus, defence)
-	damage := damageOf(p.Stats.Strength, p.Stats.Fighting) * int(q)
+	damage := (damageOf(p.Stats.Strength, p.Stats.Fighting) + arms[p.Weapon].damage) * int(q)
 	if p.Heavy {
 		damage = damage * 3 / 2
 	}
@@ -515,11 +514,12 @@ func (g *Game) strike(p *Fighter) {
 	g.hurt(best, damage, 0, NoMagic, p.Feet)
 }
 
-func (p *Fighter) attackSteps() int {
+// chilled is a wait between attacks, a quarter slower under a chill.
+func (p *Fighter) chilled(wait int) int {
 	if p.Chilled > 0 {
-		return attackEvery * 4 / 3 // A quarter slower.
+		return wait * 4 / 3
 	}
-	return attackEvery
+	return wait
 }
 
 // hurt takes damage off the shield first and then health, where the ring counts
