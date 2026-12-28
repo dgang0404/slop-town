@@ -60,13 +60,26 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 
 ## Trading shifts, and up to three careers (owner, 28 December 2026)
 
+**When:** with the longer year and paid time off, right after the music and what's left of the building pack, before the ghosts and ghouls (owner, by the question tool, 28 December 2026).
+
 "You should be able to give people stuff for taking your shift, and get things for taking other people's shifts. This is how people can work at different places and have multiple careers. Let's say you can only do up to 3."
 
 - **Trade a shift** face to face: ask somebody to take yours for something (money, a thing, a favour, or one of their shifts in return), or take theirs for what they offer. They can say no, or ask for more, by a check: how fond they are of you, how tired they are, what's offered, and their nature. The same for townsfolk among themselves and with the player.
 - **Whoever works the shift does the work** and gets its pay and its practice. What was agreed changes hands once it's done. Not turning up after agreeing costs you with both the other person and the place.
 - **Up to three jobs at once.** Two are built (`SecondJob`, `week.go`), on alternate days. A third needs the week shared between them, with no two shifts at the same time.
+- **Anyone can cover, but skill shows** (by the question tool, the same day): a beginner makes more mistakes and gets less for it. Police and doctors still have to be trained.
 - **Covering is a way in:** somebody who has covered well at a place is likelier to be taken on there.
-- **The law's places keep their rules:** only officers take an officer's shift, and only somebody trained takes a doctor's (ours).
+
+## How much people work is up to them (owner, 28 December 2026)
+
+"Townsfolk can do more, and if they can take other shifts they can get gifts, and there should be tips for a lot of jobs … So townsfolk can be homeless, eat free food and play the arcade all day, or only work 30 days, or work 10 days and stop showing up, or work more and get more money."
+
+- **Every way of living works,** for the player and townsfolk alike: no job, a bed at the shelter, free meals and the arcade all day; a few weeks' work a year; ten days and then not turning up again; or every shift they can get. The town looks after everyone either way ([money](money.md)), and nobody's scolded into another way. People differ in it by nature and by what they want money for.
+- **Not turning up** has its consequences at the place, as attendance has now, and the post goes to somebody else in the end.
+- **Tips in a lot of jobs:** the pub, the café, the restaurant, the hairdresser, deliveries, the inn, music in the street. From a customer who's pleased, by how the work went, what they can spare and their nature. Performers' tips are built (`tip NAME`).
+- **Things worth earning for.** With food and a bed free, money goes on extras: better ways to get about, music, clothes, home and building things, and potions.
+- **Potions cost a lot,** since carrying ten into the Underslop makes a big difference. They're sold where they'd naturally be, at the apothecary, or a café that does a tonic. They come with the packs that use them ([mods](mods.md)), and the carrying limit there stands.
+- **Night work, and sleep.** Some shifts are at night, such as the pub's. Somebody up since half past five who works from ten at night to three in the morning is far more tired than somebody who got up at eleven. So tiredness goes by the hours since they woke and slept, people on late shifts sleep in to suit, and somebody trading an early shift for a late one the same day feels it.
 
 ## A town that goes on for years (owner question, 14 December 2026)
 

@@ -203,7 +203,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 
 15. **[⬜ Not started]** **Clothes and furniture** (D7, [clothes and furniture](clothes-and-furniture.md)), with townsfolk rearranging their homes (master design 9.7), and money's step for paying for them (A16). Dyes come from flowers, and making things uses the [building and materials pack](mods.md#a-building-and-construction-pack) (owner, 20 December 2026), which is built in step 13 (13c).
     **Done when:** the plan's steps are marked built.
-16. **[🟡 Pending]** **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays. With six weeks of [paid time off](town-calendar.md#paid-time-off-owner-28-december-2026) for everyone, trading shifts, and up to three jobs at once (owner, 28 December 2026).
+16. **[🟡 Pending]** **The calendar** (A7, [town calendar](town-calendar.md)): season length, weekdays and shop hours, market days, festivals, birthdays. With six weeks of [paid time off](town-calendar.md#paid-time-off-owner-28-december-2026) for everyone, trading shifts, and up to three jobs at once (owner, 28 December 2026): the season length, those three and [how much people work](town-calendar.md#how-much-people-work-is-up-to-them-owner-28-december-2026) are brought forward to right after step 13's music and building pack, before 13b.
     **Done when:** the plan's steps are marked built.
         
 17. **[⬜ Not started]** **Fighting as a choice** (A14, [law and combat](law-and-combat.md)). The brawler's pack follows on the adult track.
