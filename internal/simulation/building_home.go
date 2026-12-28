@@ -98,6 +98,10 @@ func (b *Town) raiseHouse(id string) {
 // canMoveIn reports whether somebody's at a house they've built and haven't
 // moved into.
 func (b *Town) canMoveIn(id string) bool {
+	if h, _ := b.emptyHomeAt(id); h != nil && b.homeOf(id) != nil && !h.livesIn(id) {
+		line, _ := b.emptyFits(id, h)
+		return line == "" // building_neglect.go
+	}
 	h := b.builtBy(id)
 	at := b.Entities[id].Placement
 	return h != nil && h.Vacant && b.homeOf(id) != nil && at.HolderID == "" && (h.onFloor(at.Cell.FloorID) || inReach(at.Cell, h.Outside))
@@ -106,6 +110,17 @@ func (b *Town) canMoveIn(id string) bool {
 func (b *Town) planMoveIn(id string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	refuse := func(line, fallback string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.phrase(line, fallback)}
+	}
+	if h, _ := b.emptyHomeAt(id); h != nil && b.homeOf(id) != nil {
+		if line, fallback := b.emptyFits(id, h); line != "" {
+			return refuse(line, fallback)
+		}
+		line := b.phrase("moved-in-empty", "You carry the last of it in. It smells of nobody, and by tonight it won't.")
+		if len(b.worstParts(h.Door)) > 0 {
+			line = b.phrase("moved-in-empty-worn", "You carry the last of it in. It's been let go, and the council's left what you'd need to mend it just inside the door.")
+		}
+		actor.Placement.Cell, actor.HiddenBehind, actor.Seated = h.Entry, "", false
+		return spatialEffect{kind: movedIn, payload: EventPayload{HolderID: h.FloorID}, entityID: id, entity: actor, message: line}, nil
 	}
 	switch h := b.builtBy(id); {
 	case h == nil:
@@ -125,7 +140,25 @@ func (b *Town) planMoveIn(id string, actor SpatialEntity) (spatialEffect, *actio
 
 // moveIn moves somebody and all they live with into the house they built
 // (notebook.go).
-func (b *Town) moveIn(id string) {
+func (b *Town) moveIn(id, floor string) {
+	if floor != "" { // An empty one the council had (building_neglect.go).
+		i := slices.IndexFunc(b.Homes, func(h Home) bool { return h.FloorID == floor })
+		household := slices.Clone(b.homeOf(id).household())
+		slices.SortStableFunc(household, func(a, z string) int {
+			return map[bool]int{true: 0, false: 1}[a == id] - map[bool]int{true: 0, false: 1}[z == id]
+		})
+		left := b.homeOf(id).FloorID
+		b.giveHome(i, household, townDay(b.now))
+		for j := range b.Homes {
+			if b.Homes[j].FloorID == left {
+				b.Homes[j].Left = townDay(b.now)
+			}
+		}
+		if b.Home != nil && b.Home.FloorID == left {
+			b.Home.Left = townDay(b.now)
+		}
+		return
+	}
 	b.Homes = slices.Clone(b.Homes)
 	if b.Home != nil {
 		home := *b.Home

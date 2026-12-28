@@ -112,6 +112,9 @@ Taking a building down (building_ruin.go):
 - `downHalf` (2) is the owner's: half as many goes as putting one up.
 - `angerSteps` (3) is how much further those who lived there turn against whoever did it.
 
+Empty buildings (building_neglect.go):
+- `badWeatherWears` (2) is how many times sooner something goes at one on a day of rain, wind, snow or frost.
+
 Sites that stall (building_stall.go):
 - `weatherTakesIn` (3): one bad day in three costs an idle site a go's work, so it wears slowly.
 - `idleTwice` (2): anybody can take a site over after twice as long as it takes to look left, which is six to ten days by the seed.

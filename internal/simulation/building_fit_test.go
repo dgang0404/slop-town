@@ -19,7 +19,7 @@ func TestFittingOutAHouse(t *testing.T) {
 	cl.Builds = []Build{{Asker: player, Door: at.door, Plan: plan, Asked: 1, Given: 1, Goes: plan.goes(), Done: 3}}
 	b.Council = cl
 	b.raiseHouse(player)
-	b.moveIn(player)
+	b.moveIn(player, "")
 	h := b.builtBy(player)
 	withTraits(b, player, func(e *SpatialEntity) { e.Placement = Placement{Cell: h.Entry} })
 	c.clock.tick = tickAt(3, 11*60)
@@ -102,7 +102,7 @@ func TestNoDrainAtHome(t *testing.T) {
 	cl.Builds = []Build{{Asker: id, Door: at.door, Plan: plan, Asked: 1, Given: 1, Goes: plan.goes(), Done: 3}}
 	b.Council = cl
 	b.raiseHouse(id)
-	b.moveIn(id)
+	b.moveIn(id, "")
 	b.now = tickAt(3, 11*60)
 	withTraits(b, id, func(e *SpatialEntity) {
 		e.Placement, e.Asleep, e.BusyWith, e.BusyUntil = Placement{Cell: b.builtBy(id).Entry}, false, "", 0

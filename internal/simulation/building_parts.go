@@ -235,19 +235,19 @@ func (b *Town) planMendPart(id string, actor SpatialEntity, part string) (spatia
 	no := func(line, fallback string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase(line, fallback, vars)}
 	}
-	stuff, missing := b.partsFor(id, &Recipe{Parts: []string{p.stuff}})
+	stuff := b.mendStuff(id, door, p.stuff) // building_neglect.go
 	switch {
 	case was.Condition == conditionWhole:
 		return no("fail-part-whole", "There's nothing wrong with the {part}.")
 	case was.MendDay == townDay(b.now):
 		return no("fail-part-today", "The {part}'s been tried once today. Come back to it tomorrow.")
-	case missing != "":
+	case stuff == "":
 		return no("fail-part-stuff", "You'd need a {stuff} to mend the {part} with.")
 	}
 	payload := EventPayload{Target: door, Body: part, Value: uint64(was.Condition)}
 	line, fallback := "part-mend-slip", "You take it apart, and put it back, and it's no better. The {stuff} will do for another go."
 	if b.check("part/mend/"+id+"/"+door+"/"+part, uint64(b.now), mendAt+mendHarder*(was.Condition-conditionWorn), modifier(actor.Coordination), b.skillOf(id, craftSkill(p.craft))/2, b.BodyModifier(id, b.now)) {
-		payload.Value, payload.ItemID = conditionWhole, stuff[0]
+		payload.Value, payload.ItemID = conditionWhole, stuff
 		line, fallback = "part-mended", "It takes the best part of an hour, and the whole of the {stuff}. The {part}'s sound again."
 	}
 	message := b.fillPhrase(line, fallback, vars)
@@ -363,7 +363,7 @@ func (b *Town) partPutRight(door, part string) {
 
 // buildingLook is what's to be seen of a building's parts from its door.
 func (b *Town) buildingLook(door string) string {
-	out := ""
+	out := b.emptyLook(door)
 	for _, p := range buildingParts {
 		line, fallback := "", ""
 		switch b.partOf(door, p.id).Condition {
@@ -401,7 +401,7 @@ func (b *Town) canMendParts(id string) (out []string) {
 	}
 	for _, p := range buildingParts {
 		if was := b.partOf(door, p.id); was.Condition != conditionWhole && was.MendDay != townDay(b.now) {
-			if _, missing := b.partsFor(id, &Recipe{Parts: []string{p.stuff}}); missing == "" {
+			if b.mendStuff(id, door, p.stuff) != "" {
 				out = append(out, p.id)
 			}
 		}
@@ -413,6 +413,9 @@ func (b *Town) canMendParts(id string) (out []string) {
 func (b *Town) brokenForYard() (door string, part *buildingPart) {
 	oldest := int64(0)
 	for _, d := range b.frontDoors() {
+		if b.unlookedAfter(d) {
+			continue // Nobody's asked (building_neglect.go).
+		}
 		for i := range buildingParts {
 			if p := b.partOf(d, buildingParts[i].id); p.Condition == conditionBroken && (part == nil || p.Tick < oldest) {
 				door, part, oldest = d, &buildingParts[i], p.Tick

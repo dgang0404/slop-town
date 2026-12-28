@@ -198,7 +198,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.workedOnRuin(*event, &effect.entity) // building_ruin.go
 	case movedIn:
 		b.Entities[event.ActorID] = effect.entity
-		b.moveIn(event.ActorID) // building_home.go
+		b.moveIn(event.ActorID, event.Payload.HolderID) // building_home.go
 		effect.entity = b.Entities[event.ActorID]
 	case siteWorked:
 		b.workedOnSite(*event, &effect.entity) // building_site.go
