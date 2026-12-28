@@ -15,14 +15,16 @@ import (
 
 // Material is something things are made of.
 type Material struct {
-	ID      string   `json:"id"`
-	Name    string   `json:"name"`
-	Family  string   `json:"family"`         // wood, metal, stone, glass, clay, cloth, leather, paper, plant, wax, resin, or a pack's own.
-	Density int      `json:"density"`        // 1 to 5.
-	Looks   []string `json:"looks"`          // What's seen of it, to follow “It's made of”.
-	Also    []string `json:"also,omitempty"` // Other words in a thing's name that say it's this.
-	Only    []string `json:"only,omitempty"` // The settings that have it, when not all do.
-	Not     []string `json:"not,omitempty"`  // The settings that don't.
+	ID      string         `json:"id"`
+	Name    string         `json:"name"`
+	Family  string         `json:"family"`            // wood, metal, stone, glass, clay, cloth, leather, paper, plant, wax, resin, or a pack's own.
+	Density int            `json:"density"`           // 1 to 5.
+	Harms   map[string]int `json:"harms,omitempty"`   // How badly each kind of harm (drop, use, wet, or a pack's own) does for it, up to 15 (condition.go).
+	Brittle bool           `json:"brittle,omitempty"` // A drop breaks it outright.
+	Looks   []string       `json:"looks"`             // What's seen of it, to follow “It's made of”.
+	Also    []string       `json:"also,omitempty"`    // Other words in a thing's name that say it's this.
+	Only    []string       `json:"only,omitempty"`    // The settings that have it, when not all do.
+	Not     []string       `json:"not,omitempty"`     // The settings that don't.
 }
 
 // ThingKind is a kind of thing.
@@ -158,6 +160,11 @@ func (b *Town) materialLook(id string) string {
 
 func validMaterial(m Material) bool {
 	plain := func(s string) bool { return s != "" && len(s) <= materialTexts && !strings.ContainsAny(s, "{}") }
+	for kind, much := range m.Harms {
+		if !ValidPackID(kind) || much < 1 || much > harmOutOf {
+			return false
+		}
+	}
 	return plain(m.Name) && ValidPackID(m.Family) && m.Density >= 1 && m.Density <= materialMost && len(m.Looks) > 0 && !slices.ContainsFunc(m.Looks, func(l string) bool { return !plain(l) })
 }
 

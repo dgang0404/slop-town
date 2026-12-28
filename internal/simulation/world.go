@@ -287,6 +287,10 @@ type SpatialEntity struct {
 	Keepsake             string              `json:",omitempty"` // Which kind of keepsake, from the keepsakes list. Empty is the pocket mirror.
 	Weight               int                 `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
 	Material             string              `json:",omitempty"` // What it's made of, when somebody made it themselves; otherwise by the seed (materials.go).
+	Condition            int                 `json:",omitempty"` // Whole, worn, damaged or broken; the day it was last used and mended; and who broke it, if its owner minded (condition.go).
+	UsedDay, MendDay     int64               `json:",omitempty"`
+	BrokenBy             string              `json:",omitempty"`
+	Minded               bool                `json:",omitempty"`
 	Strength             int                 `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
 	StrengthPractice     int                 `json:",omitempty"` // Sessions of practice toward the next level.
 	StrengthTick         int64               `json:",omitempty"` // Last session of strength practice, on town time.
@@ -1604,6 +1608,9 @@ func (b *Town) Validate() error {
 		}
 		if err := b.validTeeth(id, e); err != nil {
 			return err // teeth.go
+		}
+		if err := b.validCondition(id, e); err != nil {
+			return err // condition.go
 		}
 		if err := b.validPerception(id, e); err != nil {
 			return err

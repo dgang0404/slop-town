@@ -915,6 +915,11 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				stopped(StoppedByDanger, line)
 			}
 		}
+		if primary.kind == "item_dropped" {
+			if line := nextTown.brokeLine(town, actorID, primary.payload.Target); line != "" {
+				result.Message += "\n" + line // condition.go
+			}
+		}
 		if line := nextTown.toothTold(town, actorID); line != "" {
 			result.Message += "\n" + line // teeth.go
 		}

@@ -916,6 +916,11 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join the class"
 	case simulation.ActionStall:
 		return "rent a stall"
+	case simulation.ActionMend:
+		if option.Args.Body != "" {
+			return "have the " + option.Args.Target + " mended"
+		}
+		return "mend the " + option.Args.Target
 	case simulation.ActionStallPut:
 		return strings.TrimSpace("sell the " + option.Args.Target + " " + option.Args.Body)
 	case simulation.ActionStory:
@@ -1345,6 +1350,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionEyeTest, args, nil
 		case "glasses made", "some glasses made", "a pair made":
 			return simulation.ActionEyeTest, simulation.ActionArgs{Body: "glasses"}, nil
+		}
+		if n := len(rest) - 1; n > 0 && rest[n] == "mended" && noun(rest[:n]) != "" { // condition.go
+			return simulation.ActionMend, simulation.ActionArgs{Target: noun(rest[:n]), Body: "trade"}, nil
 		}
 		return "", args, errUnknownCommand
 	case "bank":
@@ -1793,6 +1801,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
+	case "mend": // condition.go
+		if noun(rest) == "" {
+			return "", args, errors.New("What do you want to mend?")
+		}
+		return simulation.ActionMend, simulation.ActionArgs{Target: noun(rest)}, nil
 	case "see": // teeth.go
 		if words := strings.Join(rest, " "); words != "the dentist" && words != "dentist" {
 			return "", args, errors.New("Use see the dentist, at the dentist's.")

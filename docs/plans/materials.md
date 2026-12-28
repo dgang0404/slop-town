@@ -108,6 +108,15 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
    - Test: across several settings, no material appears where its setting has none, and weights agree with size and density.
    - Printouts change only in words.
    - **Built, 27 December 2026** (`materials.go`, the lists in `material_list.go`): 39 materials and 71 kinds of thing. A thing's kind comes from its name, its material from the seed, out of what its kind can be and its setting has; a name that says it (a leather notebook) is believed. It's worked out, not saved, unless somebody made the thing. Looking closely tells it: "It's made of oak, worn pale at the corners." Weight is size times density over 5, except where a thing's weight was already set by hand (weapons, a workplace's stock). Packs bring their own with `materials` and `thing_kinds` ([content packs](../content-packs.md)). Hardness, brittleness, warmth and worth join each material in the step that first uses them. `materials_test.go` walks everything in six towns and every ware on sale.
+   - **Wear, breaking and mending built, 27 December 2026** (`condition.go`): things are whole, worn, damaged or broken, and looking closely says which.
+     - A dropped china cup breaks about one time in three (97 of 300 in the test); wool and oak don't. Deft hands never harm what they put down.
+     - A workplace's tool wears by use, once a day at most. Half of steel hammers last 65 days or more before they're damaged; townsfolk mend theirs before it breaks.
+     - Rain and snow spoil what's left outside: paper soon, granite never.
+     - `have ITEM mended` at a place of its trade costs money and never fails. `mend ITEM` at home or at that bench is a check, and can make it worse.
+     - Whoever owns a broken thing minds or laughs, by nature. Mending it puts it right. Paying for it, or saying sorry for it, isn't built yet.
+     - Broken things can't go on a stall, and worn ones sell for less.
+     - The owner's rule that broken things are gone for good unless there's slop material in them is in, and waits for a pack that brings slop material: until then, anything can be mended.
+     - Not worn yet: clothes in use, and furniture.
 2. **Condition and harm:** dropping, use, rain and time, with seeded outcomes, heard by material.
    - Test: china drops break sometimes, wool never does; things left in the rain spoil by material; the same seed gives the same outcome.
 3. **Mending at the trades,** as paid work.

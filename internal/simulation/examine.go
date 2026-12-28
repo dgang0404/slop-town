@@ -136,6 +136,10 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 			finding += " " + line // materials.go
 			bare = false
 		}
+		if line := b.conditionLook(ref); line != "" {
+			finding += " " + line // condition.go
+			bare = false
+		}
 		if target.Kind == Door {
 			if plaque := b.doorText(ref); plaque != "" {
 				finding += " " + plaque

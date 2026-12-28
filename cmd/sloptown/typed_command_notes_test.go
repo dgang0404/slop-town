@@ -177,6 +177,8 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"wash",
 		"wash my clothes",
 		"see the dentist",
+		"mend the teapot",
+		"have the teapot mended",
 		"go to the dentist with ana",
 		"leave my clothes",
 		"collect my clothes",
