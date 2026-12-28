@@ -89,7 +89,7 @@ func TestWorkerExaminesOnlyVisibleContents(t *testing.T) {
 			if history == "" || !strings.HasSuffix(result.Message, " "+history) {
 				t.Fatal("missing history", result.Message)
 			}
-			oiled := strings.HasSuffix(strings.TrimSuffix(result.Message, " "+history), ", its hinges freshly oiled.")
+			oiled := strings.HasSuffix(strings.TrimSuffix(result.Message, " "+history), ", its hinges freshly oiled. "+b.materialLook(crate))
 			if result.Status != "accepted" || !strings.HasPrefix(result.Message, want) || oiled != strings.Contains(finding, "oiled") ||
 				strings.Contains(result.Message, "brass key") || strings.Contains(result.Message, "red pencil") ||
 				(tc.open && (!strings.Contains(result.Message, "the flour tin") || !strings.Contains(result.Message, "the "+tool))) {

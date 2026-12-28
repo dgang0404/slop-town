@@ -64,7 +64,7 @@ func (b *Town) packMeal(id, floor string, tick int64, activity ActionKind) {
 	}
 	for _, item := range slices.Sorted(maps.Keys(b.Entities)) {
 		f := b.Entities[item]
-		if f.Placement.HolderID != store || !f.Food || f.Drink || f.Gone || b.canCarry(id, f, true) != nil {
+		if f.Placement.HolderID != store || !f.Food || f.Drink || f.Gone || b.canCarryThing(id, item, f, true) != nil {
 			continue
 		}
 		f.Placement = Placement{HolderID: id}

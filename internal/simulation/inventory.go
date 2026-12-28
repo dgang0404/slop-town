@@ -28,7 +28,7 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 		if item.Kind != Item || !item.Portable {
 			return spatialEffect{}, b.actionFail("not_portable", "fail-not-portable", "You can't pick that up.")
 		}
-		if failure := b.canCarry(actorID, item, true); failure != nil {
+		if failure := b.canCarryThing(actorID, args.Target, item, true); failure != nil {
 			return spatialEffect{}, failure
 		}
 		item.Placement = Placement{HolderID: actorID}

@@ -67,6 +67,8 @@ type Pack struct {
 	Values           *ListEdit[Value]      // What people care about, and the town's culture (values.go).
 	Goals            *ListEdit[Goal]       // What people hope for in life (goals.go).
 	Plays            *ListEdit[Play]       // Shakespeare's plays as story shapes (plays.go).
+	Materials        *ListEdit[Material]   // What things can be made of (materials.go).
+	ThingKinds       *ListEdit[ThingKind]  // The kinds of thing, and what each can be made of.
 	SupplyLinks      *ListEdit[SupplyLink] // Which kinds of business supply which (supply_chains.go).
 	Wares            *ListEdit[PackWare]   // What a pack's shops sell (shops.go).
 	Themes           []string              // Mod-only themes the pack switches on, such as "death".
@@ -100,6 +102,8 @@ type TownContent struct {
 	Values           []Value             `json:",omitempty"` // Empty in a practice town.
 	Goals            []Goal              `json:",omitempty"` // Empty in a practice town.
 	Plays            []Play              `json:",omitempty"` // Empty in saves made before plays; the base list then.
+	Materials        []Material          `json:",omitempty"` // The base lists when empty (materials.go).
+	ThingKinds       []ThingKind         `json:",omitempty"`
 	SupplyLinks      []SupplyLink        `json:",omitempty"` // The base list when empty (supply_chains.go).
 	OwnSupplyLinks   bool                `json:",omitempty"` // A pack replaced the links, the workplace's own among them (supply_chains.go).
 	Wares            []PackWare          `json:",omitempty"` // What the packs' shops sell, added to the catalog's (shops.go).
@@ -142,6 +146,8 @@ func ComposeContentWithNames(packs []Pack, given, family []NameEntry) (*TownCont
 		Settings:        slices.Clone(settingLines),
 		Currencies:      slices.Clone(currencies),
 		SupplyLinks:     slices.Clone(supplyLinks),
+		Materials:       slices.Clone(materials),
+		ThingKinds:      slices.Clone(thingKinds),
 		Values:          slices.Clone(values),
 		Goals:           slices.Clone(goals),
 		Plays:           slices.Clone(plays),
@@ -192,6 +198,12 @@ func ComposeContentWithNames(packs []Pack, given, family []NameEntry) (*TownCont
 		}
 		if c.Currencies, err = applyList(c.Currencies, p.Currencies, func(m Currency) string { return m.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, currencies: %w", p.Ref.ID, err)
+		}
+		if c.Materials, err = applyList(c.Materials, p.Materials, func(m Material) string { return m.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, materials: %w", p.Ref.ID, err)
+		}
+		if c.ThingKinds, err = applyList(c.ThingKinds, p.ThingKinds, func(k ThingKind) string { return k.ID }); err != nil {
+			return nil, fmt.Errorf("pack %s, thing kinds: %w", p.Ref.ID, err)
 		}
 		if c.SupplyLinks, err = applyList(c.SupplyLinks, p.SupplyLinks, func(l SupplyLink) string { return l.ID }); err != nil {
 			return nil, fmt.Errorf("pack %s, supply links: %w", p.Ref.ID, err)
@@ -405,6 +417,16 @@ func (c *TownContent) validate() error {
 	}
 	if len(c.Currencies) > 0 {
 		if err := checkList("currencies", c.Currencies, func(m Currency) string { return m.ID }, func(m Currency) bool { return m.One != "" && m.Many != "" }); err != nil {
+			return err
+		}
+	}
+	if len(c.Materials) > 0 {
+		if err := checkList("materials", c.Materials, func(m Material) string { return m.ID }, validMaterial); err != nil {
+			return err
+		}
+	}
+	if len(c.ThingKinds) > 0 {
+		if err := checkList("thing_kinds", c.ThingKinds, func(k ThingKind) string { return k.ID }, validThingKind); err != nil {
 			return err
 		}
 	}

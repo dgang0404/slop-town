@@ -399,6 +399,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, stallIDs...)
 	ids = append(ids, laundryIDs...)
 	ids = append(ids, teethIDs...)
+	ids = append(ids, materialIDs...)
 	ids = append(ids, jumbleIDs...)
 	ids = append(ids, euchrePhraseIDs...)
 	ids = append(ids, bridgePhraseIDs...)

@@ -88,6 +88,11 @@ Clean and dirty clothes (laundry.go). The same for everyone; what happens to the
 - `soiledByWear`, `soiledByWork`, `soiledByRain` and `soiledByEarth` are names for the four causes, kept as one bit each.
 - `launderOwn` (1) is the coins to wash them there yourself, and `launderDone` (1) what leaving them adds.
 
+Materials (materials.go). What each thing is made of is drawn by the seed; these only say what a pack may bring and how a weight is worked out:
+- `materialMost` (5) is the biggest a size or a density can be, so both are small counts anyone can judge.
+- `weightDivisor` (5) turns size times density into a weight: a cup is 1, a hammer 2, a length of oak 3.
+- `materialTexts` (80) is the longest a material's name or look may be, so it fits in a sentence.
+
 Teeth (teeth.go). The same for everyone; whose tooth aches, who's scared and how long they put it off are each person's own:
 - `alongAt` (9) is the number to beat for somebody scared to let another person come along, with `alongFriend` (4) to the good from someone they like.
 - `checkUpCosts` (1) is the coins for a check-up. Being out of pain is free.

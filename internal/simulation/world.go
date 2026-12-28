@@ -286,6 +286,7 @@ type SpatialEntity struct {
 	ShowsSelf            bool                `json:",omitempty"` // A keepsake: using it shows the user their own hidden numbers.
 	Keepsake             string              `json:",omitempty"` // Which kind of keepsake, from the keepsakes list. Empty is the pocket mirror.
 	Weight               int                 `json:",omitempty"` // How heavy an item is, 1 to 10; 1 when unset. Hidden.
+	Material             string              `json:",omitempty"` // What it's made of, when somebody made it themselves; otherwise by the seed (materials.go).
 	Strength             int                 `json:",omitempty"` // What this actor can lift and carry, 1 to 10. Hidden.
 	StrengthPractice     int                 `json:",omitempty"` // Sessions of practice toward the next level.
 	StrengthTick         int64               `json:",omitempty"` // Last session of strength practice, on town time.

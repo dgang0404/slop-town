@@ -266,7 +266,7 @@ func (b *Town) planSearch(id string, actor SpatialEntity) (spatialEffect, *actio
 		if ware == "" {
 			return spatialEffect{kind: "place_ransacked", payload: payload, entityID: id, entity: actor, message: b.packLine("brawl-ransack-shelves", "There's nothing on the shelves worth carrying.")}, nil
 		}
-		if failure := b.canCarry(id, b.Entities[ware], true); failure != nil {
+		if failure := b.canCarryThing(id, ware, b.Entities[ware], true); failure != nil {
 			return spatialEffect{}, failure
 		}
 		payload.Target = ware

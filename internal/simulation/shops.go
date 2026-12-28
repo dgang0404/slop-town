@@ -327,7 +327,7 @@ func (b *Town) shoppersBuy(tick int64) {
 				continue
 			}
 			kept := bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) // Carried, not taken straight home.
-			if kept && (len(stock[name]) == 0 || b.canCarry(id, b.Entities[stock[name][0]], false) != nil) {
+			if kept && (len(stock[name]) == 0 || b.canCarryThing(id, stock[name][0], b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
 			price := b.priceFor(id, bz, name, day)
@@ -404,7 +404,7 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 	}
 	price := b.priceFor(actorID, bz, item.wareName(), townDay(b.now))
 	if b.freeMeal(actorID, actor, bz, item, price, townDay(b.now)) {
-		if failure := b.canCarry(actorID, item, true); failure != nil {
+		if failure := b.canCarryThing(actorID, itemID, item, true); failure != nil {
 			return spatialEffect{}, failure
 		}
 		item.ForSale, item.Placement = "", Placement{HolderID: actorID}
@@ -416,7 +416,7 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase("fail-too-dear", "The {item} is {price}, and you have only {money}.",
 			map[string]string{"item": item.Name, "price": b.amount(price), "money": b.amount(actor.Money)})}
 	}
-	if failure := b.canCarry(actorID, item, true); failure != nil {
+	if failure := b.canCarryThing(actorID, itemID, item, true); failure != nil {
 		return spatialEffect{}, failure
 	}
 	item.ForSale, item.Placement = "", Placement{HolderID: actorID}
