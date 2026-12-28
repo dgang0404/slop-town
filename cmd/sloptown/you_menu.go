@@ -17,17 +17,18 @@ import (
 
 // Who the player is, for the new-game menu (owner, 19 December 2026: "let the
 // user have the choice to pick" everything that could be seeded). There are a
-// lot of these, so they fold away under five headings. A nature is picked in
+// lot of these, so they fold away under six headings. A nature is picked in
 // words, never as a number.
 const (
 	foldIdentity = "Name and identity"
 	foldLooks    = "How you look"
+	foldBody     = "Tattoos, piercings and other changes" // Owner, 28 December 2026.
 	foldNature   = "Your nature"
 	foldSkills   = "What you're good at"
 	foldLife     = "Your life"
 )
 
-var selfFolds = []string{foldIdentity, foldLooks, foldNature, foldSkills, foldLife}
+var selfFolds = []string{foldIdentity, foldLooks, foldBody, foldNature, foldSkills, foldLife}
 
 const nextWord = "done" // Goes on from a choice with several boxes, in “choose everything”.
 
@@ -266,7 +267,7 @@ func lookChoices() []newGameChoice {
 			return nil
 		}}}
 	titles := map[string]string{"height": "Height", "build": "Build", "hair": "Hair", "face": "Face", "eyes": "Eyes", "skin": "Skin", "voice": "Voice",
-		"hands": "Hands", "limbs": "Arms and legs", "mark": "What people notice", "mark2": "Something else people notice", "carriage": "How you carry yourself"}
+		"hands": "Hands", "limbs": "Arms and legs", "mark": "What people notice", "mark2": "Something else people notice", "tattoo": "Tattoos", "piercing": "Piercings", "bodymod": "Other changes", "carriage": "How you carry yourself"}
 	for _, part := range simulation.LookParts() {
 		if !book.Offered(part) {
 			continue
@@ -335,7 +336,11 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 		want := book.Line(part, line)
 		return slices.IndexFunc(lines, func(l string) bool { return want >= 0 && book.Line(part, l) == want }), lines
 	}
-	return newGameChoice{word: part, title: title + fmt.Sprintf(" (up to %d)", simulation.LookMost()), fold: foldLooks, many: true, options: options,
+	fold, none := foldLooks, simulation.NoBodyArt(part)
+	if none != "" {
+		fold = foldBody
+	}
+	return newGameChoice{word: part, title: title + fmt.Sprintf(" (up to %d)", simulation.LookMost(part)), fold: fold, many: true, options: options,
 		now: func(p *newGamePicks) string { return p.self.Look[part] },
 		flips: func(p *newGamePicks, line string) *flipped {
 			at, lines := mine(p, line)
@@ -366,6 +371,12 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 					return errors.New("Choose one from the list.")
 				}
 				at, lines := mine(p, said)
+				if none != "" && at < 0 { // None goes when one's ticked, and all of them go for none.
+					if said == none {
+						lines = nil
+					}
+					lines = slices.DeleteFunc(lines, func(l string) bool { return l == none })
+				}
 				switch {
 				case at >= 0 && strings.EqualFold(lines[at], said): // Ticked again: taken back.
 					lines = slices.Delete(lines, at, at+1)
@@ -375,8 +386,8 @@ func manyLookChoice(book simulation.LookBook, part, title string) newGameChoice 
 					feature := book.Feature(part, said)
 					if same := slices.IndexFunc(lines, func(l string) bool { return book.Feature(part, l) == feature }); same >= 0 {
 						lines[same] = said // About the same thing: it takes that one's place.
-					} else if len(lines) >= simulation.LookMost() {
-						return fmt.Errorf("That's %d already. Untick one first.", simulation.LookMost())
+					} else if len(lines) >= simulation.LookMost(part) {
+						return fmt.Errorf("That's %d already. Untick one first.", simulation.LookMost(part))
 					} else {
 						lines = append(lines, said)
 					}

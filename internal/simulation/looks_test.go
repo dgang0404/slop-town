@@ -23,6 +23,9 @@ func TestEveryoneHasALook(t *testing.T) {
 		}
 		for _, part := range LookParts() {
 			said := b.lookPart(id, part)
+			if bodyArtMost[part] > 0 {
+				continue // Not everybody has any (body_art_test.go).
+			}
 			if part == "mark2" && b.manyLooksOn("mark") {
 				if said != "" {
 					t.Fatal("a second thing noticed beside several", said)
@@ -42,7 +45,7 @@ func TestEveryoneHasALook(t *testing.T) {
 		}
 	}
 	for _, part := range LookParts() {
-		if part == "mark2" && b.manyLooksOn("mark") {
+		if part == "mark2" && b.manyLooksOn("mark") || bodyArtMost[part] > 0 {
 			continue
 		}
 		if len(seen[part]) < 5 {
@@ -127,6 +130,9 @@ func TestSeveralLinesOnAPart(t *testing.T) {
 			continue
 		}
 		for _, part := range manyLooks {
+			if bodyArtMost[part] > 0 {
+				continue
+			}
 			if !b.manyLooksOn(part) {
 				t.Fatal("no features for", part)
 			}

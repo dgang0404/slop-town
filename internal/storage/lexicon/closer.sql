@@ -149,8 +149,6 @@ INSERT INTO slot_word VALUES
  ('phrase','closer-mark','There’s a thin white scar through one eyebrow.','{}'),
  ('phrase','closer-mark','The little finger of one hand is crooked.','{}'),
  ('phrase','closer-mark','There’s a birthmark on the neck, the shape of a leaf.','{}'),
- ('phrase','closer-mark','There’s a tattoo of an anchor on one arm.','{}'),
- ('phrase','closer-mark','One ear is pierced once.','{}'),
  ('phrase','closer-carriage','Walks with long, easy strides.','{}'),
  ('phrase','closer-carriage','Never quite stands still.','{}'),
  ('phrase','closer-carriage','Leans in to listen.','{}'),

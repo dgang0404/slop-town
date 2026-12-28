@@ -1528,6 +1528,12 @@ The owner, 20 December 2026: "the hair will be hair and nail mod." Hair and nail
 - **Cuts from many places and times:** a samurai's topknot with the front shaved, a mohawk, and others to be drawn up with the same care, each named for what it is.
 - **By era and place, never by rule:** what's usual where the town is comes up more often, and a player can pick any.
 
+**Tattoo parlours, piercing studios and pedicures** (owner, 28 December 2026) are this pack's too: somewhere to get a new tattoo or piercing, have one taken out or covered over, or have your feet seen to, for the player and townsfolk alike. **The tattoos and piercings themselves are in the base game**, as a section of their own in making a character ("we need more choices than one ear is pierced"). Built the same day (`internal/simulation/body_art.go`, `internal/storage/lexicon/body_art.sql`):
+- **Tattoos:** 15 places on the body, about 80 things for one to be of, and up to ten each. **Piercings:** 15 places, up to ten. **Other changes** (raised scars, a split tongue, a gold tooth and so on): 11, up to five. Or none, said plainly.
+- **Townsfolk have them by the seed:** each town has its own share, from 15 to 40 in 100 for tattoos, 30 to 60 for piercings and 2 to 8 for the rest. Never children.
+- **What's under the clothes** is told to whoever it belongs to, and a stranger doesn't see it.
+- Left out on purpose: marks that belong to a people, a faith or a gang, and anything for grown-ups only, which is the adult packs'.
+
 ### Beyond the walls: two monster packs (owner, 21 December 2026)
 
 The owner's reason nobody leaves, and the base game's reasons all still hold: an island, a wall, a seaside with the rest walled, however a town is closed in ([why nobody leaves](procedural-towns.md#why-nobody-leaves-owner-request-14-december-2026)). These packs add what's outside: monsters and horrors. There are still gates. And the towns are linked by something underground that fits the era: a subway, catacombs, old tunnels. Roadmap step 25; not built yet.

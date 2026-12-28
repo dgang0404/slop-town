@@ -45,7 +45,7 @@ func TestEyesightPicked(t *testing.T) {
 		return c.town.Entities[c.town.playerID()]
 	}
 	look := map[string]string{"mark": "There’s a pair of heavy black glasses on the nose."}
-	plain := map[string]string{"mark": "One ear is pierced once."}
+	plain := map[string]string{"mark": "There’s a small scar on the chin."}
 	good, weak := made(Self{Look: plain, Eyesight: EyesightGood}), made(Self{Look: plain, Eyesight: EyesightWeak})
 	show, none := made(Self{Look: look}), made(Self{Look: look, Eyesight: EyesightWeak})
 	for name, e := range map[string]SpatialEntity{"good": good, "weak": weak, "for show": show, "weak, no pair yet": none} {

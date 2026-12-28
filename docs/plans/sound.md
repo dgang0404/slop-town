@@ -153,6 +153,8 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Waiting for the owner's ear:** which sounds are wrong, too loud or too much alike.
 - **Not built:** any of it in the game. Next are what can be heard from where the character is, your three songs and the player, and time going real.
 
+**While a song plays, everything is in real time** (owner, 28 December 2026, by the question tool, over my suggestion of only blocks and waiting): what you do by hand takes its real minutes too, until the song stops. Turning the song off goes back to the usual pace.
+
 ### The library so far (28 December 2026)
 
 - **640 pieces** by 184 composers, counting "traditional" as one, in 2.6 MB (`internal/music/library.tsv` and `pieces.bin`), from the Mutopia Project's openly licensed scores. `internal/music/convert` adds more. Each says when it's from, how it feels, who's to be thanked, and **who it takes to play it**: a piano's two hands are one part, and a quartet is four. So pieces in parts are ready for townsfolk to play together.

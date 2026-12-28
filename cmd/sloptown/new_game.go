@@ -222,7 +222,7 @@ func (c newGameChoice) says(p *newGamePicks) string {
 	if now == "" {
 		return c.title + ": the seed's choice"
 	}
-	if c.own || c.flips != nil && c.fold == foldLooks { // A look's pick is its line, or its lines.
+	if c.own || c.flips != nil && (c.fold == foldLooks || c.fold == foldBody) { // A look's pick is its line, or its lines.
 		return c.title + ": " + strings.TrimSuffix(strings.Join(simulation.LookLines(now), " "), ".")
 	}
 	var labels []string
@@ -240,7 +240,7 @@ func (c newGameChoice) says(p *newGamePicks) string {
 
 // ticked reports whether a value is among several picked.
 func (c newGameChoice) ticked(p *newGamePicks, value string) bool {
-	if c.many && c.fold == foldLooks {
+	if c.many && (c.fold == foldLooks || c.fold == foldBody) {
 		return c.flips(p, value) != nil
 	}
 	return c.many && slices.Contains(strings.Split(c.now(p), ", "), value)
