@@ -30,6 +30,9 @@ body { margin: 0; overflow: hidden }
 .bar { display: inline-block; min-width: 13.5em }
 .bar i { display: inline-block; width: .55em; height: .9em; margin-right: 3px; vertical-align: -.1em; border: 1px solid var(--bar) }
 .bar i.full { background: var(--bar) }
+.bar i.gone { animation: gone .35s ease-out }
+@keyframes gone { from { background: #fff } }
+#shield.dry { outline: 2px solid #fff; outline-offset: 2px; background: #b02030 }
 #health { --bar: #ff7a7a } #shield { --bar: #60b0ff }
 #kinds span { display: block; width: max-content; padding: 1px 7px; border: 1px solid transparent; border-radius: 5px; color: var(--kind) }
 #kinds .now { border-color: var(--kind); background: #000 }

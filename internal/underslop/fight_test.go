@@ -103,13 +103,14 @@ func TestManaComesBack(t *testing.T) {
 
 func TestCasting(t *testing.T) {
 	g, p, _ := duel(t, 40, Fire)
-	alone(g, 60, Input{Cast: true})
-	if p.Shield != 9 {
-		t.Errorf("holding the button cast more than once: %d mana left", p.Shield)
+	alone(g, castEvery[Fire]+1, Input{Cast: true})
+	if p.Shield != 8 {
+		t.Errorf("holding the button for two casts left %d mana", p.Shield)
 	}
+	g.shots = nil
 	alone(g, 1, Input{Guard: true})
 	alone(g, 1, Input{Guard: true, Cast: true})
-	if p.Shield != 9 {
+	if p.Shield != 8 {
 		t.Error("cast while guarding")
 	}
 	p.Shield = 0

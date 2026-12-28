@@ -20,7 +20,7 @@ let made = "", making = 0; // The seed of the map that's ready to play or being 
 const held = new Set(), tapped = new Set(); // Down now, and pressed since the last picture.
 
 // The keys in the order the game reads them, and what each kind of magic is called.
-const KEYS = [["KeyW"], ["KeyS"], ["KeyD"], ["KeyA"], ["running"], ["Space"], ["ShiftLeft", "ShiftRight"], ["Mouse0"], ["Mouse2"],
+const KEYS = [["KeyW"], ["KeyS"], ["KeyD"], ["KeyA"], ["running"], ["Space"], ["ShiftLeft", "ShiftRight"], ["Mouse2"], ["Mouse0"],
   ["Mouse1", "KeyV"], ["KeyC"], ["KeyE"], ["KeyQ"], ["KeyR"], ["KeyF"], ["letgo"], ["sneaking"]];
 const PICKS = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, KeyZ: 6 };
 const KINDS = [["1", "Fire", "#ff7848"], ["2", "Water", "#58a8ff"], ["3", "Ice", "#d0f0ff"], ["4", "Electric", "#ffec60"], ["5", "Gas", "#80e888"], ["Z", "Slop", "#e890f8"]];
@@ -44,21 +44,22 @@ function draw(seconds) {
   tapped.clear();
   chosen = 0;
   painter.draw(memory.buffer, at, () => memory.buffer);
-  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 24);
+  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 25);
   if (begun) tell();
 }
 
 // tell shows how the player is doing. The page changes only when something has.
 function tell() {
-  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed, flatOut, flying, faces, struck] = state;
+  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed, flatOut, flying, faces, struck, dry] = state;
   tips.look({ faces, struck, health, shield, mostShield, red, blue, beaten, played });
   const whole = (steps) => Math.ceil(steps / 60);
-  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed, flatOut, flying].join();
+  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed, flatOut, flying, !!dry].join();
   if (now === shown) return;
   shown = now;
   if (magic !== edged) edge(magic);
   bar("health", health, mostHealth);
   bar("shield", shield, mostShield);
+  $("shield").classList.toggle("dry", !!dry);
   $("health-potions").textContent = "\u00d7" + red;
   $("shield-potions").textContent = "\u00d7" + blue;
   $("score").textContent = "Score " + score + (game.map === "underslop" ? ", area " + area : "");
@@ -80,7 +81,7 @@ function tell() {
   $("power").textContent = words.join(" · ");
   // What E does is said where it can't be missed.
   const seconds = whole(left) + (whole(left) === 1 ? " second" : " seconds") + " left";
-  $("does").textContent = over ? "" : flying ? "Flying, " + seconds + ". Space: up. Shift: down. E: drop and bounce"
+  $("does").textContent = over ? "" : dry ? "No shield left to cast with. Hit them, or keep away until it comes back" + (blue ? ". F: drink" : "") : flying ? "Flying, " + seconds + ". Space: up. Shift: down. E: drop and bounce"
     : magic === 1 && left ? (flatOut ? "Flat out, " + seconds + ". E: ease off, to last longer" : "Racing, " + seconds + ". E: flat out, for a third as long")
     : next ? "" : { 1: "E: run fast", 4: "Hold E, look anywhere, even up in the air, and let go: leap there", 5: "E: fly" }[magic] || "";
   if (over && !ending) {
@@ -100,10 +101,15 @@ function edge(magic) {
   if (flash) $("edge").animate([{ opacity: 1 }, { opacity: getComputedStyle($("edge")).opacity }], { duration: 450, easing: "ease-out" });
 }
 
+const had = {}; // What each bar showed last. What's gone since flashes white.
 function bar(name, has, most) {
+  if (had[name] === has + "/" + most) return;
+  const before = parseInt(had[name]) || 0;
+  had[name] = has + "/" + most;
   const boxes = Array.from({ length: most }, (_, n) => {
     const box = document.createElement("i");
     if (n < has) box.className = "full";
+    else if (n < before) box.className = "gone";
     return box;
   });
   $(name).replaceChildren(...boxes, most ? " " + has : "none");

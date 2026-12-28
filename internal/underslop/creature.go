@@ -75,7 +75,7 @@ func (c *Creature) become(breed int) {
 	b := &Breeds[breed]
 	c.Breed = breed
 	c.arm(b.Stats, b.health(), b.health(), b.Magic)
-	c.Slop, c.Grade = true, b.Grade
+	c.Slop, c.steady, c.Grade = true, true, b.Grade
 	c.Tall, c.Girth = b.Tall, b.Girth
 	// A body goes through any way a player can: a big one only looks bigger, and
 	// is hit where it looks. Nor does a small one squeeze in under stairs, where

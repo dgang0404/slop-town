@@ -440,21 +440,21 @@ Use these controls for the Brawler, Slop Waves, the Underslop and the arcade whe
 | Dodge | C with a direction | `dodge east` |
 | Jump / duck | Space / Shift on the ground | `jump`, `duck` |
 | Sneak | Toggle Caps Lock | `sneak north` |
-| Ordinary melee | Release right click before 0.5 seconds | `attack 2` |
-| Heavy melee | Hold right click for at least 0.5 seconds, then release | `heavy attack 2` |
+| Ordinary melee | Release left click before 0.5 seconds; with bare hands, hold to keep punching | `attack 2` |
+| Heavy melee | Hold left click for at least 0.5 seconds, then release (not with bare hands) | `heavy attack 2` |
 | Defend or block with a ready sword | Hold middle mouse or V | `defend` |
 | Choose magic | 1 fire, 2 water, 3 ice, 4 electric, 5 gas | `switch fire`, `switch water`, `switch ice`, `switch electric`, `switch gas` |
-| Cycle mana kinds | Q in the order above | Choose the kind by name |
+| Cycle all six kinds | Q in the order above, then slop | Choose the kind by name |
 | Slop magic | Z | `switch slop` |
 | Fire speed / start gas flight | E | `power` for fire, `fly` for gas |
 | Fly horizontally | WASD, with X for fast flight | `fly north`, `fly north up` |
 | Ascend / descend in flight | Space / Shift | `ascend`, `ascend 5`, `descend`, `descend 5` |
 | Land | Descend with Shift to the ground | `land` |
 | Electric teleport | Aim, hold E to preview, release to teleport | `teleport 3` to visible landing 3 |
-| Cast the current spell | Left click once | `cast 2` |
+| Cast the current spell | Right click, or hold to keep casting | `cast 2` |
 | Mark a shared shot | Aim and tap J | `mark 2` |
 | Join a mark | Aim at its marker and tap J | `join shot 1` |
-| Commit to a shared shot | Left click with the mark selected | `cast together` |
+| Commit to a shared shot | Right click with the mark selected | `cast together` |
 | Clear a mark before committing | Tap J again | `cancel mark` |
 | Health / mana potion | R / F | `drink health`, `drink mana` |
 | Other potions | Hold P, scroll to a bottle, release P to drink. Escape cancels | `drink strength` or choose a bottle by name |
@@ -890,7 +890,7 @@ Both views use these timings and distances. Try 1 point of healing or damage per
 
 **Switching kinds (owner’s decision).** Only players and townsfolk can change magic. Switching ends an active power immediately. Any power cooldown already running keeps its remaining time across kinds. If switching cuts speed or flight short, the wait starts at the switch. The new kind cannot use its power until that wait ends. Switching back never restores unused time. The separate wait between kind changes still applies.
 
-The separate switching wait depends on mana before switching, except when leaving slop. The same times apply in both views.
+The separate switching wait depends on mana before switching. Switching is free until you've cast since the last switch (owner, 27 December 2026). After a cast the next switch starts the wait, which holds only once you've cast again. The same times apply in both views.
 
 | Your mana | Cooldown after a switch |
 |---|---|
@@ -899,7 +899,7 @@ The separate switching wait depends on mana before switching, except when leavin
 | 40% up to just under 75% | 5 seconds |
 | Below 40% | none |
 
-**Switching to slop needs full mana** (owner, 24 December 2026), so it always takes the 20-second wait; switching out of slop leaves your mana half full, so it takes the 5-second step. Going in full and coming out half full means switching can never make shield from nothing. The cooldown left is shown as a number on screen.
+**Switching to slop goes by the same rule as the rest** (owner, 27 December 2026, in place of needing full mana): it needs no full shield. Your mana is kept while you're slop and comes back as it was, so switching can never make shield from nothing. The cooldown left is shown as a number on screen.
 
 For example, switch from gas to electric after 7 seconds of flight. Flight ends, the remaining 13 seconds are lost and, at ordinary mana without gear bonuses, teleport is available 4 seconds later. Try starting the same wait when a power ends naturally, or immediately after teleporting. The low-mana exception can waive a new wait after normal use. Switching cannot clear an existing wait. Cutting a power short by switching still starts the wait, even at low mana.
 
@@ -1349,7 +1349,7 @@ The following are design proposals and open questions for playtesting. No combat
 | Advanced melee | Check ordinary and heavy swings, sword defence, flanking and the half-second threshold. |
 | Status effects | Check all eight effects, repeated hits and time remaining across views. |
 | Crossing streams | Compare the ten triples against ordinary pair attacks. Check cover, ties and missed joins. |
-| Mana recovery | Check the pause while casting, and that slop needs full mana to switch to. |
+| Mana recovery | Check the pause while casting, and that switching to slop and back gives no mana. |
 | Enemy intelligence | Set target priorities and when a slop retreats, panics or regroups after losing its leader. |
 | Boss battles | Set pursuit limits, where reinforcements come from and whether wounded bosses change tactics. |
 | Party combat | Decide how to request formations, protection and rescues, and when companions can refuse. |
@@ -1363,7 +1363,7 @@ The following are design proposals and open questions for playtesting. No combat
 #### Combat numbers to check in play
 
 1. **How long should a fight last?** Four damage takes five clean hits against 10 shield and 10 health if neither spends mana or recovers. Check a street bout without shields separately.
-2. **How long can someone keep shooting?** Check the agreed recovery pause while casting and check that switching to slop needs full mana, so nobody can cycle through slop for free shield.
+2. **How long can someone keep shooting?** Check the agreed recovery pause while casting and check that switching to slop and back gives no mana, so nobody can cycle through slop for free shield.
 3. **Crossing streams.** Test steering the joined shot, the contact radius, opposing shots striking a combined spell and all ten triple effects. Check that repeated ricochets or collisions never award damage or XP twice.
 4. **How powerful is each kind?** Compare the trial powers in turns and first person. Test repeated switching and defending at low health.
 5. **How long can a party keep going?** Check the trial bottle weights and decide which replacements can turn up underground. Test the proposed groups against solo travellers and parties.

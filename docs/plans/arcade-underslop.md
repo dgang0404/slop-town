@@ -9,7 +9,7 @@ So the arcade's first-person machine is the Underslop itself, for everyone, in t
 - **The same map** as the Underslop: seeded and procedural, wide halls with cover, big rooms, caves on several storeys, pits, balconies, ramps and slop cities. **No safe rooms and no barracks.** A new map every go, from the town's seed and how many times the machine has been played.
 - **The same slops**, all 30, by their grades and kinds, moving and fighting their own way.
 - **The same magic**: fire, water, ice, electric, gas and slop, the ring, the powers, the shield as mana, melee, blocking, sneaking, jumping and ducking.
-- **The same bounce**: falling never hurts. Land from high enough and you bounce about half as high as you fell, less each time. Running into a wall at fire's speed throws you back half as hard.
+- **The same bounce**: falling never hurts. Land from high enough and you bounce about half as high as you fell, less each time, or higher if you jump as you land. Running into a wall at fire's speed throws you back the other way, nearly as fast, and turns you to look that way (owner, 27 December 2026).
 - **Everyone is equal.** 10 health and 10 shield. The character's level, stats and equipment don't matter, and nothing in the go changes them.
 - **Potions:** two shield potions and one health potion, and that's all. There's nothing to find, pick up, loot or carry home, and slops drop nothing: "you dont find any items in the underslop and no material is coming from the arcade" (owner, 27 December 2026).
 - **The score is the only prize.** The machine keeps a high-score table by name and day, for the player and townsfolk alike, saved with the town.
@@ -131,7 +131,7 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **Water** ("the water ball should bounce a few times before it pops"): **built.** "A few" is taken as popping the third time it touches something, and the owner agreed (by the question tool, 27 December 2026).
 - **Ice** ("ice should be a horizontal blade as the projectile"): **built.** For the first person this replaces the spear in mods.md.
 - **Slop's rate** ("slop should be able to fire faster, they have no shield, the healing defence isn't that big of a deal"): **built,** at a spell every 48 steps.
-- **Slop's radius and heal** ("let's make the radius for slop bigger"; "should we give slop +3 heal because no shield as well?"): the radius is **built**. The heal was tried and left as it was.
+- **Slop's radius and heal:** settled by the question tool. The radius meant was the guard blast, now **25 feet**. The shot's splash is **6 feet**. **No more heal:** slop is the quick one. All **built**.
 - **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): **built.** The owner changed this for the first person: in mods.md a teleport only lands on clear ground.
 - **The slops' shapes:** Quaternius's free models (CC0), in solid colour. **Built.**
 - **Standing out** ("we need to make sure the background is full colour and the slops stand out really good, some of them look like normal objects"): **built.**
@@ -187,7 +187,7 @@ These are proposals, not the owner's words:
 
 ### Step 3: magic, fighting and one slop
 
-- **To play:** `go run ./cmd/underslop`, or `-map room` to meet the slop at once. Left button casts, right button hits (hold half a second and let go for a heavy blow), middle button or `V` guards, `C` with a direction dodges, `1` to `5` and `Z` pick the magic, `Q` goes to the next, `E` uses its power, `R` and `F` drink. The pause screen lists them.
+- **To play:** `go run ./cmd/underslop`, or `-map room` to meet the slop at once. Left button hits (hold half a second and let go for a heavy blow), right button casts (swapped by the owner, 27 December 2026), middle button or `V` guards, `C` with a direction dodges, `1` to `5` and `Z` pick the magic, `Q` goes to the next, `E` uses its power, `R` and `F` drink. The pause screen lists them.
 - **Built by the numbers in mods.md:** 10 health, 10 shield that is also the mana, one health and two shield potions; the attack roll, glancing and critical hits, flanks, cover and aim; the ring; mana coming back; the six flight paths; fire's speed and being thrown back off walls, gas flight, the teleport with its preview, water's and ice's gifts, chill and soaking, and defending as slop; the waits on powers and on changing magic; ordinary and heavy blows; the dodge. Players and slops go through the same code.
 - **The slop** is the grade 1 Pursuer (fire, 3 health, 3 shield), one to an area, waiting by the way out. It comes when it sees you, sprints with fire's speed, throws fire, swings, holds an arm up before a heavy blow, and goes round pits it couldn't jump out of. If it loses sight of you it goes to where you were, looks about, and gives up. A burst one doesn't come back.
 - **The go** ends at no health, with the score and Play again, which makes a new map. Nothing is kept yet.
@@ -202,14 +202,14 @@ These are proposals, not the owner's words:
 
 - **To play:** `go run ./cmd/underslop`. `WASD` moves, `X` switches sprinting on or off, `Caps Lock` switches sneaking, and `E` races when fire is in hand. `-map street` has the longest straight to race on.
 - **Racing** builds from 14 to 52 feet a second in a little under a second, or 60 with the sprint on. Turns sweep: it takes about half a second to come round a corner, and letting go or turning back brakes. The view widens by up to 26 degrees and streaks fly past at the edges. Both are left out for anyone whose computer asks for less motion.
-- **Walls** throw a racer back at half the speed they hit it with, as mods.md says, when they hit it at more than 11 feet a second straight on; anything less slides along. The throw lasts a third of a second, so there's speed again for the next wall. Holding forward against a wall bounces on it again and again.
+- **Walls** throw a racer back, when they hit one at more than 11 feet a second straight on; anything less slides along. (How hard is [further on](#step-4-so-far-bouncing-higher-and-off-walls).) The throw lasts a third of a second, so there's speed again for the next wall. Holding forward against a wall bounces on it again and again.
 - **Spells and speed:** at fire's speed, 52 to 60, a player overtook their own spell, since spells fly at 50. A spell now leaves with the caster's own speed along the way it's cast added to the 50, so it always goes ahead of them at the same rate. Casting backwards or sideways takes nothing off. Its range is still 150 feet. Slops' spells do the same.
 - **What else goes by speed:** a jump covers about 14 feet, or 20 at a sprint, and the lanes don't depend on it. A dodge is still 6 feet, quicker than a sprint, and isn't there while racing. Gas flight goes along at 14 or 20 and climbs at 10 as before. A sprint is heard 30 feet away, the usual speed 12, fire's speed, a spell or a blow 60, and sneaking not at all.
 - **Slops** run at 8 feet a second and 1.4 more for each point of Coordination: 18 of the 30 catch someone who isn't sprinting, 12 can't, and none catches a sprint but a fire slop using its own speed (1.6 times).
 - **Sneaking:** `Caps Lock` switches it on and off, and starting it cancels a sprint. Every 3 feet that you or a slop goes, the slop rolls a d20 with half its perception, against 21 and half your coordination. Added to it: 6 within 5 feet, 4 within 10, 1 within 20, then 3, 7, 11 and 15 less by 30, 50, 75 and 100; up to 10 for facing you; 2 less for each third of you it can't see; and up to 3 more if you go over 15 feet without stopping for a second. Keeping still makes it 4 harder, and if neither of you moves there's no roll. A roll that just does it makes the slop stop and look for 4 seconds; 5 over, or a second good roll in that time, and it has you. A slop round a corner can still hear you within 10 feet. Spells, blows and landings from over 1.5 feet give you away. In 60 tries each, a sneaker got right up behind a slop 23 times without stopping and 58 times by stopping now and then, and never from in front, where it saw them from about 32 feet.
 - **The first blow** or spell on a slop that hasn't noticed anyone is reckoned as the town does it (`internal/simulation/brawl_unseen.go`): 2 easier to land, counted once with a flank, no guard up in time, and half as much harm again. The screen says "they never saw you coming".
 - **Caps Lock in browsers:** some send one event for each switch, and some give the old state with the press. The page switches on the press and then goes by the state sent with the next key or mouse movement. Checked with made-up events in the three ways browsers are known to do it, and one real key press in Chrome. Not tried on a real Mac.
-- **What you can hold:** sword (5 feet, better guard), spear (8 feet), hammer (8 feet, 2 more damage than a sword, a surer heavy blow, but 1½ seconds between blows) and bare hands (3 feet, 1 less damage, ¾ of a second between blows). The reaches, the 1 more damage for a weapon and the hammer's surer blow are from mods.md; the hammer's and bare hands' timing and the hammer's further damage are ours.
+- **What you can hold:** sword (5 feet, better guard), spear (8 feet), hammer (8 feet, 2 more damage than a sword, a surer heavy blow, but 1½ seconds between blows) and bare hands (3 feet, and [much quicker since](#step-4-so-far-casting-faster-and-bare-hands)). The reaches, the 1 more damage for a weapon and the hammer's surer blow are from mods.md; the hammer's and bare hands' timing and the hammer's further damage are ours.
 - **All the numbers in this section are ours** but those said to be the owner's or from mods.md. They're in `pace.go`, `sneak.go` and `weapons.go`. The old 5, 12 and 24 feet a second in mods.md are out of date for the arcade.
 - **Checked by short tests:** at top speed nobody goes through a wall a quarter of an inch thick at four angles, at 60 pictures a second or at 4, nor through any of the 30 slops; 8 throws between two walls in ten seconds; who can catch whom; when a sneaker is noticed; the unseen blow; each weapon's reach, damage and timing. A scripted clumsy player's go lasts about 68 seconds and reaches 2.4 areas.
 - **Checked in Chrome without a window:** the usual speed, sneaking, sprinting, racing down the street, pausing and leaving, with pictures looked at. Not checked: how it feels with a real mouse, other browsers, and drawing times on a quiet computer (another full test run was going on, and a picture took 11 to 21 ms, two or three times the usual).
@@ -226,7 +226,8 @@ These are proposals, not the owner's words:
 ### Step 4, so far: the slop houses
 
 - **The eras,** told apart by shape first: old stone (battlements and leaning turrets), timber-framed (each storey stands out past the last, steep crooked roof), brick terrace (tall, a roof like hunched shoulders, two chimneys), twenties (stepping in as it rises, fins, a fan over the door), fifties (low, one long slope, a zigzag and a mast), modern block (three or four storeys, balconies), colony pod (round, domed, one storey) and flood salvage (odd sheets and patches). They're a plain list in `maps/houses.go`, with one function that builds any of them, so other maps can use them or add more.
-- **What's wrong with them:** slit eyes that glow dimly, mostly half shut, and now and then open wide and turn to you. Doorways like mouths, most with teeth. Heavy brows, slop hanging from the eaves with a pool at the step, chimneys bent like claws. Each house takes some of these by the seed. Storeys are shoved out of line, up to about 2 feet over the whole house. The walls themselves are upright, since the engine has no leaning walls, so what you see is what you bump into. Teeth, slop, brows and claws can be walked through.
+- **What's wrong with them:** doorways like mouths, most with teeth. Crooked windows nailed over with odd boards, long cracks, slop hanging from the eaves with a pool at the step, chimneys bent like claws. Each house takes some of these by the seed. Storeys are shoved out of line, up to about 2 feet over the whole house. The walls themselves are upright, since the engine has no leaning walls, so what you see is what you bump into. Teeth, slop, boards and claws can be walked through.
+- **No eyes on them** ("get rid of the eye, keep the teeth", owner, 27 December 2026): the slit eyes and brows they had are gone from every side of every era. A front never has two boarded windows side by side on a storey, so no pair of them makes a face, and the round pod has slots where it had round panes.
 - **Checked:** the walks through every area, with nowhere to get stuck and every floor in reach, still hold (the short tests' seeds). Each era's house keeps to its plot with its doorway clear, and of 142 houses no two side by side were alike. Pictures of three cities and of all eight eras on the test street were looked at.
 
 ### Step 4, so far: nobody is safe on a roof
@@ -316,7 +317,7 @@ Every number here is ours, to change by play. Players and slops use the same one
 
 ### Step 4, so far: slop's rate, radius and heal, settled together
 
-This replaces the rate above.
+This replaces the rate above. The splash, the blast and the rate have changed again [since](#step-4-so-far-casting-faster-and-bare-hands).
 
 - **Slop's shot now splashes** 3 feet all round from where it lands, on a slop, a wall or the floor, with half its harm at the edge. Before, it hurt only whoever it touched, and its splash was drawn about 2 feet wide. The splash is drawn at its real size. It heals anybody of slop it reaches, never who threw it, and spares their own side otherwise.
 - **The other radius** is the blast from guarding as slop, 15 feet in mods.md. It's as it was.
@@ -337,6 +338,52 @@ This replaces the rate above.
 - **The splash makes no difference one against one,** as these bouts are on open ground.
 - **Three slops at once,** 40 goes each with the clumsy player: at grade 1 slop won 65 in 100, where the others won 50 to 85. At grade 2 it won 17, where they won 5 to 32. The radius hardly shows, since three slops are seldom within 3 feet of each other for long. With 40 goes a difference of 15 may be chance.
 - **A mistake put right:** that clumsy player never cast slop at all, as it waited for mana that slop doesn't have. Its earlier numbers for slop were for blows only.
+
+### Step 4, so far: bouncing higher, and off walls
+
+- **Jumping with a bounce** ("when you fall you should be able to jump to trampoline jump"): press `Space` from 0.15 seconds before you land to 0.1 after, or hold it, and the bounce and a jump are added together. From 10 feet up the plain bounce goes 5 feet, and a timed one 18. One after another they build up to 48 feet, which is enough for any roof, but never nearer than 6 feet to the top of the area. The view dips further and a ring spreads out where you land. Without a press, the bounce is as it was.
+- **Off a wall at fire's speed** you keep 90 in 100 of your speed, and never less than a sprint, going off the way a ball would, with a foot of lift. The fast run goes on in the new direction, so you can go from wall to wall. Slops are thrown back at half speed as before. (mods.md still has half for everybody.)
+- **The view turns with it** in 0.2 seconds, by the shorter way round, and the mouse still works meanwhile. A change of less than 40 degrees doesn't turn it. *Turn me to look the way a wall throws me* in Settings switches it off, and it's off for those whose computer asks for less motion.
+- **In corners and narrow ways:** after two throws within half a second of each other the view stops turning and half the speed goes, until there's been none for a second and a half.
+- **Checked by short tests:** early, late, held and missed jumps; a run of them; a straight hit, slanting ones both ways, a brush, with the setting off, and with the mouse moving; and racing into a corner and a 10-foot passage from 24 directions, where nobody got inside a wall and the view went back and forth at most twice in six seconds. In Chrome a throw off the end of the street was looked at, picture by picture. Not checked: how it feels.
+
+### Step 4, so far: casting faster, and bare hands
+
+- **Every magic casts faster** ("you should be able to rip through your shield if you need to"). Holding the button goes on casting, down to the last of the shield, and nothing is kept back. Each spell does the same harm as before. Slops cast no faster than they did.
+
+| | Seconds between spells, before | Now | Full shield to none, before | Now |
+| --- | --- | --- | --- | --- |
+| Fire | 1 | 0.6 | 9 | 5.4 |
+| Water (13 shield) | 1 | 0.53 | 12 | 6.4 |
+| Ice (13 shield) | 1 | 0.5 | 12 | 6 |
+| Electric | 1 | 0.5 | 9 | 4.5 |
+| Gas | 1.5 | 0.67 | 13.5 | 6 |
+| Slop | 0.8 | 0.53 | has none | has none |
+
+- **With no shield left** you can't cast until some comes back (the plan's rule: a point every 2 seconds, once you've gone a second without casting and 3 without being hit), or you drink, turn to slop or use what you hold. To make it plain, the shield bar flashes red with a white edge, each point flashes white as it goes, the gem by your hand turns grey and cracks and splutters, and a line says so. It does that when the last goes and each time you press after.
+- **Slop** can't be five spells to the others' four any more and stay fair. The faster everyone casts, the sooner the others' shields run out, and slop has none to lose. The bouts are as before, 300 goes a pair at each distance, with the 6-foot splash and the 25-foot blast:
+
+| Steps between slop's spells | Shots only | Guarding too | Overall |
+| --- | --- | --- | --- |
+| 28 | 54 | 63 | 58 |
+| **32, now** | **50** | **59** | **55** |
+| 33 | 50 | 59 | 55 |
+
+- **The blast and the splash hardly matter** to who wins one against one: at the old rates, 15 feet gave 55.3 in 100 and 25 gave 55.9; a splash of 3 feet gave 55.2 and 6 gave 55.3.
+- **Bare hands** ("needs to be so much faster") punch every 0.27 seconds, not 0.75, left and right by turns for as long as the button's held or as fast as you tap. The right does half what it did, and the left a quarter. They have no heavy blow, since holding is the flurry. Holding cast as well casts first, and punches when the shield's gone.
+- **Harm each second,** against a grade 1 slop that stands still, from 2.7 feet, all blows counted whether they land or not:
+
+| | Before | Now |
+| --- | --- | --- |
+| Sword | 4.2 | 4.2 |
+| Spear | 4.2 | 4.2 |
+| Hammer | 3.8 | 3.8 |
+| Bare hands | 4.5 | 4.8 |
+
+- **In fights up close only,** the clumsy player against one grade 2 slop of each of five kinds, 150 goes each: spear 66 won in 100, hammer 64, sword 42, bare hands 34 (38 before; 4 either way is chance). It walks at them and doesn't stay close, which bare hands need.
+- **A flurry holds nobody still:** hits don't stop a slop from doing anything, and in a test big ones of each kind hit back about as often as when left alone. Every punch that lands shows on it.
+- **The mouse buttons are swapped:** left hits, right casts (owner, 27 December 2026).
+- **How hard a go is now** hasn't been measured. Players are stronger than they were, and "as it plays now", for the difficulties, means after this.
 
 ### Step 4, so far: flipping through magic, the sides of the screen, and doorways
 

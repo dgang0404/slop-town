@@ -61,7 +61,6 @@ const (
 	coverBonus    = 2
 	flankBonus    = 2
 	aimBonus      = 2
-	blastReach    = 15.0 // "Powers and supplies": defending as slop.
 	blastGives    = 1
 	effectSteps   = 3 * StepsPerSecond // "Powers and supplies": a chill or a soaking.
 )
@@ -73,6 +72,7 @@ const (
 	frontWidth = Turn(65536 / 6)    // Beyond 60 degrees either side is a flank.
 	centralHit = bodyRadius / 3     // A shot this near the middle is well aimed.
 	soakPart   = 3                  // A soaking takes a quarter off recovery, in quarters.
+	dryFor     = StepsPerSecond / 2 // How long it shows that the shield's spent.
 	swingSteps = 12                 // How long a blow is shown for.
 	hurtSteps  = StepsPerSecond / 2 // How long the marks of a hit last.
 	quickBlast = StepsPerSecond     // The wait between blasts when there's none by the rules.
@@ -113,6 +113,8 @@ type Combat struct {
 
 	attackWait int  // Before the next spell or blow.
 	SwitchWait int  // It holds back only whoever has fired since they last changed.
+	steady     bool // It casts at a slop's rate, and not a player's.
+	Dry        int  // Counts down after the last of the shield is spent, or there's none to cast with.
 	fired      bool // A spell, with the magic in hand.
 	kept       int  // The mana they had when they turned to slop.
 	powerWait  int  // In quarters of a step, since a soaking slows it.
@@ -126,6 +128,8 @@ type Combat struct {
 	Drinking   int   // Steps left of a drink.
 	drink      Magic // Slop for health, any other for shield.
 	Held       int   // How long a blow has been held ready.
+	again      int   // Steps that a press for another quick punch still counts.
+	Left       bool  // The next punch is with the left hand.
 	Swung      int   // Counts down after a blow, to show it.
 	Heavy      bool  // The last blow was a heavy one.
 	Guarding   bool
@@ -161,6 +165,9 @@ func (p *Fighter) MaxShield() int {
 }
 
 // low says whether mana is at or below so many hundredths.
+// empty says whether there's no shield left to cast with. Slop needs none.
+func (p *Fighter) empty() bool { return p.Magic != Slop && p.Shield < spellCost }
+
 func (p *Fighter) low(hundredths int) bool { return p.Shield*100 <= p.MaxShield()*hundredths }
 
 // Flying says whether gas is holding them up.
@@ -201,7 +208,7 @@ func down(t *int) {
 
 // fight is everything a fighter does with a step but move.
 func (g *Game) fight(p *Fighter, in Input) {
-	for _, t := range []*int{&p.attackWait, &p.SwitchWait, &p.hurtWait, &p.castWait, &p.dodgeWait, &p.Swung, &p.Chilled, &p.Struck, &p.Unseen, &p.thud} {
+	for _, t := range []*int{&p.attackWait, &p.Dry, &p.SwitchWait, &p.hurtWait, &p.castWait, &p.dodgeWait, &p.Swung, &p.Chilled, &p.Struck, &p.Unseen, &p.thud} {
 		down(t)
 	}
 	for i := range 4 {
@@ -248,6 +255,18 @@ func (g *Game) fight(p *Fighter, in Input) {
 	}
 
 	busy := p.Drinking > 0
+	if arms[p.Weapon].quick {
+		// Quick hands go on for as long as the button's held, or for each press, and
+		// ready no heavy blow. A press a little too soon is kept.
+		if down(&p.again); in.Swing && !p.last.Swing {
+			p.again = arms[p.Weapon].every
+		}
+		if (in.Swing || p.again > 0) && !busy && !in.Guard && (!in.Cast || p.empty()) && p.attackWait == 0 {
+			g.strike(p)
+			p.again, p.Left = 0, !p.Left
+		}
+		in.Swing = false
+	}
 	// A blow is readied while it's held and struck when it's let go. Guarding
 	// waits for it.
 	if in.Swing && !busy && (p.Held > 0 || !p.Guarding && !p.last.Swing && p.attackWait == 0) {
@@ -262,8 +281,18 @@ func (g *Game) fight(p *Fighter, in Input) {
 	if p.Guarding && p.Magic == Slop && p.powerWait == 0 {
 		g.blast(p)
 	}
-	if in.Cast && !p.last.Cast && !busy && !p.Guarding && p.Held == 0 && p.attackWait == 0 {
-		g.cast(p)
+	// Holding the button goes on casting, down to the last of the shield. Nothing
+	// is kept back, and it's made plain when there's none left.
+	if in.Cast && !busy && !p.Guarding && p.Held == 0 {
+		if p.empty() {
+			if !p.last.Cast {
+				p.Dry = dryFor
+			}
+		} else if p.attackWait == 0 {
+			if g.cast(p); p.empty() {
+				p.Dry = dryFor
+			}
+		}
 	}
 	g.usePower(p, in)
 
@@ -566,7 +595,14 @@ func (g *Game) strike(p *Fighter) {
 		defence += swordBonus
 	}
 	q := judge(g.roll(), bonus, defence)
-	damage := (damageOf(p.Stats.Strength, p.Stats.Fighting) + arms[p.Weapon].damage) * int(q)
+	damage := damageOf(p.Stats.Strength, p.Stats.Fighting) + arms[p.Weapon].damage
+	if arms[p.Weapon].quick { // Half as hard with the right hand, and a little less with the left.
+		if damage /= 2; p.Left {
+			damage--
+		}
+		damage = max(1, damage)
+	}
+	damage *= int(q)
 	if p.Heavy {
 		damage = damage * 3 / 2
 	}
@@ -574,7 +610,10 @@ func (g *Game) strike(p *Fighter) {
 		damage = damage * unseenHarder / 2
 	}
 	at := best.Feet.add(Vec{0, 0, best.high() * .6})
-	if damage /= 2; damage == 0 {
+	if damage /= 2; damage == 0 && q == glance && arms[p.Weapon].quick {
+		damage = 1
+	}
+	if damage == 0 {
 		g.show(sight{what: sightMiss, magic: best.Magic, at: at})
 		return
 	}
@@ -655,6 +694,10 @@ func (g *Game) burst(o *Fighter) {
 		}
 	}
 }
+
+// blastReach is how far defending as slop reaches all round, in feet. It was 15
+// in docs/plans/mods.md, and the owner asked for it bigger (27 December 2026).
+var blastReach = 25.0
 
 // slopHeals is how much more each of slop's heals gives than in
 // docs/plans/mods.md: defending gives 1, and a slop shot on somebody of slop

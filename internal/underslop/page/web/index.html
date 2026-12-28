@@ -39,7 +39,7 @@
         <button class="card" data-weapon="1"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="steel" d="M34 15H102L116 20L102 25H34Z"/><path class="shade" d="M34 20H116L102 25H34Z"/><path class="brass" d="M28 6H34V34H28Z"/><path class="wood" d="M6 16H28V24H6Z"/></svg><b>Sword</b><span>Guards best: it turns blows from in front.</span></button>
         <button class="card" data-weapon="2"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="wood" d="M4 18H88V22H4Z"/><path class="steel" d="M86 20L94 11L118 20Z"/><path class="shade" d="M86 20L94 29L118 20Z"/><path class="brass" d="M80 15H86V25H80Z"/></svg><b>Spear</b><span>Long reach. Hits as often as the sword.</span></button>
         <button class="card" data-weapon="3"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="wood" d="M4 17H88V23H4Z"/><path class="steel" d="M84 4H108V20H84Z"/><path class="shade" d="M84 20H108V36H84Z"/><path class="brass" d="M80 14H84V26H80Z"/></svg><b>Hammer</b><span>Long reach and one great blow, but slow.</span></button>
-        <button class="card" data-weapon="4"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="skin" d="M66 7H92Q100 7 100 15V29Q100 35 92 35H66Z"/><path class="line" d="M84 14H100M84 21H100M84 28H99"/><path class="skin" d="M66 26Q78 25 84 33L76 38H64Z"/><path class="wrap" d="M28 11H66V33H28Z"/><path class="line" d="M38 11L34 33M50 11L46 33M62 11L58 33"/></svg><b>Bare hands</b><span>The quickest blows, but only close up.</span></button>
+        <button class="card" data-weapon="4"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="skin" d="M66 7H92Q100 7 100 15V29Q100 35 92 35H66Z"/><path class="line" d="M84 14H100M84 21H100M84 28H99"/><path class="skin" d="M66 26Q78 25 84 33L76 38H64Z"/><path class="wrap" d="M28 11H66V33H28Z"/><path class="line" d="M38 11L34 33M50 11L46 33M62 11L58 33"/></svg><b>Bare hands</b><span>Very quick: hold to keep punching. Only close up.</span></button>
       </div>
       <button id="play" disabled>Getting ready…</button>
       <p id="land"><label for="seed">Map</label> <input id="seed" inputmode="numeric" maxlength="19" spellcheck="false" autocomplete="off" title="Type a number to play that map again"> <button id="new">New map</button></p>
@@ -61,18 +61,18 @@
       <p class="groups"><span class="move">Move</span> <span class="fight">Fight</span> <span class="spell">Magic</span> <span class="drink">Potions</span></p>
       <div class="pictures">
         <div id="keys" role="img" aria-label="W, A, S and D move. X sprints. Space jumps. Shift ducks. Caps Lock sneaks. C dodges. V guards. 1 to 5 and Z pick your magic, and Q goes to the next. E uses its power. R drinks a health potion and F a shield potion. Escape pauses."></div>
-        <svg id="mouse" viewBox="0 0 250 310" role="img" aria-label="Mouse: left button casts, right button hits, or hits harder when held, and the wheel button guards.">
+        <svg id="mouse" viewBox="0 0 250 310" role="img" aria-label="Mouse: left button hits, or hits harder when held, right button casts, and the wheel button guards.">
           <path class="casing" d="M45 150V110Q45 40 125 40Q205 40 205 110V215Q205 295 125 295Q45 295 45 215Z"/>
-          <path class="spell" d="M112 41Q45 44 45 110V145H112Z"/>
-          <path class="fight" d="M138 41Q205 44 205 110V145H138Z"/>
+          <path class="fight" d="M112 41Q45 44 45 110V145H112Z"/>
+          <path class="spell" d="M138 41Q205 44 205 110V145H138Z"/>
           <rect class="fight" x="114" y="66" width="22" height="50" rx="11"/>
-          <text class="on" x="80" y="102">cast</text><text class="on" x="172" y="102">hit</text>
+          <text class="on" x="80" y="102">hit</text><text class="on" x="172" y="102">cast</text>
           <text x="125" y="26">guard</text><path class="lead" d="M125 32V64"/>
           <text x="125" y="190">Hold hit to</text><text x="125" y="211">hit harder.</text><text x="125" y="246">Move to look</text>
         </svg>
         <svg id="ring" viewBox="0 0 280 310" role="img" aria-label="Ice beats water, water beats fire, fire beats gas, gas beats electric, and electric beats ice. Slop is outside the ring."></svg>
       </div>
-      <p>A spell takes 1 shield. Slop takes none, but has no shield. <kbd>E</kbd> is your magic's power: fire runs, gas flies, electric leaps. Slop's is to guard.</p>
+      <p>Hold cast to keep casting: each spell takes 1 shield. Slop takes none, but has no shield. <kbd>E</kbd> is your magic's power: fire runs, gas flies, electric leaps. Slop's is to guard. Holding hit with bare hands keeps them punching.</p>
       <p><button class="back">Back</button></p>
     </section>
     <section id="settings" class="sheet narrow" hidden>

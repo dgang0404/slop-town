@@ -47,14 +47,20 @@ const (
 )
 
 // slopSplash is how far slop's shot splashes from where it lands, in feet, doing
-// half as much at the edge ("let's make the radius for slop bigger", the owner, 27 December 2026). It was
-// drawn 2 feet wide before, and hurt only whoever it touched.
-var slopSplash = 3.0
+// half as much at the edge. The owner picked the size, 27 December 2026.
+var slopSplash = 6.0
 
-// castEvery is how many steps there are from one spell to the next. Slop is
-// quicker because it has no shield ("slop should be able to fire faster"): it's
-// the fastest that still wins no more than 55 in 100 in TestSlopRate.
-var castEvery = [kindsOfMagic]int{Fire: attackEvery, Water: attackEvery, Ice: attackEvery, Electric: attackEvery, Gas: 90, Slop: 48}
+// castEvery is how many steps there are from one spell to the next for a player,
+// for as long as the button's held: "all of the magic should fire faster… you
+// should be able to rip through your shield if you need to" (the owner,
+// 27 December 2026). A full shield lasts between 4 and 7 seconds. Slop, which has
+// no shield to run out of, is as quick as it can be and still win no more than 55
+// in 100 in TestSlopRate. Slops keep to slopEvery, the rates there
+// were before.
+var (
+	castEvery = [kindsOfMagic]int{Fire: 36, Water: 32, Ice: 30, Electric: 30, Gas: 40, Slop: 32}
+	slopEvery = [kindsOfMagic]int{Fire: attackEvery, Water: attackEvery, Ice: attackEvery, Electric: attackEvery, Gas: 90, Slop: 48}
+)
 
 // share is how much of an ordinary spell's damage this does after going so far.
 // It's out of one for each spark too.
@@ -126,6 +132,9 @@ func (g *Game) cast(p *Fighter) {
 	}
 	p.fired = true
 	p.attackWait = p.chilled(castEvery[p.Magic])
+	if p.steady {
+		p.attackWait = p.chilled(slopEvery[p.Magic])
+	}
 	g.nextID++
 	dir, fly := p.aim(), flights[p.Magic]
 	sin, cos := p.Face.sincos()

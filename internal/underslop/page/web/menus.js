@@ -112,7 +112,7 @@ function arrow(e) {
 
 // Tips: the first time each thing matters, one line for a few seconds.
 const TIPS = {
-  cast: "Click the left button to throw a spell at a slop. Right button: hit it up close",
+  cast: "Hold the right button to throw spells at a slop. They use up your shield. Left button: hit it up close",
   guard: "You've been hit! Hold V or the wheel button to guard. Your shield comes back faster",
   shield: "Your shield is low. Press F to drink a shield potion",
   health: "Your health is low. Press R to drink a health potion",

@@ -62,7 +62,7 @@ func main() {
 	})
 	// state is what the page shows round the picture, in the order below. The
 	// page reads it straight from the game's memory, as it does the picture.
-	var state [24]int32
+	var state [25]int32
 	tell := func() {
 		g := clock.Game
 		p := &g.Players[clock.Me]
@@ -89,7 +89,7 @@ func main() {
 			over = 1
 		}
 		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.ChangeWait(), p.PowerLeft(), p.PowerWait(),
-			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying, faces, struck} {
+			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen, g.Notice(clock.Me), gear, flying, faces, struck, p.Dry} {
 			state[i] = int32(v)
 		}
 	}

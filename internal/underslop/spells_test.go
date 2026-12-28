@@ -360,7 +360,7 @@ func even(t testing.TB, a, b Magic, apart float64, count int, guards bool) float
 	return won
 }
 
-// Slop holds its own against the others, having no shield but being quicker.
+// Slop holds its own against the others, having no shield and nothing to run out of.
 func TestSlopIsAboutEven(t *testing.T) {
 	t.Parallel()
 	const count = 30
@@ -370,7 +370,7 @@ func TestSlopIsAboutEven(t *testing.T) {
 			all += even(t, Slop, m, d, count, false)
 		}
 	}
-	if share := 100 * all / (15 * count); share < 38 || share > 60 || castEvery[Slop] >= castEvery[Water] {
+	if share := 100 * all / (15 * count); share < 38 || share > 60 || castEvery[Slop] > castEvery[Water] {
 		t.Errorf("slop wins %.0f in 100", share)
 	}
 }
@@ -382,11 +382,11 @@ func TestSlopRate(t *testing.T) {
 	if fmt.Sscan(os.Getenv("UNDERSLOP_RATES"), &count); count == 0 {
 		t.Skip("set UNDERSLOP_RATES to how many of each")
 	}
-	rate, heals, wide := castEvery[Slop], slopHeals, slopSplash
-	defer func() { castEvery[Slop], slopHeals, slopSplash = rate, heals, wide }()
-	tries := [][3]float64{{60, 0, 0}, {54, 0, 3}, {48, 0, 3}, {45, 0, 3}, {60, 3, 3}, {72, 3, 3}, {84, 3, 3}}
+	rate, heals, wide, reach := castEvery[Slop], slopHeals, slopSplash, blastReach
+	defer func() { castEvery[Slop], slopHeals, slopSplash, blastReach = rate, heals, wide, reach }()
+	tries := [][4]float64{{28, 0, 6, 25}, {32, 0, 6, 25}, {33, 0, 6, 25}}
 	for _, try := range tries {
-		castEvery[Slop], slopHeals, slopSplash = int(try[0]), int(try[1]), try[2]
+		castEvery[Slop], slopHeals, slopSplash, blastReach = int(try[0]), int(try[1]), try[2], try[3]
 		all, row := 0.0, ""
 		for _, guards := range []bool{false, true} {
 			sum := 0.0
@@ -401,7 +401,7 @@ func TestSlopRate(t *testing.T) {
 			all += sum / 2
 			row += fmt.Sprintf(" = %.0f |", 100*sum/float64(15*count))
 		}
-		t.Logf("every %.0f steps, +%.0f heal, %.1f ft: %.0f in 100%s", try[0], try[1], try[2], 100*all/float64(15*count), row)
+		t.Logf("every %.0f steps, +%.0f heal, %.1f ft splash, %.0f ft blast: %.1f in 100%s", try[0], try[1], try[2], try[3], 100*all/float64(15*count), row)
 	}
 }
 
@@ -416,7 +416,7 @@ func TestSlopSplashes(t *testing.T) {
 		magic        Magic
 		want         int // 1 is hurt, and -1 healed.
 	}{
-		{"close by", 3.5, false, false, Fire, 1}, {"further off", 6, false, false, Fire, 0}, {"behind a wall", 3.5, true, false, Fire, 0},
+		{"close by", 3.5, false, false, Fire, 1}, {"further off", 9, false, false, Fire, 0}, {"behind a wall", 3.5, true, false, Fire, 0},
 		{"a friend", 3.5, false, true, Fire, 0}, {"a friend of slop", 3.5, false, true, Slop, -1}, {"another of slop", 3.5, false, false, Slop, -1},
 	} {
 		first, second := 0, 0
@@ -477,6 +477,51 @@ func TestSlopGroups(t *testing.T) {
 		for _, w := range []float64{0, 3, 4.5, 6} {
 			castEvery[Slop], slopSplash = r, w
 			t.Logf("slop every %d, %.1f ft%s", r, w, try(Slop))
+		}
+	}
+}
+
+// Holding the button spends a whole shield in a few seconds, down to nothing,
+// and it shows when it's gone. Slops go on casting at their own rate.
+func TestRippingThroughAShield(t *testing.T) {
+	for m := Fire; m <= Slop; m++ {
+		for _, steady := range []bool{false, true} {
+			g, p, _ := duel(t, 200, Fire)
+			p.arm(arcadeStats, playerHealth, playerShield, m)
+			p.Shield, p.steady = p.MaxShield(), steady
+			full, spells, last, since := p.Shield, int64(0), 0, 0
+			for n := range 20 * StepsPerSecond {
+				was := g.nextID
+				alone(g, 1, Input{Cast: true})
+				if g.nextID == was {
+					continue
+				}
+				every := castEvery[m]
+				if steady {
+					every = slopEvery[m]
+				}
+				if spells++; spells > 1 && n-last != every {
+					t.Errorf("%s: %d steps between spells", m, n-last)
+				}
+				if last = n; m != Slop && p.Shield == 0 {
+					since = n
+					break
+				}
+			}
+			if m == Slop {
+				continue
+			}
+			t.Logf("%s, a slop's rate %v: %d shield gone in %.1f seconds", m, steady, full, float64(since)/StepsPerSecond)
+			if p.Shield != 0 || p.Dry == 0 || !steady && int(spells) != full {
+				t.Errorf("%s: %d spells from %d shield, with %d left", m, spells, full, p.Shield)
+			}
+			if !steady && (since < 4*StepsPerSecond || since > 7*StepsPerSecond) {
+				t.Errorf("%s: that's not a few seconds", m)
+			}
+			alone(g, dryFor+1, Input{})
+			if alone(g, 1, Input{Cast: true}); p.Dry == 0 {
+				t.Errorf("%s: nothing shows that there's no shield to cast with", m)
+			}
 		}
 	}
 }
