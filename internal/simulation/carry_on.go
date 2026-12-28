@@ -424,7 +424,7 @@ func (b *Town) livedRole(id string) string {
 // ownHome is where the player lives: the home the game gave them, or, once
 // they've carried on as someone else, that person's.
 func (b *Town) ownHome() *Home {
-	if len(b.Lives) == 0 && (b.Home == nil || !b.Home.Vacant) {
+	if len(b.Lives) == 0 && (b.Home == nil || !b.Home.Vacant && !b.Home.given()) {
 		return b.Home
 	}
 	return b.homeOf(b.playerID()) // Or they've moved (building_home.go).

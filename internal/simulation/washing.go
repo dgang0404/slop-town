@@ -68,7 +68,7 @@ func (b *Town) washstandFor(id string) (CellPosition, bool) {
 		return c.Placement.Cell, true
 	}
 	stand, ok := b.Entities[washstandID(floor)]
-	return stand.Placement.Cell, ok && b.Entities[id].HeldUntil == 0 && b.toiletHere(id)
+	return stand.Placement.Cell, ok && b.Entities[id].HeldUntil == 0 && (b.toiletHere(id) || b.homeLacks(b.atOwnHome(id), fitDrain))
 }
 
 // bathWord is what this home has to bathe in: a tin bath, a shower.
@@ -104,6 +104,9 @@ func (b *Town) planWash(id string, actor SpatialEntity, action ActionKind, tidy 
 		}
 	}
 	stand, ok := b.washstandFor(id)
+	if !ok && b.homeLacks(b.homeAt(actor.Placement.Cell), fitWater) {
+		return spatialEffect{}, b.actionFail("target_unavailable", "fail-wash-dry", "There's no water laid on here yet.")
+	}
 	if !ok {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-wash-none", "There's nowhere for you to wash here. There's a washstand at home, at work, and wherever you can sit down to eat or drink.")
 	}

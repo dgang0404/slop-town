@@ -411,6 +411,7 @@ func (setup TownSetup) addActionPhrases(b *Town) error {
 	ids = append(ids, buildDayIDs...)
 	ids = append(ids, siteLeftIDs...)
 	ids = append(ids, siteGameIDs...)
+	ids = append(ids, fitIDs...)
 	ids = append(ids, chainPartIDs...)
 	ids = append(ids, shiftListIDs...)
 	ids = append(ids, jumbleIDs...)

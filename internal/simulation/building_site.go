@@ -189,6 +189,9 @@ func (b *Town) sortedHeld(id string) (out []string) {
 
 // buildingWork is what somebody at their own plot can do there now.
 func (b *Town) buildingWork(id string) (out []string) {
+	if work := b.fitWork(id); len(work) > 0 {
+		return work // building_fit.go
+	}
 	x := b.siteAt(id)
 	if x == nil && b.siteToTake(id) != nil {
 		return []string{siteTakeOver} // building_stall.go
@@ -236,6 +239,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	}
 	if what == siteTakeOver {
 		return b.planTakeOver(id, actor) // building_stall.go
+	}
+	if slices.Contains(fittings, what) {
+		return b.planFit(id, actor, what) // building_fit.go
 	}
 	x := b.siteAt(id)
 	choice := what == "1" || what == "2" || what == siteAuto
@@ -392,15 +398,24 @@ func (b *Town) stageDone(stage string) string {
 // workedOnSite is what comes of it (notebook.go). The site itself came with
 // the event (installCouncil).
 func (b *Town) workedOnSite(event Event, e *SpatialEntity) {
+	craft, fitting := strings.CutPrefix(event.Payload.Body, siteFitting)
 	if item := event.Payload.ItemID; item != "" {
 		b.makeGone(item) // It's in the house now.
-		return
+		if !fitting {
+			return
+		}
 	}
 	b.Entities[event.ActorID] = *e
-	if tool := b.siteTool(event.ActorID, event.Payload.Body); tool != "" {
+	if tool := b.siteTool(event.ActorID, craft); tool != "" {
 		b.usedThing(tool, event.Tick) // It wears.
 	}
-	b.practiseSkill(event.ActorID, craftSkill(event.Payload.Body), event.Tick, maxStat, false)
+	b.practiseSkill(event.ActorID, craftSkill(craft), event.Tick, maxStat, false)
+	if fitting {
+		b.addComforts() // The washstand comes with the water, and the toilet with the drain.
+		b.floorCache = nil
+		*e = b.Entities[event.ActorID]
+		return
+	}
 	*e = b.Entities[event.ActorID]
 	if event.Payload.Value >= siteFirst {
 		b.workedTogether(event.ActorID, event.Payload.Target)
@@ -431,6 +446,8 @@ func (b *Town) morningLoads(today int64) {
 	for i := range c.Builds {
 		if x := &c.Builds[i]; x.Given > 0 && !x.finished() {
 			x.Loads = max(x.Loads, min(mostLoads, x.Loads+siteLoads))
+		} else if x.finished() && len(x.lacks()) > 0 {
+			x.Loads = max(x.Loads, 1) // For the stove, the water or the drain.
 		}
 	}
 	b.Council = c

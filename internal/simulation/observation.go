@@ -439,6 +439,9 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	if line := b.siteLook(at, actorID); line != "" {
 		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_site.go
 	}
+	if line := b.fitLook(actorID, now); line != "" {
+		self.Sky = strings.TrimSpace(self.Sky + " " + line) // building_fit.go
+	}
 	lines := []string{b.perceptionDescription(self.Place)}
 	if bz := b.businessAt(at); self.Place == InBusiness && bz != nil {
 		shop := b.shopName(bz)

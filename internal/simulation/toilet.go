@@ -120,7 +120,11 @@ func (b *Town) toiletHere(id string) bool {
 	if e.HeldUntil > 0 {
 		return true // Every cell has one.
 	}
+	c, public := b.Entities[b.conveniencesID()]
 	if h := b.homeAt(at); h != nil {
+		if public && b.homeLacks(h, fitDrain) {
+			return false // building_fit.go. With none in town, a neighbour lends theirs.
+		}
 		return h == b.homeOf(id) || slices.ContainsFunc(h.household(), func(who string) bool {
 			o := b.Entities[who]
 			return o.aware() && b.homeAt(o.Placement.Cell) == h // A guest, with someone in.
@@ -132,8 +136,7 @@ func (b *Town) toiletHere(id string) bool {
 	if bz := b.businessAt(at); bz != nil {
 		return b.employedAt(bz, id) || slices.Contains(customerToiletKinds, bz.Kind) && b.placeOpen(bz.FloorID, b.now)
 	}
-	c, ok := b.Entities[b.conveniencesID()]
-	return ok && inReach(at, c.Placement.Cell)
+	return public && inReach(at, c.Placement.Cell)
 }
 
 // toiletTaken reports whether someone else here is in there.
@@ -251,8 +254,11 @@ func (b *Town) toiletRounds(tick int64) {
 func (b *Town) toiletTurn(id string, tick int64) (spatialEffect, bool) {
 	e := b.Entities[id]
 	c, ok := b.Entities[b.conveniencesID()]
-	if !ok || !e.holdingOn(tick) || e.Placement.Cell.FloorID != c.Placement.Cell.FloorID || inReach(e.Placement.Cell, c.Placement.Cell) {
+	if !ok || !e.holdingOn(tick) || inReach(e.Placement.Cell, c.Placement.Cell) {
 		return spatialEffect{}, false
+	}
+	if e.Placement.Cell.FloorID != c.Placement.Cell.FloorID {
+		return b.drainlessTurn(id, c.Placement.Cell) // building_fit.go
 	}
 	return b.walkUpTo(id, e, c.Placement.Cell) // seek.go
 }

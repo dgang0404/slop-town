@@ -27,6 +27,21 @@ INSERT INTO pattern(id, body) VALUES
  ('build-game-walls','the course'),
  ('build-game-roof','the beam'),
  ('build-game-auto','Type “build up”, “build down” or “build hold”, or “build auto” to leave it to your hands.');
+INSERT INTO pattern(id, body) VALUES
+ ('fit-lacks','There''s {things} here yet.'),
+ ('fit-cold','You can see your breath, indoors.'),
+ ('fail-fit-there','You''d need to be at a house you''ve built yourself, with the roof on and the door hung.'),
+ ('fail-fit-done','It''s got that already.'),
+ ('fail-fit-loads','There''s nothing to make it from. The council sends a load of a morning, or you could bring something of your own.'),
+ ('fit-not-yet','You get it half in, see what''s wrong with it, and take it out again. Nothing''s lost but the hour.'),
+ ('fit-lost','It splits as you''re setting it, and that''s a load gone.'),
+ ('fit-stove-done','You light the stove. The smoke goes up and out, and the whole room comes round to it.'),
+ ('fit-water-done','It spits, coughs up something brown, and then runs clear. You''ve got water.'),
+ ('fit-drain-done','You pour a bucket down it and listen to it go. You''ve got a {toilet} of your own.'),
+ ('fit-lacks-stove','no stove'),
+ ('fit-lacks-water','no water laid on'),
+ ('fit-lacks-drain','no drain'),
+ ('fail-wash-dry','There''s no water laid on here yet.');
 INSERT INTO command_hint(prefix,hint) VALUES
  ('build day 1','ask everybody to come and help, tomorrow from ten'),
  ('build day 2','ask everybody to come and help, the day after tomorrow'),
@@ -37,4 +52,7 @@ INSERT INTO command_hint(prefix,hint) VALUES
  ('build down','push it down'),
  ('build hold','leave it as it is'),
  ('build undo','take the last one back'),
+ ('build stove','put a stove in your new house, for the winter'),
+ ('build water','lay water on, to wash at home'),
+ ('build drain','dig a drain, for a toilet of your own'),
  ('build take over','carry on a house somebody else left');

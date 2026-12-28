@@ -135,7 +135,7 @@ func (b *Town) moveIn(id string) {
 	keep, leave := b.builtBy(id), b.homeOf(id)
 	household := slices.Clone(leave.household())
 	b.carryOver(leave, keep)
-	leave.Members, leave.Vacant = nil, true
+	leave.Members, leave.Vacant, leave.Left, leave.Given = nil, true, townDay(b.now), 0
 	keep.Vacant = false
 	if len(household) > 1 {
 		slices.SortStableFunc(household, func(a, z string) int { // The one who built it first.
@@ -150,10 +150,16 @@ func (b *Town) moveIn(id string) {
 // there's room downstairs. The rest stays, and has to be made again.
 func (b *Town) carryOver(from, to *Home) {
 	var free []CellPosition
+	taken := map[CellPosition]bool{} // A toilet or a washstand put in already.
+	for _, e := range b.Entities {
+		if e.Kind != Actor && !e.Gone && e.Placement.HolderID == "" {
+			taken[e.Placement.Cell] = true
+		}
+	}
 	for y, row := range to.Cells {
 		for x, cell := range row {
 			at := CellPosition{FloorID: to.FloorID, X: x, Y: y}
-			if stairs := slices.ContainsFunc(b.Stairs, func(s Stair) bool { return s.Foot == at || s.Head == at }); !cell.Wall && at != to.Entry && !stairs {
+			if stairs := slices.ContainsFunc(b.Stairs, func(s Stair) bool { return s.Foot == at || s.Head == at }); !cell.Wall && at != to.Entry && !stairs && !taken[at] {
 				free = append(free, at)
 			}
 		}
