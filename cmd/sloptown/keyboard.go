@@ -107,6 +107,10 @@ func keyLineUntil(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource,
 }
 
 func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, repeat bool, timeout <-chan time.Time, events <-chan view.TerminalInput, saved *heldPrompt, mouse *pointer) (string, *simulation.Scene, error) {
+	if timeout == justLooking {
+		line, err := lookNow(menu, keys, nil, events, saved) // day_blocks.go
+		return line, nil, err
+	}
 	was := *saved
 	draft := was.draft
 	*saved = heldPrompt{}

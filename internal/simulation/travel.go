@@ -169,6 +169,9 @@ func (b *Town) arrivedFor(p Proposal, actorID string) bool {
 	}
 	at := b.Entities[actorID].Placement.Cell
 	p.Args.Target = b.resolveWorkplace(p.Args.Target)
+	if p.Action == ActionGoSpot {
+		return b.spotReached(actorID, p.Args.Body) // day_blocks.go
+	}
 	if p.Action == ActionGoField {
 		return b.onField(actorID)
 	}

@@ -328,6 +328,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return spatialEffect{}, b.invalidRequest("fail-hike-none", "There's no path out of town to walk.")
 		}
 		return b.planHike(view.ObserverID, actor) // hiking.go
+	case ActionGoSpot:
+		if p.ByName || args != (ActionArgs{Body: args.Body}) || args.Body != spotPlot && args.Body != spotPost && args.Body != spotLarder {
+			return spatialEffect{}, b.invalidRequest("fail-spot-post", "There's nowhere here that's yours to work at.")
+		}
+		return b.planOwnSpot(view.ObserverID, actor, args.Body) // day_blocks.go
 	case ActionGoField:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.invalidRequest("fail-field", "There is no sports field here.")

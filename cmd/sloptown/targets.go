@@ -276,6 +276,9 @@ func (s townSession) execute(cmd townCommand) (result simulation.Result, err err
 		if steps++; cmd.Action == simulation.ActionApproach && steps >= maxFollowSteps {
 			return r, nil // Still going: play says the walker stops following.
 		}
+		if s.day.handedBack() {
+			return r, nil // Somebody's typed something, or the page has (day_blocks.go).
+		}
 		cmd.receipt = nil
 		cmd.continuation = true
 		cmd.Observed = simulation.NameBindings{}

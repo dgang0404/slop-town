@@ -47,6 +47,9 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 	}
 	out := []menuChoice{opens("My things", "tasks, money, hobbies and what you carry", me)}
 	if scene.Clock != "" && slices.ContainsFunc(options, func(o simulation.ActionOption) bool { return o.Action == simulation.ActionWait }) {
+		if plans := s.planMenu(scene); len(plans) > 0 {
+			out = append(out, opens("Plan the day", "say what the time's for, and it plays by itself until something needs you", plans))
+		}
 		var waits []menuChoice
 		if s.waits != nil && s.waits.ok {
 			waits = append(waits, explained("Keep waiting", "keep waiting", "go on with the wait that stopped early"))

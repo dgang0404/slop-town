@@ -87,6 +87,8 @@ type townSession struct {
 	clear   func()
 	act     func(townCommand) (simulation.Result, error)
 	tell    func(string) // A line of its own after a turn, or nil (town.go).
+	day     *dayPlan     // What the day's been planned for (day_blocks.go).
+	piped   bool         // Nobody is at a keyboard or the page.
 	waits   *waitLeft    // The rest of a wait that stopped early, to keep waiting (keep_waiting.go).
 }
 
@@ -121,6 +123,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				fmt.Fprintln(out, "\nThe conversation ends.")
 			}
 			cmd, picker = townCommand{}, actPicker{}
+			if s.day.playing() {
+				s.day.on = false
+			}
 		}
 		s.web.turned = func(result simulation.Result) {
 			if result.Status == "accepted" && result.TalkWith != "" {
@@ -133,7 +138,24 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		input = newLineInput(in, out, s.web)
 		defer input.close()
 	}
+	if s.day == nil {
+		s.day = &dayPlan{speed: paceWanted()}
+	}
+	s.piped = input.keys == nil && s.web == nil
+	s.day.asked = func() bool { return input.look(menu) || !s.day.on }
 	for {
+		if s.day.playing() {
+			if s.day.handedBack() {
+				s.day.pause(out)
+				continue
+			}
+			var err error
+			if cmd, err = s.playDay(out, last); err != nil {
+				return err
+			}
+			*turn = turnLeft{}
+			continue
+		}
 		if s.web != nil {
 			if arcade != nil || s.web.arcade != nil {
 				s.web.drawn++ // The page draws the arcade's game after every move.
@@ -404,6 +426,14 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				typed, line = command, command
 			}
 		}
+		if cmd.question() == nil {
+			if planned, err := s.planCommand(out, line); planned || err != nil {
+				if err != nil {
+					return err
+				}
+				continue
+			}
+		}
 		if line == "carry on" {
 			command, say := s.waits.carryOn()
 			if command == "" {
@@ -515,6 +545,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		case "font", "text":
 			fmt.Fprintln(out, s.setFont("font"))
+			continue
+		case paceWord, "pace easy", "pace steady", "pace quick", "pace flat out":
+			fmt.Fprintln(out, s.setPace(line)) // day_pace.go
 			continue
 		case "tips", "tips on", "tips off":
 			fmt.Fprintln(out, s.setTips(line))
@@ -1062,6 +1095,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "cricket"
 	case simulation.ActionGoField:
 		return "go to the field"
+	case simulation.ActionGoSpot:
+		return "go to my " + option.Args.Body // day_blocks.go
 	case simulation.ActionHike:
 		return "hike"
 	case simulation.ActionPoker:
@@ -1930,6 +1965,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			switch noun(rest[1:]) {
 			case "work", "my work", "my job":
 				return simulation.ActionGoInto, simulation.ActionArgs{Target: "town/work"}, nil
+			case "my plot", "my post", "my larder":
+				return simulation.ActionGoSpot, simulation.ActionArgs{Body: strings.TrimPrefix(strings.Join(rest[1:], " "), "my ")}, nil
 			case "field", "sports field", "the sports field":
 				return simulation.ActionGoField, args, nil
 			}
