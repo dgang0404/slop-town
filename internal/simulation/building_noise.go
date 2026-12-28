@@ -8,8 +8,9 @@ import (
 
 // Building is heard (docs/plans/mods.md, "Building is heard"; the owner, 24
 // December 2026). An hour's hammering, sawing or pulling down carries along the
-// street, and into the homes on it. Whoever's asleep there may wake: the
-// easygoing sleep on, more often than not, and the prickly wake cross. They
+// street, and into the homes on it. The light
+// sleepers there may wake (night.go): the easygoing sleep on, more often than
+// not, and the prickly wake cross. They
 // think a little less of whoever it was, and don't sleep as well for it. The
 // player's woken nights go by the same rule.
 const (
@@ -47,7 +48,7 @@ func (b *Town) hammerWakes(id string) (out []string) {
 	for _, who := range b.sortedActors() {
 		e := b.Entities[who]
 		h := b.homeOf(who)
-		if who == id || !e.Asleep || e.Dead || h == nil || !h.onFloor(e.Placement.Cell.FloorID) || h.Outside.FloorID != from.FloorID || manhattanDistance(h.Outside, from) > hammerCarries || h.livesIn(id) {
+		if who == id || !e.Asleep || e.Dead || h == nil || !b.lightSleeper(who) || !h.onFloor(e.Placement.Cell.FloorID) || h.Outside.FloorID != from.FloorID || manhattanDistance(h.Outside, from) > hammerCarries || h.livesIn(id) {
 			continue
 		}
 		sound := 0
