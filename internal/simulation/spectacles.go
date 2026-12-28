@@ -43,6 +43,10 @@ var (
 
 var spectaclesIDs = []string{"eyes-fine", "eyes-weak", "eyes-had", "eyes-pair", "eyes-plain", "eyes-wears", "fail-eyes-shut", "fail-eyes-untested", "fail-eyes-had", "fail-eyes-dear", "fail-eyes-args"}
 
+func init() {
+	longActionMinutes[ActionEyeTest], longActionVerb[ActionEyeTest] = eyeTestTakes, "waiting at the optician's"
+}
+
 // optician is the town's, or nil.
 func (b *Town) optician() *Business {
 	for i := range b.Businesses {
