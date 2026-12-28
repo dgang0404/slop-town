@@ -47,6 +47,27 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
    - **When nobody chooses** (owner, 16 December 2026): a real season, about 91 days, so a game year is a real year. Shorter or longer seasons are still a choice at the new game.
    - **No roadblock:** it goes in as one step with its own content version, and saves from before it keep seven-day seasons until the old-save clean-up.
 
+## Paid time off (owner, 28 December 2026)
+
+"Let's give everyone 6 weeks of vacation in the base game … so townsfolk aren't working all the time. You can't take more than 5 business days off in a row."
+
+- **Six weeks a year for everyone who works,** the player and townsfolk alike, paid. It's the council's rule. At five working days a week that's 30 working days in a year of real seasons.
+- **It needs the longer year.** The year is still 28 days (step 1 below isn't built), too short to hold six weeks. Asked about that, the owner said years can be longer now that there are blocks, which is what "when nobody chooses" already says: a real season, a 365-day year. In a town set to shorter seasons the days off shrink with the year, to the nearest day (ours).
+- **Five working days in a row at most.** The usual free days either side don't count towards the five.
+- **A place's only worker waits their turn** (by the question tool): they go when somebody else can cover, so they may not get all their days. Trading shifts, below, is one way to get the cover.
+- **Townsfolk choose their own days** by nature: a few long breaks or many single days, near birthdays, festivals and good weather. They spend them as free days are spent now, and talk about them before and after.
+- **The player** asks for theirs at work, and can take a day off from the day's plan.
+
+## Trading shifts, and up to three careers (owner, 28 December 2026)
+
+"You should be able to give people stuff for taking your shift, and get things for taking other people's shifts. This is how people can work at different places and have multiple careers. Let's say you can only do up to 3."
+
+- **Trade a shift** face to face: ask somebody to take yours for something (money, a thing, a favour, or one of their shifts in return), or take theirs for what they offer. They can say no, or ask for more, by a check: how fond they are of you, how tired they are, what's offered, and their nature. The same for townsfolk among themselves and with the player.
+- **Whoever works the shift does the work** and gets its pay and its practice. What was agreed changes hands once it's done. Not turning up after agreeing costs you with both the other person and the place.
+- **Up to three jobs at once.** Two are built (`SecondJob`, `week.go`), on alternate days. A third needs the week shared between them, with no two shifts at the same time.
+- **Covering is a way in:** somebody who has covered well at a place is likelier to be taken on there.
+- **The law's places keep their rules:** only officers take an officer's shift, and only somebody trained takes a doctor's (ours).
+
 ## A town that goes on for years (owner question, 14 December 2026)
 
 "How long can the town last? Can we go years? What if a server loves the town and wants it to keep on going?"
