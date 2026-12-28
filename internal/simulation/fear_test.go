@@ -25,10 +25,7 @@ func waitUntil(t *testing.T, c *Coordinator, name string, done func() bool) bool
 // culprit fears nobody.
 func TestNoFearUnasked(t *testing.T) {
 	t.Parallel()
-	c, found := untilFound(t, 1)
-	if !found {
-		t.Skip("no crime in seed 1")
-	}
+	c := foundSomewhere(t)
 	waitUntil(t, c, "night", func() bool { return false })
 	if c.town.Mystery.Disposed || c.town.disposing(c.clock.Tick()) {
 		t.Fatal("the weapon was got rid of with nobody asking")
@@ -109,10 +106,7 @@ func TestSeeingTheFall(t *testing.T) {
 
 func TestBrokenFearIsRejected(t *testing.T) {
 	t.Parallel()
-	c, found := untilFound(t, 1)
-	if !found {
-		t.Skip("no crime in seed 1")
-	}
+	c := foundSomewhere(t)
 	for name, breakIt := range map[string]func(m *Mystery){
 		"the culprit fears themselves": func(m *Mystery) { m.Feared = []string{m.Culprit} },
 		"fears a thing":                func(m *Mystery) { m.Feared = []string{m.Weapon} },

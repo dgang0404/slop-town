@@ -36,10 +36,7 @@ func TestFearWaysDifferByPerson(t *testing.T) {
 
 func TestFearOnsetIsSharedAndSurvivesRestart(t *testing.T) {
 	t.Parallel()
-	c, found := untilFound(t, 1)
-	if !found {
-		t.Fatal("no crime")
-	}
+	c := foundSomewhere(t)
 	b := c.town
 	culprit := b.Mystery.Culprit
 	if r := ask(t, c, culprit, "first-question", LastNightLine); r.Status != "accepted" {
