@@ -51,7 +51,7 @@ func TestRacingStopsAtThings(t *testing.T) {
 	for _, thick := range []float64{.02, 1} {
 		for _, angle := range []float64{0, 20, 45, 70} {
 			for _, pictures := range []float64{60, 4} {
-				g := game(t, plain(Box(-2000, 60, 2000, 60+thick, 0, 60, grey)), 1)
+				g := game(t, plain(Box(-500, 60, 500, 60+thick, 0, 60, grey)), 1)
 				p := &g.Players[0]
 				p.Face = Degrees(angle)
 				c := NewClock(g, 0)

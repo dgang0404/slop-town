@@ -10,7 +10,7 @@ import "math"
 const (
 	moveSpeed   = 14.0
 	sprintSpeed = 20.0
-	sneakSpeed  = 5.0 // "The speed I was walking at was a good stealth speed." It's by ducking.
+	sneakSpeed  = 5.0 // "The speed I was walking at was a good stealth speed." Ducking is as slow.
 	// raceSpeed is what fire's speed builds up to, and raceSprint is with the
 	// sprint on. How quickly it gets there, how hard it can turn, which makes the
 	// turns sweep, and how hard it brakes are in feet a second, each second.
@@ -66,7 +66,7 @@ func (p *Fighter) quickest(sprint bool) float64 {
 		return k
 	}
 	switch {
-	case p.Ducking:
+	case p.Height < p.Stand || p.sneaks:
 		return k * sneakSpeed
 	case p.racing() && sprint:
 		return k * raceSprint
@@ -107,7 +107,7 @@ func (p *Fighter) loud() float64 {
 	switch {
 	case p.Swung > 0 || p.castWait > castPause/2 || speed > sprintSpeed+1:
 		return hearFight
-	case speed > moveSpeed+1:
+	case speed > moveSpeed+1 || p.thud > 0:
 		return hearSprint
 	case speed > sneakSpeed+.5:
 		return hearMoving

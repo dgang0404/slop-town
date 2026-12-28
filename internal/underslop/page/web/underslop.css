@@ -8,9 +8,15 @@
 body { margin: 0; overflow: hidden }
 [hidden] { display: none !important }
 #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block }
-#way-out, #notice, #score, #mine, #magic { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
+#way-out, #notice, #score, #noticed, #mine, #magic { position: fixed; margin: 0; padding: 4px 10px; background: #111a17cc; border-radius: 6px; pointer-events: none }
 #way-out { top: 12px; right: 12px }
 #score { top: 12px; left: 12px }
+#noticed { top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center }
+#eye { width: 48px; height: 24px; fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-linecap: round }
+#eye > * { display: none }
+#eye.shut .line, #eye.half .low, #eye.half circle, #eye.wide .lids, #eye.wide circle { display: inline }
+#eye.wide circle { fill: var(--amber) }
+#eye.half circle { r: 3px }
 #mine { bottom: 12px; left: 12px }
 #magic { bottom: 12px; right: 12px; text-align: right }
 #mine p, #magic p { margin: 3px 0; min-height: 1.45em }

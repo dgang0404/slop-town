@@ -21,10 +21,10 @@ const held = new Set(), tapped = new Set(); // Down now, and pressed since the l
 
 // The keys in the order the game reads them, and what each kind of magic is called.
 const KEYS = [["KeyW"], ["KeyS"], ["KeyD"], ["KeyA"], ["running"], ["Space"], ["ShiftLeft", "ShiftRight"], ["Mouse0"], ["Mouse2"],
-  ["Mouse1", "KeyV"], ["KeyC"], ["KeyE"], ["KeyQ"], ["KeyR"], ["KeyF"], ["letgo"]];
+  ["Mouse1", "KeyV"], ["KeyC"], ["KeyE"], ["KeyQ"], ["KeyR"], ["KeyF"], ["letgo"], ["sneaking"]];
 const PICKS = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, KeyZ: 6 };
 const KINDS = [["1", "Fire", "#ff7848"], ["2", "Water", "#58a8ff"], ["3", "Ice", "#d0f0ff"], ["4", "Electric", "#ffec60"], ["5", "Gas", "#80e888"], ["Z", "Slop", "#e890f8"]];
-const USED = new Set([...KEYS.flat(), ...Object.keys(PICKS), "KeyX"]);
+const USED = new Set([...KEYS.flat(), ...Object.keys(PICKS), "KeyX", "CapsLock"]);
 
 function fit() {
   const scale = Math.min(devicePixelRatio || 1, MOST_LINES / innerHeight);
@@ -50,15 +50,15 @@ function draw(seconds) {
     picture = new ImageData(dots, canvas.width, canvas.height);
   }
   paint.putImageData(picture, 0, 0);
-  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 19);
+  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 20);
   tell();
 }
 
 // tell shows how the player is doing. The page changes only when something has.
 function tell() {
-  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen] = state;
+  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen, noticed] = state;
   const whole = (steps) => Math.ceil(steps / 60);
-  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen].join();
+  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen, noticed].join();
   if (now === shown) return;
   shown = now;
   bar("health", health, mostHealth);
@@ -67,6 +67,8 @@ function tell() {
   $("shield-potions").textContent = "\u00d7" + blue;
   $("score").textContent = "Score " + score + (game.map === "underslop" ? ", area " + area : "");
   $("state").textContent = [sneaking ? "Sneaking" : magic === 1 && left ? "Racing" : running ? "Sprinting" : "", unseen && "they never saw you coming", drinking && "drinking", chilled && "chilled", soaked && "soaked"].filter(Boolean).join(", ");
+  $("eye").setAttribute("class", ["shut", "half", "wide"][noticed]);
+  $("eye-says").textContent = noticed === 2 ? "Noticed" : noticed ? "Something's looking" : sneaking ? "Unnoticed" : "";
   $("kinds").replaceChildren(...KINDS.map(([key, name, colour], n) => {
     const kind = document.createElement("span");
     kind.textContent = key + " " + name;
@@ -142,6 +144,7 @@ async function play() {
   }
   shown = "";
   held.clear();
+  sneak(sneaks);
   if (running) held.add("running");
   tapped.clear();
   tapped.add("letgo"); // Whatever was held when it paused.
@@ -196,13 +199,56 @@ addEventListener("keydown", (e) => {
   if (!USED.has(e.code)) return;
   e.preventDefault();
   if (e.repeat) return;
-  if (e.code === "KeyX") {
+  if (e.code === "KeyX" && sneaks) {
+    say("You're sneaking. Press Caps Lock to stop, and then X to sprint");
+  } else if (e.code === "KeyX") {
     running = !running;
     if (running) held.add("running"); else held.delete("running");
   }
   if (PICKS[e.code]) chosen = PICKS[e.code];
   press(e.code);
 });
+// Caps Lock switches sneaking on and off, and its light says which. Browsers
+// tell of it in different ways: most send a press and a letting go each time, a
+// Mac only a press for on and only a letting go for off, and the state sent with
+// the press can be the old one. So the press switches it, a letting go with no
+// press just before it means off, and anything else that's pressed or moved a
+// moment later says how it really is.
+let sneaks = false, capsAt = -1e9, capsDown = false;
+function sneak(on) {
+  sneaks = on;
+  if (on) {
+    held.add("sneaking");
+    running = false; // Starting to sneak cancels a sprint.
+    held.delete("running");
+  } else held.delete("sneaking");
+}
+function caps(e) {
+  if (e.code === "CapsLock") {
+    if (e.type === "keydown") {
+      if (e.repeat) return;
+      sneak(!sneaks);
+      capsDown = true;
+    } else {
+      if (!capsDown || performance.now() - capsAt > 1000 && !e.getModifierState("CapsLock")) sneak(false);
+      capsDown = false;
+    }
+    capsAt = performance.now();
+  } else if (performance.now() - capsAt > 400 && e.getModifierState) {
+    const on = e.getModifierState("CapsLock");
+    if (on !== sneaks) sneak(on);
+  }
+}
+for (const kind of ["keydown", "keyup", "mousemove", "mousedown"]) addEventListener(kind, caps, true);
+
+// A few words over the view for a moment.
+let saying = 0;
+function say(words) {
+  notice(words);
+  clearTimeout(saying);
+  saying = setTimeout(() => notice(""), 3000);
+}
+
 // A press counts however quick it is.
 function press(key) { held.add(key); tapped.add(key); }
 addEventListener("keyup", (e) => { held.delete(e.code); });

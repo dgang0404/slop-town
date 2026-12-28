@@ -13,13 +13,14 @@ type Creature struct {
 	bit   uint64 // Its own mark among its area's slops.
 	post  Vec    // Where it waits.
 
-	awake   bool
-	prey    int   // The player it's after.
-	woke    int64 // When it last noticed someone after nobody.
-	noticed int64 // When it last saw or heard them itself, or was called.
-	sees    bool
-	open    bool    // It can walk straight to them.
-	gap     float64 // How far they are.
+	awake    bool
+	noticing [MaxPlayers]noticing
+	prey     int   // The player it's after.
+	woke     int64 // When it last noticed someone after nobody.
+	noticed  int64 // When it last saw or heard them itself, or was called.
+	sees     bool
+	open     bool    // It can walk straight to them.
+	gap      float64 // How far they are.
 
 	thought  int // Steps before it thinks about casting again.
 	timer    int // Steps before its next trick.
@@ -89,7 +90,7 @@ func (g *Game) look(c *Creature) {
 			continue
 		}
 		gap := p.Feet.sub(c.Feet).length()
-		seen := gap < c.seenFrom(p) && g.sees(c.eyeAt(), p.eyeAt())
+		seen := gap < noticeReach && (!p.Sneaking() || g.knows(c, i)) && g.sees(c.eyeAt(), p.eyeAt())
 		heard := gap < p.loud() || c.Struck > 0 && gap < noticeReach
 		if !c.awake && b.trade == ambushes && gap > ambushReach && c.Struck == 0 {
 			continue // It lets them come.
@@ -97,6 +98,7 @@ func (g *Game) look(c *Creature) {
 		if !seen && !heard {
 			continue
 		}
+		c.noticing[i].knew = max(1, g.Steps)
 		g.notice(i)
 		if !seen {
 			gap += 40
@@ -193,6 +195,10 @@ func (g *Game) think(c *Creature) Input {
 		p = &group{at: c.post}
 	}
 	if !c.awake {
+		if at, ok := c.suspects(); ok { // It stops to look.
+			look, tilt := c.turnTo(at.add(Vec{0, 0, 3}))
+			return Input{Look: look / 2, Tilt: tilt / 2}
+		}
 		return g.wait(c, p)
 	}
 	prey, t := &g.Players[c.prey], &g.tracks[c.prey]

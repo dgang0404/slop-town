@@ -80,7 +80,7 @@ func TestSpeeds(t *testing.T) {
 		want float64
 	}{
 		{"go", Input{Forward: 1}, 14}, {"sprint", Input{Forward: 1, Run: true}, 20},
-		{"sprint cornerwise", Input{Forward: 1, Side: 1, Run: true}, 20}, {"sneak", Input{Forward: 1, Run: true, Duck: true}, 5},
+		{"sprint cornerwise", Input{Forward: 1, Side: 1, Run: true}, 20}, {"sneak", Input{Forward: 1, Run: true, Sneak: true}, 5}, {"duck", Input{Forward: 1, Duck: true}, 5},
 	} {
 		g := game(t, flat(Vec{}), 1)
 		for range StepsPerSecond {
@@ -96,10 +96,10 @@ func TestSpeeds(t *testing.T) {
 	near(t, "walk up a ramp", g.Players[0].Feet.sub(Vec{0, 0, 10}).length(), 14, 0.02)
 }
 
-// plain is miles of level floor, with some things on it.
+// plain is a big level floor, with some things on it.
 func plain(more ...Solid) Map {
 	m := flat(Vec{}, more...)
-	m.Solids = append(m.Solids, Box(-3000, -3000, 3000, 3000, -2, 0, grey))
+	m.Solids = append(m.Solids, Box(-500, -500, 500, 500, -2, 0, grey))
 	m.Slopless = true
 	return m
 }

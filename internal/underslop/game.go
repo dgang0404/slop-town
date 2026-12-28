@@ -65,6 +65,7 @@ type Input struct {
 	Run           bool
 	Jump          bool
 	Duck          bool
+	Sneak         bool // For as long as it's on.
 	Cast          bool // One spell for each press.
 	// Swing is held to ready a blow and let go to strike.
 	Swing bool
@@ -110,7 +111,14 @@ type Fighter struct {
 	// Area is the number of the area they're in.
 	Area int
 	Combat
-	last Input // The step before, to tell a press from a hold.
+	// sneaks is whether they're sneaking now, stepped whether they went a stride
+	// this step, strode how far they are through the next, strides how many since
+	// they last stopped for a while, and kept how long they've stopped.
+	sneaks, stepped bool
+	strode          float64
+	strides, kept   int
+	thud            int   // Steps left of the noise of a landing.
+	last            Input // The step before, to tell a press from a hold.
 	// free is how far they've gone since anything was last in the way.
 	free float64
 	// ping is how many steps are left of being thrown back off a wall.
@@ -262,6 +270,7 @@ func (g *Game) Step(inputs []Input) {
 			g.act(&c.Fighter, g.think(c))
 		}
 	}
+	g.strides()
 	g.fly()
 	g.age()
 	g.arrive()
@@ -296,9 +305,12 @@ func (g *Game) move(p *Fighter, in Input) {
 	jump := in.Jump && !p.last.Jump && p.Grounded && !p.Flying()
 
 	// Duck on the ground only, and stand again as soon as there's room.
-	if in.Duck && p.Grounded && !jump && !p.Flying() {
+	p.sneaks = in.Sneak && !p.Flying()
+	if low := min(sneakHeight, p.Stand); in.Duck && p.Grounded && !jump && !p.Flying() {
 		p.Ducking, p.Height = true, min(duckHeight, p.Stand)
-	} else if p.Ducking && g.fits(p, p.Feet.X, p.Feet.Y, p.Feet.Z, p.Stand) {
+	} else if p.sneaks && p.Grounded && !jump && g.fits(p, p.Feet.X, p.Feet.Y, p.Feet.Z, low) {
+		p.Ducking, p.Height = false, low
+	} else if p.Height < p.Stand && g.fits(p, p.Feet.X, p.Feet.Y, p.Feet.Z, p.Stand) {
 		p.Ducking, p.Height = false, p.Stand
 	}
 
@@ -347,6 +359,8 @@ func (g *Game) move(p *Fighter, in Input) {
 	eye := p.EyeUp
 	if p.Ducking {
 		eye = duckEye
+	} else if p.Height < p.Stand {
+		eye = sneakEye
 	}
 	if p.Grounded {
 		// A stair moves the feet at once, and the eye follows smoothly.
@@ -679,6 +693,9 @@ func (g *Game) fall(p *Fighter, before Vec) {
 		return
 	}
 	drop := p.Peak - z
+	if drop > thudDrop {
+		p.thud = thudFor
+	}
 	p.Peak = z
 	if drop <= settleDrop+hair {
 		p.Grounded, p.Speed.Z, p.Bounces = true, 0, 0

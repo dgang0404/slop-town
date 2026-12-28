@@ -11,7 +11,7 @@ So the arcade's first-person machine is the Underslop itself, for everyone, in t
 - **The same magic**: fire, water, ice, electric, gas and slop, the ring, the powers, the shield as mana, melee, blocking, sneaking, jumping and ducking.
 - **The same bounce**: falling never hurts. Land from high enough and you bounce about half as high as you fell, less each time. Running into a wall at fire's speed throws you back half as hard.
 - **Everyone is equal.** 10 health and 10 shield. The character's level, stats and equipment don't matter, and nothing in the go changes them.
-- **Potions:** two shield potions and one health potion, and that's all. There's nothing to find, pick up, loot or carry home.
+- **Potions:** two shield potions and one health potion, and that's all. There's nothing to find, pick up, loot or carry home, and slops drop nothing: "you dont find any items in the underslop and no material is coming from the arcade" (owner, 27 December 2026).
 - **The score is the only prize.** The machine keeps a high-score table by name and day, for the player and townsfolk alike, saved with the town.
 - **No talking.** No talk window and no T key.
 - **For all ages.** Slops burst into slop. No blood, no bodies, and nobody dies: at no health the go is over.
@@ -53,7 +53,7 @@ Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, 
 3. Magic, the shield, potions, melee and blocking, against one slop.
 4. All 30 slops, and how many come at once.
 5. The go's end, the score, the machine at the arcade and its high-score table, and the typed command.
-6. Sneaking and the eye, spells meeting in flight, combined spells.
+6. Sneaking and the eye (built early, in step 4), spells meeting in flight, combined spells.
 7. Townsfolk as bots, up to four.
 8. Sounds and the six pieces of music, with [sound](sound.md) in step 24.
 
@@ -62,7 +62,9 @@ Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, 
 These replace anything older here or in mods.md that differs. Each says whether it's built.
 
 - **Speed** ("walking speed is way too slow"; "always fast"; "on fire power fast it should be like speed racer"): **built.** About 14 feet a second from the start, and `X` sprints at about 20. Fire's speed is a race.
-- **Sneaking** ("the speed I was walking at was a good stealth speed"): **built.** Holding Shift moves at 5 feet a second, low and quiet. Never Ctrl, since Ctrl+W closes the tab. Slops notice it much later, and a first blow from someone unnoticed counts for more, as in the town. The full check with rolls and the eye is still step 6.
+- **Sneaking** ("the speed I was walking at was a good stealth speed"): **built**, at 5 feet a second, by the rules in [mods.md](mods.md#beyond-the-walls-two-monster-packs-owner-21-december-2026) ("Sneaking in the underslop"): Caps Lock switches it on and off, being noticed is a check each time either moves, and an eye shows how noticed you are. Shift only ducks. A first blow from someone unnoticed counts for more, as in the town. The teams' part (each player seeing a sneaker by their own roll) waits for the teams.
+- **A map** ("players need a mini map that gets fills when they explore the underslop"): not built. The answers: a small round map in a corner that turns with you, and M opens the whole of what you've explored, floor by floor, while the game goes on. It shows the ways out you've found, the slops you can see now, and the areas you've left with slops alive in them. It never hints at a way out you haven't found.
+- **Colours by the slops** ("the full solid colour map should be closer colour coded to what slops are around"): to be built with the solid colour. An area's colours come from the kinds of magic of the slops living in it.
 - **Leaving** ("how do I kill the game"): **built.** *Leave the game* on the pause screen ends the go and says it's safe to close the tab.
 - **Colour** ("it needs some more colour"; "Full solid colour"): **not built.** Everything filled with bold flat colours and hardly any lines, each kind of area with its own set. It replaces the faint wall lines.
 - **The opening screen** ("this needs work"): **not built.** The whole window, the real place drifting by behind it, a big Play, what to pick, and How to play as a picture.
@@ -84,7 +86,7 @@ These are proposals, not the owner's words:
 
 ## Results
 
-**Steps 1 to 3 are built (27 December 2026). Step 4 is under way:** all 30 slops are in, and the owner's answers above are being built. Steps 5 to 8 aren't started, but for a simple kind of sneaking. There's a plain running score with no table.
+**Steps 1 to 3 are built (27 December 2026). Step 4 is under way:** all 30 slops are in, and the owner's answers above are being built. Steps 5 to 8 aren't started, but for sneaking and its eye. There's a plain running score with no table.
 
 ### Step 1: the engine and the page
 
@@ -128,12 +130,14 @@ These are proposals, not the owner's words:
 
 ### Step 4, so far: speed, sneaking and what you hold
 
-- **To play:** `go run ./cmd/underslop`. `WASD` moves, `X` switches sprinting on or off, holding `Shift` sneaks, and `E` races when fire is in hand. `-map street` has the longest straight to race on.
+- **To play:** `go run ./cmd/underslop`. `WASD` moves, `X` switches sprinting on or off, `Caps Lock` switches sneaking, and `E` races when fire is in hand. `-map street` has the longest straight to race on.
 - **Racing** builds from 14 to 52 feet a second in a little under a second, or 60 with the sprint on. Turns sweep: it takes about half a second to come round a corner, and letting go or turning back brakes. The view widens by up to 26 degrees and streaks fly past at the edges. Both are left out for anyone whose computer asks for less motion.
 - **Walls** throw a racer back at half the speed they hit it with, as mods.md says, when they hit it at more than 11 feet a second straight on; anything less slides along. The throw lasts a third of a second, so there's speed again for the next wall. Holding forward against a wall bounces on it again and again.
 - **What else goes by speed:** a jump covers about 14 feet, or 20 at a sprint, and the lanes don't depend on it. A dodge is still 6 feet, quicker than a sprint, and isn't there while racing. Gas flight goes along at 14 or 20 and climbs at 10 as before. A sprint is heard 30 feet away, the usual speed 12, fire's speed, a spell or a blow 60, and sneaking not at all.
 - **Slops** run at 8 feet a second and 1.4 more for each point of Coordination: 18 of the 30 catch someone who isn't sprinting, 12 can't, and none catches a sprint but a fire slop using its own speed (1.6 times).
-- **Sneaking:** a slop that hasn't noticed anyone sees a sneaker 30 feet away in front, 15 to the side and 5 behind, against 100 for anyone else. The first blow or spell on one that hasn't noticed is reckoned as the town does it (`internal/simulation/brawl_unseen.go`): 2 easier to land, counted once with a flank, no guard up in time, and half as much harm again. The screen says "they never saw you coming".
+- **Sneaking:** `Caps Lock` switches it on and off, and starting it cancels a sprint. Every 3 feet that you or a slop goes, the slop rolls a d20 with half its perception, against 21 and half your coordination. Added to it: 6 within 5 feet, 4 within 10, 1 within 20, then 3, 7, 11 and 15 less by 30, 50, 75 and 100; up to 10 for facing you; 2 less for each third of you it can't see; and up to 3 more if you go over 15 feet without stopping for a second. Keeping still makes it 4 harder, and if neither of you moves there's no roll. A roll that just does it makes the slop stop and look for 4 seconds; 5 over, or a second good roll in that time, and it has you. A slop round a corner can still hear you within 10 feet. Spells, blows and landings from over 1.5 feet give you away. In 60 tries each, a sneaker got right up behind a slop 23 times without stopping and 58 times by stopping now and then, and never from in front, where it saw them from about 32 feet.
+- **The first blow** or spell on a slop that hasn't noticed anyone is reckoned as the town does it (`internal/simulation/brawl_unseen.go`): 2 easier to land, counted once with a flank, no guard up in time, and half as much harm again. The screen says "they never saw you coming".
+- **Caps Lock in browsers:** some send one event for each switch, and some give the old state with the press. The page switches on the press and then goes by the state sent with the next key or mouse movement. Checked with made-up events in the three ways browsers are known to do it, and one real key press in Chrome. Not tried on a real Mac.
 - **What you can hold:** sword (5 feet, better guard), spear (8 feet), hammer (8 feet, 2 more damage than a sword, a surer heavy blow, but 1½ seconds between blows) and bare hands (3 feet, 1 less damage, ¾ of a second between blows). The reaches, the 1 more damage for a weapon and the hammer's surer blow are from mods.md; the hammer's and bare hands' timing and the hammer's further damage are ours.
 - **All the numbers in this section are ours** but those said to be the owner's or from mods.md. They're in `pace.go`, `sneak.go` and `weapons.go`. The old 5, 12 and 24 feet a second in mods.md are out of date for the arcade.
 - **Checked by short tests:** at top speed nobody goes through a wall a quarter of an inch thick at four angles, at 60 pictures a second or at 4, nor through any of the 30 slops; 8 throws between two walls in ten seconds; who can catch whom; when a sneaker is noticed; the unseen blow; each weapon's reach, damage and timing. A scripted clumsy player's go lasts about 68 seconds and reaches 2.4 areas.

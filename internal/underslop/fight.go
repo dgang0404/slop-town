@@ -167,7 +167,7 @@ func (p *Fighter) PowerWait() int { return (p.powerWait + 3) / 4 }
 
 // high is how far up they can be hit.
 func (p *Fighter) high() float64 {
-	if p.Ducking {
+	if p.Height < p.Stand {
 		return p.Height
 	}
 	return p.Tall
@@ -189,7 +189,7 @@ func down(t *int) {
 
 // fight is everything a fighter does with a step but move.
 func (g *Game) fight(p *Fighter, in Input) {
-	for _, t := range []*int{&p.attackWait, &p.SwitchWait, &p.hurtWait, &p.castWait, &p.dodgeWait, &p.Swung, &p.Chilled, &p.Struck, &p.Unseen} {
+	for _, t := range []*int{&p.attackWait, &p.SwitchWait, &p.hurtWait, &p.castWait, &p.dodgeWait, &p.Swung, &p.Chilled, &p.Struck, &p.Unseen, &p.thud} {
 		down(t)
 	}
 	for i := range 4 {
