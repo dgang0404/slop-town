@@ -97,10 +97,14 @@ func TestGasBursts(t *testing.T) {
 // bouts plays a clumsy player with one magic against slops of another, and says
 // how many of the goes the player won.
 func bouts(t testing.TB, mine, theirs Magic, grade, count int) int {
+	return against(t, mine, count, Breeds[breedOf(grade, theirs)].Name)
+}
+
+func against(t testing.TB, mine Magic, count int, slops ...string) int {
 	won := 0
 	for n := range count {
 		m := TestRoom()
-		m.Lairs[0].Slops = []string{Breeds[breedOf(grade, theirs)].Name}
+		m.Lairs[0].Slops = slops
 		g := game(t, m, 1)
 		g.dice = newDice(int64(n))
 		p, bot := &g.Players[0], NewBot(int64(n))
@@ -298,8 +302,9 @@ func TestIceIsAFlatBlade(t *testing.T) {
 // even plays two fighters alike but for their magic against each other, both by
 // the same rules: keep about so far apart, step from side to side, throw a spell
 // whenever they can with an aim that wavers, and drink when low. It gives how
-// many of the goes the first won, with half for a draw.
-func even(t testing.TB, a, b Magic, apart float64, count int) float64 {
+// many of the goes the first won, with half for a draw. With guards, each defends
+// between its shots once it's worn down, slop with its blast.
+func even(t testing.TB, a, b Magic, apart float64, count int, guards bool) float64 {
 	won := 0.0
 	for n := range count {
 		m := quiet(flat(Vec{}))
@@ -337,6 +342,9 @@ func even(t testing.TB, a, b Magic, apart float64, count int) float64 {
 					q.Forward = -1
 				}
 				q.Cast = within(look, 1500) && within(tilt, 1500) && g.Steps%2 == 0
+				if guards && (p.Health <= 6 || p.MaxShield() > 0 && p.Shield <= 3) && p.attackWait > 12 {
+					q.Guard = true // Worn down, each defends between shots.
+				}
 				q.DrinkHealth, q.DrinkShield = p.Health <= 5 && g.Steps%2 == 0, p.Shield <= 3 && g.Steps%2 == 0
 				in[k] = q
 			}
@@ -359,7 +367,7 @@ func TestSlopIsAboutEven(t *testing.T) {
 	all := 0.0
 	for m := Fire; m < Slop; m++ {
 		for _, d := range []float64{10, 25, 40} {
-			all += even(t, Slop, m, d, count)
+			all += even(t, Slop, m, d, count, false)
 		}
 	}
 	if share := 100 * all / (15 * count); share < 38 || share > 60 || castEvery[Slop] >= castEvery[Water] {
@@ -374,19 +382,101 @@ func TestSlopRate(t *testing.T) {
 	if fmt.Sscan(os.Getenv("UNDERSLOP_RATES"), &count); count == 0 {
 		t.Skip("set UNDERSLOP_RATES to how many of each")
 	}
-	was := castEvery[Slop]
-	defer func() { castEvery[Slop] = was }()
-	for _, rate := range []int{60, 54, 48, 42, 36} {
-		castEvery[Slop] = rate
+	rate, heals, wide := castEvery[Slop], slopHeals, slopSplash
+	defer func() { castEvery[Slop], slopHeals, slopSplash = rate, heals, wide }()
+	tries := [][3]float64{{60, 0, 0}, {54, 0, 3}, {48, 0, 3}, {45, 0, 3}, {60, 3, 3}, {72, 3, 3}, {84, 3, 3}}
+	for _, try := range tries {
+		castEvery[Slop], slopHeals, slopSplash = int(try[0]), int(try[1]), try[2]
 		all, row := 0.0, ""
-		for m := Fire; m < Slop; m++ {
-			row += fmt.Sprintf(" | %s", m)
-			for _, d := range []float64{10, 25, 40} {
-				w := even(t, Slop, m, d, count)
-				all += w
-				row += fmt.Sprintf(" %.0f", 100*w/float64(count))
+		for _, guards := range []bool{false, true} {
+			sum := 0.0
+			for m := Fire; m < Slop; m++ {
+				w := 0.0
+				for _, d := range []float64{10, 25, 40} {
+					w += even(t, Slop, m, d, count, guards)
+				}
+				sum += w
+				row += fmt.Sprintf(" %.0f", 100*w/float64(3*count))
+			}
+			all += sum / 2
+			row += fmt.Sprintf(" = %.0f |", 100*sum/float64(15*count))
+		}
+		t.Logf("every %.0f steps, +%.0f heal, %.1f ft: %.0f in 100%s", try[0], try[1], try[2], 100*all/float64(15*count), row)
+	}
+}
+
+// Slop's splash reaches those close by whoever it hits, half as hard at its
+// edge, and nobody further off, behind a wall, or on its own side but for slop.
+func TestSlopSplashes(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		name         string
+		aside        float64
+		wall, friend bool
+		magic        Magic
+		want         int // 1 is hurt, and -1 healed.
+	}{
+		{"close by", 3.5, false, false, Fire, 1}, {"further off", 6, false, false, Fire, 0}, {"behind a wall", 3.5, true, false, Fire, 0},
+		{"a friend", 3.5, false, true, Fire, 0}, {"a friend of slop", 3.5, false, true, Slop, -1}, {"another of slop", 3.5, false, false, Slop, -1},
+	} {
+		first, second := 0, 0
+		for n := range 60 {
+			var more []Solid
+			if c.wall {
+				more = append(more, Box(8, 1.8, 20, 2, 0, 20, grey))
+			}
+			g := game(t, quiet(flat(Vec{}, more...)), 1)
+			g.dice = newDice(int64(n))
+			for i, at := range []Vec{{15, 0, 0}, {15, c.aside, 0}} {
+				g.Creatures = append(g.Creatures, Creature{Fighter: standAt(Start{At: at}), Home: 9})
+				g.Creatures[i].become(5)
+				o := &g.Creatures[i].Fighter
+				o.arm(Breeds[5].Stats, 1000, 0, Fire)
+				o.ID, o.Slop, o.Girth, o.Tall = 99+i, true, 1, 7
+			}
+			o := &g.Creatures[1].Fighter
+			o.Magic, o.Slop, o.Health = c.magic, !c.friend, 500
+			p := &g.Players[0]
+			p.arm(arcadeStats, playerHealth, playerShield, Slop)
+			p.Face = Degrees(90)
+			p.Health = 5
+			alone(g, 1, Input{Cast: true})
+			alone(g, 100, Input{})
+			first, second = first+1000-g.Creatures[0].Health, second+500-g.Creatures[1].Health
+			if p.Health != 5 {
+				t.Fatalf("%s: it changed the health of who threw it", c.name)
 			}
 		}
-		t.Logf("every %d steps: %.0f in 100%s", rate, 100*all/float64(15*count), row)
+		if first == 0 || max(-1, min(1, second)) != c.want || second >= first {
+			t.Errorf("%s: %d off whoever it hit, and %d off the other", c.name, first, second)
+		}
+	}
+}
+
+// TestSlopGroups prints how a clumsy player does with each magic against three
+// slops at once, and with several rates and splashes of slop, when it's asked to.
+func TestSlopGroups(t *testing.T) {
+	count := 0
+	if fmt.Sscan(os.Getenv("UNDERSLOP_GROUPS"), &count); count == 0 {
+		t.Skip("set UNDERSLOP_GROUPS to how many of each")
+	}
+	rate, wide := castEvery[Slop], slopSplash
+	defer func() { castEvery[Slop], slopSplash = rate, wide }()
+	try := func(m Magic) string {
+		out := ""
+		for _, grade := range []int{1, 2} {
+			names := []string{Breeds[breedOf(grade, Fire)].Name, Breeds[breedOf(grade, Ice)].Name, Breeds[breedOf(grade, Water)].Name}
+			out += fmt.Sprintf("  grade %d: %d in 100", grade, 100*against(t, m, count, names...)/count)
+		}
+		return out
+	}
+	for m := Fire; m < Slop; m++ {
+		t.Logf("%s%s", m, try(m))
+	}
+	for _, r := range []int{60, 48} {
+		for _, w := range []float64{0, 3, 4.5, 6} {
+			castEvery[Slop], slopSplash = r, w
+			t.Logf("slop every %d, %.1f ft%s", r, w, try(Slop))
+		}
 	}
 }

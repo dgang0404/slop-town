@@ -48,6 +48,10 @@ func (b *Bot) Play(g *Game) Input {
 			at = at.add(foe.Speed.scale(best / speed / 2))
 		}
 		ready := turn(at)
+		mana := p.Shield
+		if p.Magic == Slop {
+			mana = playerShield // It costs none.
+		}
 		near := best < p.Reach+foe.Girth-bodyRadius
 		switch {
 		case near:
@@ -57,8 +61,8 @@ func (b *Bot) Play(g *Game) Input {
 			in.Forward, in.Run = 1, true
 			in.Power = best > 30 && p.PowerLeft() == 0 && g.Steps%2 == 0
 			in.Cast = ready && best < 20 && g.Steps%2 == 0
-		case p.Shield > 3 || best > 35:
-			in.Cast = ready && p.Shield > 2 && g.Steps%2 == 0
+		case mana > 3 || best > 35:
+			in.Cast = ready && mana > 2 && g.Steps%2 == 0
 			in.Side, in.Run = int8(g.Steps/90%2*2-1), true
 		default:
 			in.Forward, in.Run = 1, true

@@ -26,6 +26,7 @@ const (
 	sightCall // A slop calling the others.
 	sightBolt
 	sightGas // Gas's ball going off.
+	sightSplash
 )
 
 const (
@@ -222,9 +223,9 @@ func (l *lines) shotLines(s *shot) {
 		l.bolt(s.leg, s.at, s.age, .22, c)
 	case Slop: // A lopsided blob that stretches.
 		stretch := 1 + .3*math.Sin(turn)
-		l.disc(s.at, side, up, .45*stretch, turn/2, 9, .3, c, 1)
-		l.disc(s.at, side, s.dir, .5/stretch, turn/2, 9, .3, c, .8)
-		l.disc(s.at, up, s.dir, .5/stretch, turn/2, 9, .3, c, .65)
+		l.disc(s.at, side, up, .9*s.radius*stretch, turn/2, 9, .3, c, 1)
+		l.disc(s.at, side, s.dir, s.radius/stretch, turn/2, 9, .3, c, .8)
+		l.disc(s.at, up, s.dir, s.radius/stretch, turn/2, 9, .3, c, .65)
 	}
 }
 
@@ -276,6 +277,12 @@ func (l *lines) sightLines(s *sight) {
 		}
 		l.band(s.at, flatA, tall, wide, 3*thin, k, 14, .12, c, light)
 		l.band(s.at, flatB, tall, wide, 3*thin, -k, 14, .12, c, light*.8)
+	case sightSplash: // As wide as it reaches, all round.
+		wide := slopSplash * min(1, math.Sqrt(2*k))
+		l.band(s.at, flatA, flatB, wide, 2.5*thin, k, 14, .1, c, light)
+		l.band(s.at, flatA, tall, wide, 1.5*thin, k, 14, .1, c, light)
+		l.band(s.at, flatB, tall, wide, 1.5*thin, -k, 14, .1, c, light*.8)
+		rays(9, wide*.3, wide)
 	case sightCall:
 		l.band(s.at, flatA, flatB, .5+3*k, thin, k, 12, 0, c, light)
 		l.band(s.at, flatA, flatB, .3+1.5*k, thin/2, k, 12, 0, c, light)

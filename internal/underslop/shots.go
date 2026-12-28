@@ -46,10 +46,15 @@ const (
 	bladeSweep   = 3.0  // Whoever it would reach in this many feet more is hit with the first.
 )
 
+// slopSplash is how far slop's shot splashes from where it lands, in feet, doing
+// half as much at the edge ("let's make the radius for slop bigger", the owner, 27 December 2026). It was
+// drawn 2 feet wide before, and hurt only whoever it touched.
+var slopSplash = 3.0
+
 // castEvery is how many steps there are from one spell to the next. Slop is
 // quicker because it has no shield ("slop should be able to fire faster"): it's
-// the slowest that comes out about even with the rest in TestSlopRate.
-var castEvery = [kindsOfMagic]int{Fire: attackEvery, Water: attackEvery, Ice: attackEvery, Electric: attackEvery, Gas: 90, Slop: 54}
+// the fastest that still wins no more than 55 in 100 in TestSlopRate.
+var castEvery = [kindsOfMagic]int{Fire: attackEvery, Water: attackEvery, Ice: attackEvery, Electric: attackEvery, Gas: 90, Slop: 48}
 
 // share is how much of an ordinary spell's damage this does after going so far.
 // It's out of one for each spark too.
@@ -249,6 +254,7 @@ func (g *Game) flyOne(s *shot) bool {
 				continue
 			}
 			if !g.strikeWith(s, met, off) {
+				g.splash(s, met)
 				return false
 			}
 			s.past = append(slices.Clone(s.past), met.ID)
@@ -260,6 +266,11 @@ func (g *Game) flyOne(s *shot) bool {
 				g.trim(s)
 			}
 			return s.gone < s.reach-hair
+		}
+		s.at = here
+		if s.magic == Slop {
+			g.splash(s, nil)
+			return false
 		}
 		g.show(sight{what: sightHit, magic: s.magic, at: here})
 		s.turns++
@@ -284,7 +295,7 @@ func (g *Game) flyOne(s *shot) bool {
 func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 	if s.magic == Slop && o.Magic == Slop {
 		g.show(sight{what: sightHeal, magic: Slop, at: s.at})
-		o.Health = min(o.MaxHealth, o.Health+s.damage+1)
+		o.Health = min(o.MaxHealth, o.Health+s.damage+1+slopHeals)
 		return false
 	}
 	v := g.rolled(s, o, off)
@@ -295,7 +306,9 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 		v.met = true
 		return true // A miss carries on past.
 	}
-	g.show(sight{what: sightHit, magic: s.magic, at: s.at})
+	if s.magic != Slop { // Its splash shows it.
+		g.show(sight{what: sightHit, magic: s.magic, at: s.at})
+	}
 	g.hit(s, o, v, s.share())
 	return false
 }
@@ -372,6 +385,46 @@ func (g *Game) slice(s *shot, first *Fighter, off float64) bool {
 	return true
 }
 
+// splash is slop's shot landing. Whoever it met has had all of it. Those of slop
+// near are healed, whichever side they're on, but never who threw it.
+func (g *Game) splash(s *shot, met *Fighter) {
+	if slopSplash == 0 {
+		g.show(sight{what: sightHit, magic: s.magic, at: s.at})
+		return
+	}
+	if met == nil || met.Magic != Slop {
+		g.show(sight{what: sightSplash, magic: Slop, at: s.at})
+	}
+	for _, o := range g.bodies {
+		if o == met || o.ID == s.by || o.Slop == s.slop && o.Magic != Slop {
+			continue
+		}
+		share, near := g.reached(s, o, slopSplash)
+		switch {
+		case share == 0:
+		case o.Magic == Slop:
+			o.Health = min(o.MaxHealth, o.Health+int(float64(s.damage+1+slopHeals)*share))
+		default:
+			if v := g.rolled(s, o, o.Girth); v.quality == missed {
+				g.show(sight{what: sightMiss, magic: Slop, at: near})
+			} else {
+				g.hit(s, o, v, share)
+			}
+		}
+	}
+}
+
+// reached is how much of something going off reaches someone: from all of it at
+// the middle to half at the edge, and none past that or behind something solid.
+func (g *Game) reached(s *shot, o *Fighter, wide float64) (share float64, near Vec) {
+	near = Vec{o.Feet.X, o.Feet.Y, max(o.Feet.Z, min(o.Feet.Z+o.high(), s.at.Z))}
+	far := max(0, near.sub(s.at).length()-o.Girth)
+	if o.Health <= 0 || far > wide || !g.sees(s.at, near) {
+		return 0, near
+	}
+	return 1 - .5*far/wide, near
+}
+
 // burstGas is gas's ball going off: one roll for everyone near on the other
 // side who isn't behind something. Whoever it touched gets all of it.
 func (g *Game) burstGas(s *shot, met *Fighter) {
@@ -380,14 +433,12 @@ func (g *Game) burstGas(s *shot, met *Fighter) {
 		if o.Health <= 0 || o.Slop == s.slop {
 			continue
 		}
-		near := Vec{o.Feet.X, o.Feet.Y, max(o.Feet.Z, min(o.Feet.Z+o.high(), s.at.Z))}
-		far := max(0, near.sub(s.at).length()-o.Girth)
-		if o != met && (far > gasBurst || !g.sees(s.at, near)) {
-			continue
+		share, near := g.reached(s, o, gasBurst)
+		if o == met {
+			share = 1
 		}
-		share := 1.0
-		if o != met {
-			share = 1 - .5*far/gasBurst
+		if share == 0 {
+			continue
 		}
 		if v := g.rolled(s, o, o.Girth); v.quality == missed {
 			g.show(sight{what: sightMiss, magic: Gas, at: near})

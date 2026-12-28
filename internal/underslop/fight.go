@@ -656,6 +656,12 @@ func (g *Game) burst(o *Fighter) {
 	}
 }
 
+// slopHeals is how much more each of slop's heals gives than in
+// docs/plans/mods.md: defending gives 1, and a slop shot on somebody of slop
+// gives 1 more than its harm. Three more was tried, and made slop fire slower than
+// the rest to stay even (docs/plans/arcade-underslop.md).
+var slopHeals = 0
+
 // blast is what defending as slop lets out: a little healing for every slop
 // type near, the one who made it too, and a little hurt for everyone else.
 func (g *Game) blast(p *Fighter) {
@@ -674,7 +680,7 @@ func (g *Game) blast(p *Fighter) {
 			continue
 		}
 		if o.Magic == Slop {
-			o.Health = min(o.MaxHealth, o.Health+blastGives)
+			o.Health = min(o.MaxHealth, o.Health+blastGives+slopHeals)
 		} else {
 			g.hurt(o, blastGives, 0, Slop, p.Feet)
 		}

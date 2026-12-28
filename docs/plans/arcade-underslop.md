@@ -112,7 +112,8 @@ These replace anything older here or in mods.md that differs. Each says whether 
 - **Three spells** ("fire should be shotgun, gas should be a bigger ball, electric should be way longer", since "it's hard to hit the gas guy"): **built.** Fire is strong up close, gas is a big slow ball that bursts, and electric has a long reach. For the first person these replace the flight table in mods.md.
 - **Water** ("the water ball should bounce a few times before it pops"): **built.** "A few" is taken as popping the third time it touches something, and the owner agreed (by the question tool, 27 December 2026).
 - **Ice** ("ice should be a horizontal blade as the projectile"): **built.** For the first person this replaces the spear in mods.md.
-- **Slop's rate** ("slop should be able to fire faster, they have no shield, the healing defence isn't that big of a deal"): **built.**
+- **Slop's rate** ("slop should be able to fire faster, they have no shield, the healing defence isn't that big of a deal"): **built,** at a spell every 48 steps.
+- **Slop's radius and heal** ("let's make the radius for slop bigger"; "should we give slop +3 heal because no shield as well?"): the radius is **built**. The heal was tried and left as it was.
 - **Leaving flight and leaping into the air** ("should be able to cancel the gas fly so the player can get a big bounce, and the player should be able to teleport into the air"): **built.** The owner changed this for the first person: in mods.md a teleport only lands on clear ground.
 - **The slops' shapes:** Quaternius's free models (CC0), in solid colour. **Built.**
 - **Standing out** ("we need to make sure the background is full colour and the slops stand out really good, some of them look like normal objects"): **built.**
@@ -294,6 +295,30 @@ Every number here is ours, to change by play. Players and slops use the same one
 - **Even only on the whole:** slop beats water nearly always from further off and loses to ice and electric. No rate alone puts that right.
 - **Mana:** slop's shots have never cost any, so it can keep the rate up for ever. Healing is as it was.
 - **The slops you fight** are under the same rule, but each throws at its own slower pace (75 to 150 steps), so nothing changes for them.
+
+### Step 4, so far: slop's rate, radius and heal, settled together
+
+This replaces the rate above.
+
+- **Slop's shot now splashes** 3 feet all round from where it lands, on a slop, a wall or the floor, with half its harm at the edge. Before, it hurt only whoever it touched, and its splash was drawn about 2 feet wide. The splash is drawn at its real size. It heals anybody of slop it reaches, never who threw it, and spares their own side otherwise.
+- **The other radius** is the blast from guarding as slop, 15 feet in mods.md. It's as it was.
+- **What slop's heals are:** guarding gives 1 health every 4 seconds to everyone of slop within 15 feet, whoever guards included. A shot that hits somebody of slop heals them by its harm and 1 more. Hitting an enemy heals nobody. So for one player alone, +3 means 4 health each time they guard.
+- **The bouts** are as before, at 10, 25 and 40 feet, with 300 goes for each pair at each distance. Half are shots only. In the other half both guard between shots once they're worn down. Overall is the middle of the two.
+
+| Steps between spells | More heal | Splash | Shots only | Guarding too | Overall |
+| --- | --- | --- | --- | --- | --- |
+| 60, as the others | 0 | none | 44 | 59 | 51 |
+| 54 | 0 | 3 ft | 47 | 60 | 53 |
+| **48, now** | **0** | **3 ft** | **49** | **61** | **55** |
+| 45 | 0 | 3 ft | 51 | 61 | 56 |
+| 60 | 3 | 3 ft | 44 | 71 | 58 |
+| 72 | 3 | 3 ft | 40 | 66 | 53 |
+| 84 | 3 | 3 ft | 35 | 63 | 49 |
+
+- **Why no more heal:** with it, slop has to cast slower than everybody else to stay even, which is the opposite of what was asked. Without it slop casts five times for every four of the others. The heal is one number, `slopHeals`, the rate is `castEvery` and the splash `slopSplash`.
+- **The splash makes no difference one against one,** as these bouts are on open ground.
+- **Three slops at once,** 40 goes each with the clumsy player: at grade 1 slop won 65 in 100, where the others won 50 to 85. At grade 2 it won 17, where they won 5 to 32. The radius hardly shows, since three slops are seldom within 3 feet of each other for long. With 40 goes a difference of 15 may be chance.
+- **A mistake put right:** that clumsy player never cast slop at all, as it waited for mana that slop doesn't have. Its earlier numbers for slop were for blows only.
 
 ### Step 4, so far: flipping through magic, the sides of the screen, and doorways
 
