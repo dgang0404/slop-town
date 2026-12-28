@@ -199,6 +199,12 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **Learning a piece:** get the sheet music and play from it at once, badly at first. Practised enough, it's known by heart and needs no sheet. Harder pieces take longer. Learning by ear was offered and not chosen.
 - **Playing in the street** can bring all four: tips from people who like it, somebody asking to join in where the piece has a part for them, grumbles for bad playing or late nights (and a word from the law if it's kept up), and people dancing to lively pieces.
 
+- **Playing together** (28 December 2026, by the question tool):
+  - **A part nobody has isn't heard.** Two players are enough to begin. It sounds thinner, and people like it less.
+  - **Getting people, all three ways:** ask somebody ("Will you play this with me?"), who says yes or no by how they like you, their nature and whether they're free; musicians nearby join in by themselves, and you can join in with them; or agree a time and place, and they turn up, some late and a few not at all.
+  - **Bands, with a name you pick.** The same people playing together get better together, the town gets to know the band, and tips are shared out. Townsfolk have them too.
+  - Built in that order: asking, joining in, a time to meet, bands.
+
 **The order it's built in** (ours): instruments, sheets and playing a piece, heard with its wrong notes; the shop; playing in the street; playing together; then townsfolk's half noticing.
 
 **Instruments and playing, built** (28 December 2026; `internal/simulation/playing_music.go`, `internal/music/playing.go`):

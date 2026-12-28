@@ -2,9 +2,12 @@
 package music
 
 import (
+	"errors"
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -38,12 +41,99 @@ func (p *Piece) Alone() (names []string) {
 	if len(p.Parts) != 1 {
 		return nil
 	}
+	return p.Parts[0].suits()
+}
+
+// suits are the instruments a person can play a part on.
+func (part Part) suits() (names []string) {
 	for _, own := range OwnInstruments {
-		if slices.Contains(own.plays, strings.TrimRight(p.Parts[0].Name, " 0123456789")) {
+		if slices.Contains(own.plays, strings.TrimRight(part.Name, " 0123456789")) {
 			names = append(names, own.Name)
 		}
 	}
 	return names
+}
+
+// Together are the instruments each part of a piece can be played on, for a piece
+// that two people or more can play, and nothing for any other. A part nobody can
+// take up has none.
+func (p *Piece) Together() [][]string {
+	out, can := make([][]string, len(p.Parts)), 0
+	for i, part := range p.Parts {
+		if out[i] = part.suits(); len(out[i]) > 0 {
+			can++
+		}
+	}
+	if can < 2 {
+		return nil
+	}
+	return out
+}
+
+// Hand is somebody playing one part of a piece.
+type Hand struct {
+	Part  int
+	On    string // Their instrument.
+	Slips int
+	Seed  uint64
+}
+
+// Hands is who plays what in a piece, written as an address holds it, and Handed
+// reads it: "0.violin.12.7~1.piano.5.8".
+func Hands(hands []Hand) string {
+	out := make([]string, len(hands))
+	for i, h := range hands {
+		out[i] = fmt.Sprintf("%d.%s.%d.%d", h.Part, h.On, h.Slips, h.Seed)
+	}
+	return strings.Join(out, "~")
+}
+
+func Handed(text string) (hands []Hand, err error) {
+	for _, one := range strings.Split(text, "~") {
+		f := strings.Split(one, ".")
+		if len(f) != 4 {
+			return nil, fmt.Errorf("unclear who plays %q", one)
+		}
+		h := Hand{On: f[1]}
+		var errs [3]error
+		h.Part, errs[0] = strconv.Atoi(f[0])
+		h.Slips, errs[1] = strconv.Atoi(f[2])
+		h.Seed, errs[2] = strconv.ParseUint(f[3], 10, 64)
+		if err := errors.Join(errs[:]...); err != nil {
+			return nil, err
+		}
+		hands = append(hands, h)
+	}
+	return hands, nil
+}
+
+// PlayedTogether is a piece in parts as those playing it do, each on their own
+// instrument and with their own slips. A part nobody has isn't heard.
+func (p *Piece) PlayedTogether(hands []Hand) ([]byte, error) {
+	notes, _, long, err := p.Notes()
+	if err != nil {
+		return nil, err
+	}
+	parts := slices.Clone(p.Parts)
+	var all []Note
+	for _, h := range hands {
+		if h.Part < 0 || h.Part >= len(parts) {
+			return nil, fmt.Errorf("%s has no part %d", p.ID, h.Part)
+		}
+		for _, o := range OwnInstruments {
+			if o.Name == h.On {
+				parts[h.Part].On = o.On
+			}
+		}
+		var theirs []Note
+		for _, n := range notes {
+			if int(n.Part) == h.Part {
+				theirs = append(theirs, n)
+			}
+		}
+		all = append(all, Slips(theirs, h.Slips, h.Seed)...)
+	}
+	return mixed(all, parts, long), nil
 }
 
 // Hard is how hard a piece is to play, from 1 to 10: by how many notes come in a

@@ -61,10 +61,17 @@ func Piece(w http.ResponseWriter, r *http.Request) {
 	own := r.URL.Query().Get("on")
 	slips, _ := strconv.Atoi(r.URL.Query().Get("slips"))
 	seed, _ := strconv.ParseUint(r.URL.Query().Get("seed"), 10, 64)
-	id := fmt.Sprint(p.ID, own, slips, seed)
+	together := r.URL.Query().Get("hands") // Several people's, a part each.
+	id := fmt.Sprint(p.ID, own, slips, seed, together)
 	made.Lock()
 	if made.id != id {
 		wav, err := p.Played(own, slips, seed)
+		if together != "" {
+			var hands []music.Hand
+			if hands, err = music.Handed(together); err == nil {
+				wav, err = p.PlayedTogether(hands)
+			}
+		}
 		if err != nil {
 			made.Unlock()
 			http.Error(w, err.Error(), http.StatusInternalServerError)
