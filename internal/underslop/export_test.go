@@ -94,3 +94,15 @@ func (g *Game) Alarm() {
 		c.noticed = g.Steps
 	}
 }
+
+// Top is the highest place to stand at a spot in the first player's area.
+func (g *Game) Top(x, y float64) Vec {
+	w := g.area(g.Players[0].Area)
+	return w.ways.pos(w.ways.at(Vec{x, y, 1e3}))
+}
+
+// MakingFor is where slops after a player are going.
+func (g *Game) MakingFor(i int) Vec {
+	t := &g.tracks[i]
+	return t.in.pos(t.goal)
+}

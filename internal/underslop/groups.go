@@ -2,8 +2,10 @@
 package underslop
 
 import (
+	"cmp"
 	"math"
 	"math/rand/v2"
+	"slices"
 )
 
 // meeting is one row of "How many slops turn up together" (docs/plans/mods.md):
@@ -256,6 +258,17 @@ func (n *ways) roomy(p int32) bool {
 	return true
 }
 
+// level counts the places round one that are on the level with it.
+func (n *ways) level(p int32) int {
+	count := 0
+	for _, to := range n.link[p] {
+		if to >= 0 && math.Abs(float64(n.z[to]-n.z[p])) < .1 {
+			count++
+		}
+	}
+	return count
+}
+
 // around lists the places nearest one that can walk to it and back, nearest
 // first.
 func (n *ways) around(p int32, most int) []int32 {
@@ -307,6 +320,13 @@ type track struct {
 	at    Vec
 	since int64 // When they were last noticed, and nought for never.
 	area  int
+	// Where slops make for: place, unless nobody can walk there, as on a roof with
+	// no stairs. Then it's somewhere near that they can see it from, and it's out
+	// of their reach.
+	place, goal int32
+	in          *ways
+	outOfReach  bool
+	looked      int64
 	// Two sets of ways, straight there and round behind, each with the last
 	// finished one and the one being worked out.
 	ready, making [2]field
@@ -326,6 +346,65 @@ func (g *Game) notice(i int) {
 		t.at, t.since, t.area = p.Feet, g.Steps, p.Area
 	}
 }
+
+const (
+	lookoutReach   = 60.0               // Ours. Less than a slop's spells go.
+	lookoutNear    = 5.0                // So close to it they stop, and not before, to leave the way clear.
+	lookoutEvery   = 2                  // Squares between the places tried.
+	lookoutCramped = 10.0               // How much further they'd go for each side that's clear as well.
+	lookoutAgain   = StepsPerSecond / 2 // Steps before looking for another.
+)
+
+// lookout finds somewhere near that slops can walk to with a clear view of
+// somewhere they can't, best with room for a few of them. Failing that it's the
+// nearest place to it.
+func (g *Game) lookout(n *ways, place int32) int32 {
+	at := n.pos(place)
+	i, j := int(n.square[place])%n.across, int(n.square[place])/n.across
+	type spot struct {
+		p   int32
+		far float64
+	}
+	var spots []spot
+	reach := int(lookoutReach/n.size) / lookoutEvery
+	for y := -reach; y <= reach; y++ {
+		for x := -reach; x <= reach; x++ {
+			for p, end := n.in(i+x*lookoutEvery, j+y*lookoutEvery); p < end; p++ {
+				if far := n.pos(p).sub(at).length(); n.reached[p] && far < lookoutReach && n.level(p) >= 5 {
+					spots = append(spots, spot{p, far})
+				}
+			}
+		}
+	}
+	if len(spots) == 0 {
+		return place
+	}
+	slices.SortFunc(spots, func(a, b spot) int { return cmp.Or(cmp.Compare(a.far, b.far), cmp.Compare(a.p, b.p)) })
+	best, least := spots[0].p, math.Inf(1)
+	for _, s := range spots {
+		if s.far >= least {
+			break
+		}
+		view := func(d Vec) bool { return g.sees(n.pos(s.p).add(d), at.add(Vec{0, 0, standEye})) }
+		if !view(lookoutRoom[0]) {
+			continue
+		}
+		cost := s.far
+		for _, d := range lookoutRoom[1:] {
+			if !view(d) {
+				cost += lookoutCramped
+			}
+		}
+		if cost < least {
+			best, least = s.p, cost
+		}
+	}
+	return best
+}
+
+// lookoutRoom is where the slops round a place would look from, the middle one
+// first. The shortest has to see from there too.
+var lookoutRoom = [...]Vec{{0, 0, 1.8}, {5, 0, 1.8}, {-5, 0, 1.8}, {0, 5, 1.8}, {0, -5, 1.8}}
 
 // findWays keeps the ways to everyone being chased up to date, a little each
 // step.
@@ -349,10 +428,18 @@ func (g *Game) findWays() {
 		if t.since == 0 || w == nil || g.Steps-t.since > keepLooking {
 			continue
 		}
-		goal := w.ways.at(t.at)
-		if goal < 0 {
+		place := w.ways.at(t.at)
+		if place < 0 {
 			continue
 		}
+		if t.in != w.ways || place != t.place && (!t.outOfReach || g.Steps-t.looked >= lookoutAgain) {
+			t.place, t.goal, t.in, t.outOfReach = place, place, w.ways, !w.ways.reached[place]
+			if t.outOfReach {
+				t.looked = g.Steps
+				t.goal = g.lookout(w.ways, place)
+			}
+		}
+		goal := t.goal
 		for k := range t.making {
 			f := &t.making[k]
 			// Whoever it is may have turned round, so the way behind them is looked for

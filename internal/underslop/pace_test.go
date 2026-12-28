@@ -8,6 +8,7 @@ import (
 
 // Fire's speed builds up over a moment, sweeps round a turn, and dies down.
 func TestRacing(t *testing.T) {
+	t.Parallel()
 	g := game(t, plain(), 1)
 	p := &g.Players[0]
 	at := func() float64 { return math.Hypot(p.Speed.X, p.Speed.Y) }
@@ -48,6 +49,7 @@ func TestRacing(t *testing.T) {
 // wall, nor a slop, nor when the computer is so slow that many steps come at
 // once.
 func TestRacingStopsAtThings(t *testing.T) {
+	t.Parallel()
 	for _, thick := range []float64{.02, 1} {
 		for _, angle := range []float64{0, 20, 45, 70} {
 			for _, pictures := range []float64{60, 4} {

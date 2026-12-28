@@ -32,6 +32,7 @@ func TestWeaponsAreAFairTrade(t *testing.T) {
 }
 
 func TestEachWeapon(t *testing.T) {
+	t.Parallel()
 	for w, want := range map[Weapon]struct {
 		reach float64
 		most  int

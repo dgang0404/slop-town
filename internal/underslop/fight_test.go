@@ -129,6 +129,7 @@ func TestCasting(t *testing.T) {
 
 // TestEachSpellArrives casts every kind at a slop across the floor.
 func TestEachSpellArrives(t *testing.T) {
+	t.Parallel()
 	for m := Fire; m <= Slop; m++ {
 		hits, most := 0, 0
 		for n := range 60 {
@@ -176,6 +177,7 @@ func TestSpellsStopAtWalls(t *testing.T) {
 }
 
 func TestBlows(t *testing.T) {
+	t.Parallel()
 	land := func(away float64, held int) (hits, most int, wait int) {
 		for n := range 80 {
 			g, p, o := duel(t, away, Fire)
@@ -357,6 +359,7 @@ func TestDefendingAsSlop(t *testing.T) {
 // TestTheSlopFights leaves a player standing still in the test room: the slop
 // comes, and the go ends. Then one who fights back should mostly win.
 func TestTheSlopFights(t *testing.T) {
+	t.Parallel()
 	g := game(t, TestRoom(), 1)
 	n := 0
 	for ; !g.Over && n < 120*StepsPerSecond; n++ {
@@ -418,6 +421,7 @@ func TestTheSlopGoesRoundThePit(t *testing.T) {
 // go. It once flew at 50 feet a second whatever they did, and somebody racing at
 // 60 overtook it.
 func TestNobodyOvertakesTheirOwnSpell(t *testing.T) {
+	t.Parallel()
 	for m := Fire; m <= Slop; m++ {
 		for _, racing := range []bool{false, true} {
 			g := game(t, plain(), 1)

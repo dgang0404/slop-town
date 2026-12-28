@@ -16,6 +16,7 @@ func oneSlop(t *testing.T, gap float64, face Turn, more ...Solid) (*Game, *Creat
 
 // TestSneaking has somebody come up to one slop from 140 feet away.
 func TestSneaking(t *testing.T) {
+	t.Parallel()
 	const goes = 60
 	try := func(facing bool, in func(int) Input, more ...Solid) (reached int, seen float64) {
 		face := Turn(0)
@@ -119,6 +120,7 @@ func TestASuspiciousSlopLooks(t *testing.T) {
 // The first blow by someone unnoticed lands more often and does half as much
 // harm again, as in the town. The next one is like any other.
 func TestAnUnseenBlow(t *testing.T) {
+	t.Parallel()
 	land := func(sneak, awake bool) (hits, most int) {
 		for n := range 80 {
 			g, p, o := duel(t, 4, Fire)

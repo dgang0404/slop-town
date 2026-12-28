@@ -614,6 +614,9 @@ func (g *Game) travel(c *Creature, b *Breed, p *group, prey *Fighter, to goal, i
 
 	switch to {
 	case toPrey, toBehind:
+		if t.outOfReach && t.in == w.ways && c.sees && !flying && w.ways.pos(t.goal).sub(c.Feet).length() < lookoutNear {
+			break // It can't get any nearer, so it fights from here.
+		}
 		k := straightThere
 		if to == toBehind {
 			k = roundBehind

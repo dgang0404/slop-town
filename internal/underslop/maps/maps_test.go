@@ -398,6 +398,7 @@ func itoa(n int64) string {
 }
 
 func TestTheStreetCanBeWalked(t *testing.T) {
+	t.Parallel()
 	m := Street()
 	l := look{wall: m.Solids[1].Colour, floor: m.Solids[0].Colour, rise: c(0xff, 0xcf, 0x80), ledge: c(0xe0, 0x90, 0x80)}
 	way := check(t, "the street", m, l, m.Starts[0].At, underslop.Vec{X: 234, Y: 58}, underslop.Vec{}, underslop.Vec{X: 240, Y: 116})
@@ -454,6 +455,7 @@ func TestAreasNeverShareGround(t *testing.T) {
 // TestNobodyFallsOut sends four players about at random, mostly forward, and
 // checks that there's always a floor under them.
 func TestNobodyFallsOut(t *testing.T) {
+	t.Parallel()
 	for seed := range int64(12) {
 		g, err := underslop.NewGame(quiet{NewUnderslop(seed)}, seed, 4)
 		if err != nil {
@@ -592,6 +594,7 @@ func BenchmarkMakeBiggestCity(b *testing.B) {
 // Every area has slops in it, the first the fewest, and the same seed always has
 // the same ones.
 func TestSlopsWaitInEveryArea(t *testing.T) {
+	t.Parallel()
 	first, second, most := 0, 0, 0
 	for seed := range int64(24) {
 		who := func() (list []string, in [2]int) {

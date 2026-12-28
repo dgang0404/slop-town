@@ -174,54 +174,58 @@ func (g *Game) inside(c *Creature) bool {
 // manages to hurt them, without ever being anywhere it shouldn't.
 func TestEveryBreedFights(t *testing.T) {
 	for i := range Breeds {
-		b := &Breeds[i]
-		m := TestRoom()
-		m.Lairs[0].Slops = []string{b.Name}
-		g := game(t, m, 1)
-		p := &g.Players[0]
-		if len(g.Creatures) != 1 || g.Creatures[0].Breed != i {
-			t.Fatalf("%s: %d slops", b.Name, len(g.Creatures))
+		t.Run(Breeds[i].Name, func(t *testing.T) { t.Parallel(); aBreedFights(t, i) })
+	}
+}
+
+func aBreedFights(t *testing.T, i int) {
+	b := &Breeds[i]
+	m := TestRoom()
+	m.Lairs[0].Slops = []string{b.Name}
+	g := game(t, m, 1)
+	p := &g.Players[0]
+	if len(g.Creatures) != 1 || g.Creatures[0].Breed != i {
+		t.Fatalf("%s: %d slops", b.Name, len(g.Creatures))
+	}
+	first, low, was, r := 0, 0, 0, rand.New(rand.NewPCG(uint64(i), 5))
+	in := Input{}
+	for n := range 60 * StepsPerSecond {
+		if p.Struck > was {
+			if first == 0 {
+				first = n
+			}
+			low++
 		}
-		first, low, was, r := 0, 0, 0, rand.New(rand.NewPCG(uint64(i), 5))
-		in := Input{}
-		for n := range 60 * StepsPerSecond {
-			if p.Struck > was {
-				if first == 0 {
-					first = n
-				}
-				low++
-			}
-			was = p.Struck
-			p.Health, p.MaxHealth, p.Shield = 1000, 1000, p.OwnShield
-			c := &g.Creatures[0]
-			if n == 30*StepsPerSecond {
-				c.Health = c.MaxHealth / 2 // Bosses change their ways.
-			}
-			if n%StepsPerSecond == 0 {
-				g.Rouse() // An Ambusher would wait for ever.
-			}
-			if n%30 == 0 {
-				in = randomInput(r)
-				in.Cast, in.Swing, in.Power = false, false, false
-			}
-			g.Step([]Input{in})
-			if len(g.Creatures) != 1 {
-				t.Errorf("%s has gone", b.Name)
-				break
-			}
-			if g.inside(&g.Creatures[0]) {
-				t.Errorf("%s is inside something at %+v", b.Name, g.Creatures[0].Feet)
-				break
-			}
+		was = p.Struck
+		p.Health, p.MaxHealth, p.Shield = 1000, 1000, p.OwnShield
+		c := &g.Creatures[0]
+		if n == 30*StepsPerSecond {
+			c.Health = c.MaxHealth / 2 // Bosses change their ways.
 		}
-		if low == 0 {
-			t.Errorf("%s did nothing in a minute", b.Name)
-		} else {
-			t.Logf("%-20s first landed after %4.1f s, and on %d occasions", b.Name, float64(first)/StepsPerSecond, low)
+		if n%StepsPerSecond == 0 {
+			g.Rouse() // An Ambusher would wait for ever.
 		}
-		if b.Grade == 5 && len(g.Creatures) == 1 && !g.Creatures[0].changed {
-			t.Errorf("%s didn't change its ways", b.Name)
+		if n%30 == 0 {
+			in = randomInput(r)
+			in.Cast, in.Swing, in.Power = false, false, false
 		}
+		g.Step([]Input{in})
+		if len(g.Creatures) != 1 {
+			t.Errorf("%s has gone", b.Name)
+			break
+		}
+		if g.inside(&g.Creatures[0]) {
+			t.Errorf("%s is inside something at %+v", b.Name, g.Creatures[0].Feet)
+			break
+		}
+	}
+	if low == 0 {
+		t.Errorf("%s did nothing in a minute", b.Name)
+	} else {
+		t.Logf("%-20s first landed after %4.1f s, and on %d occasions", b.Name, float64(first)/StepsPerSecond, low)
+	}
+	if b.Grade == 5 && len(g.Creatures) == 1 && !g.Creatures[0].changed {
+		t.Errorf("%s didn't change its ways", b.Name)
 	}
 }
 
@@ -232,6 +236,7 @@ func party(t *testing.T, names ...string) *Game {
 }
 
 func TestSlopsHealAndLoseHeart(t *testing.T) {
+	t.Parallel()
 	// Slop magic heals slop.
 	g := party(t, "Healer", "Commander")
 	hurt := &g.Creatures[1]

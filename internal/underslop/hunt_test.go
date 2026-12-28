@@ -2,6 +2,7 @@
 package underslop_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/dgang0404/slop-town/internal/underslop"
@@ -12,6 +13,7 @@ import (
 // see across: through its rooms, up and down its storeys, and in and out of its
 // buildings.
 func TestSlopsFindSomebodyTheyCantSee(t *testing.T) {
+	t.Parallel()
 	hunt := func(m func(int64) underslop.Land, seeds []int64, seconds int) {
 		reached, all := 0, 0
 		for _, seed := range seeds {
@@ -67,8 +69,50 @@ func TestSlopsFindSomebodyTheyCantSee(t *testing.T) {
 	hunt(func(int64) underslop.Land { return underslop.Only(street) }, []int64{1}, 60)
 }
 
+// Nobody is safe on a roof, with stairs to it or without: every slop comes to
+// where it can see them.
+func TestRoofsAreNoRefuge(t *testing.T) {
+	for _, x := range []float64{20, 52, 84, 156, 188, 220} {
+		for _, y := range []float64{26, 90} {
+			t.Run(fmt.Sprintf("the house at %.0f, %.0f", x, y), func(t *testing.T) {
+				t.Parallel()
+				street := maps.Street()
+				street.Lairs = []underslop.Lair{
+					{Start: underslop.Start{At: underslop.Vec{X: 120, Y: 58}}, Slops: []string{"Pack leader", "Swarmer", "Swarmer", "Harasser"}},
+				}
+				g, err := underslop.NewGame(underslop.Only(street), 1, 1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				p := &g.Players[0]
+				top, got := g.Top(x, y), map[int]bool{}
+				for n := range 50 * underslop.StepsPerSecond {
+					p.Health, p.MaxHealth, p.Feet = 1e6, 1e6, top
+					g.Rouse()
+					g.Step(nil)
+					for i := range g.Creatures {
+						if n%10 == 0 && g.GotThere(i) {
+							got[i] = true
+						}
+					}
+				}
+				if len(got) < len(g.Creatures) || len(got) == 0 {
+					t.Errorf("%d of %d got to somebody at %.1f", len(got), len(g.Creatures), top)
+					for i := range g.Creatures {
+						c := &g.Creatures[i]
+						if !got[i] {
+							t.Logf("the %s is at %.1f and making for %.1f", underslop.Breeds[c.Breed].Name, c.Feet, g.MakingFor(0))
+						}
+					}
+				}
+			})
+		}
+	}
+}
+
 // Somebody clumsy gets somewhere, and their go comes to an end.
 func TestAGoGoesSomewhere(t *testing.T) {
+	t.Parallel()
 	seeds, areas, beaten, steps := 8, 0, 0, 0
 	for seed := range int64(seeds) {
 		g, err := underslop.NewGame(maps.NewUnderslop(seed), seed, 1)

@@ -90,6 +90,7 @@ func TestTheCameraSeesWhatItShould(t *testing.T) {
 // The whole map is painted, the same each time, and every slop and weapon has
 // something to show.
 func TestPaint(t *testing.T) {
+	t.Parallel()
 	w, err := NewWorld(TestRoom())
 	if err != nil {
 		t.Fatal(err)

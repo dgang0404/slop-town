@@ -2,9 +2,11 @@
 package underslop
 
 import (
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"slices"
+	"sync"
 	"testing"
 )
 
@@ -19,9 +21,32 @@ func world(t testing.TB, m Map) *World {
 	return w
 }
 
+// worlds are the maps made already, since making one is most of the work of a
+// small test. A world never changes once it's made.
+var worlds = struct {
+	sync.Mutex
+	made map[string]*World
+}{made: map[string]*World{}}
+
+func madeWorld(t testing.TB, m Map) *World {
+	t.Helper()
+	key := fmt.Sprintf("%+v", m)
+	worlds.Lock()
+	defer worlds.Unlock()
+	w := worlds.made[key]
+	if w == nil {
+		var err error
+		if w, err = NewWorld(m); err != nil {
+			t.Fatal(err)
+		}
+		worlds.made[key] = w
+	}
+	return w
+}
+
 func game(t testing.TB, m Map, players int) *Game {
 	t.Helper()
-	g, err := NewGame(Only(m), 1, players)
+	g, err := newGame(Only(m), 1, players, madeWorld(t, m))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,6 +78,7 @@ func randomInput(r *rand.Rand) Input {
 }
 
 func TestSameInputsGiveTheSameGame(t *testing.T) {
+	t.Parallel()
 	play := func() ([]Fighter, []Creature, int64) {
 		g, r := game(t, TestRoom(), 4), rand.New(rand.NewPCG(7, 7))
 		in := make([]Input, 4)
@@ -215,13 +241,19 @@ func TestJumpAndDuck(t *testing.T) {
 // TestNobodyGetsIntoAnything sends four players about at random and checks at
 // every step that no body is inside a solid, another body or the outside.
 func TestNobodyGetsIntoAnything(t *testing.T) {
-	g, r := game(t, TestRoom(), 4), rand.New(rand.NewPCG(3, 9))
+	for part := range uint64(4) {
+		t.Run(fmt.Sprint("part ", part+1), func(t *testing.T) { t.Parallel(); nobodyGetsIntoAnything(t, 3+part) })
+	}
+}
+
+func nobodyGetsIntoAnything(t *testing.T, seed uint64) {
+	g, r := game(t, TestRoom(), 4), rand.New(rand.NewPCG(seed, 9))
 	in := make([]Input, 4)
 	highest, lowest, bounced := 0.0, 0.0, 0
 	flown, jumped, dodged, cast := 0, 0, 0, 0
-	steps := 120_000
+	steps := 30_000
 	if testing.Short() {
-		steps = 40_000
+		steps = 10_000
 	}
 	for n := range steps {
 		if n%20 == 0 {

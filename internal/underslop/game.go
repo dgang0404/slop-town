@@ -174,11 +174,19 @@ type Game struct {
 
 // NewGame puts one to four players at the starts of a land's first area.
 func NewGame(land Land, seed int64, players int) (*Game, error) {
+	return newGame(land, seed, players, nil)
+}
+
+// newGame can be handed the first area already made.
+func newGame(land Land, seed int64, players int, ready *World) (*Game, error) {
 	if players < 1 || players > MaxPlayers {
 		return nil, fmt.Errorf("%d players, not 1 to %d", players, MaxPlayers)
 	}
 	g := &Game{Seed: seed, Reached: 1, land: land, Players: make([]Fighter, players),
 		dice: newDice(seed), tracks: make([]track, players), peopled: map[int]bool{}, burstIn: map[int]uint64{}}
+	if ready != nil {
+		g.ahead = []loaded{{0, ready}}
+	}
 	if err := g.makeReady(); err != nil {
 		return nil, err
 	}

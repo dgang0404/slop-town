@@ -18,7 +18,8 @@ type ways struct {
 	link         [][8]int32
 	hop          []uint8 // Which of the links take a jump.
 	rim          []bool  // Those beside a drop too high to jump back up.
-	entry        field   // How far everywhere is from the first start.
+	entry        field   // How far everywhere is from the first start, going there.
+	reached      []bool  // Everywhere that can be got to on foot from the main ground.
 }
 
 // Ours, not the plan's. The jump falls just short of the most there is.
@@ -109,6 +110,7 @@ type surveyor struct {
 	g     Game
 	stage int
 	next  int
+	down  bool // It started somewhere with no way back.
 	// What a body at the middle of each square would touch.
 	touch []span
 	from  []int32
@@ -215,9 +217,51 @@ func (s *surveyor) work(count int) bool {
 	case 2:
 		if n.entry.work(n, count*8) {
 			s.stage = 3
+			s.flood(n.entry.goal)
+		}
+	case 3:
+		for count *= 8; count > 0 && len(s.from) > 0; count-- {
+			p := s.from[len(s.from)-1]
+			s.from = s.from[:len(s.from)-1]
+			for _, to := range n.link[p] {
+				if to >= 0 && !n.reached[to] {
+					n.reached[to] = true
+					s.from = append(s.from, to)
+				}
+			}
+		}
+		if len(s.from) > 0 {
+			break
+		}
+		s.stage = 4
+		// Someone can start somewhere with no way back up to it, like a roof. Then
+		// the main ground is where they come down.
+		all, back, down := 0, 0, int32(-1)
+		for p, ok := range n.reached {
+			if ok {
+				all++
+				if n.entry.far[p] < unreached {
+					back++
+				} else {
+					down = int32(p)
+				}
+			}
+		}
+		if !s.down && back*2 < all {
+			s.stage, s.down = 3, true
+			s.flood(down)
 		}
 	}
-	return s.stage == 3
+	return s.stage == 4
+}
+
+// flood starts marking everywhere that can be got to from a place.
+func (s *surveyor) flood(p int32) {
+	s.n.reached, s.from = make([]bool, len(s.n.z)), s.from[:0]
+	if p >= 0 {
+		s.n.reached[p] = true
+		s.from = append(s.from, p)
+	}
 }
 
 // join links the places in a square both ways with those in the one beside it.
