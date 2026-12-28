@@ -13,6 +13,7 @@ const (
 	// as a town costs no more than what's near.
 	DrawDistance = 300.0
 	viewHeight   = 62.0 // How much is seen from top to bottom, in degrees.
+	widest       = 26.0 // And how much more at the most fire's speed gives.
 	nearest      = 0.05 // Closer than this to the eye isn't drawn, in feet.
 	faintest     = 0.25 // How bright the furthest lines are, next to the nearest.
 	skin         = 1e-3 // Lines lying on a face are in front of it by this much.
@@ -26,6 +27,8 @@ var ground = Colour{0x11, 0x1a, 0x17}
 type Camera struct {
 	Eye        Vec
 	Face, Tilt Turn
+	// Wide is how much wider than usual the view is, from 0 to 1.
+	Wide float64
 }
 
 // Frame is a picture: four bytes a dot, red, green, blue and solid.
@@ -71,7 +74,9 @@ type Renderer struct {
 	spare   []piece
 	// keepHidden is for a test that dropping hidden things changes nothing.
 	keepHidden bool
-	bareWalls  bool // For a test, and to time drawing without the grid.
+	// Calm leaves out what's only there for the feeling of speed.
+	Calm      bool
+	bareWalls bool // For a test, and to time drawing without the grid.
 
 	frame             *Frame
 	eye               Vec
@@ -97,7 +102,7 @@ func (r *Renderer) Draw(worlds []*World, scene Scene, cam Camera, f *Frame) {
 	r.ahead = Vec{sf * ct, cf * ct, st}
 	r.right = Vec{cf, -sf, 0}
 	r.up = Vec{-sf * st, -cf * st, ct}
-	r.tanY = math.Tan(viewHeight / 2 * math.Pi / 180)
+	r.tanY = math.Tan((viewHeight + widest*cam.Wide) / 2 * math.Pi / 180)
 	r.tanX = r.tanY * float64(f.Width) / float64(f.Height)
 	r.midX, r.midY = float64(f.Width)/2, float64(f.Height)/2
 	r.zoom = r.midY / r.tanY

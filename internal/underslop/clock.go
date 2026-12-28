@@ -13,6 +13,10 @@ type Clock struct {
 	Game *Game
 	Me   int
 
+	// Calm keeps the view from widening at fire's speed.
+	Calm bool
+	wide float64
+
 	owed   float64 // Seconds not yet played.
 	asked  Input   // Asked for since the last step.
 	before []Fighter
@@ -51,6 +55,11 @@ func (c *Clock) Advance(seconds float64, in Input) {
 		var inputs [MaxPlayers]Input
 		inputs[c.Me] = c.asked
 		c.Game.Step(inputs[:len(c.Game.Players)])
+		if want := c.Game.Players[c.Me].Rush(); c.Calm {
+			c.wide = 0
+		} else {
+			c.wide += (want - c.wide) * 6 * dt // Over a moment, so that a wall doesn't jolt it.
+		}
 		c.asked = held
 		c.asked.Look, c.asked.Tilt = 0, 0
 	}
@@ -76,7 +85,7 @@ func (in Input) with(was Input) Input {
 func (c *Clock) Camera() Camera {
 	p := &c.Game.Players[c.Me]
 	face, tilt := turned(p, c.asked.Look, c.asked.Tilt)
-	return Camera{Eye: c.eye(c.Me), Face: face, Tilt: tilt}
+	return Camera{Eye: c.eye(c.Me), Face: face, Tilt: tilt, Wide: c.wide}
 }
 
 func (c *Clock) between(i int) Vec {

@@ -295,7 +295,7 @@ func (g *Game) wake(c *Creature, reach float64) {
 		o := &g.Creatures[i]
 		if o != c && !o.awake && o.Health > 0 && Breeds[o.Breed].trade != ambushes && o.Feet.sub(c.Feet).length() < reach {
 			o.awake, o.prey, o.noticed = true, c.prey, g.Steps
-			o.thought = 20
+			o.thought, o.woke = 20, g.Steps
 		}
 	}
 }

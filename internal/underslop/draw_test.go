@@ -139,9 +139,9 @@ func TestPictures(t *testing.T) {
 	}
 	w := world(t, TestRoom())
 	for name, c := range map[string]Camera{
-		"start": {Vec{30, 38, 5.5}, Degrees(80), 0}, "perch": {Vec{90, 46, 35.5}, Degrees(262), Degrees(-20)},
-		"corner": {Vec{30, 24, 5.5}, Degrees(240), 0}, "pillars": {Vec{36, 60, 5.5}, Degrees(80), Degrees(5)},
-		"stairs": {Vec{20, 40, 5.5}, Degrees(310), Degrees(5)},
+		"start": {Eye: Vec{30, 38, 5.5}, Face: Degrees(80), Tilt: 0}, "perch": {Eye: Vec{90, 46, 35.5}, Face: Degrees(262), Tilt: Degrees(-20)},
+		"corner": {Eye: Vec{30, 24, 5.5}, Face: Degrees(240), Tilt: 0}, "pillars": {Eye: Vec{36, 60, 5.5}, Face: Degrees(80), Tilt: Degrees(5)},
+		"stairs": {Eye: Vec{20, 40, 5.5}, Face: Degrees(310), Tilt: Degrees(5)},
 	} {
 		f := NewFrame(1280, 720)
 		new(Renderer).Draw([]*World{w}, Scene{Solids: Figure(Vec{44, 47, 0}, standHeight, playerColours[1])}, c, f)

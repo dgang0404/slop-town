@@ -15,6 +15,7 @@ type Creature struct {
 
 	awake   bool
 	prey    int   // The player it's after.
+	woke    int64 // When it last noticed someone after nobody.
 	noticed int64 // When it last saw or heard them itself, or was called.
 	sees    bool
 	open    bool    // It can walk straight to them.
@@ -47,8 +48,9 @@ type Creature struct {
 const (
 	noticeReach  = 100.0
 	ambushReach  = 18.0
-	hearFight    = 60.0 // A spell or a blow is heard this far, through walls.
-	hearRunning  = 30.0
+	hearFight    = 60.0 // A spell, a blow or fire's speed is heard this far, through walls.
+	hearSprint   = 30.0
+	hearMoving   = 12.0                // Nobody hears someone who is ducking.
 	keepLooking  = 20 * StepsPerSecond // After they were last noticed by anyone.
 	lookEvery    = 6                   // Steps between looks, for speed.
 	leash        = 45.0                // How far those who keep to a place go from it.
@@ -76,17 +78,6 @@ func (c *Creature) become(breed int) {
 	c.Reach = fistReach + max(0, b.Girth-bodyRadius)
 }
 
-// loud is how far off someone can be heard.
-func (p *Fighter) loud() float64 {
-	switch {
-	case p.Swung > 0 || p.castWait > castPause/2:
-		return hearFight
-	case math.Hypot(p.Speed.X, p.Speed.Y) > walkSpeed+1:
-		return hearRunning
-	}
-	return 0
-}
-
 // look is what a slop sees and hears of the players, and whom it picks.
 func (g *Game) look(c *Creature) {
 	b := &Breeds[c.Breed]
@@ -98,7 +89,7 @@ func (g *Game) look(c *Creature) {
 			continue
 		}
 		gap := p.Feet.sub(c.Feet).length()
-		seen := gap < noticeReach && g.sees(c.eyeAt(), p.eyeAt())
+		seen := gap < c.seenFrom(p) && g.sees(c.eyeAt(), p.eyeAt())
 		heard := gap < p.loud() || c.Struck > 0 && gap < noticeReach
 		if !c.awake && b.trade == ambushes && gap > ambushReach && c.Struck == 0 {
 			continue // It lets them come.
@@ -118,6 +109,7 @@ func (g *Game) look(c *Creature) {
 		return
 	}
 	if !c.awake {
+		c.woke = g.Steps
 		c.awake, c.thought, c.state = true, StepsPerSecond/2, 0 // A moment to take it in.
 		c.prey = pick
 		reach := callReach
@@ -193,7 +185,7 @@ func (g *Game) think(c *Creature) Input {
 	for _, t := range []*int{&c.thought, &c.timer, &c.resting, &c.flitting} {
 		down(t)
 	}
-	if (g.Steps+int64(c.ID))%lookEvery == 0 {
+	if !g.quiet && (g.Steps+int64(c.ID))%lookEvery == 0 {
 		g.look(c)
 	}
 	p := g.groupOf(c)

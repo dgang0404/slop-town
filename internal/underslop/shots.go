@@ -37,12 +37,16 @@ type shot struct {
 	aimed Vec
 	part  float64
 	age   int
+	// sly is whether it was cast while sneaking, and when that was.
+	sly  bool
+	step int64
 }
 
 // volley keeps one roll for each target of a cast, and rounds once.
 type volley struct {
 	cast, target int
 	quality      quality
+	unseen       bool
 	puffs        int
 	given, raw   int
 	age          int
@@ -65,7 +69,7 @@ func (g *Game) cast(p *Fighter) {
 	g.nextID++
 	dir := p.aim()
 	s := shot{magic: p.Magic, at: p.eyeAt(), from: p.eyeAt(), dir: dir, radius: shotRadius, damage: damage,
-		bonus: p.toHit(p.Stats.Magic), by: p.ID, slop: p.Slop, cast: g.nextID}
+		bonus: p.toHit(p.Stats.Magic), by: p.ID, slop: p.Slop, cast: g.nextID, sly: p.Sneaking(), step: g.Steps}
 	switch p.Magic {
 	case Gas:
 		s.radius = puffRadius
@@ -199,7 +203,11 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 	}
 	if v == nil {
 		bonus, defence := s.bonus, o.defence(o.Stats.Magic)
-		if !within(o.bearing(s.from), frontWidth) {
+		unseen := s.sly && g.unnoticed(o, s.step)
+		if unseen {
+			defence -= o.guard()
+		}
+		if unseen || !within(o.bearing(s.from), frontWidth) {
 			bonus += flankBonus
 		}
 		if off <= centralHit*o.Girth {
@@ -209,7 +217,7 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 		} else if g.covered(s.from, o) {
 			defence += coverBonus
 		}
-		g.casts = append(g.casts, volley{cast: s.cast, target: o.ID, quality: judge(g.roll(), bonus, defence)})
+		g.casts = append(g.casts, volley{cast: s.cast, target: o.ID, quality: judge(g.roll(), bonus, defence), unseen: unseen})
 		v = &g.casts[len(g.casts)-1]
 	}
 	if v.quality == missed {
@@ -223,6 +231,9 @@ func (g *Game) strikeWith(s *shot, o *Fighter, off float64) bool {
 	total := s.damage * int(v.quality) / 2
 	if s.magic == Gas {
 		total = s.damage * int(v.quality) * v.puffs / (2 * puffs)
+	}
+	if v.unseen {
+		total = total * unseenHarder / 2
 	}
 	total = max(1, total)
 	g.show(sight{what: sightHit, magic: s.magic, at: s.at})

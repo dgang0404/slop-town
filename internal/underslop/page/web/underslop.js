@@ -50,15 +50,15 @@ function draw(seconds) {
     picture = new ImageData(dots, canvas.width, canvas.height);
   }
   paint.putImageData(picture, 0, 0);
-  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 17);
+  if (!state || state.buffer !== memory.buffer) state = new Int32Array(memory.buffer, underslop.state(), 19);
   tell();
 }
 
 // tell shows how the player is doing. The page changes only when something has.
 function tell() {
-  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked] = state;
+  const [health, mostHealth, shield, mostShield, magic, wait, left, next, red, blue, score, area, beaten, over, drinking, chilled, soaked, sneaking, unseen] = state;
   const whole = (steps) => Math.ceil(steps / 60);
-  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running].join();
+  const now = [health, shield, mostShield, magic, whole(wait), whole(left), whole(next), red, blue, score, area, over, !!drinking, !!chilled, !!soaked, running, sneaking, !!unseen].join();
   if (now === shown) return;
   shown = now;
   bar("health", health, mostHealth);
@@ -66,7 +66,7 @@ function tell() {
   $("health-potions").textContent = "\u00d7" + red;
   $("shield-potions").textContent = "\u00d7" + blue;
   $("score").textContent = "Score " + score + (game.map === "underslop" ? ", area " + area : "");
-  $("state").textContent = [running ? "Running" : "Walking", drinking && "drinking", chilled && "chilled", soaked && "soaked"].filter(Boolean).join(", ");
+  $("state").textContent = [sneaking ? "Sneaking" : magic === 1 && left ? "Racing" : running ? "Sprinting" : "", unseen && "they never saw you coming", drinking && "drinking", chilled && "chilled", soaked && "soaked"].filter(Boolean).join(", ");
   $("kinds").replaceChildren(...KINDS.map(([key, name, colour], n) => {
     const kind = document.createElement("span");
     kind.textContent = key + " " + name;
@@ -136,6 +136,7 @@ async function play() {
   if (!begun) {
     // Each go is a new Underslop. The first is the one the program named.
     underslop.begin(game.map, String(BigInt.asIntN(64, BigInt(game.seed) + BigInt(goes++))));
+    underslop.calm(matchMedia("(prefers-reduced-motion: reduce)").matches);
     begun = true;
     running = false;
   }
@@ -180,8 +181,8 @@ function leave() {
   if (document.fullscreenElement) document.exitFullscreen();
   paint.clearRect(0, 0, canvas.width, canvas.height);
   $("title").textContent = "The Underslop";
-  $("about").textContent = "You've left. You can close this page, or play again.";
-  $("play").textContent = "Play";
+  $("about").textContent = "The game has ended. It's safe to close this tab.";
+  $("play").textContent = "Play again";
   $("leave").hidden = true;
 }
 

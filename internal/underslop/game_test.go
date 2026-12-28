@@ -79,8 +79,8 @@ func TestSpeeds(t *testing.T) {
 		in   Input
 		want float64
 	}{
-		{"walk", Input{Forward: 1}, 5}, {"run", Input{Forward: 1, Run: true}, 12},
-		{"run cornerwise", Input{Forward: 1, Side: 1, Run: true}, 12},
+		{"go", Input{Forward: 1}, 14}, {"sprint", Input{Forward: 1, Run: true}, 20},
+		{"sprint cornerwise", Input{Forward: 1, Side: 1, Run: true}, 20}, {"sneak", Input{Forward: 1, Run: true, Duck: true}, 5},
 	} {
 		g := game(t, flat(Vec{}), 1)
 		for range StepsPerSecond {
@@ -93,7 +93,15 @@ func TestSpeeds(t *testing.T) {
 	for range StepsPerSecond {
 		g.Step([]Input{{Forward: 1}})
 	}
-	near(t, "walk up a ramp", g.Players[0].Feet.sub(Vec{0, 0, 10}).length(), 5, 0.02)
+	near(t, "walk up a ramp", g.Players[0].Feet.sub(Vec{0, 0, 10}).length(), 14, 0.02)
+}
+
+// plain is miles of level floor, with some things on it.
+func plain(more ...Solid) Map {
+	m := flat(Vec{}, more...)
+	m.Solids = append(m.Solids, Box(-3000, -3000, 3000, 3000, -2, 0, grey))
+	m.Slopless = true
+	return m
 }
 
 // peaks drops someone and returns the height of every bounce.
@@ -369,7 +377,7 @@ func TestAreasComeAndGo(t *testing.T) {
 		t.Fatal(err)
 	}
 	go5 := func(look Turn) {
-		for range 8 * StepsPerSecond {
+		for range 288 { // 96 feet.
 			g.Step([]Input{{Forward: 1, Run: true, Look: look - g.Players[0].Face}})
 			if n := len(g.Worlds()); n > 3 {
 				t.Fatalf("%d areas kept at once", n)

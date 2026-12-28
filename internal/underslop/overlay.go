@@ -6,7 +6,7 @@ package underslop
 // blue and cracked like glass; health damage is red and in jagged streaks, so
 // they differ in shape as well as colour (docs/plans/mods.md, "The magic
 // shooter").
-func (r *Renderer) Overlay(p *Fighter) {
+func (r *Renderer) Overlay(p *Fighter, steps int64) {
 	f := r.frame
 	if f == nil || f.Width < 2 || f.Height < 2 || p.Health <= 0 {
 		return
@@ -15,6 +15,9 @@ func (r *Renderer) Overlay(p *Fighter) {
 	line := func(x0, y0, x1, y1, bright float64, c Colour) {
 		// Lines are kept inside the picture along their longer way by stroke.
 		r.stroke(x0*h+w/2, y0*h+h/2, x1*h+w/2, y1*h+h/2, bright, bright, c)
+	}
+	if !r.Calm {
+		r.streaks(p, steps, w/h/2, line)
 	}
 	if p.Drinking > 0 {
 		r.bottle(p, line)

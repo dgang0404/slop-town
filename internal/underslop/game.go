@@ -11,8 +11,6 @@ import (
 // The rules' numbers. Those marked "plan" are in docs/plans/mods.md, under
 // "Movement and melee in both views" and "Trampoline landings".
 const (
-	walkSpeed  = 5.0  // Plan: walk 5 feet a second.
-	runSpeed   = 12.0 // Plan: run 12 feet a second.
 	jumpHeight = 4.0  // Plan: a jump rises 4 feet above where it began.
 	gravity    = 32.0 // Plan: falling speeds up by 32 feet per second squared.
 	bounceBack = 0.5  // Plan: a bounce rises half the distance just fallen.
@@ -156,6 +154,7 @@ type Game struct {
 	nextID int
 	sights []sight
 	groups []*group
+	quiet  bool    // The slops take no notice of anyone.
 	tracks []track // Where each player was last noticed.
 	// peopled are the areas with their slops put in, and burstIn marks which of
 	// each area's have burst.
@@ -307,11 +306,7 @@ func (g *Game) move(p *Fighter, in Input) {
 	f, s := float64(sign(in.Forward)), float64(sign(in.Side))
 	var wish Vec
 	if f != 0 || s != 0 {
-		speed := walkSpeed
-		if in.Run && !p.Ducking {
-			speed = runSpeed
-		}
-		speed *= p.pace() / math.Sqrt(f*f+s*s)
+		speed := p.quickest(in.Run) / math.Sqrt(f*f+s*s)
 		sin, cos := p.Face.sincos()
 		wish = Vec{(sin*f + cos*s) * speed, (cos*f - sin*s) * speed, 0}
 	}
@@ -324,6 +319,10 @@ func (g *Game) move(p *Fighter, in Input) {
 	case p.ping > 0:
 		p.ping--
 		g.steerPing(p, wish)
+	case p.coasting():
+		if wish != (Vec{}) || p.Grounded {
+			p.race(wish)
+		}
 	case wish != Vec{} || p.Grounded || p.Flying():
 		p.Speed.X, p.Speed.Y = wish.X, wish.Y
 	}
@@ -379,13 +378,13 @@ func (g *Game) pingOff(p *Fighter, nx, ny float64) {
 	speed := math.Hypot(p.Speed.X, p.Speed.Y)
 	run := p.free
 	p.free = 0
-	if p.Magic != Fire || p.powerLeft == 0 || p.dodging > 0 || into <= walkSpeed || run < pingRun {
+	if !p.racing() || p.dodging > 0 || into <= pingInto || run < pingRun || speed*pingBack <= pingLeast {
+		if p.ping > 0 || p.coasting() && into > 0 { // Along it, then.
+			p.Speed.X, p.Speed.Y, p.ping = p.Speed.X+into*nx, p.Speed.Y+into*ny, 0
+		}
 		return
 	}
-	if speed *= pingBack; speed <= walkSpeed {
-		p.ping = 0 // No more than a walk: it's over.
-		return
-	}
+	speed *= pingBack
 	x, y := p.Speed.X+2*into*nx, p.Speed.Y+2*into*ny
 	l := math.Hypot(x, y)
 	p.Speed.X, p.Speed.Y, p.ping = x/l*speed, y/l*speed, pingSteps
@@ -394,17 +393,16 @@ func (g *Game) pingOff(p *Fighter, nx, ny float64) {
 // hover is one step of gas flight. Going up or down shares the speed with going
 // along, and with no key held it stays where it is.
 func (g *Game) hover(p *Fighter, in Input) {
-	along := walkSpeed
-	if in.Run {
-		along = runSpeed
+	along, up := p.quickest(in.Run), climbSpeed
+	if p.Chilled > 0 {
+		up *= .75
 	}
-	along *= p.pace()
 	climb := 0.0
 	if in.Jump {
-		climb = climbSpeed * p.pace()
+		climb = up
 	}
 	if in.Duck {
-		climb -= climbSpeed * p.pace()
+		climb -= up
 	}
 	if climb != 0 && (p.Speed.X != 0 || p.Speed.Y != 0) && p.dodging == 0 {
 		a, b := math.Hypot(p.Speed.X, p.Speed.Y)/along, 1.0
@@ -465,6 +463,8 @@ func (g *Game) across(p *Fighter) {
 			}
 			if wall && deep > most {
 				wx, wy, most = nx, ny, deep
+			} else if into := -(p.Speed.X*nx + p.Speed.Y*ny); !wall && into > 0 && p.coasting() {
+				p.Speed.X, p.Speed.Y = p.Speed.X+into*nx, p.Speed.Y+into*ny // Someone's in the way.
 			}
 			x, y = x+nx*(deep+1e-7), y+ny*(deep+1e-7)
 		}

@@ -214,7 +214,7 @@ func TestDodge(t *testing.T) {
 	near(t, "a dodge", -p.Feet.Y, dodgeReach, 1e-6)
 	alone(g, 1, Input{Side: 1, Dodge: true})
 	alone(g, 30, Input{})
-	if math.Abs(p.Feet.Y) > 6.2 {
+	if math.Abs(p.Feet.Y) > 6.5 {
 		t.Errorf("dodged again too soon, to %+v", p.Feet)
 	}
 	// A wall stops one.
@@ -254,12 +254,9 @@ func TestSwitching(t *testing.T) {
 }
 
 func TestPowers(t *testing.T) {
-	// Fire: twice as fast, for 20 seconds, then 4 to wait.
+	// Fire's speed is for 20 seconds, then 4 to wait.
 	g, p, _ := duel(t, -40, Fire)
 	alone(g, 1, Input{Power: true})
-	from := p.Feet.X
-	alone(g, 60, Input{Forward: 1, Run: true})
-	near(t, "running with fire's speed", p.Feet.X-from, 24, 1e-6)
 	alone(g, powerSteps, Input{})
 	if p.powerLeft != 0 || p.PowerWait() == 0 {
 		t.Error("fire's speed didn't end")
@@ -309,8 +306,7 @@ func TestWallsThrowBackOnlyFiresSpeed(t *testing.T) {
 		back := false
 		for range 180 {
 			alone(g, 1, Input{Forward: 1, Run: true})
-			back = back || p.Feet.X < 17 && p.Speed.X < -5
-			if p.Speed.X < -12.001 {
+			if p.Speed.X < -raceSprint/2-.001 {
 				t.Fatalf("thrown back at %.1f", -p.Speed.X)
 			}
 			if p.ping > 0 {

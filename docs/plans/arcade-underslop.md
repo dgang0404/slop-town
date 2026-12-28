@@ -41,7 +41,7 @@ Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, 
 ## How it's made
 
 - **Full screen in the browser**, from the local page the game already serves. The address bar goes too. The way out is always in sight and says the game is saved. Esc pauses.
-- **Coloured hidden-line wireframe**, drawn on the CPU, light enough for a cheap laptop. No textures, lighting or shadows.
+- **Coloured hidden-line wireframe** for now, to be replaced by full solid colour ([the owner's answers](#the-owners-answers-after-playing-27-december-2026)), drawn on the CPU, light enough for a cheap laptop. No textures, lighting or shadows.
 - **Written in Go**, in a package of its own (`internal/underslop`) that knows nothing of the town, the page or saves, so the pack, the slop zones and multiplayer can all use it. It's built to WebAssembly to run in the browser, with a thin page round it. No paid or outside dependency.
 - **A fixed step for the rules, drawing apart from it.** The same seed and the same key presses always give the same go, whatever the frame rate. The frame rate is a setting.
 - **Built for one to four from the start.** The engine takes each player's input every step. Townsfolk can take the empty places as bots by the same rules. People on other computers come with multiplayer (step 27).
@@ -57,6 +57,22 @@ Where mods.md speaks of jobs, payloads, nests to clear for the town, equipment, 
 7. Townsfolk as bots, up to four.
 8. Sounds and the six pieces of music, with [sound](sound.md) in step 24.
 
+## The owner's answers after playing (27 December 2026)
+
+These replace anything older here or in mods.md that differs. Each says whether it's built.
+
+- **Speed** ("walking speed is way too slow"; "always fast"; "on fire power fast it should be like speed racer"): **built.** About 14 feet a second from the start, and `X` sprints at about 20. Fire's speed is a race.
+- **Sneaking** ("the speed I was walking at was a good stealth speed"): **built.** Holding Shift moves at 5 feet a second, low and quiet. Never Ctrl, since Ctrl+W closes the tab. Slops notice it much later, and a first blow from someone unnoticed counts for more, as in the town. The full check with rolls and the eye is still step 6.
+- **Leaving** ("how do I kill the game"): **built.** *Leave the game* on the pause screen ends the go and says it's safe to close the tab.
+- **Colour** ("it needs some more colour"; "Full solid colour"): **not built.** Everything filled with bold flat colours and hardly any lines, each kind of area with its own set. It replaces the faint wall lines.
+- **The opening screen** ("this needs work"): **not built.** The whole window, the real place drifting by behind it, a big Play, what to pick, and How to play as a picture.
+- **Bare walls:** faint lines on every wall. **Built**, until full colour replaces it.
+- **Trial effects:** add them all, for players and slops alike. **Not built** beyond chill and soaking.
+- **What you hold:** picked at the start of each go, from a few that are a fair trade. **The rules are built** (sword, spear, hammer and bare hands); **picking isn't**, so everyone has the sword.
+- **Size of an area:** "way way way way bigger if we can". **Not finished.**
+- **Going back:** "you can go back, maybe you want to practise something or you think you forgot a slop". **Partly built:** you can walk back and beaten slops stay beaten.
+- **The way out:** "you should have to find it every time". No mark, arrow or colour. **Not finished.**
+
 ## Settled for now, to change after playing it
 
 These are proposals, not the owner's words:
@@ -68,7 +84,7 @@ These are proposals, not the owner's words:
 
 ## Results
 
-**Steps 1 to 3 are built (27 December 2026); steps 4 to 8 aren't.** There's one kind of slop so far, and a plain running score with no table.
+**Steps 1 to 3 are built (27 December 2026). Step 4 is under way:** all 30 slops are in, and the owner's answers above are being built. Steps 5 to 8 aren't started, but for a simple kind of sneaking. There's a plain running score with no table.
 
 ### Step 1: the engine and the page
 
@@ -109,3 +125,16 @@ These are proposals, not the owner's words:
 - **Checked in Chrome without a window, by a script:** casting, hitting, guarding, drinking, changing magic, the end of a go and Play again. The teleport was tried there once. Not checked: a real mouse, other browsers, how it feels, and flying or fire's speed in the browser.
 - **Not done:** the eight trial effects in mods.md (burning, stunning, blinding and the rest) beyond the agreed chill and soaking; slops finding their way through rooms to someone out of sight.
 - **To look at:** standing hard against a bare wall shows an empty screen, since a wall is only its edges. A teleport to the foot of a wall ends like that.
+
+### Step 4, so far: speed, sneaking and what you hold
+
+- **To play:** `go run ./cmd/underslop`. `WASD` moves, `X` switches sprinting on or off, holding `Shift` sneaks, and `E` races when fire is in hand. `-map street` has the longest straight to race on.
+- **Racing** builds from 14 to 52 feet a second in a little under a second, or 60 with the sprint on. Turns sweep: it takes about half a second to come round a corner, and letting go or turning back brakes. The view widens by up to 26 degrees and streaks fly past at the edges. Both are left out for anyone whose computer asks for less motion.
+- **Walls** throw a racer back at half the speed they hit it with, as mods.md says, when they hit it at more than 11 feet a second straight on; anything less slides along. The throw lasts a third of a second, so there's speed again for the next wall. Holding forward against a wall bounces on it again and again.
+- **What else goes by speed:** a jump covers about 14 feet, or 20 at a sprint, and the lanes don't depend on it. A dodge is still 6 feet, quicker than a sprint, and isn't there while racing. Gas flight goes along at 14 or 20 and climbs at 10 as before. A sprint is heard 30 feet away, the usual speed 12, fire's speed, a spell or a blow 60, and sneaking not at all.
+- **Slops** run at 8 feet a second and 1.4 more for each point of Coordination: 18 of the 30 catch someone who isn't sprinting, 12 can't, and none catches a sprint but a fire slop using its own speed (1.6 times).
+- **Sneaking:** a slop that hasn't noticed anyone sees a sneaker 30 feet away in front, 15 to the side and 5 behind, against 100 for anyone else. The first blow or spell on one that hasn't noticed is reckoned as the town does it (`internal/simulation/brawl_unseen.go`): 2 easier to land, counted once with a flank, no guard up in time, and half as much harm again. The screen says "they never saw you coming".
+- **What you can hold:** sword (5 feet, better guard), spear (8 feet), hammer (8 feet, 2 more damage than a sword, a surer heavy blow, but 1½ seconds between blows) and bare hands (3 feet, 1 less damage, ¾ of a second between blows). The reaches, the 1 more damage for a weapon and the hammer's surer blow are from mods.md; the hammer's and bare hands' timing and the hammer's further damage are ours.
+- **All the numbers in this section are ours** but those said to be the owner's or from mods.md. They're in `pace.go`, `sneak.go` and `weapons.go`. The old 5, 12 and 24 feet a second in mods.md are out of date for the arcade.
+- **Checked by short tests:** at top speed nobody goes through a wall a quarter of an inch thick at four angles, at 60 pictures a second or at 4, nor through any of the 30 slops; 8 throws between two walls in ten seconds; who can catch whom; when a sneaker is noticed; the unseen blow; each weapon's reach, damage and timing. A scripted clumsy player's go lasts about 68 seconds and reaches 2.4 areas.
+- **Checked in Chrome without a window:** the usual speed, sneaking, sprinting, racing down the street, pausing and leaving, with pictures looked at. Not checked: how it feels with a real mouse, other browsers, and drawing times on a quiet computer (another full test run was going on, and a picture took 11 to 21 ms, two or three times the usual).

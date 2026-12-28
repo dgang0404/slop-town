@@ -60,16 +60,12 @@ const (
 	aimBonus      = 2
 	blastReach    = 15.0 // "Powers and supplies": defending as slop.
 	blastGives    = 1
-	pingBack      = 0.5                // "Trampoline landings": walls, at fire's speed.
 	effectSteps   = 3 * StepsPerSecond // "Powers and supplies": a chill or a soaking.
 )
 
 // The numbers the plan doesn't give. Ours, to change after playing it.
 const (
 	dodgeSteps = 15                 // A dodge takes a quarter of a second.
-	pingSteps  = StepsPerSecond     // Thrown off a wall for a second at most.
-	pingRun    = 3.0                // Feet run freely before a wall throws you back again.
-	pingSteer  = 4.0                // How hard a thrown runner can steer.
 	swingWidth = Turn(65536 / 8)    // A blow lands up to 45 degrees either side.
 	frontWidth = Turn(65536 / 6)    // Beyond 60 degrees either side is a flank.
 	centralHit = bodyRadius / 3     // A shot this near the middle is well aimed.
@@ -136,6 +132,7 @@ type Combat struct {
 	// behind and the left.
 	HurtShield, HurtHealth [4]int
 	Struck                 int // Counts down after being hit.
+	Unseen                 int // And after striking someone who hadn't noticed them.
 }
 
 func (p *Fighter) arm(s Stats, health, shield int, m Magic) {
@@ -168,18 +165,6 @@ func (p *Fighter) PowerLeft() int { return p.powerLeft }
 // PowerWait is how many steps there are before the next use of a power.
 func (p *Fighter) PowerWait() int { return (p.powerWait + 3) / 4 }
 
-// pace is how fast they go, next to an ordinary walk or run.
-func (p *Fighter) pace() float64 {
-	k := 1.0
-	if p.Magic == Fire && p.powerLeft > 0 {
-		k = 2
-	}
-	if p.Chilled > 0 {
-		k *= .75
-	}
-	return k
-}
-
 // high is how far up they can be hit.
 func (p *Fighter) high() float64 {
 	if p.Ducking {
@@ -204,7 +189,7 @@ func down(t *int) {
 
 // fight is everything a fighter does with a step but move.
 func (g *Game) fight(p *Fighter, in Input) {
-	for _, t := range []*int{&p.attackWait, &p.SwitchWait, &p.hurtWait, &p.castWait, &p.dodgeWait, &p.Swung, &p.Chilled, &p.Struck} {
+	for _, t := range []*int{&p.attackWait, &p.SwitchWait, &p.hurtWait, &p.castWait, &p.dodgeWait, &p.Swung, &p.Chilled, &p.Struck, &p.Unseen} {
 		down(t)
 	}
 	for i := range 4 {
@@ -267,7 +252,7 @@ func (g *Game) fight(p *Fighter, in Input) {
 	}
 	g.usePower(p, in)
 
-	if in.Dodge && !p.last.Dodge && p.dodgeWait == 0 && p.Grounded && (in.Forward != 0 || in.Side != 0) {
+	if in.Dodge && !p.last.Dodge && p.dodgeWait == 0 && p.Grounded && math.Hypot(p.Speed.X, p.Speed.Y) < dodgeReach/(dodgeSteps*dt) && (in.Forward != 0 || in.Side != 0) {
 		f, s := float64(sign(in.Forward)), float64(sign(in.Side))
 		sin, cos := p.Face.sincos()
 		k := dodgeReach / (dodgeSteps * dt) / math.Sqrt(f*f+s*s)
@@ -455,10 +440,14 @@ func (p *Fighter) toHit(skill int) int { return p.Stats.Coordination/2 + upTo(sk
 
 func (p *Fighter) defence(skill int) int {
 	d := 8 + (p.Stats.Coordination+p.Stats.Perception)/4 + upTo(skill, 3, 6, 9)
+	return d + p.guard()
+}
+
+func (p *Fighter) guard() int {
 	if p.Guarding {
-		d += guardBonus
+		return guardBonus
 	}
-	return d
+	return 0
 }
 
 // bearing is which way something lies from a fighter: 0 dead ahead, up to half a
@@ -495,7 +484,12 @@ func (g *Game) strike(p *Fighter) {
 	if p.Heavy {
 		bonus += arms[p.Weapon].surer - heavyMiss
 	}
-	if front := within(best.bearing(p.Feet), frontWidth); !front {
+	unseen := p.Sneaking() && g.unnoticed(best, g.Steps)
+	if unseen {
+		defence -= best.guard()
+		p.Unseen = hurtSteps * 3
+	}
+	if front := within(best.bearing(p.Feet), frontWidth); !front || unseen {
 		bonus += flankBonus
 	} else if best.Guarding && arms[best.Weapon].guards {
 		defence += swordBonus
@@ -504,6 +498,9 @@ func (g *Game) strike(p *Fighter) {
 	damage := (damageOf(p.Stats.Strength, p.Stats.Fighting) + arms[p.Weapon].damage) * int(q)
 	if p.Heavy {
 		damage = damage * 3 / 2
+	}
+	if unseen {
+		damage = damage * unseenHarder / 2
 	}
 	at := best.Feet.add(Vec{0, 0, best.high() * .6})
 	if damage /= 2; damage == 0 {

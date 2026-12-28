@@ -36,6 +36,7 @@ func main() {
 			panic(err)
 		}
 		clock = underslop.NewClock(game, 0)
+		clock.Calm = pen.Calm
 		return nil
 	})
 	// state is what the page shows round the picture, in the order below. The
@@ -44,12 +45,16 @@ func main() {
 	tell := func() {
 		g := clock.Game
 		p := &g.Players[clock.Me]
+		sneaking := 0
+		if p.Sneaking() {
+			sneaking = 1
+		}
 		over := 0
 		if g.Over {
 			over = 1
 		}
 		for i, v := range []int{p.Health, p.MaxHealth, p.Shield, p.MaxShield(), int(p.Magic), p.SwitchWait, p.PowerLeft(), p.PowerWait(),
-			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked} {
+			p.HealthPotions, p.ShieldPotions, g.Score(), g.Reached, g.Beaten, over, p.Drinking, p.Chilled, p.Soaked, sneaking, p.Unseen} {
 			state[i] = int32(v)
 		}
 	}
@@ -77,11 +82,19 @@ func main() {
 			panic(clock.Game.Err)
 		}
 		pen.Draw(clock.Game.Worlds(), clock.Scene(), clock.Camera(), screen)
-		pen.Overlay(&clock.Game.Players[clock.Me])
+		pen.Overlay(&clock.Game.Players[clock.Me], clock.Game.Steps)
 		tell()
 		return int(uintptr(unsafe.Pointer(unsafe.SliceData(screen.Dots))))
 	})
-	js.Global().Set("underslop", js.ValueOf(map[string]any{"begin": begin, "state": where, "size": size, "frame": frame}))
+	// calm(yes) leaves out what's there only for the feeling of speed.
+	calm := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		pen.Calm = a[0].Bool()
+		if clock != nil {
+			clock.Calm = pen.Calm
+		}
+		return nil
+	})
+	js.Global().Set("underslop", js.ValueOf(map[string]any{"calm": calm, "begin": begin, "state": where, "size": size, "frame": frame}))
 	js.Global().Call("underslopReady")
 	select {}
 }
