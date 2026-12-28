@@ -16,6 +16,7 @@ func TestThePageServesTheGame(t *testing.T) {
 		"/":               {"text/html; charset=utf-8", "<!doctype html>"},
 		"/underslop.js":   {"text/javascript; charset=utf-8", "// SPDX"},
 		"/menus.js":       {"text/javascript; charset=utf-8", "// SPDX"},
+		"/controls.js":    {"text/javascript; charset=utf-8", "// SPDX"},
 		"/underslop.css":  {"text/css; charset=utf-8", "/* SPDX"},
 		"/wasm_exec.js":   {"text/javascript; charset=utf-8", "// Copyright"},
 		"/game.json":      {"application/json", `{"map":"underslop","seed":"4611686018427387904"}`},

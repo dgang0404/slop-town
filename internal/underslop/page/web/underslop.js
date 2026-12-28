@@ -20,11 +20,8 @@ let made = "", making = 0; // The seed of the map that's ready to play or being 
 const held = new Set(), tapped = new Set(); // Down now, and pressed since the last picture.
 
 // The keys in the order the game reads them, and what each kind of magic is called.
-const KEYS = [["KeyW"], ["KeyS"], ["KeyD"], ["KeyA"], ["running"], ["Space"], ["ShiftLeft", "ShiftRight"], ["Mouse2"], ["Mouse0"],
-  ["Mouse1", "KeyV"], ["KeyC"], ["KeyE"], ["KeyQ"], ["KeyR"], ["KeyF"], ["letgo"], ["sneaking"]];
-const PICKS = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, KeyZ: 6 };
-const KINDS = [["1", "Fire", "#ff7848"], ["2", "Water", "#58a8ff"], ["3", "Ice", "#d0f0ff"], ["4", "Electric", "#ffec60"], ["5", "Gas", "#80e888"], ["Z", "Slop", "#e890f8"]];
-const USED = new Set([...KEYS.flat(), ...Object.keys(PICKS), "KeyX", "CapsLock"]);
+const KEYS = ["forward", "back", "right", "left", "sprinting", "jump", "duck", "cast", "hit", "guard", "dodge", "power", "next", "health", "shield", "letgo", "sneaking"];
+const KINDS = [["fire", "Fire", "#ff7848"], ["water", "Water", "#58a8ff"], ["ice", "Ice", "#d0f0ff"], ["electric", "Electric", "#ffec60"], ["gas", "Gas", "#80e888"], ["slop", "Slop", "#e890f8"]];
 
 function fit() {
   const scale = Math.min(devicePixelRatio || 1, MOST_LINES / innerHeight);
@@ -38,7 +35,7 @@ function draw(seconds) {
   const l = Math.trunc(look), t = Math.trunc(tilt);
   look -= l; tilt -= t;
   let keys = 0;
-  KEYS.forEach((names, n) => { if (names.some((k) => held.has(k) || tapped.has(k))) keys |= 1 << n; });
+  KEYS.forEach((does, n) => { if ((binds[does] || [does]).some((k) => held.has(k) || tapped.has(k))) keys |= 1 << n; });
   if ($("turns").checked && !calm.matches) keys |= 1 << KEYS.length;
   const at = underslop.frame(seconds, keys, chosen, l, t, canvas.width / canvas.height);
   tapped.clear();
@@ -66,9 +63,9 @@ function tell() {
   $("state").textContent = [sneaking ? "Sneaking" : magic === 1 && left ? (flatOut ? "Flat out" : "Racing") : running ? "Sprinting" : "", unseen && "they never saw you coming", drinking && "drinking", chilled && "chilled", soaked && "soaked"].filter(Boolean).join(", ");
   $("eye").setAttribute("class", ["shut", "half", "wide"][noticed]);
   $("eye-says").textContent = noticed === 2 ? "Noticed" : noticed ? "Something's looking" : sneaking ? "Unnoticed" : "";
-  $("kinds").replaceChildren(...KINDS.map(([key, name, colour], n) => {
+  $("kinds").replaceChildren(...KINDS.map(([id, name, colour], n) => {
     const kind = document.createElement("span");
-    kind.textContent = key + " " + name;
+    kind.textContent = key(id) + " " + name;
     kind.className = n + 1 === magic ? "now" : wait ? "not" : "";
     kind.style.setProperty("--kind", colour);
     return kind;
@@ -76,14 +73,14 @@ function tell() {
   const power = { 1: "Fire's speed", 4: "Electric leap", 5: "Gas flight", 6: "Slop blast" }[magic];
   const words = [];
   if (left) words.push(power + ": " + whole(left) + " left");
-  else if (power) words.push(power + (next ? ": ready in " + whole(next) : ": " + (magic === 6 ? "guard" : "E")));
+  else if (power) words.push(power + (next ? ": ready in " + whole(next) : ": " + (magic === 6 ? "guard" : key("power"))));
   if (wait) words.push("Change magic in " + whole(wait));
   $("power").textContent = words.join(" · ");
-  // What E does is said where it can't be missed.
-  const seconds = whole(left) + (whole(left) === 1 ? " second" : " seconds") + " left";
-  $("does").textContent = over ? "" : dry ? "No shield left to cast with. Hit them, or keep away until it comes back" + (blue ? ". F: drink" : "") : flying ? "Flying, " + seconds + ". Space: up. Shift: down. E: drop and bounce"
-    : magic === 1 && left ? (flatOut ? "Flat out, " + seconds + ". E: ease off, to last longer" : "Racing, " + seconds + ". E: flat out, for a third as long")
-    : next ? "" : { 1: "E: run fast", 4: "Hold E, look anywhere, even up in the air, and let go: leap there", 5: "E: fly" }[magic] || "";
+  // What the power does is said where it can't be missed.
+  const E = key("power"), seconds = whole(left) + (whole(left) === 1 ? " second" : " seconds") + " left";
+  $("does").textContent = over ? "" : dry ? "No shield left to cast with. Hit them, or keep away until it comes back" + (blue ? ". " + key("shield") + ": drink" : "") : flying ? "Flying, " + seconds + ". " + key("jump") + ": up. " + key("duck") + ": down. " + E + ": drop and bounce"
+    : magic === 1 && left ? (flatOut ? "Flat out, " + seconds + ". " + E + ": ease off, to last longer" : "Racing, " + seconds + ". " + E + ": flat out, for a third as long")
+    : next ? "" : { 1: E + ": run fast", 4: "Hold " + E + ", look anywhere, even up in the air, and let go: leap there", 5: E + ": fly" }[magic] || "";
   if (over && !ending) {
     ending = setTimeout(() => end(score, area, beaten), 1500);
   }
@@ -209,7 +206,7 @@ async function play() {
   shown = "";
   held.clear();
   sneak(sneaks);
-  if (running) held.add("running");
+  if (running) held.add("sprinting");
   tapped.clear();
   tapped.add("letgo"); // Whatever was held when it paused.
   look = tilt = chosen = 0;
@@ -256,7 +253,7 @@ addEventListener("keydown", (e) => {
   if (!playing) {
     if (e.code === "Escape" && !e.repeat) {
       e.preventDefault();
-      if (screen === "help" || screen === "settings") open(before);
+      if (over(screen)) open(before);
       else if (screen === "paused") play();
     } else arrow(e);
     return;
@@ -266,18 +263,23 @@ addEventListener("keydown", (e) => {
     pause();
     return;
   }
-  if (!USED.has(e.code)) return;
+  if (!whose[e.code]) return;
   e.preventDefault();
-  if (e.repeat) return;
-  if (e.code === "KeyX" && sneaks) {
-    say("You're sneaking. Press Caps Lock to stop, and then X to sprint");
-  } else if (e.code === "KeyX") {
-    running = !running;
-    if (running) held.add("running"); else held.delete("running");
-  }
-  if (PICKS[e.code]) chosen = PICKS[e.code];
-  press(e.code);
+  if (!e.repeat) down(e.code);
 });
+// down is a key or button going down, whatever it's set to do.
+function down(code) {
+  const does = whose[code];
+  if (does === "sprint" && sneaks) {
+    say("You're sneaking. Press " + key("sneak") + " to stop, and then " + key("sprint") + " to sprint");
+  } else if (does === "sprint") {
+    running = !running;
+    if (running) held.add("sprinting"); else held.delete("sprinting");
+  }
+  if (does === "sneak" && code !== "CapsLock") sneak(!sneaks);
+  if (KINDS_OF[does]) chosen = KINDS_OF[does];
+  press(code);
+}
 // Caps Lock switches sneaking on and off, and its light says which. Browsers
 // tell of it in different ways: most send a press and a letting go each time, a
 // Mac only a press for on and only a letting go for off, and the state sent with
@@ -290,10 +292,11 @@ function sneak(on) {
   if (on) {
     held.add("sneaking");
     running = false; // Starting to sneak cancels a sprint.
-    held.delete("running");
+    held.delete("sprinting");
   } else held.delete("sneaking");
 }
 function caps(e) {
+  if (whose.CapsLock !== "sneak") return;
   if (e.code === "CapsLock") {
     if (e.type === "keydown") {
       if (e.repeat) return;
@@ -325,9 +328,19 @@ addEventListener("keyup", (e) => { held.delete(e.code); });
 addEventListener("mousedown", (e) => {
   if (!playing) return;
   e.preventDefault();
-  if (locked) press("Mouse" + e.button); // The click that takes hold of the mouse casts nothing.
+  if (locked && whose["Mouse" + e.button]) down("Mouse" + e.button); // The click that takes hold of the mouse casts nothing.
 });
-addEventListener("mouseup", (e) => { held.delete("Mouse" + e.button); });
+addEventListener("mouseup", (e) => {
+  held.delete("Mouse" + e.button);
+  if (playing) e.preventDefault(); // The side buttons would leave the page.
+});
+// Each notch of the wheel is a press, if it's set to do anything.
+addEventListener("wheel", (e) => {
+  const code = e.deltaY < 0 ? "WheelUp" : "WheelDown";
+  if (!playing || !locked || !e.deltaY || !whose[code]) return;
+  down(code);
+  held.delete(code);
+});
 addEventListener("contextmenu", (e) => { if (playing) e.preventDefault(); });
 addEventListener("mousemove", (e) => {
   if (!playing || !locked) return;
@@ -337,7 +350,7 @@ addEventListener("mousemove", (e) => {
   }
   const speed = Number($("speed").value) * 0.025 * TURN;
   look += e.movementX * speed;
-  tilt -= e.movementY * speed;
+  tilt += ($("invert").checked ? 1 : -1) * e.movementY * speed;
 });
 canvas.addEventListener("click", () => { if (playing && !locked) hold(); });
 document.addEventListener("pointerlockchange", () => {

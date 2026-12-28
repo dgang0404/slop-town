@@ -14,26 +14,37 @@ const kept = {
   },
 };
 
-// The keyboard picture: each row's keys, how wide each is, its group and what
-// it does. Keys with no group aren't used.
-const BOARD = [
-  [["Esc", 1, "move", "pause"], ["1", 1, "spell", "fire"], ["2", 1, "spell", "water"], ["3", 1, "spell", "ice"], ["4", 1, "spell", "electric"], ["5", 1, "spell", "gas"]],
-  [["", 1], ["Q", 1, "spell", "next"], ["W", 1, "move", "forward"], ["E", 1, "spell", "power"], ["R", 1, "drink", "health"], ["", 1]],
-  [["Caps", 1, "move", "sneak"], ["A", 1, "move", "left"], ["S", 1, "move", "back"], ["D", 1, "move", "right"], ["F", 1, "drink", "shield"], ["", 1]],
-  [["Shift", 1, "move", "duck"], ["Z", 1, "spell", "slop"], ["X", 1, "move", "sprint"], ["C", 1, "move", "dodge"], ["V", 1, "fight", "guard"], ["", 1]],
-  [["", 1], ["Space", 4, "move", "jump"], ["", 1]],
-];
-$("keys").replaceChildren(...BOARD.flat().map(([key, wide, group, does]) => {
-  const k = document.createElement("span");
-  k.style.gridColumn = "span " + wide;
-  if (group) {
-    k.className = group;
-    const name = document.createElement("b");
-    name.textContent = key;
-    k.append(name, does);
+// The keyboard picture: each row's keys, by the code the browser gives them, how
+// wide each is, and what's printed on it if that isn't what it's called.
+const BOARD = [["Escape", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5"], ["Tab", "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT"], ["CapsLock", "KeyA", "KeyS", "KeyD", "KeyF", "KeyG"],
+  ["ShiftLeft", "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB"], ["", "Space", ""]];
+const SHORT = { Escape: "Esc", CapsLock: "Caps", Tab: "Tab", Space: "Space", ShiftLeft: "Shift" };
+const DO = { sprint: "sprint", sneak: "sneak", jump: "jump", duck: "duck", dodge: "dodge", power: "power", next: "next", health: "health", shield: "shield" };
+const GROUP = (id) => ["hit", "guard"].includes(id) ? "fight" : ["health", "shield"].includes(id) ? "drink" : DOES.Move.some(([k]) => k === id) ? "move" : "spell";
+function drawKeys() {
+  const drawn = new Set(["Mouse0", "Mouse1", "Mouse2", "ShiftRight"]);
+  $("keys").replaceChildren(...BOARD.flat().map((code) => {
+    const k = document.createElement("span"), id = whose[code];
+    drawn.add(code);
+    if (code === "Space") k.style.gridColumn = "span 4";
+    if (id || code === "Escape") {
+      k.className = id ? GROUP(id) : "move";
+      const name = document.createElement("b");
+      name.textContent = SHORT[code] || keyName(code);
+      k.append(name, id ? DO[id] || id : "pause");
+    }
+    return k;
+  }));
+  $("keys").setAttribute("aria-label", Object.keys(CALLED).map((id) => CALLED[id] + ": " + bothKeys(id)).join(". ") + ". Pause: Esc.");
+  for (const n of [0, 1, 2]) {
+    const id = whose["Mouse" + n];
+    $("button" + n).setAttribute("class", id ? GROUP(id) : "none");
+    $("does" + n).textContent = id || "";
   }
-  return k;
-}));
+  // Whatever is on a key that isn't in the picture.
+  const others = Object.entries(whose).filter(([code]) => !drawn.has(code)).map(([code, id]) => keyName(code) + ": " + CALLED[id].toLowerCase());
+  $("others").textContent = others.length ? "Also, " + others.join(". ") + "." : "";
+}
 
 // The ring of what beats what: each points at the one it beats.
 const RING = [["Ice", "#d0f0ff"], ["Water", "#58a8ff"], ["Fire", "#ff7848"], ["Gas", "#80e888"], ["Electric", "#ffec60"]];
@@ -59,10 +70,11 @@ const RING = [["Ice", "#d0f0ff"], ["Water", "#58a8ff"], ["Fire", "#ff7848"], ["G
 }
 
 // Which screen shows. Back goes to the one before.
-const SCREENS = ["home", "paused", "help", "settings"];
+const SCREENS = ["home", "paused", "help", "settings", "controls"];
+const over = (name) => name !== "home" && name !== "paused";
 let screen = "home", before = "home";
 function open(name) {
-  if (name === "help" || name === "settings") before = screen === "help" || screen === "settings" ? before : screen;
+  if (over(name) && !over(screen)) before = screen;
   screen = name;
   for (const s of SCREENS) $(s).hidden = s !== name;
   $("panel").hidden = false;
@@ -71,6 +83,7 @@ function open(name) {
 }
 for (const b of document.querySelectorAll(".help")) b.addEventListener("click", () => open("help"));
 for (const b of document.querySelectorAll(".settings")) b.addEventListener("click", () => open("settings"));
+for (const b of document.querySelectorAll(".controls")) b.addEventListener("click", () => { $("bound").textContent = "Pick one, and press the new key or mouse button."; open("controls"); });
 for (const b of document.querySelectorAll(".back")) b.addEventListener("click", () => open(before));
 
 // What's held.
@@ -84,7 +97,7 @@ function wield(n) {
 for (const c of document.querySelectorAll(".card")) c.addEventListener("click", () => wield(Number(c.dataset.weapon)));
 wield(weapon);
 
-for (const id of ["speed", "rate", "hints", "turns"]) {
+for (const id of ["speed", "rate", "hints", "turns", "invert"]) {
   const box = $(id), of = box.type === "checkbox" ? "checked" : "value";
   box[of] = kept.get(id, box[of]);
   box.addEventListener("change", () => { kept.set(id, box[of]); tips.show(); });
@@ -112,13 +125,13 @@ function arrow(e) {
 
 // Tips: the first time each thing matters, one line for a few seconds.
 const TIPS = {
-  cast: "Hold the right button to throw spells at a slop. They use up your shield. Left button: hit it up close",
-  guard: "You've been hit! Hold V or the wheel button to guard. Your shield comes back faster",
-  shield: "Your shield is low. Press F to drink a shield potion",
-  health: "Your health is low. Press R to drink a health potion",
-  change: "Each magic beats another. Press 1 to 5, or Z, to change yours",
-  bounce: "Jump as you land to bounce higher, again and again. Race into a wall and it throws you back",
-  explore: "The way on is hidden somewhere. Nothing marks it, so look about",
+  cast: () => `Hold ${key("cast")} to throw spells at a slop. They use up your shield. ${key("hit")}: hit it up close`,
+  guard: () => `You've been hit! Hold ${bothKeys("guard")} to guard. Your shield comes back faster`,
+  shield: () => `Your shield is low. Press ${key("shield")} to drink a shield potion`,
+  health: () => `Your health is low. Press ${key("health")} to drink a health potion`,
+  change: () => `Each magic beats another. Press ${key("next")} for the next, or ${["fire", "water", "ice", "electric", "gas", "slop"].map(key).join(", ")} to pick`,
+  bounce: () => `Press ${key("jump")} as you land to bounce higher, again and again. Race into a wall and it throws you back`,
+  explore: () => "The way on is hidden somewhere. Nothing marks it, so look about",
 };
 const tips = {
   seen: new Set(kept.get("tips", [])), now: "", until: 0,
@@ -133,7 +146,7 @@ const tips = {
     this.seen.add(name);
     kept.set("tips", [...this.seen]);
     this.until = performance.now() + 6000;
-    this.show(TIPS[name]);
+    this.show(TIPS[name]());
   },
   look({ faces, struck, health, shield, mostShield, red, blue, beaten, played }) {
     if (this.now && performance.now() > this.until) this.show();

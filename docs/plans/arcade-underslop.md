@@ -342,8 +342,8 @@ This replaces the rate above. The splash, the blast and the rate have changed ag
 ### Step 4, so far: bouncing higher, and off walls
 
 - **Jumping with a bounce** ("when you fall you should be able to jump to trampoline jump"): press `Space` from 0.15 seconds before you land to 0.1 after, or hold it, and the bounce and a jump are added together. From 10 feet up the plain bounce goes 5 feet, and a timed one 18. One after another they build up to 48 feet, which is enough for any roof, but never nearer than 6 feet to the top of the area. The view dips further and a ring spreads out where you land. Without a press, the bounce is as it was.
-- **Off a wall at fire's speed** you keep 90 in 100 of your speed, and never less than a sprint, going off the way a ball would, with a foot of lift. The fast run goes on in the new direction, so you can go from wall to wall. Slops are thrown back at half speed as before. (mods.md still has half for everybody.)
-- **The view turns with it** in 0.2 seconds, by the shorter way round, and the mouse still works meanwhile. A change of less than 40 degrees doesn't turn it. *Turn me to look the way a wall throws me* in Settings switches it off, and it's off for those whose computer asks for less motion.
+- **Off a wall at fire's speed** you keep 90 in 100 of your speed, and never less than a sprint, going off the way a ball would, with a foot of lift. The fast run goes on in the new direction, so you can go from wall to wall. Slops are thrown back at half speed as before.
+- **The view turns with it** in 0.2 seconds, by the shorter way round, and the mouse still works meanwhile. A change of less than 40 degrees doesn't turn it. *Turn me when a wall throws me* on the Controls page switches it off, and it's off for those whose computer asks for less motion.
 - **In corners and narrow ways:** after two throws within half a second of each other the view stops turning and half the speed goes, until there's been none for a second and a half.
 - **Checked by short tests:** early, late, held and missed jumps; a run of them; a straight hit, slanting ones both ways, a brush, with the setting off, and with the mouse moving; and racing into a corner and a 10-foot passage from 24 directions, where nobody got inside a wall and the view went back and forth at most twice in six seconds. In Chrome a throw off the end of the street was looked at, picture by picture. Not checked: how it feels.
 
@@ -384,6 +384,15 @@ This replaces the rate above. The splash, the blast and the rate have changed ag
 - **A flurry holds nobody still:** hits don't stop a slop from doing anything, and in a test big ones of each kind hit back about as often as when left alone. Every punch that lands shows on it.
 - **The mouse buttons are swapped:** left hits, right casts (owner, 27 December 2026).
 - **How hard a go is now** hasn't been measured. Players are stronger than they were, and "as it plays now", for the difficulties, means after this.
+
+### Step 4, so far: the Controls page
+
+- **From the opening and the pause screen.** Every action is listed with its key or button. Pick one and press the new key, mouse button (the side ones too) or turn of the wheel. It works with the keyboard alone. *Swap hit and cast* is at the top, *Put them all back* at the bottom, and mouse speed, up and down the other way, and turning at walls are there too.
+- **Nothing is ever left without a key.** If the new one was in use, the page says by what and the two change places. `Esc` always pauses. Keys the browser or computer needs (`Ctrl`, `Alt`, the function keys) are refused.
+- **Kept** in the browser's own storage, and back to the first ones if what's stored makes no sense.
+- **Every prompt** names the player's own key: the power, the potions, the magic list, the tips and the pictures in How to play. Letters go by what's printed on the keyboard where the browser says.
+- **Only the page knows of keys.** The game is still given what's done, so the same doings give the same game.
+- **Checked in Chrome** by driving it at 1366 by 650, 1600 by 745 and 1920 by 1080: changing by keyboard and by mouse, a key in use, a side button, the wheel, a refused key, the swap, closing and opening the page again, spoilt storage, and playing with the changed keys. Not tried: a real mouse with side buttons, or another browser.
 
 ### Step 4, so far: flipping through magic, the sides of the screen, and doorways
 

@@ -24,8 +24,8 @@
         <p id="power"></p>
       </div>
       <div id="mine">
-        <p><b>Health</b> <span id="health" class="bar"></span> <kbd>R</kbd> <span id="health-potions"></span></p>
-        <p><b>Shield</b> <span id="shield" class="bar"></span> <kbd>F</kbd> <span id="shield-potions"></span></p>
+        <p><b>Health</b> <span id="health" class="bar"></span> <kbd data-key="health"></kbd> <span id="health-potions"></span></p>
+        <p><b>Shield</b> <span id="shield" class="bar"></span> <kbd data-key="shield"></kbd> <span id="shield-potions"></span></p>
         <p id="state"></p>
       </div>
     </div>
@@ -43,7 +43,7 @@
       </div>
       <button id="play" disabled>Getting ready…</button>
       <p id="land"><label for="seed">Map</label> <input id="seed" inputmode="numeric" maxlength="19" spellcheck="false" autocomplete="off" title="Type a number to play that map again"> <button id="new">New map</button></p>
-      <p class="more"><button class="help">How to play</button> <button class="settings">Settings</button></p>
+      <p class="more"><button class="help">How to play</button> <button class="controls">Controls</button> <button class="settings">Settings</button></p>
     </section>
     <section id="paused" hidden>
       <h1>Paused</h1>
@@ -51,6 +51,7 @@
       <div class="stack">
         <button id="on">Carry on</button>
         <button class="help">How to play</button>
+        <button class="controls">Controls</button>
         <button class="settings">Settings</button>
         <button id="another">New map</button>
         <button id="leave">Leave the game</button>
@@ -60,39 +61,49 @@
       <h2>How to play</h2>
       <p class="groups"><span class="move">Move</span> <span class="fight">Fight</span> <span class="spell">Magic</span> <span class="drink">Potions</span></p>
       <div class="pictures">
-        <div id="keys" role="img" aria-label="W, A, S and D move. X sprints. Space jumps. Shift ducks. Caps Lock sneaks. C dodges. V guards. 1 to 5 and Z pick your magic, and Q goes to the next. E uses its power. R drinks a health potion and F a shield potion. Escape pauses."></div>
-        <svg id="mouse" viewBox="0 0 250 310" role="img" aria-label="Mouse: left button hits, or hits harder when held, right button casts, and the wheel button guards.">
+        <div id="keys" role="img"></div>
+        <svg id="mouse" viewBox="0 0 250 310" role="img" aria-label="What the mouse buttons do">
           <path class="casing" d="M45 150V110Q45 40 125 40Q205 40 205 110V215Q205 295 125 295Q45 295 45 215Z"/>
-          <path class="fight" d="M112 41Q45 44 45 110V145H112Z"/>
-          <path class="spell" d="M138 41Q205 44 205 110V145H138Z"/>
-          <rect class="fight" x="114" y="66" width="22" height="50" rx="11"/>
-          <text class="on" x="80" y="102">hit</text><text class="on" x="172" y="102">cast</text>
-          <text x="125" y="26">guard</text><path class="lead" d="M125 32V64"/>
+          <path id="button0" d="M112 41Q45 44 45 110V145H112Z"/>
+          <path id="button2" d="M138 41Q205 44 205 110V145H138Z"/>
+          <rect id="button1" x="114" y="66" width="22" height="50" rx="11"/>
+          <text id="does0" class="on" x="80" y="102"></text><text id="does2" class="on" x="172" y="102"></text>
+          <text id="does1" x="125" y="26"></text><path class="lead" d="M125 32V64"/>
           <text x="125" y="190">Hold hit to</text><text x="125" y="211">hit harder.</text><text x="125" y="246">Move to look</text>
         </svg>
         <svg id="ring" viewBox="0 0 280 310" role="img" aria-label="Ice beats water, water beats fire, fire beats gas, gas beats electric, and electric beats ice. Slop is outside the ring."></svg>
       </div>
-      <p>Hold cast to keep casting: each spell takes 1 shield. Slop takes none, but has no shield. <kbd>E</kbd> is your magic's power: fire runs, gas flies, electric leaps. Slop's is to guard. Holding hit with bare hands keeps them punching.</p>
+      <p>Hold cast to keep casting: each spell takes 1 shield. Slop takes none, but has no shield. <kbd data-key="power"></kbd> is your magic's power: fire runs, gas flies, electric leaps. Slop's is to guard. Holding hit with bare hands keeps them punching. <span id="others"></span></p>
       <p><button class="back">Back</button></p>
     </section>
     <section id="settings" class="sheet narrow" hidden>
       <h2>Settings</h2>
-      <p class="setting"><label for="speed">Mouse speed</label> <input id="speed" type="range" min="1" max="10" value="4"></p>
       <p class="setting"><label for="rate">Pictures a second</label>
         <select id="rate">
           <option value="30">30, easiest on the computer</option>
           <option value="60" selected>60</option>
           <option value="0">As many as the screen shows</option>
         </select></p>
-      <p class="setting"><label for="turns">Turn me to look the way a wall throws me</label> <input id="turns" type="checkbox" checked></p>
       <p class="setting"><label for="hints">Tips while you play, each shown once</label> <input id="hints" type="checkbox" checked></p>
       <p class="setting"><span>See the tips again</span> <button id="again">Start them over</button></p>
       <p><button class="back">Back</button></p>
+    </section>
+    <section id="controls" class="sheet" hidden>
+      <h2>Controls</h2>
+      <p id="top"><button id="swap">Swap hit and cast</button> <span id="bound" role="status"></span></p>
+      <div id="binds"></div>
+      <div id="feel">
+        <p class="setting"><label for="speed">Mouse speed</label> <input id="speed" type="range" min="1" max="10" value="4"></p>
+        <p class="setting"><label for="invert">Up and down the other way</label> <input id="invert" type="checkbox"></p>
+        <p class="setting"><label for="turns">Turn me when a wall throws me</label> <input id="turns" type="checkbox" checked></p>
+      </div>
+      <p><button class="back">Back</button> <button id="reset">Put them all back</button></p>
     </section>
   </main>
   <script src="wasm_exec.js"></script>
   <script src="draw.js"></script>
   <script src="menus.js"></script>
+  <script src="controls.js"></script>
   <script src="underslop.js"></script>
 </body>
 </html>
