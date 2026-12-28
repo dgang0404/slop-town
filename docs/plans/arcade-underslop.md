@@ -68,15 +68,31 @@ These are proposals, not the owner's words:
 
 ## Results
 
-**Step 1 is built (27 December 2026), in a test room; steps 2 to 8 aren't.** Nobody has played it by hand yet.
+**Steps 1 and 2 are built (27 December 2026); steps 3 to 8 aren't.** There are no slops, magic or score yet.
 
-- **To play:** `go run ./cmd/underslop`, then open the address it prints. It serves this computer only. The machine in the arcade comes at step 5.
+### Step 1: the engine and the page
+
+- **To play:** `go run ./cmd/underslop -map room` for the test room, then open the address it prints. It serves this computer only. The machine in the arcade comes at step 5.
 - **To rebuild the WebAssembly** after changing the engine: `go run ./internal/underslop/page/build`. The result is committed, so an ordinary `go build` needs nothing extra, and a short test fails if it's out of date.
 - **The engine** (`internal/underslop`): 60 fixed steps a second, for one to four players. A map is a list of solid pieces, each a flat shape of up to 16 corners at any angle, standing between any two heights, with a flat or sloping top (up to 45 degrees). Lines can be painted on floors and walls. Maps from outside are checked before they're used.
-- **Moving:** walking, running, jumping, ducking and bouncing by the numbers in mods.md. Steering works in the air. Dodging isn't built yet.
+- **Moving:** walking, running, jumping, ducking and bouncing by the numbers in mods.md. Steering works in the air. Dodging comes in step 3.
 - **Numbers the plan didn't give**, chosen here and easy to change (in `game.go` and `draw.go`): a body 2 feet wide and 6 feet tall, 3 feet when ducking; stairs up to 1½ feet walked without a jump; ducking goes at walking pace; things are drawn up to 300 feet away.
 - **Drawing:** each edge is worked out against the solids in front of it, so only what can be seen is drawn. Joins between pieces of the same colour in a flat wall don't show.
 - **Time to draw one picture at 1920 by 1080**, on the owner's laptop, as WebAssembly: about 3 ms for the test room, and 3 to 6 ms in a made-up spread of 2,500 blocks. In the browser, with the step and the reading of keys, the middle time was about 5 ms and the longest 13 ms. A picture has 16 ms at 60 a second.
 - **Checked by short tests:** the same inputs give the same game, whatever the frame rate; four players sent about at random for 40,000 steps never got inside a wall or each other; drops of 4 to 200 feet bounce by the table; a low ceiling shortens a bounce; the ramps, stairs and duck gap in the test room work.
 - **Checked in Chrome without a window, by a script:** the page loads, goes full screen, takes the mouse, walks, runs and jumps; Esc pauses and stops all drawing; Carry on and Leave work. Not checked: Firefox and other browsers, a slower computer, and how it feels to play.
 - **Still to come here:** more than one player on the page, controls that can be changed, and the way out saying the game is saved, which waits for the arcade's machine in step 5.
+
+### Step 2: the seeded map
+
+- **To play:** `go run ./cmd/underslop` makes a new Underslop each run and prints its seed. `-seed 14` makes that one again, `-map street` is the made-up street, `-map room` the test room, and `-port` picks another port.
+- **How maps are handed over:** the engine asks for its ground an area at a time, by number, and gets plain maps of solids back (`Land`, in `land.go`). The Underslop's map maker, the street and the test room all go in this way, and the makers live in a package of their own (`internal/underslop/maps`) that uses the engine only from outside. A town's streets can be one more.
+- **It goes on for ever.** Areas follow one another east or north and downward, never crossing. The area each player is in and those either side of it are kept, and the rest dropped; one that's come back to is made again just the same.
+- **An area counts as reached** when a player's feet are first past its entrance. The passage leading to it doesn't count. The first area counts as one. The page shows the number at the bottom.
+- **The areas:** three sorts. *Halls:* 4 to 6 squares of 40 feet each way, in rooms of one to nine squares, at three floor heights, with pillars, crates, bunkers, raised platforms and bridges, balconies, sunken pits, ramps and steps, and roofs 20 to 36 feet up. *Caves:* two or three storeys, 24 feet apart, joined by ramps winding round open wells, with shafts to drop down, rocks, mounds and hanging shards. *Slop cities:* streets and squares under a 70-foot roof, with buildings of one to three floors to go into, stairs inside, and one style of roof to a city.
+- **The six kinds** show in the line colours, the marks on the floor and what turns up more: pits where it's flooded or foggy, shards where it's frozen, crates in the old workings. No kind comes twice running.
+- **Always a way through:** a lane 12 feet wide runs through the middle of every square and is never shut, and the rooms are joined like a maze with some loops.
+- **Checked by short tests, about 15 seconds in all:** for 36 seeds, three areas each, a walker separate from the engine found every floor, step, platform, bridge, balcony and pit reachable on foot by walking, jumping, ramps and stairs, and found nowhere to get stuck, even for someone thrown up by a bounce. The engine itself then walked through all three areas. Four players sent about at random on 12 seeds always had ground under them. The same was done for the street. Roofs that slope, and the tops of pillars, rocks, shards, crates and walls, are scenery and weren't required to be reachable.
+- **Time to draw one picture at 1920 by 1080**, as WebAssembly on the owner's laptop: about 4 ms in the biggest halls or caves (470 solids), 5 ms in the biggest city (724), and 7 ms from above that city's roofs. Whatever is wholly behind one nearer thing is now skipped. In the browser the middle time was 2 to 4 ms.
+- **A small hitch:** the next area but one is made as you come into an area. The biggest takes about 22 ms in the browser's WebAssembly, so a picture or two can be late there.
+- **Not done:** arches, rail tracks as solids, gas or water as anything but lines, and buildings bigger than one plot. Areas are laid out on squares, which shows in the straight lanes.
