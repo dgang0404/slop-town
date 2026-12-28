@@ -30,6 +30,13 @@ func TestPlayingAnInstrument(t *testing.T) {
 	if err != nil || !slices.ContainsFunc(options, func(o ActionOption) bool { return o.Action == ActionPlayPiece }) {
 		t.Fatal("not offered", err)
 	}
+	if b.Home.OtherFloorID != "" { // From upstairs as well.
+		moveTo(b, player, Placement{Cell: b.Stairs[slices.IndexFunc(b.Stairs, func(s Stair) bool { return s.Head.FloorID == b.Home.OtherFloorID })].Head})
+		if _, failure := b.planPiece(player, b.Entities[player], sheets[0].ID); failure != nil {
+			t.Fatal("can't go down to it", failure)
+		}
+		atHomeAwake(t, c)
+	}
 	song := sheets[0]
 	began := c.clock.Tick()
 	r, turns := untilDone(t, c, ActionPlayPiece, ActionArgs{Body: song.Title})

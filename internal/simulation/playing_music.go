@@ -121,15 +121,17 @@ func (b *Town) addInstruments(all []Song) {
 }
 
 // instrumentFor is the instrument somebody would play a piece on: one they're
-// carrying, or one where they are that isn't in anybody's hands.
+// carrying, or one in the same place, anywhere in a home, that isn't in
+// anybody's hands.
 func (b *Town) instrumentFor(id string, song Song) (ref string, ok bool) {
 	at, held := b.Entities[id].Placement.Cell, false
+	home := b.homeAt(at)
 	for other, e := range b.Entities {
 		if e.Kind == Actor || e.Gone || !song.suits(e.Name) || !slices.Contains(Instruments, e.Name) {
 			continue
 		}
 		mine := e.Placement.HolderID == id
-		if !mine && (held || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != at.FloorID) {
+		if !mine && (held || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != at.FloorID && (home == nil || b.homeAt(e.Placement.Cell) != home)) {
 			continue
 		}
 		if ref == "" || mine && !held || other < ref {

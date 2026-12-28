@@ -201,6 +201,15 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 
 **The order it's built in** (ours): instruments, sheets and playing a piece, heard with its wrong notes; the shop; playing in the street; playing together; then townsfolk's half noticing.
 
+**Instruments and playing, built** (28 December 2026; `internal/simulation/playing_music.go`, `internal/music/playing.go`):
+- **Eight to take up:** piano, guitar, koto, violin, cello, flute, clarinet and trumpet. Whoever's hobby is music has one at home and two to four pieces that suit their skill. A new game has a choice of instrument under Your music. A piano stays at home; the rest can be carried and played anywhere.
+- **`play piece NAME`,** or Music in the menu, which says how hard each piece is. A piece takes the minutes it lasts, and leaving off early stops it.
+- **How it goes** is a die with skill, how well they know it and the state they're in, against how hard it is. On average, out of a hundred, a beginner at a hard piece slips 50, somebody skilled 21, and the beginner who knows it by heart 32. Slips are heard: wrong, late and missed notes, and a wandering pace.
+- **By heart** after a number of times that's each person's own, more for hard pieces. Somebody with no hobby of music, and room for one, takes it up by playing.
+- **Townsfolk** play at home of an evening, and are heard from the street like any music.
+- About 340 of the pieces can be played by one person. The rest wait for playing together.
+- **Not yet:** the shop, sheet music as things to buy and lend, playing in the street and what comes of it, playing together, singing.
+
 ### Steps
 
 1. **The music table** and a first set of openly licensed pieces, each credited.

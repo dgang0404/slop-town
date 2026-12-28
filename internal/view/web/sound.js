@@ -26,7 +26,7 @@ export function hearMusic(heard) {
       if (h.over) continue; // It was over before anybody here heard it.
       one?.audio.pause();
       one = {id: h.ID, audio: new Audio("/music/" + encodeURIComponent(h.ID) + (h.ref.startsWith("playing/") ? `?on=${encodeURIComponent(h.player)}&slips=${h.slips || 0}&seed=${h.from || 0}` : ""))};
-      if (h.in) one.audio.currentTime = h.in * 60;
+      if (h.in && !h.yours) one.audio.currentTime = h.in * 60; // Your own playing is heard from the first note.
       playing.set(h.ref, one);
       // A page may not play until it's been clicked or typed in.
       one.audio.play().catch(() => addEventListener("pointerdown", () => playing.get(h.ref) === one && one.audio.play().catch(() => {}), {once: true}));
