@@ -8,6 +8,7 @@ INSERT INTO pattern VALUES
  ('song-on','You put a {record} on the {player}: {title}, by {composer}. {phrase:song-start}'),
  ('song-off','You turn off the {player}. {phrase:song-off}'),
  ('fail-song-where','There''s nothing here to play music on. Yours is at home.'),
+ ('fail-song-theirs','It''s their music, in their home.'),
  ('fail-song-unknown','You haven''t got that one.'),
  ('fail-song-same','That''s the one that''s on.'),
  ('fail-song-quiet','There''s no music on.'),

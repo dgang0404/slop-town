@@ -23,6 +23,9 @@ var townSongs = func() []simulation.Song {
 	out := make([]simulation.Song, len(music.Pieces))
 	for i, p := range music.Pieces {
 		out[i] = simulation.Song{ID: p.ID, Title: p.Title, Composer: p.Composer, Minutes: int64((p.Lasts() + time.Minute - 1) / time.Minute)}
+		if alone := p.Alone(); len(alone) > 0 {
+			out[i].For, out[i].Hard = strings.Join(alone, " "), p.Hard()
+		}
 	}
 	return out
 }()
@@ -63,7 +66,7 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 	for _, h := range heard {
 		i := on(h)
 		if h.Over {
-			if i >= 0 && !was[i].Over && !s.aloud() { // Aloud, the page is still playing it, or they heard it end.
+			if i >= 0 && !was[i].Over && !s.aloud() && !h.Yours { // Aloud, the page is still playing it, or they heard it end.
 				fmt.Fprintf(out, "%s comes to its end.\n", h.Title)
 			}
 			continue
@@ -73,6 +76,16 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 		}
 		if i >= 0 && was[i].Near == h.Near || i < 0 && h.Near == simulation.MusicHere && h.In == 0 {
 			continue // Told already, or just put on.
+		}
+		switch {
+		case h.Yours: // Told as it's done.
+			continue
+		case h.By != "":
+			fmt.Fprintf(out, "%s is playing %s, by %s, on the %s.\n", capitalized(h.By), h.Title, h.Composer, h.Player)
+			continue
+		case h.PlayedBadly():
+			fmt.Fprintf(out, "You can hear somebody near having trouble with %s.\n", h.Title)
+			continue
 		}
 		switch h.Near {
 		case simulation.MusicHere:
@@ -108,6 +121,9 @@ func songCommand(line string) (simulation.ActionKind, string, bool) {
 			return simulation.ActionPlaySong, song, true
 		}
 	}
+	if piece, ok := strings.CutPrefix(line, "play piece "); ok && piece != "" {
+		return simulation.ActionPlayPiece, piece, true
+	}
 	return "", "", false
 }
 
@@ -127,17 +143,42 @@ func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []me
 			items = append(items, explained(s.Title, "play song "+s.ID, fmt.Sprintf("%s, about %d %s", s.Composer, s.Minutes, plural(int(s.Minutes), "minute", "minutes"))))
 		}
 	}
-	if len(items) == 0 {
-		return nil
-	}
-	for i := range items {
-		items[i].of = player // Clicked on the map, it opens these.
-	}
 	about := "a " + holds + " of yours on the " + player
 	if on != nil {
 		about = on.Title + " is playing"
 	}
+	for i := range items {
+		items[i].of = player // Clicked on the map, it opens these.
+	}
+	for _, p := range town.PiecesHere(scene) { // Played yourself (simulation/playing_music.go).
+		note := fmt.Sprintf("%s, about %d %s; %s", p.Composer, p.Minutes, plural(int(p.Minutes), "minute", "minutes"), hardness(p.Hard))
+		if p.ByHeart {
+			note += "; you know it by heart"
+		}
+		item := explained("Play "+p.Title+" on the "+p.On, "play piece "+p.ID, note)
+		item.of = p.On
+		items = append(items, item)
+		if player == "" {
+			about = "play the " + p.On
+		}
+	}
+	if len(items) == 0 {
+		return nil
+	}
 	return []menuChoice{opens("Music", about, items)}
+}
+
+// hardness is how hard a piece is to play, in a word.
+func hardness(hard int) string {
+	switch {
+	case hard <= 2:
+		return "easy"
+	case hard <= 5:
+		return "not too hard"
+	case hard <= 8:
+		return "hard"
+	}
+	return "very hard"
 }
 
 // setSound answers "sound", "sound on" and "sound off": whether the page plays the

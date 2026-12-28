@@ -52,7 +52,7 @@ func TestTakingARoom(t *testing.T) {
 	standAt(b, player, foot)
 	standAt(b, bz.Worker, bz.Entry)
 	e := b.Entities[player]
-	e.Money = 500
+	e.Money = b.coins(500)
 	b.Entities[player] = e
 	if _, failure := b.move(player, e, Up); failure == nil {
 		t.Fatal("went up without a room")
@@ -63,7 +63,7 @@ func TestTakingARoom(t *testing.T) {
 	total := b.moneyTotal()
 	b.tookRoom(player, &e, roomActivity, b.now)
 	b.Entities[player] = e
-	if at, r, ok := b.nightRoom(player); !ok || at.FloorID != bz.FloorID || r.Who != player || e.Money >= 500 || b.moneyTotal() != total {
+	if at, r, ok := b.nightRoom(player); !ok || at.FloorID != bz.FloorID || r.Who != player || e.Money >= b.coins(500) || b.moneyTotal() != total {
 		t.Fatal("the room wasn't let and paid for", ok, e.Money)
 	}
 	if _, failure := b.planRoom(player, e); failure == nil {

@@ -32,6 +32,7 @@ type Self struct {
 	ReasonWords map[string]string `json:",omitempty"`
 	Shadow      []string          `json:",omitempty"` // The sides that are strong, by key, or NoShadow alone.
 	Hobbies     []string          `json:",omitempty"` // One to three kinds.
+	Instrument  string            `json:",omitempty"` // What they play, one of Instruments (playing_music.go).
 	Songs       []string          `json:",omitempty"` // Up to three of the pieces there are, by ID (songs.go).
 	Hope        string            `json:",omitempty"` // A goal's ID. One that has already come true is left to the seed.
 	Home        string            `json:",omitempty"` // A kind of home, whatever the difficulty.
@@ -118,7 +119,7 @@ func SelfName(typed string) (string, error) {
 
 func (s *Self) empty() bool {
 	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && s.Genitals == "" && s.CloseLike == "" && s.ClosePace == "" && s.ClosePlay == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
-		len(s.Hobbies) == 0 && len(s.Songs) == 0 && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Eyesight == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornSeason == "" && s.BornDay == ""
+		len(s.Hobbies) == 0 && len(s.Songs) == 0 && s.Instrument == "" && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Eyesight == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornSeason == "" && s.BornDay == ""
 }
 
 // validate checks everything but the identity, which the catalog holds.
@@ -169,6 +170,9 @@ func (s *Self) validate(goals []Goal) error {
 	}
 	if err := only("hobbies", s.Hobbies, hobbyKinds[:], 3); err != nil {
 		return err
+	}
+	if s.Instrument != "" && !slices.Contains(Instruments, s.Instrument) {
+		return fmt.Errorf("unknown instrument %q", s.Instrument)
 	}
 	if err := validSongPicks(s.Songs); err != nil {
 		return err

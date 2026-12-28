@@ -26,7 +26,7 @@ const (
 	foldNature   = "Your nature"
 	foldSkills   = "What you're good at"
 	foldLife     = "Your life"
-	foldSongs    = "Your three songs"
+	foldSongs    = "Your music"
 )
 
 var selfFolds = []string{foldIdentity, foldLooks, foldBody, foldNature, foldSkills, foldLife, foldSongs}
@@ -185,8 +185,8 @@ func selfChoices(packs []string) []newGameChoice {
 	if playPackOn(packs) {
 		one(foldLooks, "play", "Agreed play", func(s *simulation.Self) *string { return &s.ClosePlay }, []newGameOption{{"being held", "held"}, {"being led", "led"}, {"watching", "watched"}})
 	}
-	one(foldLooks, "eyesight", "Eyesight", func(s *simulation.Self) *string { return &s.Eyesight }, []newGameOption{
-		{"good eyes", simulation.EyesightGood},
+	one(foldLooks, "eyesight", "Glasses or not", func(s *simulation.Self) *string { return &s.Eyesight }, []newGameOption{
+		{"good eyes: no glasses needed", simulation.EyesightGood},
 		{"weak eyes: you notice less till you buy glasses, and a bit brighter with them on", simulation.EyesightWeak}})
 
 	level(foldNature, "outgoing", "With people", "introverted", "in between", "outgoing")
@@ -200,7 +200,7 @@ func selfChoices(packs []string) []newGameChoice {
 	}
 	several(foldNature, "shadow", "Shadow sides", len(shadows), func(s *simulation.Self) *[]string { return &s.Shadow }, shadows)
 
-	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Eyes and ears"}, {"endurance", "Time with people"}} {
+	for _, a := range [][2]string{{"strength", "Strength"}, {"walking", "Walking"}, {"intellect", "Learning"}, {"charm", "Charm"}, {"coordination", "Deft hands"}, {"perception", "Noticing things"}, {"endurance", "Time with people"}} {
 		level(foldSkills, a[0], a[1], "not a strong point", "about average", "a strong point")
 		c := &out[len(out)-1]
 		c.set = pickSkill(a[0], c.set)
@@ -210,10 +210,19 @@ func selfChoices(packs []string) []newGameChoice {
 	for _, kind := range simulation.HobbyKinds() {
 		label := kind
 		if said, err := lexicon.Pattern("hobby-" + kind); err == nil && said != "" {
+			// “Playing music”: the sentence without its start, whose word a town picks.
+			if _, doing, ok := strings.Cut(said, "} "); ok {
+				said = capitalized(strings.TrimSuffix(doing, "."))
+			}
 			label = said
 		}
 		hobbies = append(hobbies, newGameOption{label, kind})
 	}
+	var instruments []newGameOption
+	for _, name := range simulation.Instruments {
+		instruments = append(instruments, newGameOption{name, name})
+	}
+	one(foldSongs, "instrument", "An instrument you play", func(s *simulation.Self) *string { return &s.Instrument }, instruments)
 	several(foldLife, "hobby", "Hobbies, up to three", 3, func(s *simulation.Self) *[]string { return &s.Hobbies }, hobbies)
 	for _, g := range hopesWith(packs) {
 		hopes = append(hopes, newGameOption{g.Name, g.ID})
@@ -505,10 +514,15 @@ func foldSays(p *newGamePicks, choices []newGameChoice, fold string) string {
 	}
 	says := fmt.Sprintf("%d chosen, the rest by the seed", n)
 	if fold == foldSongs {
-		if n = len(p.self.Songs); n == simulation.SongsOfYourOwn {
+		n = len(p.self.Songs)
+		says = fmt.Sprintf("%d of three songs chosen", n)
+		if p.self.Instrument != "" {
+			return "the " + p.self.Instrument + ", and " + says
+		}
+		if n == simulation.SongsOfYourOwn {
 			return "all three chosen"
 		}
-		return fmt.Sprintf("%d chosen, the rest by the seed", n)
+		return says
 	}
 	if strong, weak := p.self.SkillsPicked(); fold == foldSkills && strong > 0 {
 		says = fmt.Sprintf("strong points %d, not strong %d", strong, weak)

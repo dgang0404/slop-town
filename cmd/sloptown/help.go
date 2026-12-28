@@ -115,6 +115,7 @@ var helpSubjects = []helpSubject{
 		"job arcade: play any job's game as practice; it takes no time and changes nothing",
 	}},
 	{"games", "cards, boards, music and sport", []string{
+		"play piece NAME: on an instrument of yours, or one that's there; you get better at it by playing",
 		"play song NAME: one of yours, on what you have at home; stop the music",
 		"sound on, sound off: whether the page in the browser plays the music aloud",
 		"euchre, bridge: at a table, with three people free nearby",

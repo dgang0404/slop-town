@@ -22,6 +22,14 @@ func (b *Town) transferItem(actorID string, actorCell CellPosition, action Actio
 		if from.HolderID != "" {
 			reachable = b.openContainerInReach(actorCell, from.HolderID)
 		}
+		if !reachable && from.HolderID == "" && item.Kind == Item && item.Portable { // Over to it first, as anyone would.
+			if at, dir, walks := b.washStep(actorCell, from.Cell); walks {
+				actor := b.Entities[actorID]
+				actor.Seated = false
+				walk := b.fillPhrase("take-walk", "You go over to the {item}.", map[string]string{"item": item.Name})
+				return b.walkTowards(actorID, actor, at, dir, walk, walk, false)
+			}
+		}
 		if !reachable {
 			return spatialEffect{}, b.targetUnavailable()
 		}

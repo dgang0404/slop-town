@@ -31,12 +31,14 @@ const (
 var seededSong = [2]int64{2, 7} // Minutes.
 
 var songPhraseIDs = []string{"song-player", "song-player-detail", "song-walk", "song-on", "song-off",
-	"fail-song-where", "fail-song-unknown", "fail-song-same", "fail-song-quiet", "fail-song-args"}
+	"fail-song-where", "fail-song-theirs", "fail-song-unknown", "fail-song-same", "fail-song-quiet", "fail-song-args"}
 
 // Song is a piece of music as the town knows it.
 type Song struct {
 	ID, Title, Composer string
 	Minutes             int64
+	For                 string `json:",omitempty"` // What one person can play all of it on, with spaces between (playing_music.go).
+	Hard                int    `json:",omitempty"` // How hard that is, from 1 to 10.
 }
 
 // SongPlayer is what's on a gramophone or anything like it, and what's by it to
@@ -60,9 +62,14 @@ type HeardSong struct {
 	Song
 	Player string `json:"player"` // What it's playing on, as it's said: "gramophone".
 	Ref    string `json:"ref"`
-	In     int64  `json:"in"`             // Minutes it's been going.
-	Over   bool   `json:"over,omitempty"` // The town's got to its end. Whoever plays the town quickly may still be hearing it.
-	Near   int    `json:"near"`           // MusicFaint, MusicNextRoom or MusicHere.
+	In     int64  `json:"in"`               // Minutes it's been going.
+	Over   bool   `json:"over,omitempty"`   // The town's got to its end. Whoever plays the town quickly may still be hearing it.
+	From   int64  `json:"from,omitempty"`   // When somebody playing it began.
+	Slips  int    `json:"slips,omitempty"`  // How badly it's being played, out of a hundred, by somebody's own hands (playing_music.go).
+	By     string `json:"by,omitempty"`     // Whoever that is, where they can be seen.
+	Yours  bool   `json:"yours,omitempty"`  // It's the listener.
+	Theirs bool   `json:"theirs,omitempty"` // A neighbour's: one piece follows another by itself.
+	Near   int    `json:"near"`             // MusicFaint, MusicNextRoom or MusicHere.
 }
 
 func songPlayerID(floor string) string { return floor + "/song-player" }
@@ -76,6 +83,14 @@ func (p *SongPlayer) playing(tick int64) *Song {
 
 // song is one of them by its ID, or by its title or some of it.
 func (p *SongPlayer) song(said string) *Song {
+	if i := songNamed(p.Songs, said); i >= 0 {
+		return &p.Songs[i]
+	}
+	return nil
+}
+
+// songNamed is where a song is by its ID, or by its title or some of it, or -1.
+func songNamed(songs []Song, said string) int {
 	plain := func(s string) string {
 		return strings.Join(strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) }), " ")
 	}
@@ -84,17 +99,18 @@ func (p *SongPlayer) song(said string) *Song {
 		func(s Song) bool { return plain(s.Title) == plain(said) },
 		func(s Song) bool { return plain(said) != "" && strings.Contains(" "+plain(s.Title), " "+plain(said)) },
 	} {
-		if i := slices.IndexFunc(p.Songs, is); i >= 0 {
-			return &p.Songs[i]
+		if i := slices.IndexFunc(songs, is); i >= 0 {
+			return i
 		}
 	}
-	return nil
+	return -1
 }
 
 // addSongs stands the player's own machine in their home, with the songs they
 // asked for by it and the seed's for the rest.
 func (b *Town) addSongs(all []Song) error {
 	h := b.Home
+	b.learnAirs(all) // neighbours_music.go
 	if len(all) == 0 || h == nil {
 		return nil
 	}
@@ -120,11 +136,17 @@ func (b *Town) addSongs(all []Song) error {
 	if !ok {
 		return nil
 	}
-	name, holds, _ := strings.Cut(b.lineAt("song-player", "gramophone, record", nil, wordMoment{stable: true, key: h.FloorID}), ", ")
+	name, holds := b.songPlayerWords(h)
 	b.Entities[songPlayerID(h.FloorID)] = SpatialEntity{Name: name, Kind: Bench, Placement: Placement{Cell: at},
 		CloseDetail: b.lineAt("song-player-detail", "your own, with your music in a stack beside it", nil, wordMoment{stable: true, key: h.FloorID}),
 		Songs:       &SongPlayer{Holds: holds, Songs: songs}}
 	return nil
+}
+
+// songPlayerWords are what a home's machine is called, and what goes on it.
+func (b *Town) songPlayerWords(h *Home) (name, holds string) {
+	name, holds, _ = strings.Cut(b.lineAt("song-player", "gramophone, record", nil, wordMoment{stable: true, key: h.FloorID}), ", ")
+	return name, holds
 }
 
 // squareFor is a free square in a home, against as many walls as can be. A flat or a
@@ -184,6 +206,11 @@ func (b *Town) songPlayerFor(id string) (string, SpatialEntity, bool) {
 // planSong puts a song on, or turns off the one that's playing: over to it first.
 func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEffect, *actionFailure) {
 	ref, machine, ok := b.songPlayerFor(id)
+	if h := b.homeAt(actor.Placement.Cell); !ok && h != nil {
+		if on := b.householdSong(h, b.now); on != nil && !on.Over {
+			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-theirs", "It's their music, in their home.")
+		}
+	}
 	if !ok {
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-where", "There's nothing here to play music on. Yours is at home.")
 	}
@@ -257,6 +284,8 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 	if b.Home != nil {
 		listen(b.Home)
 	}
+	heard = append(heard, b.neighboursMusic(at, outside, mine, tick)...) // neighbours_music.go
+	heard = append(heard, b.playersNear(id, at, outside, mine, tick)...) // playing_music.go
 	for i := range b.Homes {
 		listen(&b.Homes[i])
 	}
@@ -271,7 +300,7 @@ func (b *Town) MusicAbout() bool {
 		e := b.Entities[songPlayerID(h.FloorID)]
 		return e.Songs != nil && e.Songs.On != ""
 	}
-	return b.Home != nil && on(b.Home) || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
+	return b.Home != nil && on(b.Home) || len(b.Airs) > 0 || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
 }
 
 // SongsHere are the songs by the machine where somebody is, what it's called, and

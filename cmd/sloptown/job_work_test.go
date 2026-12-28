@@ -17,7 +17,7 @@ func TestAJobExplainsItsWork(t *testing.T) {
 		want, not []string
 	}{
 		{simulation.JobWork{Doing: "shelving", Thing: "the books", Kind: "keeping", Sorts: true, Practice: []string{"intellect", "perception"}},
-			[]string{"The work: shelving the books.", "“work choices”", "check it again or press on", "“work sort” for a sorting game", "“Learning” and “Eyes and ears”"}, nil},
+			[]string{"The work: shelving the books.", "“work choices”", "check it again or press on", "“work sort” for a sorting game", "“Learning” and “Noticing things”"}, nil},
 		{simulation.JobWork{Doing: "kneading", Thing: "the dough", Kind: "making", Moment: "The dough's sticky.", Practice: []string{"coordination"}},
 			[]string{"like “The dough's sticky.” Each time", "“Deft hands”"}, []string{"work sort"}},
 		{simulation.JobWork{Doing: "serving", Thing: "a customer", Kind: "serving", Serving: true},

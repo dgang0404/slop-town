@@ -491,7 +491,8 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 #start-buttons button { min-height: 44px }
 #start-buttons .main { background: var(--amber); border-color: var(--amber); color: var(--on-accent); font-weight: bold }
 #start-buttons .typing { margin-left: auto; background: none; color: var(--muted) }
-#start.waiting :is(input, button) { opacity: .6 }
+#start :is(input, button) { transition: opacity .1s }
+#start.waiting :is(input, button) { opacity: .6; transition-delay: .6s } /* Only a real wait dims the page, not every pick. */
 
 /* The fonts the page carries (assets/fonts/SOURCE.md) and the text sizes.
    Maps printed in the terminal keep letters of one width, so they stay straight. */
@@ -507,6 +508,7 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 :root[data-font="opendyslexic"] { --words: "OpenDyslexic", sans-serif; --headings: var(--words); --reading: var(--words) }
 :root[data-font="plex"] { --words: "IBM Plex Mono", monospace; --headings: var(--words) }
 :root[data-font="garamond"] { --words: "EB Garamond", serif; --headings: var(--words); --reading: var(--words) }
+.face { display: inline-block; white-space: nowrap }
 #scrollback .grid { font-family: var(--grid) }
 :root[data-size="large"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #you, #about-you, #actions) { font-size: 18px }
 :root[data-size="larger"] :is(#scrollback, #command, #observation, #act-reply, #act-dialog button, #map-look, #you, #about-you, #actions) { font-size: 22px }

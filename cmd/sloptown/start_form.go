@@ -232,13 +232,26 @@ func (p *newGamePicks) form(choices []newGameChoice) *view.StartForm {
 	packs := view.StartField{Group: "How it plays", Title: "Packs", Many: true}
 	_, packs.Says, _ = strings.Cut(p.packsSay(), ": ")
 	offered := offeredPacks()
-	packs.Options = append(packs.Options, bundleOptions()...) // bundles.go
 	for _, a := range offered {
 		label := packLabel(a)
 		if fits := packFits(a, offered, p.packs); fits != "" { // pack_fit.go
 			label += ": " + fits
 		}
 		packs.Options = append(packs.Options, view.StartOption{Label: label, Value: "pack " + a.ID, Ticked: slices.Contains(p.packs, a.ID)})
+	}
+	if sets := p.bundleOptions(); len(sets) > 0 { // bundles.go
+		field := view.StartField{Group: "How it plays", Title: "Packs that go together", Many: true, Options: sets, Says: "none"}
+		var on []string
+		for _, o := range sets {
+			if o.Ticked {
+				name, _, _ := strings.Cut(o.Label, ": ")
+				on = append(on, name)
+			}
+		}
+		if len(on) > 0 {
+			field.Says = strings.Join(on, ", ")
+		}
+		f.Fields = append(f.Fields, field)
 	}
 	if len(packs.Options) > 0 {
 		f.Fields = append(f.Fields, packs)
@@ -267,6 +280,9 @@ func previewForm(seed int64, lines, jobs, notes []string, chosen int, regenerate
 		work.Note = "Tick a job to see what its work is and how a shift of it plays."
 		if chosen > 0 && chosen <= len(notes) && notes[chosen-1] != "" {
 			work.Note = notes[chosen-1] // The ticked job's work, and its game.
+		}
+		if slices.ContainsFunc(jobs, func(j string) bool { return strings.Contains(j, " at number ") }) {
+			work.Note += " Where a town has two shops alike, the number is the shop's own, on its street."
 		}
 		f.Fields = []view.StartField{work}
 	}

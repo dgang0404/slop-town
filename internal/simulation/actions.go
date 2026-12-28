@@ -64,7 +64,10 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		}
 	}
 	offer := func(action ActionKind, args ActionArgs) {
-		if _, failure := b.planSpatial(view, Proposal{Action: action, Args: args}); failure == nil {
+		if effect, failure := b.planSpatial(view, Proposal{Action: action, Args: args}); failure == nil {
+			if (action == ActionTake || action == ActionDiscreetTake) && effect.kind != "item_taken" && effect.kind != "item_taken_discreetly" && b.outdoors(b.Entities[actorID].Placement.Cell) {
+				return // Anything lying along the street could be walked to: only what's near is listed.
+			}
 			add(action, args)
 		}
 	}
@@ -403,6 +406,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionBathe, ActionArgs{})
 	offer(ActionMirror, ActionArgs{})
 	offer(ActionMirror, ActionArgs{Body: "tidy"})
+	for _, sheet := range b.Entities[actorID].Sheets { // playing_music.go
+		offer(ActionPlayPiece, ActionArgs{Body: sheet.ID})
+	}
 	if _, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
 		for _, song := range machine.Songs.Songs {
 			offer(ActionPlaySong, ActionArgs{Body: song.ID})

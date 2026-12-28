@@ -1143,7 +1143,7 @@ func Workplace(kind string, draw func(string) uint64) (catalog.Workplace, error)
 		kinds := c.workplaceKinds
 		arcade := slices.Contains(kinds, "arcade") // Added after the rest, with its own draw, so no other town's pick changes.
 		kinds = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool {
-			return k == "arcade" || k == "allotments" || k == "greenhouse" || k == "goods-yard" || k == "dining-room" || k == "park-pavilion" || slices.Contains(trailSites, k) // The edge of town's sites, the allotments, the greenhouse, the goods yard and the dining rooms are never the workplace.
+			return k == "arcade" || k == "allotments" || k == "greenhouse" || k == "goods-yard" || k == "dining-room" || k == "park-pavilion" || k == "music-shop" || slices.Contains(trailSites, k) // The edge of town's sites, the allotments, the greenhouse, the goods yard, the dining rooms and the music shop are never the workplace.
 		})
 		for _, later := range []string{"builders-yard", "fire-station", "herb-shop"} {
 			if i := slices.Index(kinds, later); i >= 0 && len(kinds) > 1 {

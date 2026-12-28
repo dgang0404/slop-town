@@ -659,7 +659,7 @@ function draw(view) {
       // (owner, 26 December 2026), so a stray click never leaves the house.
       cell.classList.add("closer");
       cell.title = "Way out: click, then Enter, to go out";
-      const look = (view.looks || []).find(l => l.x === x && l.y === y) || {things: []};
+      const look = (view.looks || []).find(l => l.x === x && l.y === y) || {text: "Way out", things: []};
       cell.onclick = () => { if (!blocked() && !menuUpFront()) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
     } else if (observed.building) buildingClick(view, cell, observed.building);
   }));
@@ -1119,7 +1119,7 @@ const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
 let fills = 0; // Of clicks close together, only the last fills the box.
 async function fillCommand(look, first = []) {
   if (!el("command").offsetParent && besideMap !== "terminal") {
-    openAct(undefined, look); // The command box is away, so what can be done is listed instead.
+    openAct(undefined, {...look, first}); // The command box is away, so what can be done is listed instead.
     return;
   }
   const input = el("command"), mine = ++fills;
@@ -1357,6 +1357,7 @@ let actLook = null;   // The square clicked, or null.
 let actEnds = "";     // What ends the question shown, if one is.
 async function openAct(line, look, said = "", path = []) {
   if (blocked()) return;
+  if (typeof line === "string" && look?.first?.length) look = look.things.length ? {...look, first: []} : null; // The way out's been taken.
   const revision = ++actRevision, at = path.length ? actDialog.scrollTop : 0;
   actLook = look || null;
   actList.replaceChildren();
@@ -1382,7 +1383,7 @@ async function openAct(line, look, said = "", path = []) {
         return;
       }
       tree = done.tree;
-      actReply.textContent = done.reply;
+      actReply.replaceChildren(withFaces(done.reply));
       actReply.scrollTop = 0;
       if (look) await follow(); // What's there now, not before the turn.
     } else {
@@ -1409,7 +1410,9 @@ function showAct(tree, unasked, path = []) {
   const whole = tree.some(item => item.quick); // Not a hand of cards or a job's next step.
   if (actLook && whole) {
     const about = aboutThings(tree, actLook.things);
-    if (about.length === 1) actLevel(titleOf(about[0]), about[0].items);
+    const first = actLook.first || []; // The way out, over whatever's in it.
+    if (first.length) actLevel(actLook.text, [...first, ...about]);
+    else if (about.length === 1) actLevel(titleOf(about[0]), about[0].items);
     else if (about.length) actLevel("Which one?", about);
     else {
       actLevel(actLook.text, []);
@@ -1605,13 +1608,29 @@ const gridLine = line => /\S {3,}\S/.test(line) || /^\s*(\S{1,2}|\S*\*{3,}\S*)( 
 const colourCode = /\x1b\[(\d+)m/;
 const uncoloured = text => text.replace(/\x1b\[\d+m/g, "");
 const colourNames = {32:"said", 33:"stop", 35:"type", 36:"who", 94:"where"};
-function coloured(text) {
+// A face drawn in signs, such as a table being thrown, ends its line and has no
+// words in it. It's kept in one piece, whatever the width: split over two lines
+// it's only a scatter of signs (owner, 28 December 2026).
+const drawnFace = /(^|[.!?…”}]) (?=\S)((?:(?!\p{L}*(?!oo)[a-z]{2}|\d\.)[^\n]){3,})$/gmu;
+function withFaces(text) {
+  const out = document.createDocumentFragment();
+  let at = 0;
+  for (const m of text.matchAll(drawnFace)) {
+    if (!/[^\x20-\x7e]|[_^:;=<>]/.test(m[2])) continue;
+    const from = m.index + m[1].length + 1;
+    out.append(text.slice(at, from), Object.assign(document.createElement("span"), {className: "face", textContent: m[2]}));
+    at = from + m[2].length;
+  }
+  out.append(text.slice(at));
+  return out;
+}
+function coloured(text, plain) {
   const out = document.createDocumentFragment();
   const parts = text.split(colourCode);
   for (let i = 0; i < parts.length; i += 2) {
     const name = i && colourNames[parts[i - 1]];
     if (!parts[i]) continue;
-    if (!name) { out.append(parts[i]); continue; }
+    if (!name) { out.append(plain ? parts[i] : withFaces(parts[i])); continue; }
     const typed = name === "type" && /^\s*“([^”]+)”$/.exec(parts[i]);
     if (typed) { // Something the game says to type, such as “sights 1”: a click types it (owner, 23 December 2026).
       const link = Object.assign(document.createElement("a"), {className: "t-type t-run", href: "#", textContent: parts[i], title: "Do this"});
@@ -1633,7 +1652,7 @@ function appendTranscript(log, text) {
   let run = [], grid = false;
   const flush = () => {
     if (!run.length) return;
-    const node = coloured(run.join("\n") + "\n");
+    const node = coloured(run.join("\n") + "\n", grid);
     if (grid) {
       const span = document.createElement("span");
       span.className = "grid";
@@ -1832,13 +1851,24 @@ async function startGame() {
   document.body.classList.add("starting");
   el("terminal").hidden = el("start").hidden = false;
   let sending = false;
+  let sent = 0, onPage = "";
+  const waiting = []; // Picked while the last one was being answered: each in its turn.
   const read = async () => {
+    const asked = sent;
     const form = await (await request("/start")).json();
-    if (form) drawStart(form, send);
+    if (!form || asked !== sent) return; // One from before the last pick.
+    if (form.page !== onPage) waiting.length = 0; // The next picks were for the page before.
+    onPage = form.page;
+    if (!waiting.length) drawStart(form, send);
   };
   const send = async command => {
-    if (sending || gameEnded) return;
+    if (gameEnded) return;
+    if (sending) {
+      waiting.push(command);
+      return;
+    }
     sending = true;
+    sent++;
     waitStart(true, /^(see the town|surprise me|regenerate|begin|new|\d+)$/.test(command) ? "One moment: getting the town ready…" : "");
     try {
       await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(command)});
@@ -1850,11 +1880,13 @@ async function startGame() {
       await read();
       applyStyle(); // Its settings change the page at once (start_settings.go).
     } catch (err) {
+      waiting.length = 0;
       waitStart(false, err.message);
     } finally {
       sending = false;
       waitStart(false);
-      wake();
+      if (waiting.length) send(waiting.shift());
+      else wake();
     }
   };
   let view = {starting: true};

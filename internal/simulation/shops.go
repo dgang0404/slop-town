@@ -168,6 +168,11 @@ func (b *Town) putOut(bz *Business, w catalog.Ware, n int) {
 		b.Entities[id] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Food: w.Food && b.eats(), Drink: w.Drink && b.eats(), ForSale: bz.FloorID,
 			Placement: Placement{Cell: b.counterOf(bz)}}
 		b.nameWare(id)
+		if heavy := instrumentWeights[w.Name]; heavy > 0 {
+			thing := b.Entities[id]
+			thing.Weight = heavy
+			b.Entities[id] = thing
+		}
 	}
 }
 
@@ -324,10 +329,13 @@ func (b *Town) shoppersBuy(tick int64) {
 			if _, weapon := armOf(name); (weapon || name == lockpick) && name != needed {
 				continue // Not bought on a whim (brawl_arms.go).
 			}
+			if !b.wantsMusic(id, name) {
+				continue // music_shop.go
+			}
 			if !needPet && name == petFood {
 				continue
 			}
-			kept := bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) || name == needed && len(homeProjects[name]) > 0 // Carried, not taken straight home.
+			kept := slices.Contains(Instruments, name) || bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) || name == needed && len(homeProjects[name]) > 0 // Carried, not taken straight home.
 			if kept && (len(stock[name]) == 0 || b.canCarryThing(id, stock[name][0], b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}
@@ -343,6 +351,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			b.keepPokerPurse(id, -price)
 			sold := b.Entities[item]
 			b.rememberSale(bz, id, name, tick)
+			b.gotMusic(id, name) // music_shop.go
 			if b.planted(name) {
 				b.note(id, "plant_purchase", EventPayload{Shop: floor, Target: item, Body: name, Delta: price})
 			}
@@ -481,7 +490,8 @@ func (b *Town) settleSale(event Event) {
 	}
 	buyer.Money -= event.Payload.Delta
 	b.rememberSale(bz, event.ActorID, b.Entities[event.Payload.Target].wareName(), event.Tick)
-	b.takeSale(bz, event.Payload.Delta) // taxes.go
+	defer b.gotMusic(event.ActorID, b.Entities[event.Payload.Target].wareName()) // music_shop.go
+	b.takeSale(bz, event.Payload.Delta)                                          // taxes.go
 	b.Entities[event.ActorID] = buyer
 	b.keepPokerPurse(event.ActorID, -event.Payload.Delta)
 	if event.ActorID != b.playerID() {

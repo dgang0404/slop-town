@@ -89,10 +89,15 @@ func TestPacksFitTogether(t *testing.T) {
 	for _, c := range p.packMenu() {
 		labels += c.value + " " + c.label + "\n"
 	}
-	want(labels, "bundle good-year A good year: Full barns. (soil and farm tools)", "bundle night Night, for adults\n")
+	want(labels, "bundle good-year A good year: Full barns. (soil and farm tools)", "bundle night Night, for adults (not ticked)\n")
+	p.packs = []string{"desert"} // Picked already, and kept.
 	want(p.tick("bundle good-year"), "A good year: soil and farm tools. Untick any you don't want.")
-	if !slices.Equal(p.packs, []string{"soil", "farm-tools"}) {
-		t.Fatal(p.packs)
+	if !slices.Equal(p.packs, []string{"desert", "soil", "farm-tools"}) || !p.bundleOptions()[0].Ticked {
+		t.Fatal(p.packs, p.bundleOptions())
+	}
+	want(p.tick("bundle good-year"), "A good year isn't ticked.")
+	if !slices.Equal(p.packs, []string{"desert"}) || p.bundleOptions()[0].Ticked {
+		t.Fatal(p.packs, p.bundleOptions())
 	}
 	if got := p.tick("bundle night"); got != adultQuestion || p.asking != "bundle night" || slices.Contains(p.packs, "late") {
 		t.Fatal("didn't ask", got, p.asking)

@@ -468,6 +468,9 @@ func (b *Town) showSeenLine(viewer string, event Event) string {
 }
 
 func (b *Town) validOccasion() error {
+	if err := b.validMusicNoticed(); err != nil { // music_noticed.go
+		return err
+	}
 	if err := b.validShown(); err != nil {
 		return err
 	}

@@ -20,11 +20,13 @@ export function hearMusic(heard) {
   const near = new Set();
   for (const h of on ? last : []) {
     let one = playing.get(h.ref);
-    if (one?.id !== h.ID || one.over && !h.over) { // Another piece, or the same one put on again.
+    if (one && h.theirs && !one.audio.ended && !one.audio.error) {
+      // A neighbour's next piece waits for the last to finish, however fast the town goes.
+    } else if (one?.id !== h.ID || one.over && !h.over) { // Another piece, or the same one put on again.
       if (h.over) continue; // It was over before anybody here heard it.
       one?.audio.pause();
-      one = {id: h.ID, audio: new Audio("/music/" + encodeURIComponent(h.ID))};
-      if (h.in) one.audio.currentTime = h.in * 60;
+      one = {id: h.ID, audio: new Audio("/music/" + encodeURIComponent(h.ID) + (h.ref.startsWith("playing/") ? `?on=${encodeURIComponent(h.player)}&slips=${h.slips || 0}&seed=${h.from || 0}` : ""))};
+      if (h.in && !h.yours) one.audio.currentTime = h.in * 60; // Your own playing is heard from the first note.
       playing.set(h.ref, one);
       // A page may not play until it's been clicked or typed in.
       one.audio.play().catch(() => addEventListener("pointerdown", () => playing.get(h.ref) === one && one.audio.play().catch(() => {}), {once: true}));

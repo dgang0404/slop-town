@@ -8,6 +8,7 @@ package listen
 import (
 	"bytes"
 	_ "embed"
+	"fmt"
 	"html/template"
 	"net/http"
 	"slices"
@@ -56,15 +57,20 @@ func Piece(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	// Somebody's own playing says on what, how badly, and which time it was.
+	own := r.URL.Query().Get("on")
+	slips, _ := strconv.Atoi(r.URL.Query().Get("slips"))
+	seed, _ := strconv.ParseUint(r.URL.Query().Get("seed"), 10, 64)
+	id := fmt.Sprint(p.ID, own, slips, seed)
 	made.Lock()
-	if made.id != p.ID {
-		wav, err := p.WAV()
+	if made.id != id {
+		wav, err := p.Played(own, slips, seed)
 		if err != nil {
 			made.Unlock()
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		made.id, made.wav = p.ID, wav
+		made.id, made.wav = id, wav
 	}
 	wav := made.wav
 	made.Unlock()

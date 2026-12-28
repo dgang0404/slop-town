@@ -10,7 +10,7 @@ import (
 
 func someSongs(n int) (all []Song) {
 	for i := range n {
-		all = append(all, Song{ID: fmt.Sprint("piece-", i), Title: fmt.Sprint("Piece ", i), Composer: "Nobody", Minutes: int64(1 + i%9)})
+		all = append(all, Song{ID: fmt.Sprint("piece-", i), Title: fmt.Sprint("Piece ", i), Composer: "Nobody", Minutes: int64(1 + i%9), For: strings.Join(Instruments, " "), Hard: 1 + i%10})
 	}
 	return all
 }

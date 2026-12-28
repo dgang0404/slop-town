@@ -718,6 +718,12 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					result.Message += "\n" + line // hobby_earnings.go
 				}
 			}
+			if line := nextTown.buskLine(actorID, e, e.Payload.Target == actorID || scene.hasTarget(e.ActorID)); line != "" {
+				result.Message += "\n" + line // busking.go
+			}
+			if line := nextTown.musicNoticedLine(actorID, e); line != "" {
+				result.Message += "\n" + line // music_noticed.go
+			}
 			if e.Kind == "hobby_shown" && e.ActorID != actorID && e.Payload.Target != actorID {
 				if line := nextTown.showSeenLine(actorID, e); line != "" {
 					result.Message += "\n" + line
@@ -1060,7 +1066,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			}
 			result.Message += stop
 		}
-		if (p.Action == ActionSleep || p.Action == ActionNap || p.Action == ActionToilet || p.Action == ActionWash || p.Action == ActionBathe || p.Action == ActionMirror || p.Action == ActionPlaySong || p.Action == ActionStopSong) && primary.kind == "actor_moved" {
+		if (p.Action == ActionSleep || p.Action == ActionNap || p.Action == ActionToilet || p.Action == ActionWash || p.Action == ActionBathe || p.Action == ActionMirror || p.Action == ActionPlaySong || p.Action == ActionStopSong || p.Action == ActionPlayPiece || p.Action == ActionTake || p.Action == ActionDiscreetTake) && primary.kind == "actor_moved" {
 			result.ContinueWalk = !interrupted // On the way to bed: sleep once there (readable.go). The toilet the same.
 		} else if nextTown.MinuteClock && nextTown.ClockRules >= longActionsOnTownTime {
 			busy, more, stop := nextTown.trackLongAction(town, actorID, p.Action, p.Args.Minutes, next.Tick(), interrupted || nextTown.addressed(actorID, events))

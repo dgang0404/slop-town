@@ -162,7 +162,8 @@ While the game window is open, a seeded classical work plays as MIDI ([pastimes]
 - **Heard** in the same room, from the next room, and along the street within three squares of the door.
 - **The clock** takes no notice. The page plays a piece to its end even when the town has got there first, and stops it when it's turned off or out of hearing.
 - **`sound on`** has the page play it. It's off until then, and the words say what's playing either way.
-- **Not yet:** records as things to buy, give and swap; townsfolk's own music; a wind-up running down; how people feel about it; and any of it in a terminal with no page.
+- **Other people's music** (`internal/simulation/neighbours_music.go`): some households have a piece or a few on of an evening, on about two evenings in five, more often where somebody's outgoing or plays. It's heard in their home, and faintly in the street by their door; it's off when nobody there is up; and it isn't yours to turn off. The page finishes one piece before going on to the next.
+- **Not yet:** records as things to buy, give and swap; townsfolk talking about what's on, or putting it on for a guest; a wind-up running down; how people feel about it; and any of it in a terminal with no page.
 
 **The town's own sounds, the first part built** (28 December 2026; `internal/simulation/sounds.go`, `cmd/sloptown/town_sounds.go`). With `sound on`, the page plays what the character can hear, and says it in words too ("You hear: …"), under any music:
 - rain and wind, faint indoors; birds by day, louder at first light in spring and summer and faint in winter, quiet in rain, fog and snow; crickets on summer nights;
@@ -191,6 +192,26 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **Townsfolk too:** they take up instruments, practise and get good, and play together without you. Same rules for both.
 - **Music in a fight:** somebody can play while others fight, or set a music box going. Perhaps a street gang that does just that. Goes with "A fight while a song is on", above, and [the brawler's pack](mods.md).
 - **They half notice:** now and then a townsperson says something like "time goes differently when there's music on", in their own way by their nature. A small wink at the player, never an explanation of the game.
+
+**The owner's answers** (28 December 2026, by the question tool):
+- **The first instrument:** somebody whose hobby is music starts with one, which the player picks in a new game. Anyone else buys one, or is given or lent one. The same for townsfolk.
+- **How well it goes is a roll with your skill,** not a game of pressing keys in time. How well you know the piece and how you feel count too, and the wrong notes are heard.
+- **Learning a piece:** get the sheet music and play from it at once, badly at first. Practised enough, it's known by heart and needs no sheet. Harder pieces take longer. Learning by ear was offered and not chosen.
+- **Playing in the street** can bring all four: tips from people who like it, somebody asking to join in where the piece has a part for them, grumbles for bad playing or late nights (and a word from the law if it's kept up), and people dancing to lively pieces.
+
+**The order it's built in** (ours): instruments, sheets and playing a piece, heard with its wrong notes; the shop; playing in the street; playing together; then townsfolk's half noticing.
+
+**Instruments and playing, built** (28 December 2026; `internal/simulation/playing_music.go`, `internal/music/playing.go`):
+- **Eight to take up:** piano, guitar, koto, violin, cello, flute, clarinet and trumpet. Whoever's hobby is music has one at home and two to four pieces that suit their skill. A new game has a choice of instrument under Your music. A piano stays at home; the rest can be carried and played anywhere.
+- **`play piece NAME`,** or Music in the menu, which says how hard each piece is. A piece takes the minutes it lasts, and leaving off early stops it.
+- **How it goes** is a die with skill, how well they know it and the state they're in, against how hard it is. On average, out of a hundred, a beginner at a hard piece slips 50, somebody skilled 21, and the beginner who knows it by heart 32. Slips are heard: wrong, late and missed notes, and a wandering pace.
+- **By heart** after a number of times that's each person's own, more for hard pieces. Somebody with no hobby of music, and room for one, takes it up by playing.
+- **Townsfolk** play at home of an evening, and are heard from the street like any music.
+- 404 of the 640 pieces can be played by one person. The rest wait for playing together.
+- **The music shop** (`internal/simulation/music_shop.go`): every big town has one, under its era's name: a music seller's in the twenties, a music and record shop in the fifties, an archive kiosk in the colony. A smaller town's music is sold in one of its other shops. It has three to five kinds of instrument, seven to eleven scores and four to seven records (or CDs, or music chips), picked by the seed. A score is yours to play from then on; a record goes with the ones at home. Townsfolk buy there too: an instrument if they've none, and scores they can play. You can try an instrument at the counter.
+- **Playing in the street** (`internal/simulation/busking.go`; the owner chose all four, 28 December 2026): play out of doors, or somewhere people sit, and everyone in earshot makes up their own mind, once a set. Some tip, and tips are taxed like any income. Some dance, some hum, clap or sing along, and some grumble. It goes by their nature and hobbies, how well it's going, whether they like you, and the hour: late at night nearly everyone grumbles. Some townsfolk take a light instrument about with them and play a few pieces to the street of an afternoon, by the same rules.
+- **They half notice** (`internal/simulation/music_noticed.go`): with music on beside you, somebody now and then remarks that time goes oddly with it, or that there's always a tune about when you are. How they put it is by their nature, and nobody says it again for days.
+- **Not yet:** lending and giving music, more pieces arriving at the shop, somebody joining in on their own instrument, playing together, singing.
 
 ### Steps
 

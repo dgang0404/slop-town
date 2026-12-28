@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
 )
@@ -33,7 +34,15 @@ func (setup TownSetup) generateStartingRoom(world string, clock *Timeline) (*Tow
 	if err != nil {
 		return nil, err
 	}
-	if place.ID == work.Kind && place.Name != work.Kind { // Its name in the setting, unless the setup chose another kind.
+	if place.ID != work.Kind { // The setup chose another kind: that one's name.
+		place.Name = strings.ReplaceAll(work.Kind, "-", " ")
+		for _, k := range b.businessList() {
+			if k.ID == work.Kind && k.Name != "" {
+				place.Name = k.Name
+			}
+		}
+	}
+	if place.Name != work.Kind { // Its name in the setting.
 		b.InteriorName = place.Name
 	}
 	prefix := url.PathEscape(world) + "/"

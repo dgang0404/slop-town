@@ -417,6 +417,8 @@ type SpatialEntity struct {
 	ToiletWent           int64               `json:",omitempty"` // The tick they last went, and one more.
 	HandsDirty           int64               `json:",omitempty"` // The tick their hands last wanted washing, and one more, and when they last washed them (washing.go).
 	HandsWashed          int64               `json:",omitempty"`
+	Sheets               []Sheet             `json:",omitempty"` // The sheet music they have (playing_music.go).
+	Playing              *Performance        `json:",omitempty"` // What they're playing on an instrument, or last did.
 	Songs                *SongPlayer         `json:",omitempty"` // What's by a gramophone or the like, and what's on it (songs.go).
 	BathedDay            int64               `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
 	MirrorDay            int64               `json:",omitempty"`
@@ -626,6 +628,10 @@ type Town struct {
 	TalkMix              string                      `json:",omitempty"` // Who talks the town's way: local or mixed; none is everyone (region.go).
 	PlayerSpeech         string                      `json:",omitempty"` // The way the player picked to talk: a speech mod, "plain", or none for the seed's (speech_mods.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
+	MusicNoticed         map[string]int64            `json:",omitempty"` // The day each last remarked on it (music_noticed.go).
+	Scores               []Song                      `json:",omitempty"` // The music the shop sells to play (music_shop.go),
+	Records              []Song                      `json:",omitempty"` // and to listen to.
+	Airs                 []Song                      `json:",omitempty"` // The music people in town have at home (neighbours_music.go).
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity
@@ -972,11 +978,13 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	if err == nil && b != nil {
 		b.seedMoodThresholds()
 		b.seedHobbies()
-		b.seedTeachers() // teaching_places.go
+		b.addInstruments(setup.Songs) // playing_music.go
+		b.seedTeachers()              // teaching_places.go
 		b.seedTrades()
 		b.seedCrafts() // condition.go
 		b.chooseGuide()
-		b.stockSundries() // shops.go
+		b.stockSundries()         // shops.go
+		b.stockMusic(setup.Songs) // music_shop.go
 		if err := b.seedPets(); err != nil {
 			return nil, err
 		}
@@ -1508,6 +1516,9 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validToilet(id, e); err != nil {
+			return err
+		}
+		if err := b.validMusician(id, e); err != nil {
 			return err
 		}
 		if err := b.validSongs(id, e); err != nil {

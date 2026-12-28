@@ -3,6 +3,7 @@ package music
 
 import (
 	"math"
+	"slices"
 
 	"github.com/dgang0404/slop-town/internal/sound"
 )
@@ -13,10 +14,23 @@ const Rate = sound.Rate
 // WAV is a piece played once through, as a sound file in memory that any browser
 // or loudspeaker library can play from any point in it. The same piece always comes
 // out the same.
-func (p *Piece) WAV() ([]byte, error) {
+func (p *Piece) WAV() ([]byte, error) { return p.Played("", 0, 0) }
+
+// Played is a piece as somebody plays it on an instrument of their own, or on what
+// it was written for if none's named, with their slips (playing.go).
+func (p *Piece) Played(own string, slips int, seed uint64) ([]byte, error) {
 	notes, _, long, err := p.Notes()
 	if err != nil {
 		return nil, err
+	}
+	notes = Slips(notes, slips, seed)
+	parts := slices.Clone(p.Parts)
+	for _, o := range OwnInstruments {
+		for i := range parts {
+			if o.Name == own {
+				parts[i].On = o.On
+			}
+		}
 	}
 	mix := make([]float64, int(float64(long)*Tick*Rate)+Rate) // A second for the last notes to die away.
 	type key struct {
@@ -26,7 +40,7 @@ func (p *Piece) WAV() ([]byte, error) {
 	const lets = Rate * 3 / 20 // How long a note takes to stop once it's let go.
 	longest, struck := map[key]int32{}, map[key][]float32{}
 	for _, n := range notes {
-		k := key{p.Parts[n.Part].On, n.Pitch}
+		k := key{parts[n.Part].On, n.Pitch}
 		longest[k] = max(longest[k], n.Long)
 	}
 	for k, most := range longest {
@@ -36,7 +50,7 @@ func (p *Piece) WAV() ([]byte, error) {
 		at := int(float64(n.At) * Tick * Rate)
 		held := int(float64(n.Long) * Tick * Rate)
 		loud := math.Pow(float64(n.Loud)/127, 1.4) * .5
-		for i, v := range struck[key{p.Parts[n.Part].On, n.Pitch}] {
+		for i, v := range struck[key{parts[n.Part].On, n.Pitch}] {
 			if i >= held+lets || at+i >= len(mix) {
 				break
 			}
