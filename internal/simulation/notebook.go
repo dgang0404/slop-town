@@ -188,6 +188,12 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	case "item_dropped":
 		b.noteDisposal(*event)              // fear.go
 		b.afterDrop(*event, &effect.entity) // condition.go
+	case thingsDug:
+		b.gathered(*event, &effect.entity) // gathering.go
+	case thingMade:
+		b.madeThing(*event, &effect.entity) // crafting.go
+	case rawSold:
+		b.soldRaw(*event, &effect.entity)
 	case thingMended:
 		b.mended(*event, &effect.entity)
 	case "mystery_accused":

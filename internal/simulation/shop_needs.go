@@ -64,6 +64,9 @@ func (b *Town) wareNamed(bz *Business, name string) (catalog.Ware, bool) {
 // wareNeed is how much a ware presses on someone today: 0 not at all.
 func (b *Town) wareNeed(id string, w catalog.Ware, day int64) int {
 	e := b.Entities[id]
+	if b.wantsToMake(id, w.Name, day) {
+		return makingNeed // crafting_home.go
+	}
 	switch wareUse(w) {
 	case wareStaple:
 		if b.homeOf(id) != nil && !b.foodAtHome(id) && !b.carriesFood(id) {
@@ -131,10 +134,11 @@ func (b *Town) neededWare(id string, bz *Business, names []string, day int64, af
 // carried; a gift remembers who it's for.
 func (b *Town) boughtFor(id, item string, bz *Business, day int64) {
 	w, ok := b.wareNamed(bz, b.Entities[item].wareName())
-	if !ok || wareUse(w) != wareGift && wareUse(w) != wareStaple {
+	stuff := ok && len(homeProjects[w.Name]) > 0 // To make a present of (crafting_home.go).
+	if !ok || wareUse(w) != wareGift && wareUse(w) != wareStaple && !stuff {
 		return
 	}
-	if wareUse(w) == wareGift {
+	if wareUse(w) == wareGift || stuff {
 		who := b.giftFor(id, day)
 		if who == "" {
 			return
@@ -247,8 +251,8 @@ func (b *Town) giftTurn(id string, e SpatialEntity, tick int64) (spatialEffect, 
 	}
 	for _, item := range slices.Sorted(maps.Keys(b.Entities)) {
 		it := b.Entities[item]
-		if it.Placement.HolderID != id || it.GiftFor == "" || it.Gone {
-			continue
+		if it.Placement.HolderID != id || it.GiftFor == "" || it.Gone || len(homeProjects[it.Name]) > 0 {
+			continue // Cloth and the like is still to be made into something (crafting_home.go).
 		}
 		z := b.Entities[it.GiftFor]
 		if z.Dead {
@@ -287,6 +291,7 @@ func (b *Town) receivedGift(event Event) {
 	b.birthdayPresent(a, z, event.Tick)        // presents.go
 	b.kindnessDone(z, a, kindGift, event.Tick) // To thank them for (kindness.go).
 	b.warmTo(z, a)
+	b.madePresent(a, z, event) // crafting_home.go
 	them := b.Entities[z]
 	feel(&them.Pleased, &them.PleasedFade, &them.Embarrassed, &them.EmbarrassedFade, b.pleasedStepFor(z), FeltPleased, FeltMorePleased, FeltEased)
 	b.Entities[z] = them

@@ -100,6 +100,19 @@ Wear and mending (condition.go). When each thing is harmed is drawn by the seed;
 - `mendAt` (9) is the number to beat to mend something worn, with `mendHarder` (2) more for each step worse and for doing it at home.
 - `mindEven` (10) is the number to beat to laugh it off when somebody breaks a thing of yours.
 
+Gathering (gathering.go). How long it takes, how often a day and how each go turns out are drawn by the seed; these are the rule everyone shares:
+- `gatherAt` (10) is the number to beat with bare hands, and `gatherTool` (4) is what the right tool adds.
+- `gatherTwo` (14) is the number to beat, with a tool, for a second one.
+- `rawPays` (2) is the coins a trade gives for each point of weight, and `rawNeeded` (150) is how much of that, in a hundred, it gives on a day its delivery didn't come.
+
+Making things (crafting.go). How long it takes, which choices come up and how it turns out are drawn by the seed; these are the rule everyone shares:
+- `makeAt` (9) is the number to beat for it not to come out rough, and `makeFineAt` (17) the number for fine.
+- `finishPlain` (0), `finishRough` (1) and `finishFine` (2) are only names for the three ways it can turn out.
+- `makingNeed` (4) is how much a crafty person who means to give a present wants something to make it from, beside the other needs in shops (shop_needs.go).
+- `madeAt` (9) is the number to beat for a present to warm somebody once more because whoever gave it made it, with `madeFine` (3) to the good for fine work.
+- `makeAsks` (2) is how many choices come up on the way.
+- `roughWorth` (60) and `fineWorth` (150) are what rough and fine work sells for, in a hundred of the usual price.
+
 Teeth (teeth.go). The same for everyone; whose tooth aches, who's scared and how long they put it off are each person's own:
 - `alongAt` (9) is the number to beat for somebody scared to let another person come along, with `alongFriend` (4) to the good from someone they like.
 - `checkUpCosts` (1) is the coins for a check-up. Being out of pain is free.

@@ -165,6 +165,9 @@ var justLooking = "just looking"
 type TaskOption struct{ Label, Say string }
 
 func (b *Town) TaskOptions(id string) []TaskOption {
+	if two := b.makingChoices(id); two != nil { // crafting.go
+		return []TaskOption{{"1. " + two[0], "make 1"}, {"2. " + two[1], "make 2"}, {"let my character finish it", "make auto"}}
+	}
 	q := b.Entities[id].Choice
 	if q.Task == "" || notWorkGame(q.Task) { // A treatment's or the papers' game has its own moves.
 		return nil

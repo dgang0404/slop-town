@@ -70,6 +70,8 @@ var helpSubjects = []helpSubject{
 	{"yourself", "food, sleep, washing and who you are", []string{
 		"eat NAME: food you carry or can reach",
 		"go to the toilet: when you need to, at home, at work, or as a customer where you can sit down to eat or drink",
+		"gather wood, bark, willow, stone, ore, copper, coal, clay, sand, flax or beeswax, out where it's found; then sell ITEM to a trade that uses it",
+		"make ITEM: at the bench of somebody whose trade it is, or at home for cloth, paper and baskets, with every part in your hands; make alone is your own job's work",
 		"mend ITEM, or have ITEM mended: things wear, and some break",
 		"see the dentist; go to the dentist with NAME: when somebody's too scared to go alone",
 		"wash my clothes, collect my clothes: at home, or at the laundry, where leave my clothes has it done for you",

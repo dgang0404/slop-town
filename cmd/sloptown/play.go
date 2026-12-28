@@ -916,6 +916,10 @@ func actionCommand(option simulation.ActionOption) string {
 		return "join the class"
 	case simulation.ActionStall:
 		return "rent a stall"
+	case simulation.ActionMake:
+		return "make " + option.Args.Body
+	case simulation.ActionGather:
+		return "gather " + option.Args.Body
 	case simulation.ActionMend:
 		if option.Args.Body != "" {
 			return "have the " + option.Args.Target + " mended"
@@ -1751,7 +1755,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if r := strings.Join(rest, " "); r == "" || r == "at bench" || r == "at the bench" {
 			return simulation.ActionWork, simulation.ActionArgs{Task: "make"}, nil
 		}
-		return "", args, errors.New("Type make at the workplace's bench, or the work's own word, such as knead the dough.")
+		what := strings.Join(rest, " ") // crafting.go
+		for _, article := range []string{"a ", "an ", "the "} {
+			what = strings.TrimPrefix(what, article)
+		}
+		return simulation.ActionMake, simulation.ActionArgs{Body: what}, nil
 	case "let":
 		if strings.Join(rest, " ") == "my character do it" {
 			return simulation.ActionWork, simulation.ActionArgs{Stream: "auto"}, nil
@@ -1801,6 +1809,11 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionTravel, simulation.ActionArgs{Target: "town/" + place}, nil
 		}
 		return "", args, errors.New("Use travel to PLACE. Type places to see where you can go.")
+	case "gather": // gathering.go
+		if len(rest) == 0 {
+			return "", args, errors.New("Gather what? Wood, bark, willow, stone, ore, copper, coal, clay, sand, flax or beeswax, where there is some.")
+		}
+		return simulation.ActionGather, simulation.ActionArgs{Body: strings.Join(rest, " ")}, nil
 	case "mend": // condition.go
 		if noun(rest) == "" {
 			return "", args, errors.New("What do you want to mend?")

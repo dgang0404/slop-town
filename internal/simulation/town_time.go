@@ -104,6 +104,12 @@ func (b *Town) longMinutesFor(id string, action ActionKind) int64 {
 	if action == ActionBathe && b.longMinutes(action) > 0 {
 		return b.minutesOf(id, batheTakes) // washing.go
 	}
+	if action == ActionGather && b.longMinutes(action) > 0 {
+		return b.minutesOf(id, gatherTakes) // gathering.go
+	}
+	if action == ActionMake && b.longMinutes(action) > 0 {
+		return b.minutesOf(id, makeTakes) // crafting.go
+	}
 	if action == ActionMend && b.longMinutes(action) > 0 {
 		return b.minutesOf(id, mendTakes) // condition.go
 	}
@@ -170,7 +176,7 @@ func (b *Town) busyMinute(actorID string, action ActionKind) (spatialEffect, boo
 func (b *Town) trackLongAction(before *Town, actorID string, action ActionKind, asked int, tick int64, addressed bool) (busy, more bool, stop string) {
 	was := before.Entities[actorID]
 	actor := b.Entities[actorID]
-	if actor.Choice.Task != "" && action == ActionWork {
+	if actor.Choice.Task != "" && action == ActionWork || actor.Making != nil && action == ActionMake { // Waiting on their choice.
 		return false, false, ""
 	}
 	if was.away(tick) {

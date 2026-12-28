@@ -84,6 +84,12 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
 
 ### Crafting
 
+**The owner's answers (27 December 2026, by the question tool):**
+- **Two steps** from raw to finished: raw stuff becomes a material (a log becomes planks; ore and coal an iron bar), and the material becomes the thing. Planks, bars and cloth can be bought in the shops, so the first step can be skipped.
+- **Leather is a plant leather** in the base game: from mushrooms, bark or cork, grown and gathered round town, like the make-believe food eggs. The hunting pack adds the real thing.
+- **A roll, plus one or two choices** on the way, as jobs work today: skill and stats make the roll, and the choices can help or hurt. Let my character play skips them.
+
+
 - **At a bench that fits,** with the inputs in hand: `make a stool` at the carpenter's bench, `make a scarf` with wool and needles, `make a pot` at the wheel.
 - **Every ingredient has to be there** (owner, 27 December 2026, by the question tool). If one didn't come, the thing isn't made until it does; nothing is swapped in.
 - **Everything in town can be made** (owner, the same day), from a building down to a small thing. Each recipe leads back to raw materials that the town can gather, grow or be sent. Only special things, such as the Creep Sheet, can't be made. Test: walk every thing's recipe back, and fail on a dead end.
@@ -125,6 +131,10 @@ The newest owner answers (24 December 2026, [building pack](mods.md#a-building-a
    - **Built, 27 December 2026.** The list of skills was already data (the `skill` table, from the mentors' work), read and grown in one place (`skills.go`), and packs could already add to it. The 21 crafts are now in it, from carpentry to candle making. Whoever keeps a shop starts skilled in what it mends. Mending a thing uses its craft's skill and grows it: a beginner who mends 40 things is at 8. The crafts have no lessons yet; those come with making things.
    - Test: the existing practice tests still pass, and a skill added by a test pack grows.
 5. **Crafting:** recipes, benches and rough-to-fine. Start with one craft from each family: a stool, a scarf, a pot.
+   - **First part built, 27 December 2026** (`crafting.go`): `make ITEM` at the bench of a trade that makes it, while somebody's there to lend it, with every part in your hands. Two first steps (a log into a length of timber; ore and coal into an iron bar) and ten things from wood, iron, clay and stone. Two small choices come up on the way (`make 1`, `make 2`), or `make auto` leaves it to the character. It comes out rough, plain or fine, looking closely says so, and it sells for less or more. Every go grows that craft's skill.
+   - **Everything can be made, 27 December 2026:** a thing with no recipe of its own is made of what its trade works in, so 319 things can be made, and `TestEverythingCanBeMade` walks each one back to something gathered. New to gather: bark and willow at the wood, copper ore at the mine, sand at the clay pit, flax at the farm, beeswax at the orchard. New first steps: cloth, plant leather, glass, paper and brass. Shops sell the materials too. A bench offers its main things; anything else is asked for by name. Left out: what somebody wrote, took or cut to fit (letters, photographs, keys), and what's grown, brewed or part of the building. Tables, beds and the like have a recipe, but most can't be carried home until the furniture step. Silver, wool and cotton have no raw stuff yet.
+   - **At home, and as presents, 27 December 2026** (`crafting_home.go`): sewing, paper things and baskets can be made at home by anyone. Some townsfolk are crafty: meaning to give a present, they buy cloth, paper or willow, make it at home that evening, and give it when they next meet. A present its giver made can warm somebody once more, by their nature and how fine it is.
+   - Still to come: shopkeepers making what's on their shelves; lessons in the crafts; silver, wool and cotton.
    - Test: a skilled maker makes fine things more often, inputs are used up, and a townsperson of the trade stocks their shop.
 6. **Packs meet here:** a small test pack adds a material and a kind of harm, and its things take that harm with no code of its own.
 
