@@ -180,3 +180,18 @@ func TestABrokenShopDoor(t *testing.T) {
 		t.Fatal("broke a door without the pack")
 	}
 }
+
+// Whoever's window was put through keeps it in mind, and the town still saves.
+func TestABrokenWindowIsKeptInASave(t *testing.T) {
+	t.Parallel()
+	c, b, h := buildingTown(t, 42)
+	owner := b.mindsBuilding(h.Door, player)
+	b.keepPart(h.Door, "window", BrokenPart{Condition: conditionBroken, By: player, Tick: b.now})
+	b.keepBreakage(owner, partKey(h.Door, "window"), &Breakage{By: player, Name: "window", Cost: 1})
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("it doesn't come back")
+	}
+}

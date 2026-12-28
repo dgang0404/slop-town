@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Breaking and mending buildings, with the building pack (owner, 22 and 24
@@ -84,6 +85,12 @@ func partNamed(name string) *buildingPart {
 }
 
 func partKey(door, part string) string { return door + "#" + part }
+
+// isPartKey reports whether a key names a part of a building that's in town.
+func (b *Town) isPartKey(key string) bool {
+	door, part, ok := strings.Cut(key, "#")
+	return ok && partNamed(part) != nil && b.Entities[door].Kind == Door
+}
 
 func (b *Town) partOf(door, part string) BrokenPart { return b.Parts[partKey(door, part)] }
 
