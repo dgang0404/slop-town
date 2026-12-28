@@ -50,9 +50,10 @@ func (b *Town) wallWord(id string) string {
 
 // BuildPlan is a design, and what whoever's building has changed in it.
 type BuildPlan struct {
-	Walls string // The material, by ID.
-	Rooms int
-	Porch bool `json:",omitempty"`
+	Walls  string // The material, by ID.
+	Rooms  int
+	Porch  bool   `json:",omitempty"`
+	Inside string `json:",omitempty"` // The ground floor as drawn (building_inside.go); "" for rooms side by side.
 }
 
 // Build is a plot somebody has asked for, and what they mean to put on it.
@@ -117,6 +118,8 @@ func (b *Town) designs() (out []BuildPlan) {
 	shuffle(b.Seed, "build/walls", walls)
 	for i := range mostDesigns {
 		out = append(out, BuildPlan{Walls: walls[i%len(walls)], Rooms: i + b.rangeFor("build/rooms/"+strconv.Itoa(i), fewestRooms, 2), Porch: b.rangeFor("build/porch/"+strconv.Itoa(i), 0, 1) == 1})
+		p := &out[i]
+		p.Inside = p.layout(insideKinds[b.rangeFor("build/inside/"+strconv.Itoa(i), 0, len(insideKinds)-1)])
 	}
 	return out
 }
@@ -171,8 +174,15 @@ func (b *Town) buildOptions(id string) (out []string) {
 	case !b.builds():
 		return nil
 	case x != nil && x.Refused == 0:
+		if x.Given > 0 && !b.wallsUp(x) && !x.finished() {
+			for _, kind := range insideKinds {
+				if x.Plan.layout(kind) != x.Plan.inside() {
+					out = append(out, "plan "+kind) // building_inside.go
+				}
+			}
+		}
 		if x.Given == 0 || x.Goes > 0 {
-			return nil // Once it's begun, the plan stands.
+			return out // Once it's begun, the rest of the plan stands.
 		}
 		if x.Plan.Rooms < mostRoom {
 			out = append(out, "plan bigger")
@@ -211,6 +221,9 @@ func (b *Town) planPlot(id, body string) (spatialEffect, *actionFailure) {
 		if rest == "" {
 			return b.councilEffect(id, nil, nil, b.fillPhrase("build-plan-now", "For {place}, you've planned {design}.", vars)), nil
 		}
+		if effect, no, ok := b.planInside(id, x, rest); ok {
+			return effect, no // building_inside.go
+		}
 		if x.Goes > 0 {
 			return refuse("fail-build-begun", "It's begun now. It'll have to be what you planned.")
 		}
@@ -223,8 +236,10 @@ func (b *Town) planPlot(id, body string) (spatialEffect, *actionFailure) {
 		switch rest {
 		case "bigger":
 			plan.Rooms++
+			plan.Inside = ""
 		case "smaller":
 			plan.Rooms--
+			plan.Inside = ""
 		case "porch":
 			plan.Porch = !plan.Porch
 		default:
@@ -356,7 +371,7 @@ func (b *Town) validBuilds() bool {
 	seen, at := map[string]bool{}, map[CellPosition]bool{}
 	for _, x := range b.Council.Builds {
 		if seen[x.Asker] || at[x.Door] && x.Refused == 0 || b.Entities[x.Asker].Kind != Actor || x.Asked < 0 || x.Given < 0 || x.Refused < 0 || x.Goes < 0 || x.Loads < 0 || x.Loads > mostLoads+siteHandsMost || len(x.Coming) > siteHandsMost || x.Day < 0 || x.Fed < 0 || x.Last < 0 || x.Flaws < 0 || x.Flaws > x.Goes || x.Asking < 0 || x.Given == 0 && x.Goes+x.Loads > 0 || (x.Done > 0) != x.finished() || len(x.Fitted) > 0 && !x.finished() || len(x.lacks())+len(x.Fitted) != len(fittings) ||
-			x.Plan.Rooms < fewestRooms || x.Plan.Rooms > mostRoom || b.materialByID(x.Plan.Walls) == nil {
+			x.Plan.Rooms < fewestRooms || x.Plan.Rooms > mostRoom || x.Plan.Inside != "" && !x.Plan.validInside(x.Plan.Inside) || b.materialByID(x.Plan.Walls) == nil {
 			return false
 		}
 		seen[x.Asker] = true

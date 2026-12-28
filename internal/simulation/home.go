@@ -132,6 +132,7 @@ type Home struct {
 	OtherFloorID string       `json:",omitempty"` // Upstairs, in a two-floor home (upstairs.go).
 	OtherCells   [][]TownCell `json:",omitempty"`
 	Over         string       `json:",omitempty"` // The shop a flat is over: its floor (upstairs.go).
+	Inside       string       `json:",omitempty"` // A built house's ground floor, as drawn (building_inside.go).
 	Room         string       `json:",omitempty"` // What the room built on at the back is (building_room.go).
 	Post         CellPosition `json:",omitzero"`  // Where the guest or the clerk spends the day: their seat at the table (cast_homes.go).
 }
@@ -334,6 +335,9 @@ func (b *Town) homePlace(cell CellPosition) PerceptionKind {
 			return InBedroom
 		}
 		return style.place
+	}
+	if home.Inside != "" && cell.FloorID == home.FloorID && len(rooms) > 0 {
+		return InLivingRoom // Downstairs, however it's divided (building_inside.go).
 	}
 	if cell.Y >= len(rooms) {
 		return style.place // The doorway through to it.

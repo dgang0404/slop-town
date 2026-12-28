@@ -44,6 +44,7 @@ export function gameParts(game, tree, play, again) {
   if (game.game === "job-arcade") return [arcade(tree, play, !!game.over)];
   if (game.job) return [...parts, ...job(game.job, items, play, used), choices(items, used, play)];
   if (game.game === "chess" || game.game === "draughts") parts.push(...board(game, play, again));
+  if (game.game === "rooms") return [plan(game, play), choices(items.filter(i => /^council plan /.test(i.value)), used, play)];
   if (game.game === "dominoes") parts.push(...dominoes(game, items, play, again, used));
   else {
     if (game.table?.length) parts.push(cards("On the table", game.table));
@@ -202,6 +203,27 @@ function board(game, play, again) {
   if (moves.length) parts.push(make("p", "game-note", chosen ? "Now press where it goes." : "Your turn: press one of your pieces, then where it goes."));
   if (game.last) parts.push(make("p", "game-note", "Last move: " + game.last + "."));
   return parts;
+}
+
+// The plan of a house: a square for a square, to press walls in and out.
+function plan(game, play) {
+  const rows = (game.rows || []).map(row => row.split(" ")), free = new Set(game.moves || []);
+  const grid = make("div", "rooms-plan");
+  grid.style.setProperty("--wide", rows[0]?.length || 1);
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", game.title);
+  const is = {"#": "wall", ".": "floor", e: "the front door", u: "the stairs"};
+  rows.forEach((row, y) => row.forEach((mark, x) => {
+    const at = (x + 1) + " " + (y + 1), what = is[mark] || "floor";
+    const s = pressable("room-square " + (mark === "#" ? "walled" : "open"), free.has(at) ? "council plan " + at : "", play,
+      (x + 1) + " along, " + (y + 1) + " back: " + what + (free.has(at) ? mark === "#" ? ", press to take it out" : ", press for a wall" : ""));
+    if (mark === "e") s.textContent = "door";
+    if (mark === "u") s.textContent = "stairs";
+    grid.append(s);
+  }));
+  const box = make("div");
+  box.append(grid, make("p", "game-note", "Press a square to put up a wall, or to take one out. There's always a way through to every part."));
+  return box;
 }
 
 // ---- Sports ----

@@ -382,6 +382,7 @@ Owner's answers, 15 December 2026. Most of the fire and building work is this pa
   - **Free before, work after.** The plan can change until the walls go up. After that, knocking through or putting up an inner wall takes an hour each.
   - **Properly bigger:** each room of a design adds real floor space, so a five-room house is large.
   - **A cellar** can be dug as extra work where the ground isn't wet. It stays cool and dark, and is good for keeping things.
+  - **How it works** (`building_inside.go`): at the hall or on the plot, the plan of the house is in the game window, a square for a square. Pressing one, or `council plan 3 2`, puts up a wall or takes it out; `council plan open`, `side`, `back` and `hall` are the ready-made layouts. The door, the stairs and a way through to everywhere have to stay. Once it stands, `build knock north` and `build partition north` are an hour each, on the square beside you. The cellar isn't built yet.
 - **Slop material in buildings waits** for the packs that bring any to town, the full Underslop and Slop Waves.
 - **Changes to a home that's standing** (owner, 28 December 2026, by the question tool):
   - **An extra room** starts empty, and whoever builds it picks what it is: a bedroom, a workshop, a study or a storeroom. It goes to the council's meeting, like a plot.

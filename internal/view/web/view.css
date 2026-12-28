@@ -272,6 +272,11 @@ button.card:hover, button.card:focus-visible { background: #fff; transform: tran
 #game-board button { cursor: pointer }
 #game-board button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px }
 .game-choices { display: flex; flex-wrap: wrap; gap: 6px }
+.rooms-plan { display: grid; grid-template-columns: repeat(var(--wide), 1fr); width: 100%; max-width: calc(var(--wide) * 48px); gap: 2px; padding: 4px; background: var(--line); border-radius: 6px }
+.room-square { aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 2px; display: grid; place-items: center; font-size: 11px; color: var(--muted); background: var(--deep) }
+.room-square.walled { background: var(--amber) }
+button.room-square { cursor: pointer }
+button.room-square:hover, button.room-square:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px }
 .game-choices:empty { display: none }
 .game-how, .game-ask, .game-said { margin: 0; line-height: 1.45 }
 .game-how { color: var(--muted); font-size: 14px }

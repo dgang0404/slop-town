@@ -129,6 +129,10 @@ Extra rooms (building_room.go):
 - `roomRows` (3) is the new room's two rows of floor and the wall beyond.
 - `studyHelps` (10) gives one minute more for every ten read in a study.
 
+Your own rooms (building_inside.go):
+- `insideWide` (4) and `insideDeep` (3) are a house's squares across and front to back, with one more of each for every room, so one room is 5 by 4 and five are 9 by 8.
+- `insideInRow` (3) keeps the rooms of a ready-made layout from being too narrow to turn round in.
+
 Roofs and chimneys (building_roof.go):
 - `oldHurts` (2) makes weather that many times likelier to get at a roof or a chimney that's worn already.
 

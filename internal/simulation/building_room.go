@@ -46,6 +46,15 @@ type RoomAsk struct {
 func (h *Home) planRows(kind string) []string {
 	plan := homeStyles[kind].plan
 	rows := plan[:]
+	if h.Inside != "" { // As drawn (building_inside.go), and any room on the end goes the whole way across.
+		if rows = h.insideRows(); h.Room == "" {
+			return rows
+		}
+		last := rows[len(rows)-1]
+		way := max(strings.Index(last, "."), 0)
+		wall, floor := strings.Repeat("#", len(last)), strings.Repeat(".", len(last))
+		return append(rows, wall[:way]+"."+wall[way+1:], floor, floor, wall)
+	}
 	if h.Room == "" {
 		return rows
 	}

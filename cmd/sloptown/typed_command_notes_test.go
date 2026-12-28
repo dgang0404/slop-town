@@ -177,7 +177,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"wash",
 		"wash my clothes",
 		"see the dentist",
-		"mend the teapot", "mend the window", "mend the roof", "mend the chimney", "council plot", "council plot 1", "council room", "council room bedroom", "build room", "council plan", "council plan bigger", "build", "build 1", "build auto", "build with a log", "build day 1", "build lunch", "build take over", "take down the house", "take down the shop", "salvage", "build again", "build stove", "build shed", "build porch", "build wall", "build water", "build drain", "build game", "build up", "build down", "build hold", "build undo", "move in", "break the window",
+		"mend the teapot", "mend the window", "mend the roof", "mend the chimney", "council plot", "council plot 1", "council room", "council room bedroom", "council plan open", "council plan 3 2", "build knock north", "build partition north", "build room", "council plan", "council plan bigger", "build", "build 1", "build auto", "build with a log", "build day 1", "build lunch", "build take over", "take down the house", "take down the shop", "salvage", "build again", "build stove", "build shed", "build porch", "build wall", "build water", "build drain", "build game", "build up", "build down", "build hold", "build undo", "move in", "break the window",
 		"gather wood",
 		"make a footstool",
 		"have the teapot mended",

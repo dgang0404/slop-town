@@ -240,6 +240,9 @@ func (b *Town) planBuild(id string, actor SpatialEntity, what string) (spatialEf
 	if what == siteTakeOver {
 		return b.planTakeOver(id, actor) // building_stall.go
 	}
+	if strings.HasPrefix(what, knockWork) || strings.HasPrefix(what, screenWork) {
+		return b.planInsideWork(id, actor, what) // building_inside.go
+	}
 	if extraByID(what) != nil {
 		return b.planExtra(id, actor, what) // building_extras.go
 	}

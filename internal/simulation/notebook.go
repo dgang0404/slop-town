@@ -194,6 +194,8 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 		b.chainPartKept(*event) // chain_parts.go
 	case partHit, partMended:
 		b.buildingChanged(*event, &effect.entity) // building_parts.go
+	case insideWorked:
+		b.changeInside(event.Payload.Target, event.Payload.Body) // building_inside.go
 	case extraWorked:
 		b.workedOnExtra(*event, &effect.entity) // building_extras.go
 	case ruinWorked:

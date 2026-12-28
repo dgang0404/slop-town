@@ -347,6 +347,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	for _, body := range b.ruinWork(actorID) {
 		add(ActionTakeDown, ActionArgs{Body: body}) // building_ruin.go
 	}
+	for _, body := range b.insideWork(actorID) {
+		add(ActionBuild, ActionArgs{Body: body}) // building_inside.go
+	}
 	for _, body := range b.buildingWork(actorID) {
 		add(ActionBuild, ActionArgs{Body: body}) // building_site.go
 	}

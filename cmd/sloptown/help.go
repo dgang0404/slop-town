@@ -73,7 +73,7 @@ var helpSubjects = []helpSubject{
 		"gather wood, bark, willow, stone, ore, copper, coal, clay, sand, flax or beeswax, out where it's found; then sell ITEM to a trade that uses it",
 		"make ITEM: at the bench of somebody whose trade it is, or at home for cloth, paper and baskets, with every part in your hands; make alone is your own job's work",
 		"mend ITEM, or have ITEM mended: things wear, and some break",
-		"council plot, at the hall: ask for ground to build on; council plan: change what you'll build, with the building pack",
+		"council plot, at the hall: ask for ground to build on; council plan: change what you'll build, with the building pack; council plan open, side, back or hall, or council plan 3 2: draw the rooms; build knock north, build partition north: change them once it stands",
 		"build, at your plot: a go at your house, about an hour each; build with a log: put something you've got towards it",
 		"build day 1 (tomorrow), 2 or 3: ask everybody to come and help at your plot, and see who does",
 		"build lunch: hand the food you have round to everybody helping",

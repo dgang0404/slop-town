@@ -80,7 +80,8 @@ func (b *Town) raiseHouse(id string) {
 		h.Kind = builtTallHome
 	}
 	h.Door = h.FloorID + "-door"
-	h.Cells = b.homePlan(h.Kind, h.FloorID, &h.Entry)
+	h.Inside, h.Entry = x.Plan.inside(), CellPosition{FloorID: h.FloorID} // building_inside.go
+	h.Cells = b.roomCells(&h)
 	b.Stairs = slices.Clone(b.Stairs)
 	b.Homes = append(slices.Clip(b.Homes), h)
 	b.addUpstairs(&b.Homes[len(b.Homes)-1], nil)
@@ -213,6 +214,8 @@ func (b *Town) validBuilt(h *Home) error {
 	switch {
 	case !b.builds() || x == nil || !x.finished() || (h.Kind == builtTallHome) != (x.Plan.Rooms > 2):
 		return fmt.Errorf("a house nobody built for %q", h.Owner)
+	case !x.Plan.validInside(h.Inside):
+		return fmt.Errorf("invalid rooms in the new house for %q", h.Owner)
 	case h.FloorID != h.Owner+"-built" || h.Door != h.FloorID+"-door" || h.Host != "" || h.Reason != "" || h.Over != "" || h.Post != CellPosition{}:
 		return fmt.Errorf("invalid new house for %q", h.Owner)
 	case h.Vacant && len(h.Members) > 0 || len(h.Members) == 1 || len(h.Members) > 1 && h.Members[0] != h.Owner:
