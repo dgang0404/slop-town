@@ -830,6 +830,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	if place := b.cabinetErrand(id, tick); place != "" {
 		return place // A go on the arcade's cabinet (job_cabinet.go).
 	}
+	if place := b.gigErrand(id, tick); place != "" {
+		return place // To hear a band (gigs.go).
+	}
 	if place := b.iceErrand(id, tick); place != "" {
 		return place // For an ice (ice_cream.go).
 	}

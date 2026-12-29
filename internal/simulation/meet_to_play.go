@@ -165,8 +165,11 @@ func (b *Town) planMeetPlay(view Observation, actor SpatialEntity, args ActionAr
 // meetWhen is a time agreed, as it's said: "at seven tonight".
 func (b *Town) meetWhen(meet, now int64) string {
 	at := "at " + b.spokenClock(b.ClockMinute(meet))
-	if townDay(meet) != townDay(now) {
+	switch days := townDay(meet) - townDay(now); {
+	case days == 1:
 		return "tomorrow " + at
+	case days > 1:
+		return "in " + numberWord(int(days)) + " days, " + at
 	}
 	return at
 }
@@ -462,8 +465,11 @@ func (b *Town) playDateLine(viewer string, event Event) string {
 		return b.fillPhrase("meet-play-missed", "There's no sign of {name}. They're not coming.", words)
 	case playReminder:
 		words["title"], words["when"], words["where"] = event.Payload.Body, "at "+b.spokenClock(b.ClockMinute(int64(event.Payload.Value))), "at home"
-		if event.Payload.Stream == meetHere {
+		switch event.Payload.Stream {
+		case meetHere:
 			words["where"] = "where you agreed"
+		case meetGig:
+			words["where"] = "at the " + b.gigWhere(viewer) // gigs.go
 		}
 		return b.fillPhrase("meet-play-remind", "You're to play {title} {when}, {where}.", words)
 	}
@@ -471,7 +477,7 @@ func (b *Town) playDateLine(viewer string, event Event) string {
 }
 
 func (b *Town) validPlayDate(id string, e SpatialEntity) error {
-	if d := e.PlayDate; d != nil && (e.Kind != Actor || b.Entities[d.Host].Kind != Actor || d.Meet <= 0 || d.Late < 0 || d.Song == "" || d.Place != meetHere && d.Place != meetHome) {
+	if d := e.PlayDate; d != nil && (e.Kind != Actor || b.Entities[d.Host].Kind != Actor || d.Meet <= 0 || d.Late < 0 || d.Song == "" || d.Place != meetHere && d.Place != meetHome && d.Place != meetGig) {
 		return fmt.Errorf("invalid time to play for %q", id)
 	}
 	return nil

@@ -239,6 +239,8 @@ func bandCommand(a simulation.ActionArgs) string {
 		return "ask " + a.Target + " to join the band"
 	case "out":
 		return "tell " + a.Target + " to leave the band"
+	case "gig":
+		return "ask " + a.Target + " for a gig"
 	case "rename":
 		return "name the band " + a.Body
 	}
@@ -261,6 +263,8 @@ func bandMenu(scene simulation.Scene, options []simulation.ActionOption, name st
 			names = append(names, explained("Call it "+o.Args.Body, command, "they'll say yes or no"))
 		case "ask":
 			items = append(items, explained("Ask "+who+" to join the band", command, "they'll say yes or no"))
+		case "gig":
+			items = append(items, explained("Ask "+who+" for a gig", command, "an evening for your band here, for a fee and tips"))
 		case "out":
 			items = append(items, explained("Tell "+who+" to leave the band", command, "they'll mind"))
 		}

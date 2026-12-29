@@ -64,6 +64,7 @@ type Band struct {
 	Plays   int            `json:",omitempty"` // Pieces they've played, all of them in it.
 	Last    int64          `json:",omitempty"` // When they last did.
 	Heard   map[string]int `json:",omitempty"` // Who's heard them, and how often.
+	Gig     *Gig           `json:",omitempty"` // An evening they've agreed to play (gigs.go).
 }
 
 // BandsTown is what the town keeps about bands.
@@ -155,7 +156,7 @@ func (b *Town) playedTogether(lead string, p *Performance) {
 		}
 	}
 	if i := b.bandOfAll(ids); i >= 0 {
-		b.changeBand(i, func(x *Band) { x.Plays++; x.Last = b.now })
+		b.changeBand(i, func(x *Band) { x.Plays++; x.Last = b.now; x.atGig(p.At, b.now) })
 	}
 }
 
@@ -239,6 +240,8 @@ func (b *Town) planBand(view Observation, actor SpatialEntity, args ActionArgs) 
 		return no("fail-band-none", "You're not in a band.")
 	}
 	switch do {
+	case bandGig:
+		return b.planGig(view, actor, who) // gigs.go
 	case bandStart, bandAsk:
 		them := b.Entities[who]
 		switch {
@@ -299,6 +302,9 @@ func (b *Town) bandChanged(event Event) {
 	id, who, name := event.ActorID, event.Payload.Target, event.Payload.Body
 	mine := b.bandOf(id)
 	switch event.Payload.Verdict {
+	case bandGig:
+		b.gigAgreed(event) // gigs.go
+		return
 	case bandStart:
 		if mine < 0 && b.bandOf(who) < 0 {
 			b.Bands.List = append(slices.Clone(b.Bands.List), Band{Name: name, Members: []string{id, who}, Since: event.Tick, Last: event.Tick})
@@ -307,7 +313,7 @@ func (b *Town) bandChanged(event Event) {
 		if mine >= 0 && b.bandOf(who) < 0 {
 			b.changeBand(mine, func(x *Band) { x.Members = append(x.Members, who) })
 		}
-	case bandStart + "/no", bandAsk + "/no":
+	case bandStart + "/no", bandAsk + "/no", bandGig + "/no":
 		b.Bands.Answered = maps.Clone(b.Bands.Answered)
 		if b.Bands.Answered == nil {
 			b.Bands.Answered = map[string]int64{}
@@ -403,8 +409,12 @@ func (b *Town) bandPractices(tick int64) {
 		e := b.Entities[id]
 		return !e.Dead && e.HeldUntil == 0 && e.PlayDate == nil && !b.workSoon(id, meet) && !b.workSoon(id, meet+stayToPlay)
 	}
-	for _, x := range b.Bands.List {
-		if slices.Contains(x.Members, b.playerID()) || !b.chance("band/practice/"+x.Members[0], uint64(townDay(tick)), 100, int64(b.numberOf(x.Members[0], practises))) {
+	for i, x := range b.Bands.List {
+		if slices.Contains(x.Members, b.playerID()) {
+			continue
+		}
+		b.seeksGig(i, tick) // gigs.go
+		if x.Gig != nil && townDay(x.Gig.Meet) == townDay(tick) || !b.chance("band/practice/"+x.Members[0], uint64(townDay(tick)), 100, int64(b.numberOf(x.Members[0], practises))) {
 			continue
 		}
 		members := slices.DeleteFunc(slices.Clone(x.Members), func(id string) bool { return !free(id) })
@@ -520,7 +530,7 @@ func (b *Town) bandLine(viewer string, event Event, sees bool) string {
 func (b *Town) validBands() error {
 	seen := map[string]bool{}
 	for _, x := range b.Bands.List {
-		if goodBandName(x.Name) != x.Name || len(x.Members) < 2 || len(x.Members) > bandMost || x.Plays < 0 {
+		if goodBandName(x.Name) != x.Name || len(x.Members) < 2 || len(x.Members) > bandMost || x.Plays < 0 || x.Gig != nil && (b.businessOn(x.Gig.Place) == nil || x.Gig.Meet <= 0 || x.Gig.Fee < 0 || x.Gig.Pieces < 0) {
 			return fmt.Errorf("invalid band %q", x.Name)
 		}
 		for _, id := range x.Members {
@@ -558,6 +568,11 @@ func BandWords(said string) (do, who, name string, ok bool) {
 			return bandStart, rest[:i], strings.TrimSpace(rest[i+len(" called "):]), true
 		}
 		return bandStart, rest, "", true
+	}
+	if rest, found := after("ask "); found {
+		if who, gig := strings.CutSuffix(rest, " for a gig"); gig && who != "" {
+			return bandGig, who, "", true
+		}
 	}
 	if rest, found := after("name the band "); found {
 		return bandRename, "", rest, true

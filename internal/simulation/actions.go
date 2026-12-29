@@ -428,6 +428,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		offer(ActionBand, ActionArgs{Stream: bandLeave})
 	}
 	for _, t := range view.Targets {
+		if b.canAskGig(actorID, t.Ref) {
+			offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandGig}) // gigs.go
+		}
 		switch {
 		case mine >= 0 && slices.Contains(b.Bands.List[mine].Members, t.Ref):
 			offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandOut})

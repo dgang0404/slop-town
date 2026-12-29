@@ -92,6 +92,7 @@ func (b *Town) townChanges(tick int64) {
 	b.holdGames(tick)
 	b.buskRounds(tick)    // busking.go
 	b.playDates(tick)     // meet_to_play.go
+	b.gigNights(tick)     // gigs.go
 	b.bandPractices(tick) // bands.go
 	b.doorstep(tick)      // door_knock.go
 	b.noticeMusic(tick)   // music_noticed.go

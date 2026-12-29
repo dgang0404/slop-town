@@ -237,7 +237,8 @@ After hearing the listening page: "I love the sound. We need tons of music and a
   - **Better together:** a band's rough edges go as it plays more pieces together, and bandmates say yes to playing more readily.
   - **Known in town:** who's heard them is counted, and somebody who's heard them before tips more readily.
   - **Townsfolk's own:** about one band to seventy people in a new town, more started by themselves after playing together, and a practice some evenings at the home of whoever has the music.
-- **Not yet:** a band's gigs, and people leaving for reasons, lending and giving music, more pieces arriving at the shop, singing.
+- **A band's evenings, built** (`internal/simulation/gigs.go`): `ask NAME for a gig`, to somebody at work in a pub, a café or anywhere else people sit to eat. It's a die against how well known the band is, how practised, and how they like whoever asks. A yes is the next free evening, or afternoon where they shut early. The band comes by itself, two to four pieces make the evening, and the place pays a fee shared between whoever came, taxed, besides tips. If nobody plays, they won't have the band back for two to four weeks. Townsfolk's bands find evenings by themselves, and people who know a band, or play themselves, go to hear it.
+- **Not yet:** the bandstand, dances and weddings, and people leaving a band for reasons, lending and giving music, more pieces arriving at the shop, singing.
 
 ### Steps
 

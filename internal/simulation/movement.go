@@ -663,7 +663,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return b.planEnterRing(view.ObserverID, actor)
 	case ActionBand:
-		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream}) || args.Target != "" && !validID(args.Target) || args.Target == "" && (args.Stream == bandStart || args.Stream == bandAsk || args.Stream == bandOut) {
+		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream}) || args.Target != "" && !validID(args.Target) || args.Target == "" && (args.Stream == bandStart || args.Stream == bandAsk || args.Stream == bandOut || args.Stream == bandGig) {
 			return spatialEffect{}, b.invalidRequest("fail-band-args", "Say start a band with somebody called a name, ask somebody to join the band, name the band, or leave it.")
 		}
 		if args.Target == "" {

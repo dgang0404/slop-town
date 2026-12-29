@@ -726,6 +726,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + line
 				stopped(StoppedByCall, line)
 			}
+			if line := nextTown.gigLine(actorID, e); line != "" {
+				result.Message += "\n" + line // gigs.go
+			}
 			if line := nextTown.bandLine(actorID, e, scene.hasTarget(e.ActorID)); line != "" {
 				result.Message += "\n" + line // bands.go
 			}
