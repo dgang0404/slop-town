@@ -108,6 +108,13 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 
 **Tips at work are built, 29 December 2026** (`job_tips.go`): in the pub, café, tea room, restaurant, cookhouse, manor dining room, park pavilion, inn, barber's and ice-cream parlour, and for a delivery. Each customer decides once a day, by how good whoever's serving is, how their last task went, how much they like them, and their own warmth and purse. The player's told of each one, and `shift` gives the day's total. The player can `tip NAME` anybody serving, as well as performers.
 
+**Night work and sleep is built, 29 December 2026** (`long_day.go`):
+
+- **By the hours since they woke.** After about sixteen hours up, by the person, they're worse at everything they try, and worse still three hours on. A whole day awake exhausts them, as before. A nap puts it off. The player's told: "You've been up since half past five, and it's starting to tell."
+- **Townsfolk sleep in** for a shift that starts after noon.
+- **Early for late** needs no rule of its own: whoever got up for the early shift has been up longer.
+- **No place in town has a shift past ten at night yet,** so the owner's ten till three waits until one does.
+
 ## A town that goes on for years (owner question, 14 December 2026)
 
 "How long can the town last? Can we go years? What if a server loves the town and wants it to keep on going?"

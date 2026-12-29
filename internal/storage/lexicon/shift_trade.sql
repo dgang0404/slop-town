@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: CC0-1.0
--- Trading shifts, jobs and tips (internal/simulation/shift_trade.go, week.go, job_tips.go), in our own words.
+-- Trading shifts, jobs and tips (internal/simulation/shift_trade.go, week.go, job_tips.go, long_day.go), in our own words.
 INSERT INTO pattern(id, body) VALUES
+ ('long-day','You''ve been up since {since}, and it''s starting to tell.'),
+ ('long-day-worn','You''ve been up since {since}, and you''re worn right down.'),
  ('tip-left-you','{Name} leaves you a tip: {amount}, after tax.'),
  ('tip-brought-you','{Name} gives you {amount} for bringing it round.'),
  ('tips-today','You''ve had {amount} in tips today.'),

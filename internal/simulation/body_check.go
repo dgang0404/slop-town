@@ -24,7 +24,9 @@ func (b *Town) BodyModifier(id string, tick int64) int {
 	switch {
 	case b.exhausted(e):
 		loss += cost("exhausted", 3, 5)
-	case b.groggy(e) || e.Fatigue >= fatigueLimit:
+	case b.longDay(id, e, tick) == 2:
+		loss += cost("worn", 2, 4) // long_day.go
+	case b.groggy(e) || e.Fatigue >= fatigueLimit || b.longDay(id, e, tick) == 1:
 		loss += cost("weary", 1, 2)
 	}
 	for key := range b.Rules.Needs {
