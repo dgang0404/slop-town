@@ -42,7 +42,7 @@ So the order from here (with the owner's moves of 22 December 2026): step 5 (ric
 
 Every item on this page has one of three marks: **✅ Completed**, **🟡 Pending** (started, with some left) or **⬜ Not started**. Whoever starts or finishes an item changes its mark here and in the list below, in the same commit as the work.
 
-**Only these, in this order, for now** (owner, 28 December 2026): the last of the music (13e), the last of the building pack (13c), the calendar and time off (16), packs that fit together (13a), then step 14. The arcade Underslop is on hold.
+**Only these, in this order, for now** (owner, 28 December 2026): the last of the music (13e), the last of the building pack (13c), the calendar and time off (16), packs that fit together (13a), then step 14. The arcade Underslop goes on beside it with the other agent: the old times pieces first, then the rest of its list (the owner approved it all, 28 December 2026).
 
 | Step | What | Status | What's left |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 21 | The big town's later steps | ⬜ Not started |  |
 | 22 | The newspaper | ⬜ Not started |  |
 | 23 | Lives that move on and towns that last | ⬜ Not started |  |
-| 24 | Sound and the arcade | 🟡 Pending | the first-person [arcade Underslop](arcade-underslop.md) is on hold while the work below goes first (owner, 28 December 2026) |
+| 24 | Sound and the arcade | 🟡 Pending | the first-person [arcade Underslop](arcade-underslop.md) goes on with the other agent (owner, 28 December 2026) |
 | 25 | Beyond the walls: the underground and two monster packs | ⬜ Not started |  |
 | 26 | The printouts, at the end | ⬜ Not started |  |
 | 27 | Servers with their own mods, and multiplayer | ⬜ Not started |  |
