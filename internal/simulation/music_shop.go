@@ -77,7 +77,7 @@ func (b *Town) stockMusic(all []Song) {
 			sell(holds+" of "+s.Title, 6, 12)
 		}
 	}
-	b.CatalogWares = wares
+	b.CatalogWares = append(wares, b.stockCarried(at)...) // carried_music.go
 }
 
 // musicSeller is the kind of shop that sells music here, sooner one with no food.
@@ -143,6 +143,9 @@ func (b *Town) wantsMusic(id, ware string) bool {
 	e := b.Entities[id]
 	if slices.Contains(Instruments, ware) {
 		return len(b.instrumentsOf(id)) == 0
+	}
+	if _, plays := b.carriedPlayer(ware); plays {
+		return b.hasHobby(id, "music") && !slices.ContainsFunc(b.Music.Players, func(ref string) bool { return b.Entities[ref].Placement.HolderID == id })
 	}
 	title, score := strings.CutPrefix(ware, scoreOf)
 	if !score {

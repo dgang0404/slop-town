@@ -47,8 +47,10 @@ type Song struct {
 type SongPlayer struct {
 	Holds       string // What the songs are on: "record".
 	Songs       []Song
-	On          string `json:",omitempty"` // The song's ID, from the minute it was put on until it's turned off or another is.
-	From, Until int64  `json:",omitempty"`
+	On          string   `json:",omitempty"` // The song's ID, from the minute it was put on until it's turned off or another is.
+	From, Until int64    `json:",omitempty"`
+	Small       bool     `json:",omitempty"` // Heard by whoever carries it, and nobody else (carried_music.go).
+	Heard       []string `json:",omitempty"` // Who's made up their mind about the one that's on, for a big one that's carried.
 }
 
 // How near music is.
@@ -71,6 +73,7 @@ type HeardSong struct {
 	Slips  int    `json:"slips,omitempty"`  // How badly it's being played, out of a hundred, by somebody's own hands (playing_music.go).
 	By     string `json:"by,omitempty"`     // Whoever that is, where they can be seen.
 	Yours  bool   `json:"yours,omitempty"`  // It's the listener.
+	Alone  bool   `json:"alone,omitempty"`  // In the listener's ears only (carried_music.go).
 	Theirs bool   `json:"theirs,omitempty"` // A neighbour's: one piece follows another by itself.
 	Near   int    `json:"near"`             // MusicFaint, MusicNextRoom or MusicHere.
 }
@@ -198,6 +201,9 @@ func (b *Town) squareFor(h *Home) (CellPosition, bool) {
 // songPlayerFor is the machine in the home somebody's in, whoever's it is.
 func (b *Town) songPlayerFor(id string) (string, SpatialEntity, bool) {
 	h := b.homeAt(b.Entities[id].Placement.Cell)
+	if ref, e, ok := b.musicCarriedBy(id); ok && (h == nil || h != b.homeOf(id) || e.Songs.On != "") {
+		return ref, e, true // carried_music.go
+	}
 	if h == nil {
 		return "", SpatialEntity{}, false
 	}
@@ -223,14 +229,21 @@ func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEff
 		return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-quiet", "There's no music on.")
 	}
 	if song != "" {
-		if next = machine.Songs.song(song); next == nil {
+		songs := b.songsFor(ref, machine) // carried_music.go
+		if i := songNamed(songs, song); i >= 0 {
+			next = &songs[i]
+		}
+		if machine.Kind == Item && len(songs) == 0 {
+			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-none", "You've no songs of your own to play on it.")
+		}
+		if next == nil {
 			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-unknown", "You haven't got that one.")
 		}
 		if now != nil && now.ID == next.ID {
 			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-same", "That's the one that's on.")
 		}
 	}
-	if at, dir, ok := b.washStep(actor.Placement.Cell, machine.Placement.Cell); ok {
+	if at, dir, ok := b.washStep(actor.Placement.Cell, machine.Placement.Cell); ok && machine.Kind != Item {
 		actor.Seated = false
 		walk := b.fillPhrase("song-walk", "You go over to the {player}.", map[string]string{"player": machine.Name})
 		return b.walkTowards(id, actor, at, dir, walk, walk, false)
@@ -241,8 +254,15 @@ func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEff
 		music.On, music.From, music.Until = "", 0, 0
 		done.kind, done.message = songStopped, b.fillPhrase("song-off", "You turn off the {player}.", map[string]string{"player": machine.Name})
 	} else {
-		music.On, music.From, music.Until = next.ID, b.now, b.now+next.Minutes
-		done.kind, done.message = songStarted, b.fillPhrase("song-on", "You put a {record} on the {player}: {title}, by {composer}.",
+		music.On, music.From, music.Until, music.Heard = next.ID, b.now, b.now+next.Minutes, nil
+		if machine.Kind == Item {
+			music.Songs = []Song{*next} // The rest stay with the ones at home.
+		}
+		id := "song-on"
+		if machine.Kind == Item {
+			id = "song-on-carried"
+		}
+		done.kind, done.message = songStarted, b.fillPhrase(id, "You put a {record} on the {player}: {title}, by {composer}.",
 			map[string]string{"record": music.Holds, "player": machine.Name, "title": next.Title, "composer": next.Composer})
 	}
 	machine.Songs = &music
@@ -289,6 +309,7 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 	}
 	heard = append(heard, b.neighboursMusic(at, outside, mine, tick)...) // neighbours_music.go
 	heard = append(heard, b.playersNear(id, at, outside, mine, tick)...) // playing_music.go
+	heard = append(heard, b.carriedNear(id, at, mine, tick)...)          // carried_music.go
 	for i := range b.Homes {
 		listen(&b.Homes[i])
 	}
@@ -303,21 +324,24 @@ func (b *Town) MusicAbout() bool {
 		e := b.Entities[songPlayerID(h.FloorID)]
 		return e.Songs != nil && e.Songs.On != ""
 	}
-	return b.Home != nil && on(b.Home) || len(b.Airs) > 0 || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
+	return b.Home != nil && on(b.Home) || len(b.Airs) > 0 || len(b.Music.Players) > 0 || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
 }
 
 // SongsHere are the songs by the machine where somebody is, what it's called, and
 // the one that's on, if any.
 func (b *Town) SongsHere(scene Scene) (player, holds string, songs []Song, on *Song) {
-	_, e, ok := b.songPlayerFor(scene.ObserverID)
+	ref, e, ok := b.songPlayerFor(scene.ObserverID)
 	if !ok {
 		return "", "", nil, nil
 	}
-	return e.Name, e.Songs.Holds, slices.Clone(e.Songs.Songs), e.Songs.playing(scene.tick)
+	return e.Name, e.Songs.Holds, slices.Clone(b.songsFor(ref, e)), e.Songs.playing(scene.tick)
 }
 
 // OwnSongPlayer is what the player has at home to put songs on, if they aren't by it.
 func (b *Town) OwnSongPlayer(scene Scene) (name string, away bool) {
+	if _, _, carried := b.musicCarriedBy(scene.ObserverID); carried {
+		return "", false
+	}
 	if b.Home == nil {
 		return "", false
 	}
@@ -328,6 +352,9 @@ func (b *Town) OwnSongPlayer(scene Scene) (name string, away bool) {
 func (b *Town) validSongs(id string, e SpatialEntity) error {
 	if e.Songs == nil {
 		return nil
+	}
+	if e.Kind == Item {
+		return validCarried(id, e) // carried_music.go
 	}
 	p := e.Songs
 	bad := e.Kind != Bench || id != songPlayerID(e.Placement.Cell.FloorID) || p.Holds == "" ||

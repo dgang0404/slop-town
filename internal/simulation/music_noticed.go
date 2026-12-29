@@ -41,7 +41,7 @@ func (b *Town) musicNature(id string) string {
 // noticeMusic is the remark, if somebody makes one this minute (changes.go).
 func (b *Town) noticeMusic(tick int64) {
 	me := b.playerID()
-	if me == "" || !b.Entities[me].aware() || !slices.ContainsFunc(b.musicNear(me, tick), func(h HeardSong) bool { return h.Near == MusicHere && !h.Over }) {
+	if me == "" || !b.Entities[me].aware() || !slices.ContainsFunc(b.musicNear(me, tick), func(h HeardSong) bool { return h.Near == MusicHere && !h.Over && !h.Alone }) {
 		return
 	}
 	at, day := b.Entities[me].Placement.Cell, townDay(tick)

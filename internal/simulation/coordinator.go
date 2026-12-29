@@ -733,6 +733,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByCall, line)
 				}
 			}
+			if line := nextTown.carriedLine(actorID, e); line != "" {
+				result.Message += "\n" + line // carried_music.go
+			}
 			if line := nextTown.danceOfferLine(actorID, e); line != "" {
 				interrupted = true // Theirs to answer (bandstand.go).
 				result.Message += "\n" + line

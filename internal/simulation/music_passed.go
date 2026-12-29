@@ -75,6 +75,8 @@ type MusicTown struct {
 	Lent     []MusicLoan      `json:",omitempty"`
 	Ask      MusicAsk         `json:",omitzero"`
 	Answered map[string]int64 `json:",omitempty"` // Until when somebody isn't asked again, by who/whom.
+	Carried  []CarriedPlayer  `json:",omitempty"` // What the shop sells to play music on, on the way (carried_music.go),
+	Players  []string         `json:",omitempty"` // and every one there is.
 	Tried    map[string]int64 `json:",omitempty"` // The day a townsperson last asked anybody.
 }
 

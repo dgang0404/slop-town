@@ -168,6 +168,7 @@ func (b *Town) putOut(bz *Business, w catalog.Ware, n int) {
 		b.Entities[id] = SpatialEntity{Name: w.Name, Kind: Item, Portable: true, Food: w.Food && b.eats(), Drink: w.Drink && b.eats(), ForSale: bz.FloorID,
 			Placement: Placement{Cell: b.counterOf(bz)}}
 		b.nameWare(id)
+		b.readyToPlay(id) // carried_music.go
 		if heavy := instrumentWeights[w.Name]; heavy > 0 {
 			thing := b.Entities[id]
 			thing.Weight = heavy
@@ -335,7 +336,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if !needPet && name == petFood {
 				continue
 			}
-			kept := slices.Contains(Instruments, name) || bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) || name == needed && len(homeProjects[name]) > 0 // Carried, not taken straight home.
+			kept := slices.Contains(Instruments, name) || bugTool(name) || name == petFood || b.planted(name) || b.keptBought(bz, name) || name == needed && len(homeProjects[name]) > 0 || b.playsOnTheWay(name) // Carried, not taken straight home.
 			if kept && (len(stock[name]) == 0 || b.canCarryThing(id, stock[name][0], b.Entities[stock[name][0]], false) != nil) {
 				continue
 			}

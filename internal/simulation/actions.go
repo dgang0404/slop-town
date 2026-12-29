@@ -460,8 +460,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			offer(ActionPlayPiece, ActionArgs{Target: t.Ref}) // playing_together.go
 		}
 	}
-	if _, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
-		for _, song := range machine.Songs.Songs {
+	if ref, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
+		for _, song := range b.songsFor(ref, machine) {
 			offer(ActionPlaySong, ActionArgs{Body: song.ID})
 		}
 		offer(ActionStopSong, ActionArgs{})
