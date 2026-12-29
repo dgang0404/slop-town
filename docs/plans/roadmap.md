@@ -42,6 +42,8 @@ So the order from here (with the owner's moves of 22 December 2026): step 5 (ric
 
 Every item on this page has one of three marks: **✅ Completed**, **🟡 Pending** (started, with some left) or **⬜ Not started**. Whoever starts or finishes an item changes its mark here and in the list below, in the same commit as the work.
 
+**Only these, in this order, for now** (owner, 28 December 2026): the last of the music (13e), the last of the building pack (13c), the calendar and time off (16), packs that fit together (13a), then step 14. The arcade Underslop is on hold.
+
 | Step | What | Status | What's left |
 | --- | --- | --- | --- |
 | 1 | Finish the clean-up | ✅ Completed |  |
@@ -72,7 +74,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 13b | The ghosts and ghouls pack, and the lore of slop | ➡️ Step 20 | moved to step 20 with the other packs (owner, 28 December 2026) |
 | 13c | The building and construction pack | 🟡 Pending | breaking and mending, plots, building a house by hand or as a game, building days, plumbing, taking homes and shops down, empty buildings, sheds, porches, garden walls, extra rooms, roofs and chimneys, your own rooms, cellars, noise, talk of buildings, townsfolk building houses on their own, the town's own places coming down, taller houses by era and building all day built; how much of the building you see and hear, and slop material (with the packs that bring it) to go |
 | 13d | Getting through a day in blocks | 🟡 Pending | planning a day, its playing by itself and its pace are built; tidying up in a block, townsfolk's plans being asked about and a line a day, to go |
-| 13e | Music: your own songs | 🟡 Pending | brought forward from step 24 (owner, 28 December 2026); your three songs, neighbours' music and playing an instrument are built; the shop, the street and playing together next |
+| 13e | Music: your own songs | 🟡 Pending | brought forward from step 24 (owner, 28 December 2026); your songs, neighbours' music, playing an instrument, the shop, the street, playing together and bands are built; lending and giving, new pieces at the shop and singing next |
 | 14 | Hobbies, second part: in the new places | ⬜ Not started |  |
 | 15 | Clothes and furniture | ⬜ Not started |  |
 | 16 | The calendar | 🟡 Pending | birthdays and ages are built; the rest isn't |
@@ -83,7 +85,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 21 | The big town's later steps | ⬜ Not started |  |
 | 22 | The newspaper | ⬜ Not started |  |
 | 23 | Lives that move on and towns that last | ⬜ Not started |  |
-| 24 | Sound and the arcade | 🟡 Pending | the first-person [arcade Underslop](arcade-underslop.md) goes to another agent, starting now (owner, 27 December 2026) |
+| 24 | Sound and the arcade | 🟡 Pending | the first-person [arcade Underslop](arcade-underslop.md) is on hold while the work below goes first (owner, 28 December 2026) |
 | 25 | Beyond the walls: the underground and two monster packs | ⬜ Not started |  |
 | 26 | The printouts, at the end | ⬜ Not started |  |
 | 27 | Servers with their own mods, and multiplayer | ⬜ Not started |  |
