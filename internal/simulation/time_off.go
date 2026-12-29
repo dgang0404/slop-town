@@ -276,7 +276,7 @@ func (b *Town) planTimeOff(id string, actor SpatialEntity, args ActionArgs) (spa
 		return no("fail-time-off-past", "It's too late to take that off.", nil)
 	case slices.ContainsFunc(days, func(d int64) bool { return slices.Contains(off.Days, d) }):
 		return no("fail-time-off-had", "You've got that off already.", nil)
-	case len(days) == 1 && b.dayOff(id, days[0]):
+	case len(days) == 1 && (b.dayOff(id, days[0]) || b.coveredOn(id, days[0]) != nil):
 		return no("fail-time-off-free", "That's a free day of yours already.", nil)
 	case last != year || year > func() int64 { y, _ := b.workYear(today); return y }():
 		return no("fail-time-off-next-year", "You can't ask for that yet: it's next year's.", words)

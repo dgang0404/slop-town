@@ -9,6 +9,9 @@ import (
 // Split appointments alternate working days, so neither can silently
 // overlap the other. Each day still has a real walk to its own workplace.
 func (b *Town) contractOn(id string, day int64) *Contract {
+	if c := b.covering(id, day); c != nil {
+		return &c.Job // Somebody else's, for the day (shift_trade.go).
+	}
 	if b.Entities[id].SecondJob != nil && (day-1)%weekLength%2 == 1 {
 		return b.Entities[id].SecondJob
 	}
@@ -26,6 +29,9 @@ func (b *Town) appoint(id string, e *SpatialEntity, j Contract) {
 	}
 }
 func (b *Town) contractedHours(id string, j Contract, z *Business) (int64, int64) {
+	if c := b.covering(id, townDay(b.now)); c != nil && c.Job.Floor == j.Floor {
+		return c.Start, c.End // shift_trade.go
+	}
 	start, end := int64(openingMinute), int64(closingMinute)
 	if !b.isWorkplace(z) {
 		k := b.kindOf(z)
@@ -64,6 +70,7 @@ func (b *Town) shiftPay(id string, j Contract, tick int64) {
 	if wage == 0 {
 		return
 	}
+	wage = b.coverPay(id, j, wage) // shift_trade.go
 	b.pay(id, fund, max(1, wage*(end-start)/int64(b.rangeFor("full-hours/"+j.Floor, 7*60, 9*60))))
 }
 

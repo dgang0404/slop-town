@@ -31,6 +31,9 @@ func (b *Town) dayOff(id string, day int64) bool {
 	if b.Entities[id].Contract == nil && !b.isTownsfolk(id) && !b.isStaffMember(id) || day < 1 {
 		return false // Townsfolk, and the workplace's staff (step 3, part 3).
 	}
+	if b.covering(id, day) != nil {
+		return false // Working somebody else's shift (shift_trade.go).
+	}
 	slot := (day - 1) % weekLength
 	first := int64(seededSample(b.Seed, "dayoff/"+id, 0) % weekLength)
 	if slot == first {
@@ -48,6 +51,12 @@ func (b *Town) dayOff(id string, day int64) bool {
 func (b *Town) offWork(id string, day int64) bool {
 	if b.closedForAWhile(b.workplaceOf(id)) || b.workDown(id) != nil {
 		return true // Closed for a while (trouble.go).
+	}
+	if c := b.covering(id, day); c != nil {
+		return b.coverSkipped(c) // shift_trade.go
+	}
+	if b.coveredOn(id, day) != nil {
+		return true
 	}
 	if b.Entities[id].Contract != nil {
 		return b.dayOff(id, day) || b.onTimeOff(id, day) // time_off.go

@@ -513,6 +513,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect, handled = b.musicTurn(primary.Scope, id, clock.Tick()) // music_passed.go
 		}
 		if !handled {
+			effect, handled = b.shiftTurn(id, clock.Tick()) // shift_trade.go
+		}
+		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 		}
 		if !handled && b.Entities[id].WalkWith == nil {
@@ -589,6 +592,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 		effect, handled := b.playDateTurn(primary.Scope, id, clock.Tick()) // meet_to_play.go
 		if !handled {
 			effect, handled = b.musicTurn(primary.Scope, id, clock.Tick()) // music_passed.go
+		}
+		if !handled {
+			effect, handled = b.shiftTurn(id, clock.Tick()) // shift_trade.go
 		}
 		if !handled {
 			effect = b.castTurn(primary.Scope, id, clock.Tick())

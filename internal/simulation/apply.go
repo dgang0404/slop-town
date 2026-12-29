@@ -66,7 +66,7 @@ func (b *Town) askEmployer(id string, tick int64, z *Business, posted bool) (spa
 			level, _, _ := e.statPractice(j.Duty.Practice[0])
 			stat = *level
 		}
-		if b.check("hiring/"+z.FloorID+"/"+id, uint64(today), b.rangeFor("standards/"+z.Worker, 8, 15), modifier(stat), modifier(boss.Warm), modifier(e.Charm), b.BodyModifier(id, tick)) {
+		if b.check("hiring/"+z.FloorID+"/"+id, uint64(today), b.rangeFor("standards/"+z.Worker, 8, 15), modifier(stat), modifier(boss.Warm), modifier(e.Charm), b.BodyModifier(id, tick), max(-coverRecordTo, min(coverRecordTo, e.Covered[z.FloorID]))) {
 			key = "accept"
 			b.appoint(id, &e, j)
 			e.WorkTask = ""

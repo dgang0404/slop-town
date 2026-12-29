@@ -40,6 +40,7 @@ type Bond struct {
 	ThankedFor                                                     uint64 `json:",omitempty"` // The last thing this one told the other that was thanked for (thanks.go).
 	FeltSaid, FeltTold                                             string `json:",omitempty"` // The feeling this one last told the other, and the hard one the other last told this one (feelings_told.go).
 	FeltSaidDay, FeltAt                                            int64  `json:",omitempty"` // The day of the first, the minute of the second.
+	Owed                                                           int    `json:",omitempty"` // Favours the other owes this one, for a shift (shift_trade.go).
 	Kindness                                                       string `json:",omitempty"` // The latest kindness the other did this one, not yet thanked (kindness.go).
 	KindAt                                                         int64  `json:",omitempty"` // And its minute.
 	Opinions                                                       string `json:",omitempty"` // What this one asked the other's view of today, "council,town" (opinions.go).

@@ -184,7 +184,7 @@ func (b *Town) workShiftOf(id string) (place string, door CellPosition, start, e
 
 // worksShifts reports whether a townsperson goes out to work.
 func (b *Town) worksShifts(id string) bool {
-	return b.Entities[id].Contract != nil || b.workplaceOf(id) != nil || b.handOf(id) != nil || b.isStaffMember(id)
+	return b.Entities[id].Contract != nil || b.covering(id, townDay(b.now)) != nil || b.workplaceOf(id) != nil || b.handOf(id) != nil || b.isStaffMember(id)
 }
 
 // validHands checks the hands: grown-up townsfolk in the staff's roles,

@@ -51,11 +51,21 @@ func noted(command, workBench string) string {
 
 // notes reports whether a hint is for this command: its start, or, for a
 // hint with a * for a name in the middle ("ask the * for a hand"), its start
-// and its end around any name.
+// and its end around any name. A * at the end stands for whatever comes after.
 func notes(command, hint string) bool {
-	if head, tail, ok := strings.Cut(hint, " * "); ok {
-		rest, found := strings.CutPrefix(command, head+" ")
-		return found && strings.Contains(rest, " "+tail) && !strings.HasPrefix(rest, tail)
+	hint, more := strings.CutSuffix(hint, " *") // Something has to follow.
+	for _, name := range []string{" * ", " *'s "} {
+		if head, tail, ok := strings.Cut(hint, name); ok {
+			rest, found := strings.CutPrefix(command, head+" ")
+			tail = name[len(" *"):] + tail
+			if more {
+				tail += " "
+			}
+			return found && strings.Index(rest, tail) > 0
+		}
+	}
+	if more {
+		return strings.HasPrefix(command, hint+" ")
 	}
 	return command == hint || strings.HasPrefix(command, hint+" ") || strings.HasPrefix(command, hint+":")
 }
