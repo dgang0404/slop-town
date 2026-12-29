@@ -52,6 +52,9 @@ func readStyle() view.Style {
 	if !slices.ContainsFunc(palettes, func(p paletteChoice) bool { return p.id == s.Palette }) {
 		s.Palette = palettes[0].id
 	}
+	if s.Sound == "" {
+		s.Sound = "on" // Until it's turned off (owner, 28 December 2026).
+	}
 	return s
 }
 

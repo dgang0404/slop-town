@@ -83,6 +83,8 @@ func TestABandsEvening(t *testing.T) {
 				b.Entities[id] = effect.entity
 				event := Event{Tick: tick, Kind: effect.kind, ActorID: id, Payload: effect.payload}
 				b.joinedIn(event)
+			} else if g := b.Bands.List[0].Gig; !ok && g.Pieces > 0 && !b.residentBusy(id, tick) {
+				t.Fatal(id, "wanders off after", g.Pieces)
 			}
 		}
 		b.gigNights(tick)

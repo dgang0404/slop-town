@@ -230,6 +230,11 @@ func (b *Town) playDateTurn(scope Scope, id string, tick int64) (spatialEffect, 
 	if d != nil && d.There && d.Host == id && e.PlayWith != nil && e.PlayWith.With == id && tick < d.Meet+waitsForHost && !b.residentBusy(id, tick) {
 		return b.togetherTurn(scope, id, tick, spatialEffect{}), true // Waiting for the others, and then beginning.
 	}
+	if d != nil && d.There && d.Place == meetGig && e.aware() && !b.residentBusy(id, tick) {
+		if i := b.bandOf(id); i >= 0 && b.Bands.List[i].Gig != nil && b.Bands.List[i].Gig.Pieces > 0 && b.gigHere(b.Bands.List[i].Gig, e.Placement.Cell) {
+			return b.togetherTurn(scope, id, tick, spatialEffect{}), true // The evening's not over: nobody wanders off between pieces.
+		}
+	}
 	if d == nil || d.There || d.Host != id && !d.Coming || tick < d.Meet+d.Late-setOffBefore || tick >= d.Meet+stayToPlay || !e.aware() || e.HeldUntil > 0 || b.residentBusy(id, tick) {
 		return spatialEffect{}, false
 	}

@@ -79,6 +79,9 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 		}
 		if i < 0 {
 			s.songs.since[h.Ref] = s.songs.now()
+			if s.web != nil && !s.aloud() && h.Near == simulation.MusicHere {
+				fmt.Fprintln(out, "The sound is off, so the page stays quiet. Type sound on to hear it.")
+			}
 		}
 		if i >= 0 && was[i].Near == h.Near || i < 0 && h.Near == simulation.MusicHere && h.In == 0 {
 			continue // Told already, or just put on.
@@ -412,7 +415,7 @@ func hardness(hard int) string {
 }
 
 // setSound answers "sound", "sound on" and "sound off": whether the page plays the
-// town and its music aloud. It's off until it's asked for.
+// town and its music aloud. It's on until it's turned off.
 func (s townSession) setSound(line string) string {
 	if s.web == nil {
 		return "Sounds and music play on the page in the browser, and this game hasn't one open."
