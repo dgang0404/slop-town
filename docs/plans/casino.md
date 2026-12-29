@@ -124,4 +124,12 @@ Each step works in small towns for tests and is played in a large town with a pr
 5. **The lucky item's quest,** the item in town, being given, lost, found and stolen.
 6. **Townsfolk regulars,** by nature, with talk and the paper.
 
+### Worked out for building, 29 December 2026 (nothing built yet)
+
+- **The place** is a kind of its own, `casino`, added beside the street's draw like the observatory (`addedApart`, `addOwnPlots`, the `Workplace` fallback draw), open 17 to 22 and named by its setting. Grown-ups only.
+- **The odds, out of 450.** A bet that returns `n` stakes when it wins (2 for red, 3 for a dozen, 36 for a number) wins 432/`n` times, or 468/`n` with the lucky item. That's 48 and 52 in a hundred on red, and the same share for the house on every bet. The win is drawn first, then a pocket that fits it.
+- **The slots, out of 4,500 pulls.** Two alike returns 2 stakes, three alike 6, and three of the best 50. That's 1,335, 200 and 9 pulls, or 1,455, 220 and 9 with the lucky item: the same 96 and 104 in a hundred back.
+- **The money** goes straight between the player and the house, with no tax on a bet, which would eat the house's edge. The house turns down a bet it couldn't pay out, and nobody can bet what they keep back (`moneyKeptBack`).
+- **`bet` is already taken** by fight nights (`ActionBet`), so the typed command has to tell the two apart by where you are.
+
 After these steps: [the Card Room](card-room.md), a pack of ten more card games on a shared card core, with its research prompt ready to paste (owner, 15 December 2026).
