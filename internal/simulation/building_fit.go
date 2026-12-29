@@ -54,7 +54,7 @@ func (b *Town) floorLacks(floor, what string) bool {
 // coldHome reports whether somebody's in a house with no stove, in winter.
 func (b *Town) coldHome(id string, tick int64) bool {
 	day, _ := minuteClockDay(tick)
-	return b.hasSky() && b.climate() != climateHot && calendarDay(day).Season == "winter" && b.noFire(b.homeAt(b.Entities[id].Placement.Cell))
+	return b.hasSky() && b.climate() != climateHot && b.season(day) == "winter" && b.noFire(b.homeAt(b.Entities[id].Placement.Cell))
 }
 
 // fitLook is what a new house is plainly without, to somebody in it.

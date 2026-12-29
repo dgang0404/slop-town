@@ -32,7 +32,7 @@ func (b *Town) favouriteIce(id string) string {
 
 // iceShut reports whether this is the parlour in winter.
 func (b *Town) iceShut(bz *Business, tick int64) bool {
-	return bz.Kind == iceParlourKind && b.MinuteClock && calendarDay(townDay(tick)-1).Season == "winter" && b.climate() != climateHot
+	return bz.Kind == iceParlourKind && b.MinuteClock && b.season(townDay(tick)-1) == "winter" && b.climate() != climateHot
 }
 
 // iceLine is how the parlour looks to someone in it.
@@ -42,7 +42,7 @@ func (b *Town) iceLine(bz *Business, tick int64) string {
 		return ""
 	case b.iceShut(bz, tick):
 		return b.phrase("ice-shut", "The chairs are up on the tables, and a card by the till says: back in the spring.")
-	case calendarDay(townDay(tick)-1).Season == "summer":
+	case b.season(townDay(tick)-1) == "summer":
 		return b.phrase("ice-summer", "There's a queue, and everyone in it is reading the flavours aloud.")
 	}
 	return b.phrase("ice-open", "The flavours are chalked up behind the counter, and there's no queue to speak of.")
@@ -124,7 +124,7 @@ func (b *Town) buyIce(id string, e *SpatialEntity, bz *Business, stock map[strin
 // summer's day.
 func (b *Town) iceErrand(id string, tick int64) string {
 	odds := iceAnyDay
-	if weather := b.weatherAt(tick); calendarDay(townDay(tick)-1).Season == "summer" && (weather == "clear" || weather == "cloud") {
+	if weather := b.weatherAt(tick); b.season(townDay(tick)-1) == "summer" && (weather == "clear" || weather == "cloud") {
 		odds = iceSummer
 	}
 	if !b.chance("ice/errand/"+id, uint64(townDay(tick)), 100, int64(b.numberOf(id, odds))) {

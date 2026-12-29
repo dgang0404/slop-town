@@ -351,7 +351,7 @@ func (b *Town) ownPast(id, asker string) string {
 
 // seasonsAgo is a past season as someone would say it: “last winter”.
 func (b *Town) seasonsAgo(season int) string {
-	name := seasonNames[(season-1)%seasonsPerYear]
+	name := b.seasonNamed(int64(-season)) // Counting back from the story's first.
 	years := (season + seasonsPerYear - 1) / seasonsPerYear
 	if years == 1 {
 		return b.fillPhrase("old-days-last", "last "+name, map[string]string{"season": name})

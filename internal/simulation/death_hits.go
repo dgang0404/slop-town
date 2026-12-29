@@ -25,10 +25,10 @@ func (b *Town) lossWeight(a, z, ending string, left, atHome bool) int {
 	partner := e.Partner == z
 	switch {
 	case kin || partner && e.WalkedDay == 0:
-		age += b.rangeFor("past/years/"+min(a, z)+"/"+max(a, z), b.coolWait(a), mostYears*seasonsPerYear*7)
+		age += b.rangeFor("past/years/"+min(a, z)+"/"+max(a, z), b.coolWait(a), mostYears*int(b.daysPerYear()))
 		for _, p := range b.History {
 			if p.Kind == pastCourted && ((p.Actor == a && p.Other == z) || (p.Other == a && p.Actor == z)) {
-				age = int(day) + p.Season*7
+				age = int(day) + p.Season*int(b.daysPerYear())/seasonsPerYear
 			}
 		}
 	case r.Since == 0 && !partner:

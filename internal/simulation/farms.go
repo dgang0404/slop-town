@@ -137,7 +137,7 @@ func (b *Town) cropDelivery(source, customer string, day int64) (string, bool) {
 	if !farmSource(source) {
 		return "", false
 	}
-	season := calendarDay(day - 1).Season // Town days count from 1, the calendar from 0.
+	season := b.season(day - 1) // Town days count from 1, the calendar from 0.
 	var ready []TownCrop
 	for _, c := range b.Crops {
 		switch source {
@@ -292,7 +292,7 @@ func (b *Town) fieldLine(bz *Business, day int64) string {
 	if bz == nil || !farmPlace(bz) {
 		return ""
 	}
-	season := calendarDay(day - 1).Season
+	season := b.season(day - 1)
 	var mine []TownCrop
 	for _, c := range b.Crops {
 		switch bz.Kind {

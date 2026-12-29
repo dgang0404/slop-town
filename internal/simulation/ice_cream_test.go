@@ -31,7 +31,7 @@ func TestTheIceCreamParlour(t *testing.T) {
 		}
 	}
 	for day := int64(1); day <= 4*daysPerSeason; day++ {
-		tick, season := tickAt(day, 13*60), calendarDay(day-1).Season
+		tick, season := tickAt(day, 13*60), b.season(day-1)
 		if b.shopOpen(place, tick) {
 			open[season]++
 		}

@@ -123,7 +123,7 @@ func (b *Town) hasSky() bool { return b.MinuteClock }
 // the season. A clear spell before ten on a cold morning is frost.
 func (b *Town) weatherAt(tick int64) string {
 	day, minute := minuteClockDay(tick)
-	season := calendarDay(day).Season
+	season := b.season(day)
 	// Spells run end to end from midnight, each a seeded length.
 	start, spell := int64(0), uint64(0)
 	for {
@@ -177,7 +177,7 @@ func (b *Town) skyLine(at CellPosition, tick int64, observer string) string {
 	m := wordMoment{tick: tick, place: PlaceStreet, person: observer, key: key}
 	line := b.lineAt(fits[seededSample(b.Seed, key, 0)%uint64(len(fits))], "", vars, m)
 	daily := fmt.Sprintf("sky/season/%d/%s", day, street)
-	if seasonal := b.worded(seasonFragments[calendarDay(day).Season]); len(seasonal) > 0 && dayParts[seededSample(b.Seed, daily, 0)%uint64(len(dayParts))] == part {
+	if seasonal := b.worded(seasonFragments[b.season(day)]); len(seasonal) > 0 && dayParts[seededSample(b.Seed, daily, 0)%uint64(len(dayParts))] == part {
 		line += " " + b.lineAt(seasonal[seededSample(b.Seed, daily, 1)%uint64(len(seasonal))], "", vars, m)
 	}
 	return line

@@ -46,11 +46,11 @@ func (b *Town) showDay(day int64) bool {
 	if day < 1 || b.ownPlotPlace(false) == nil {
 		return false
 	}
-	date := calendarDay(day - 1)
-	if date.Season != "summer" && date.Season != "autumn" {
+	count, gone := b.seasonAt(day - 1)
+	if season := b.seasonNamed(count); season != "summer" && season != "autumn" {
 		return false
 	}
-	return int64(date.Day) == 2+int64(seededSample(b.Seed, "plot/show/day", uint64((day-1)/daysPerSeason))%(daysPerSeason-1))
+	return gone == 1+int64(seededSample(b.Seed, "plot/show/day", uint64(count))%uint64(b.seasonLength(slices.Index(seasons[:], b.seasonNamed(count)))-1))
 }
 
 // showOpensAt is the minute entries open, on a quarter hour as a card puts it.

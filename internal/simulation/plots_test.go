@@ -65,7 +65,7 @@ func TestAPlotThroughItsSeason(t *testing.T) {
 					continue
 				}
 				moves = b.plotOptions(id)
-				season := calendarDay(townDay(b.now) - 1).Season
+				season := b.season(townDay(b.now) - 1)
 				if b.now%600 == 0 {
 					seen[strings.TrimSpace(do("check").message)] = true
 				}
@@ -132,7 +132,7 @@ func TestABenchUnderGlass(t *testing.T) {
 		}
 		b, id := c.town, c.town.playerID()
 		b.now = tickAt(3*daysPerSeason+1, 9*60)
-		if season := calendarDay(townDay(b.now) - 1).Season; season != "winter" {
+		if season := b.season(townDay(b.now) - 1); season != "winter" {
 			t.Fatal("not winter:", season)
 		}
 		do := func(move string) spatialEffect {

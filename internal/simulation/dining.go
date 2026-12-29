@@ -151,7 +151,7 @@ func (b *Town) dishesAt(bz *Business) []catalog.Ware {
 
 // menuOf are the crops cooked at a place on a town day (from 1).
 func (b *Town) menuOf(bz *Business, day int64) []TownCrop {
-	season, without := calendarDay(day-1).Season, b.neverCame(bz, day) != ""
+	season, without := b.season(day-1), b.neverCame(bz, day) != ""
 	var ready []TownCrop
 	for _, c := range b.Crops {
 		if c.Dish.Name != "" && cropInStore(c, season) {

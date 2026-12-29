@@ -114,7 +114,7 @@ func TestTheTownClosesOvernightAcrossRestart(t *testing.T) {
 		}
 	}
 	morning := play(strings.Repeat("wait until morning\n", 10) + "time\nlook\n")
-	if !regexp.MustCompile(`Day 2 of spring, year 1, [0-9]+:[0-9]{2} \(morning\)\.`).MatchString(morning) || strings.Contains(lookAfter(morning), "sitting") {
+	if !regexp.MustCompile(`[A-Z][a-z]+day 2 March, year 1, [0-9]+:[0-9]{2} \(morning\)\.`).MatchString(morning) || strings.Contains(lookAfter(morning), "sitting") {
 		t.Fatal(morning)
 	}
 }

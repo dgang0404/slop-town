@@ -39,8 +39,8 @@ type Self struct {
 	Eyesight    string            `json:",omitempty"` // EyesightGood or EyesightWeak (spectacles.go).
 	Purse       string            `json:",omitempty"` // SelfLow, SelfMiddle or SelfHigh of what a purse here can hold.
 	Age         int               `json:",omitempty"` // From YoungestAge to OldestAge (birthdays.go).
-	BornSeason  string            `json:",omitempty"` // One of Seasons, and
-	BornDay     string            `json:",omitempty"` // the day of it, from "1".
+	BornMonth   string            `json:",omitempty"` // One of Months, as it was typed, and
+	BornDay     string            `json:",omitempty"` // the day of it, from "1"; its last, if it has fewer.
 	Known       string            `json:",omitempty"` // Who knows them: KnownByAll, KnownAtWork or KnownByNone.
 }
 
@@ -119,7 +119,7 @@ func SelfName(typed string) (string, error) {
 
 func (s *Self) empty() bool {
 	return s == nil || s.Name == "" && s.Pronouns == "" && s.Identity == "" && s.Attraction == "" && s.Genitals == "" && s.CloseLike == "" && s.ClosePace == "" && s.ClosePlay == "" && len(s.Nature) == 0 && len(s.Look) == 0 && len(s.Shadow) == 0 &&
-		len(s.Hobbies) == 0 && len(s.Songs) == 0 && s.Instrument == "" && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Eyesight == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornSeason == "" && s.BornDay == ""
+		len(s.Hobbies) == 0 && len(s.Songs) == 0 && s.Instrument == "" && s.Hope == "" && s.Home == "" && s.Purse == "" && s.Eyesight == "" && s.Known == "" && len(s.ReasonWords) == 0 && s.Age == 0 && s.BornMonth == "" && s.BornDay == ""
 }
 
 // validate checks everything but the identity, which the catalog holds.
@@ -183,8 +183,8 @@ func (s *Self) validate(goals []Goal) error {
 	if s.Home != "" && !slices.Contains(HomeKinds(), s.Home) {
 		return fmt.Errorf("unknown home %q", s.Home)
 	}
-	if s.Age != 0 && (s.Age < YoungestAge || s.Age > OldestAge) || s.BornSeason != "" && !slices.Contains(Seasons(), s.BornSeason) || s.BornDay != "" && !slices.Contains(BirthDays(), s.BornDay) {
-		return fmt.Errorf("invalid age or birthday: %d, %q %q", s.Age, s.BornDay, s.BornSeason)
+	if s.Age != 0 && (s.Age < YoungestAge || s.Age > OldestAge) || s.BornMonth != "" && !slices.Contains(Months(), capitalize(s.BornMonth)) || s.BornDay != "" && !slices.Contains(BirthDays(), s.BornDay) {
+		return fmt.Errorf("invalid age or birthday: %d, %q %q", s.Age, s.BornDay, s.BornMonth)
 	}
 	if s.Eyesight != "" && s.Eyesight != EyesightGood && s.Eyesight != EyesightWeak {
 		return fmt.Errorf("unknown eyesight %q", s.Eyesight)

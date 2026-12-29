@@ -23,8 +23,8 @@ func journalVisit(t *testing.T, input string, args ...string) string {
 }
 
 func TestJournalLeadsDateTheFirstTelling(t *testing.T) {
-	dayOne := simulation.TownDate{Day: 1, Season: "spring", Year: 1}
-	dayTwo := simulation.TownDate{Day: 2, Season: "spring", Year: 1}
+	dayOne := simulation.TownDate{Day: 1, Month: "March", Season: "spring", Year: 1, Weekday: "Monday"}
+	dayTwo := simulation.TownDate{Day: 2, Month: "March", Season: "spring", Year: 1, Weekday: "Tuesday"}
 	heardBaker := simulation.AccountTelling{Teller: "baker", Date: dayOne}
 	heardMiller := simulation.AccountTelling{Teller: "miller", Date: dayTwo}
 	accounts := []simulation.HeardAccount{
@@ -36,10 +36,10 @@ func TestJournalLeadsDateTheFirstTelling(t *testing.T) {
 	if err := writeLeads(&out, accounts, nil); err != nil {
 		t.Fatal(err)
 	}
-	const want = "Open leads\n\nDay 1 of spring, year 1\n" +
+	const want = "Open leads\n\nMonday 1 March, year 1\n" +
 		"Did the porter see me sit down, as the baker said?\n" +
 		"Did the miller see the porter close the crate, as the baker said?\n" +
-		"\nDay 2 of spring, year 1\nDid the baker see me open the crate, as the miller said?\n"
+		"\nTuesday 2 March, year 1\nDid the baker see me open the crate, as the miller said?\n"
 	if out.String() != want {
 		t.Fatal(out.String())
 	}

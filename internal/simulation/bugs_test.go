@@ -41,7 +41,7 @@ func TestLookingForBugs(t *testing.T) {
 	// Each place in turn, over the summer's dry daytimes.
 	finds, firsts, rare := map[string]int{}, 0, 0
 	for day := int64(1); day < 400; day++ {
-		if calendarDay(day).Season != "summer" {
+		if b.season(day) != "summer" {
 			continue
 		}
 		for minute := int64(10 * 60); minute < 16*60; minute += 7 {

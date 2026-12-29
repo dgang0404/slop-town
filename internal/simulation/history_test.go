@@ -104,10 +104,10 @@ func TestThePastShapesPeople(t *testing.T) {
 // The chronicle's past is told in seasons before the story.
 func TestPastIsTold(t *testing.T) {
 	t.Parallel()
-	if pastWhen(1) != "The year before the story, in winter" || pastWhen(4) != "The year before the story, in spring" || pastWhen(5) != "Two years before the story, in winter" {
-		t.Fatal(pastWhen(1), pastWhen(4), pastWhen(5))
-	}
 	b := townWith(t, 4, TownTown, 0, -1, nil).town
+	if b.pastWhen(1) != "The year before the story, in winter" || b.pastWhen(4) != "The year before the story, in spring" || b.pastWhen(5) != "Two years before the story, in winter" {
+		t.Fatal(b.pastWhen(1), b.pastWhen(4), b.pastWhen(5))
+	}
 	past := b.Past()
 	if len(past) != len(b.History) || !strings.Contains(past[0], " years before the story, in ") {
 		t.Fatal(past)

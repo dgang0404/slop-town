@@ -154,14 +154,14 @@ func selfChoices(packs []string) []newGameChoice {
 			return nil
 		}})
 	var bornIn, bornOn []newGameOption
-	for _, s := range simulation.Seasons() {
-		bornIn = append(bornIn, newGameOption{s, s})
+	for _, s := range simulation.Months() {
+		bornIn = append(bornIn, newGameOption{s, strings.ToLower(s)})
 	}
 	for _, d := range simulation.BirthDays() {
-		bornOn = append(bornOn, newGameOption{"day " + d, d})
+		bornOn = append(bornOn, newGameOption{d, d})
 	}
-	one(foldIdentity, "season", "Birthday: the season", func(s *simulation.Self) *string { return &s.BornSeason }, bornIn)
-	one(foldIdentity, "birthday", "Birthday: the day of it", func(s *simulation.Self) *string { return &s.BornDay }, bornOn)
+	one(foldIdentity, "month", "Birthday: the month", func(s *simulation.Self) *string { return &s.BornMonth }, bornIn)
+	one(foldIdentity, "birthday", "Birthday: the day", func(s *simulation.Self) *string { return &s.BornDay }, bornOn)
 
 	out = append(out, lookChoices()...)
 	bodyOpts := []newGameOption{{"a penis", simulation.GenitalsPenis}, {"a vulva", simulation.GenitalsVulva}, {"both", simulation.GenitalsBoth}}

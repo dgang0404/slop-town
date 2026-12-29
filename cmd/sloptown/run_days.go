@@ -30,6 +30,7 @@ func runDays(args []string, stdout, stderr io.Writer) int {
 	seed := flags.Int64("seed", 42, "town seed")
 	path := flags.String("db", "", "optional SQLite save to play into")
 	timeline := flags.String("timeline", "main", "saved timeline")
+	starts := flags.String("starts", "", "the season to start in: "+strings.Join(startWords(), ", ")+"; spring if not given")
 	var town string
 	var population int
 	flags.Func("town", fmt.Sprintf("the size of town: village, town, large, city, or a number of residents from %d to %d; a large town if not given", simulation.MinPopulation, simulation.MaxPopulation), func(choice string) error {
@@ -38,7 +39,7 @@ func runDays(args []string, stdout, stderr io.Writer) int {
 		return err
 	})
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown run [-days N] [-seed N] [-town village|town|large|city|N] [-db PATH [-timeline NAME]]")
+		fmt.Fprintln(stderr, "Usage: sloptown run [-days N] [-seed N] [-town village|town|large|city|N] [-starts SEASON] [-db PATH [-timeline NAME]]")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
@@ -55,7 +56,7 @@ func runDays(args []string, stdout, stderr io.Writer) int {
 		town = newGameTown
 	}
 	setup := measureSetup(population)
-	setup.Town = town
+	setup.Town, setup.Starts = town, *starts
 	scope := simulation.Scope{WorldID: "town", TimelineID: *timeline}
 	var play playedTown
 	var err error

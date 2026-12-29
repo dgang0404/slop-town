@@ -104,19 +104,20 @@ func (b *Town) starsOut(tick int64) (dark, clear bool) {
 	}
 	day, minute := minuteClockDay(tick)
 	weather := b.weatherAt(tick)
-	return minute >= darkFrom[calendarDay(day).Season]*60, weather == "clear" || weather == "frost"
+	return minute >= darkFrom[b.season(day)]*60, weather == "clear" || weather == "frost"
 }
 
 // starsUp are the things that can be found on this evening.
 func (b *Town) starsUp(tick int64) []skySight {
 	day, _ := minuteClockDay(tick)
-	date := calendarDay(day)
+	count, _ := b.seasonAt(day)
+	season := b.seasonNamed(count)
 	var up []skySight
 	for _, s := range skySights {
-		if len(s.seasons) > 0 && !slices.Contains(s.seasons, date.Season) {
+		if len(s.seasons) > 0 && !slices.Contains(s.seasons, season) {
 			continue
 		}
-		if s.planet && seededSample(b.Seed, "stars/planet/"+s.key+"/"+date.Season, uint64(date.Year))%planetIn != 0 {
+		if s.planet && seededSample(b.Seed, "stars/planet/"+s.key+"/"+season, uint64(count))%planetIn != 0 {
 			continue
 		}
 		up = append(up, s)

@@ -107,7 +107,7 @@ func (b *Town) Squares(scope Scope, actorID string) (SquareView, error) {
 	}
 	seen.Place = b.placeKind(me.Placement.Cell)
 	if seen.Place == PlaceStreet && b.MinuteClock {
-		seen.Setting, seen.Climate, seen.Season = b.Setting, b.climate(), calendarDay(townDay(b.now)-1).Season
+		seen.Setting, seen.Climate, seen.Season = b.Setting, b.climate(), b.season(townDay(b.now)-1)
 	}
 	return seen, nil
 }

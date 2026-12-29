@@ -128,7 +128,7 @@ func (b *Town) bugTime(tick int64) string {
 // bugsAbout are the town's creatures about here and now.
 func (b *Town) bugsAbout(place string, tick int64) []TownBug {
 	day, _ := minuteClockDay(tick)
-	season, when, weather := calendarDay(day).Season, b.bugTime(tick), b.weatherAt(tick)
+	season, when, weather := b.season(day), b.bugTime(tick), b.weatherAt(tick)
 	wet := weather == "rain" || weather == "snow"
 	var about []TownBug
 	for _, bug := range b.Bugs {

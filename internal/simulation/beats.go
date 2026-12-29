@@ -334,12 +334,12 @@ func (c *Coordinator) StoryBeats(actor string) ([]Beat, error) {
 }
 
 // BeatLine describes a beat plainly, with when it happened and the events it
-// stands for, for developer tools: “Day 2 of spring, 19:05  slip: Tansy
+// stands for, for developer tools: “2 April, 19:05  slip: Tansy
 // Mossgrove [events 412]”. A felt beat shows its hidden strength.
 func (b *Town) BeatLine(beat Beat) string {
 	d := b.dateAt(beat.Tick)
 	minute := b.ClockMinute(beat.Tick)
-	line := fmt.Sprintf("Day %d of %s, %d:%02d  %s", d.Day, d.Season, minute/60, minute%60, beat.Kind)
+	line := fmt.Sprintf("%s, %d:%02d  %s", d.DayMonth(), minute/60, minute%60, beat.Kind)
 	if beat.With != "" {
 		line += ": " + b.called(beat.With)
 	}

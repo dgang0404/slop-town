@@ -29,7 +29,7 @@ func (b *Town) crops() []string {
 func (b *Town) cropData(crop string, tick int64) (string, bool) {
 	seasons, yield, _ := strings.Cut(b.phraseBody("garden-"+crop, ""), "|")
 	day, _ := minuteClockDay(tick)
-	return yield, slices.Contains(strings.Fields(seasons), calendarDay(day).Season)
+	return yield, slices.Contains(strings.Fields(seasons), b.season(day))
 }
 func (b *Town) drySoil(id string, g HomeGarden, tick int64) bool {
 	return tick-g.Watered >= b.minutesOf(id, seededNumber{"soil dries", 6 * 60, 14 * 60})

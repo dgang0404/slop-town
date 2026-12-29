@@ -2,7 +2,6 @@
 package simulation
 
 import (
-	"slices"
 	"strconv"
 )
 
@@ -23,32 +22,33 @@ const YoungestAge, OldestAge = 18, 70
 // grownAge is how old a grown-up is when the town's story begins.
 var grownAge = seededNumber{"grown age", YoungestAge, OldestAge}
 
-const daysPerYear = 4 * daysPerSeason
-
-// Birthday is the day and season someone was born, with no year, or false for
+// Birthday is the day, month and season someone was born, with no year, or false for
 // a child.
 func (b *Town) Birthday(id string) (TownDate, bool) {
 	if b.Entities[id].Kind != Actor || b.isChild(id) {
 		return TownDate{}, false
 	}
-	d := calendarDay(b.birthdayOn(id))
-	d.Year = 0
+	d := b.calendarDay(b.birthdayOn(id))
+	d.Year, d.Weekday = 0, ""
 	return d, true
 }
 
+// birthdayOn is the first day of play that's their birthday, from 0.
 func (b *Town) birthdayOn(id string) int64 {
-	born := int64(b.rangeFor("birthday/"+id, 0, daysPerYear-1))
-	if b.selfOf(id) == b.playerID() {
-		season, day := born/daysPerSeason, born%daysPerSeason
-		if s := slices.Index(seasons[:], b.asked().BornSeason); s >= 0 {
-			season = int64(s)
-		}
-		if d, err := strconv.ParseInt(b.asked().BornDay, 10, 64); err == nil {
-			day = d - 1
-		}
-		born = season*daysPerSeason + day
+	year := b.daysPerYear()
+	born := int64(b.rangeFor("birthday/"+id, 0, int(year)-1))
+	if b.selfOf(id) != b.playerID() || b.asked().BornMonth == "" && b.asked().BornDay == "" {
+		return born
 	}
-	return born
+	seeded := b.calendarDay(born)
+	month, day := seeded.Month, seeded.Day
+	if asked := b.asked().BornMonth; asked != "" {
+		month = capitalize(asked)
+	}
+	if asked, err := strconv.ParseInt(b.asked().BornDay, 10, 64); err == nil {
+		day = asked
+	}
+	return b.dayOfYear(month, day)
 }
 
 // Age is how old a grown-up is at a tick, or 0 for a child.
@@ -60,7 +60,7 @@ func (b *Town) Age(id string, tick int64) int {
 	if b.MinuteClock {
 		day, _ = minuteClockDay(tick)
 	}
-	since := (day - b.birthdayOn(id) + daysPerYear) / daysPerYear // Birthdays there have been since the first day.
+	since := (day - b.birthdayOn(id) + b.daysPerYear()) / b.daysPerYear() // Birthdays there have been since the first day.
 	from := b.numberOf(id, grownAge)
 	if asked := b.asked().Age; asked != 0 && b.selfOf(id) == b.playerID() {
 		from = asked

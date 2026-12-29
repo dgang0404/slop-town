@@ -22,7 +22,7 @@ func TestADayInBlocks(t *testing.T) {
 			t.Fatal(want, out)
 		}
 	}
-	if !strings.Contains(out, "Day 2 of spring") {
+	if !strings.Contains(out, "2 March") {
 		t.Fatal("not the next evening", out)
 	}
 	for _, not := range []string{"carry on?", " plays 1-1.", "A customer is waiting"} {

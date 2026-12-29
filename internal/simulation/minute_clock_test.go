@@ -19,7 +19,7 @@ func TestAMinuteClockTownHoldsADay(t *testing.T) {
 			t.Fatal(setup)
 		}
 		scene, err := c.Scene(player)
-		if err != nil || scene.Date != (TownDate{1, "spring", 1}) || scene.TimeOfDay != "early morning" {
+		if err != nil || scene.Date != (TownDate{1, "April", "spring", 1, "Monday"}) || scene.TimeOfDay != "early morning" {
 			t.Fatal(scene.Date, scene.TimeOfDay, err)
 		}
 		// The 24-turn day would be on day two by now.
@@ -29,7 +29,7 @@ func TestAMinuteClockTownHoldsADay(t *testing.T) {
 			}
 		}
 		scene, err = c.Scene(player)
-		if err != nil || scene.Date != (TownDate{1, "spring", 1}) || scene.TimeOfDay != "early morning" {
+		if err != nil || scene.Date != (TownDate{1, "April", "spring", 1, "Monday"}) || scene.TimeOfDay != "early morning" {
 			t.Fatal(scene.Date, scene.TimeOfDay, err)
 		}
 		pages, err := c.Journal(player)
@@ -37,7 +37,7 @@ func TestAMinuteClockTownHoldsADay(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, page := range pages {
-			if page.Date != (TownDate{1, "spring", 1}) {
+			if page.Date != (TownDate{1, "April", "spring", 1, "Monday"}) {
 				t.Fatal(page.Date)
 			}
 		}

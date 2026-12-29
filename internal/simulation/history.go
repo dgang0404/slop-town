@@ -153,12 +153,10 @@ func (b *Town) pastMemory(season int, who, about, kind, feeling string, steps in
 	b.remember(Event{Tick: pastTick(season)}, reaction{who: who, feeling: feeling, steps: steps, about: about, kind: kind})
 }
 
-var seasonNames = [...]string{"winter", "autumn", "summer", "spring"} // Counting back from a story that begins in spring.
-
 // pastWhen says when, before the story, a season was: “Two years before the story, in summer”.
-func pastWhen(season int) string {
+func (b *Town) pastWhen(season int) string {
 	years := (season + seasonsPerYear - 1) / seasonsPerYear
-	name := seasonNames[(season-1)%seasonsPerYear]
+	name := b.seasonNamed(int64(-season)) // Counting back from the story's first.
 	if years == 1 {
 		return "The year before the story, in " + name
 	}
@@ -193,7 +191,7 @@ func (b *Town) Past() []string {
 		case pastLie:
 			line = who + " tells " + other + " a story that isn't true, and is found out"
 		}
-		out = append(out, pastWhen(e.Season)+": "+line+".")
+		out = append(out, b.pastWhen(e.Season)+": "+line+".")
 	}
 	return out
 }

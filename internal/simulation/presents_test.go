@@ -22,7 +22,7 @@ func TestPresents(t *testing.T) {
 		}
 	}
 	them, stranger := folk[0], folk[1]
-	day := b.birthdayOn(them) + 1 + daysPerYear
+	day := b.birthdayOn(them) + 1 + b.daysPerYear()
 	birthday := tickAt(day, 13*60)
 	if !b.birthdayToday(them, birthday) || b.birthdayToday(them, birthday+minutesPerDay) {
 		t.Fatal("not their birthday")
@@ -112,7 +112,7 @@ func TestTownsfolkRememberBirthdays(t *testing.T) {
 	t.Parallel()
 	b := townWith(t, 42, TownTown, 0, -1, nil).town
 	me := b.playerID()
-	tick := tickAt(b.birthdayOn(me)+1+daysPerYear, 12*60)
+	tick := tickAt(b.birthdayOn(me)+1+b.daysPerYear(), 12*60)
 	asked, remembered := 0, 0
 	for _, id := range b.sortedActors() {
 		if !b.isTownsfolk(id) || b.isChild(id) || b.isFamily(id, me) {

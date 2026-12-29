@@ -120,13 +120,16 @@ func (b *Town) plotCrop(id string) (TownCrop, bool) {
 	return crops[i], true
 }
 
-func (b *Town) plotSeason(tick int64) int64 { return (townDay(tick) - 1) / daysPerSeason }
+func (b *Town) plotSeason(tick int64) int64 {
+	count, _ := b.seasonAt(townDay(tick) - 1)
+	return count
+}
 
 // harvestOf is the first and last season, counted from the town's first, a
 // crop sown on this tick is picked in.
 func (b *Town) harvestOf(c TownCrop, sown int64) (first, last int64) {
 	in := func(s int64) bool {
-		return slices.Contains(strings.Fields(c.Harvest), calendarDay(s*daysPerSeason).Season)
+		return slices.Contains(strings.Fields(c.Harvest), b.seasonNamed(s))
 	}
 	first = b.plotSeason(sown)
 	for range 4 {
@@ -241,7 +244,7 @@ func (b *Town) plotJobs(id string) []string {
 	}
 	p, moves := *e.ownPlot(glass), []string{"check"}
 	if p.Crop == "" {
-		season := calendarDay(townDay(b.now) - 1).Season
+		season := b.season(townDay(b.now) - 1)
 		for _, c := range b.plotCrops() {
 			if glass || c.Sown == season {
 				moves = append(moves, "sow "+c.Name)
@@ -279,7 +282,7 @@ func (b *Town) plotLine(id, key string, p AllotmentPlot, c TownCrop) string {
 	rest := ""
 	if c.ID != "" && key == "plot-grown" {
 		first, _ := b.harvestOf(c, p.Sown)
-		rest = calendarDay(first * daysPerSeason).Season
+		rest = b.seasonNamed(first)
 	}
 	return b.lineAt(key, "", map[string]string{"number": fmt.Sprint(p.Number), "crop": c.cropName(), "bag": b.plotBag(c), "season": rest}, wordMoment{person: id, key: c.ID, tick: b.now})
 }

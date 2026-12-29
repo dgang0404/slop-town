@@ -13,9 +13,10 @@ var arrangementIDs = []string{"flower-posy", "flower-sorry", "flower-wreath", "f
 
 // Use the current calendar's year, without giving away a birthday in the menu.
 func (b *Town) flowerDay(key string) bool {
-	d := b.dateAt(b.now)
-	season := seasonNames[b.rangeFor("celebration/season/"+key, 0, len(seasonNames)-1)]
-	return d.Season == season && d.Day == int64(b.rangeFor("celebration/day/"+key, 1, daysPerSeason))
+	if key != "town" {
+		return b.birthdayToday(key, b.now)
+	}
+	return (townDay(b.now)-1)%b.daysPerYear() == int64(b.rangeFor("celebration/"+key, 0, int(b.daysPerYear())-1))
 }
 
 func (b *Town) flowerOccasion(a, z string, item SpatialEntity) string {

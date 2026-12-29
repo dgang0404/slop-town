@@ -52,10 +52,10 @@ func TestWhatsInTheSky(t *testing.T) {
 		}
 	}
 	found := map[string]int{}
-	date := calendarDay(func() int64 { d, _ := minuteClockDay(tick); return d }())
+	date := b.calendarDay(func() int64 { d, _ := minuteClockDay(tick); return d }())
 	for n := range int64(3000) {
 		b.now = tick + n // Only the draw changes: the season's asked of the same evening below.
-		if d, _ := minuteClockDay(b.now); calendarDay(d).Season != date.Season {
+		if d, _ := minuteClockDay(b.now); b.season(d) != date.Season {
 			break
 		}
 		s := b.skyFind(b.playerID())
@@ -159,7 +159,7 @@ func TestStargazing(t *testing.T) {
 	}
 	free(me)
 	b.now = tickAt(townDay(tick), 17*60+5)
-	if dark, _ := b.starsOut(b.now); dark != (calendarDay(townDay(tick)).Season == "winter") && dark {
+	if dark, _ := b.starsOut(b.now); dark != (b.season(townDay(tick)) == "winter") && dark {
 		t.Error("dark at five")
 	}
 	if err := b.Validate(); err != nil {

@@ -362,7 +362,7 @@ func (b *Town) innLines(id string, bz *Business, tick int64) []string {
 		lines = append(lines, b.phrase("inn-full", "Every hook behind the bar is empty. They're full tonight."))
 	} else {
 		line, fallback := "inn-look", "There's a fire going, a pot on it, and a row of keys behind the bar. A room is {price} for the night, with breakfast."
-		if calendarDay(townDay(tick)-1).Season == "summer" || b.climate() == climateHot {
+		if b.season(townDay(tick)-1) == "summer" || b.climate() == climateHot {
 			line, fallback = "inn-look-summer", "The windows are open, supper's chalked on a board, and there's a row of keys behind the bar. A room is {price} for the night, with breakfast."
 		}
 		vars := map[string]string{"price": b.amount(b.innPrice(bz, id))}
