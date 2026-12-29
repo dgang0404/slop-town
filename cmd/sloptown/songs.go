@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math/rand/v2"
 	"slices"
 	"strings"
@@ -199,6 +200,7 @@ func songMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	}
 	items = append(items, bandsMenu(scene, options)...)
 	items = append(items, passesMenu(scene, options)...)
+	items = append(items, ordersMenu(scene, town)...)
 	if own, away := town.OwnSongPlayer(scene); away { // Listed wherever you are, so it's found.
 		items = append(items, explained("Go home to your music", "go home", "your songs are by the "+own+" there"))
 		if len(items) == 1 {
@@ -337,10 +339,39 @@ func musicCommand(a simulation.ActionArgs) string {
 		return "return the music for " + piece + " to " + a.Target
 	case "remind":
 		return "ask for " + kind + piece + " back from " + a.Target
+	case "order":
+		return "order " + kind + piece
 	case "yes":
 		return "lend them the music"
 	}
 	return "keep the music"
+}
+
+// ordersMenu is every piece the shop could send for, by who wrote it, and what's new
+// in (simulation/music_orders.go).
+func ordersMenu(scene simulation.Scene, town *simulation.Town) []menuChoice {
+	pieces, holds, fresh := town.MusicToOrder(scene)
+	if len(pieces) == 0 {
+		return nil
+	}
+	by := map[string][]menuChoice{}
+	for _, p := range pieces {
+		command, note := "order the music for "+p.ID, "to play, "+hardness(p.Hard)+"; "+p.Price
+		if p.Record {
+			command, note = "order the record of "+p.ID, "a "+holds+" to listen to; "+p.Price
+		}
+		by[p.Composer] = append(by[p.Composer], explained(p.Title, command, note))
+	}
+	items := []menuChoice{{label: "Say which piece…" + noteMark + "you type its name", value: "order the music for ", ask: "The piece, to play"},
+		{label: "Say which piece, to listen to…" + noteMark + "you type its name", value: "order the record of ", ask: "The piece, to listen to"}}
+	for _, who := range slices.Sorted(maps.Keys(by)) {
+		items = append(items, opens(who, fmt.Sprintf("%d %s", len(by[who]), plural(len(by[who]), "piece", "pieces")), by[who]))
+	}
+	note := "you pay now, and it comes in a few days"
+	if len(fresh) > 0 {
+		note += "; new on the shelf: " + joinAnd(fresh)
+	}
+	return []menuChoice{opens("Order some music", note, items)}
 }
 
 // passMenu is what music there is to give, lend, borrow or return with somebody near:

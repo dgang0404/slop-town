@@ -77,6 +77,10 @@ type MusicTown struct {
 	Answered map[string]int64 `json:",omitempty"` // Until when somebody isn't asked again, by who/whom.
 	Carried  []CarriedPlayer  `json:",omitempty"` // What the shop sells to play music on, on the way (carried_music.go),
 	Players  []string         `json:",omitempty"` // and every one there is.
+	Seller   string           `json:",omitempty"` // The kind of shop that sells music,
+	Trade    string           `json:",omitempty"` // every piece it could get (music_orders.go),
+	New      []NewMusic       `json:",omitempty"` // what's come in lately,
+	Orders   []MusicOrder     `json:",omitempty"` // and what's been ordered.
 	Tried    map[string]int64 `json:",omitempty"` // The day a townsperson last asked anybody.
 }
 
@@ -208,6 +212,9 @@ func (b *Town) canPassMusic(id, who string) bool {
 // asking for one back.
 func (b *Town) planMusic(view Observation, actor SpatialEntity, args ActionArgs) (spatialEffect, *actionFailure) {
 	id, who, do, record := view.ObserverID, args.Target, args.Stream, args.Place == musicRecord
+	if do == musicOrder {
+		return b.planOrder(id, actor, args.Body, record) // music_orders.go
+	}
 	if do == musicYes || do == musicNo {
 		who = b.Music.Ask.Who
 	}
@@ -648,6 +655,9 @@ func (b *Town) musicPassedLine(viewer string, event Event) (line string, asks bo
 }
 
 func (b *Town) validMusicPassed() error {
+	if err := b.validMusicOrders(); err != nil {
+		return err // music_orders.go
+	}
 	for _, l := range b.Music.Lent {
 		if b.Entities[l.From].Kind != Actor || b.Entities[l.To].Kind != Actor || l.From == l.To || l.Song.ID == "" || l.Due < 1 || l.Plays < 0 || l.Asked < 0 {
 			return fmt.Errorf("invalid loan of music from %q", l.From)
@@ -668,6 +678,11 @@ func MusicPassedWords(said string) (args ActionArgs, ok bool) {
 		return ActionArgs{Stream: musicYes}, true
 	case "keep the music":
 		return ActionArgs{Stream: musicNo}, true
+	}
+	for prefix, place := range map[string]string{"order the music for ": "", "order the record of ": musicRecord} { // music_orders.go
+		if title, is := strings.CutPrefix(lower, prefix); is && strings.TrimSpace(title) != "" {
+			return ActionArgs{Stream: musicOrder, Body: strings.TrimSpace(said[len(prefix):]), Place: place}, true
+		}
 	}
 	for _, f := range []struct{ do, prefix, mid, place string }{
 		{musicGive, "give the music for ", " to ", ""},

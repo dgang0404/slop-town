@@ -78,6 +78,7 @@ func (b *Town) stockMusic(all []Song) {
 		}
 	}
 	b.CatalogWares = append(wares, b.stockCarried(at)...) // carried_music.go
+	b.Music.Seller, b.Music.Trade = at, tradeList(all)    // music_orders.go
 }
 
 // musicSeller is the kind of shop that sells music here, sooner one with no food.
@@ -109,16 +110,36 @@ func (b *Town) musicSeller() string {
 // gotMusic is somebody buying a piece, to play or, for the player, to listen to.
 func (b *Town) gotMusic(id, ware string) {
 	if title, ok := strings.CutPrefix(ware, scoreOf); ok {
-		e := b.Entities[id]
-		i := slices.IndexFunc(b.Scores, func(s Song) bool { return s.Title == title })
-		if i < 0 || slices.ContainsFunc(e.Sheets, func(s Sheet) bool { return s.ID == b.Scores[i].ID }) {
-			return
+		if i := slices.IndexFunc(b.Scores, func(s Song) bool { return s.Title == title }); i >= 0 {
+			b.keepScore(id, b.Scores[i])
 		}
-		e.Sheets = append(slices.Clone(e.Sheets), Sheet{Song: b.Scores[i]})
-		b.Entities[id] = e
 		return
 	}
 	if id != b.playerID() || b.Home == nil {
+		return
+	}
+	holds := b.Entities[songPlayerID(b.Home.FloorID)].Songs
+	if holds == nil {
+		return
+	}
+	if i := slices.IndexFunc(b.Records, func(s Song) bool { return holds.Holds+" of "+s.Title == ware }); i >= 0 {
+		b.keepRecord(b.Records[i])
+	}
+}
+
+// keepScore gives somebody the music for a piece, to play from.
+func (b *Town) keepScore(id string, song Song) {
+	e := b.Entities[id]
+	if slices.ContainsFunc(e.Sheets, func(s Sheet) bool { return s.ID == song.ID }) {
+		return
+	}
+	e.Sheets = append(slices.Clone(e.Sheets), Sheet{Song: song})
+	b.Entities[id] = e
+}
+
+// keepRecord puts a piece with the player's own, at home.
+func (b *Town) keepRecord(song Song) {
+	if b.Home == nil {
 		return
 	}
 	ref := songPlayerID(b.Home.FloorID)
@@ -126,12 +147,11 @@ func (b *Town) gotMusic(id, ware string) {
 	if !ok || machine.Songs == nil {
 		return
 	}
-	i := slices.IndexFunc(b.Records, func(s Song) bool { return machine.Songs.Holds+" of "+s.Title == ware })
-	if i < 0 || slices.ContainsFunc(machine.Songs.Songs, func(s Song) bool { return s.ID == b.Records[i].ID }) {
+	if slices.ContainsFunc(machine.Songs.Songs, func(s Song) bool { return s.ID == song.ID }) {
 		return
 	}
 	music := *machine.Songs // A copy: a staged town shares it.
-	music.Songs = append(slices.Clone(music.Songs), b.Records[i])
+	music.Songs = append(slices.Clone(music.Songs), song)
 	machine.Songs = &music
 	b.Entities[ref] = machine
 }

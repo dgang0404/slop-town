@@ -664,7 +664,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.planEnterRing(view.ObserverID, actor)
 	case ActionMusic:
 		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream, Place: args.Place}) || args.Place != "" && args.Place != musicRecord || args.Target != "" && !validID(args.Target) ||
-			(args.Target == "" || args.Body == "") != (args.Stream == musicYes || args.Stream == musicNo) {
+			args.Stream == musicOrder && (args.Target != "" || args.Body == "") || args.Stream != musicOrder && (args.Target == "" || args.Body == "") != (args.Stream == musicYes || args.Stream == musicNo) {
 			return spatialEffect{}, b.invalidRequest("fail-music-args", "Say who, and which piece.")
 		}
 		if args.Target == "" {

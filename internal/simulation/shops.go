@@ -276,6 +276,7 @@ func (b *Town) shoppersBuy(tick int64) {
 			if id == b.playerID() || b.barred(id, bz, tick) || b.employedAt(bz, id) || !e.aware() || e.Dead || b.ShoppedDay[id] == day+1 {
 				continue
 			}
+			b.ordersOne(bz, id, tick) // music_orders.go
 			if b.sexShop(bz) && !b.grownForToys(id) {
 				continue
 			}

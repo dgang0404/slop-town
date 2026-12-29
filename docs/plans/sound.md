@@ -244,7 +244,7 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **Sound starts on** (the owner, 28 December 2026), until it's turned off in Settings. With it off, the game says so when music starts where you are.
 - **Not yet** (the owner's answers, by the question tool, 28 December 2026):
   - **Lending and giving** (**built**, 28 December 2026: `internal/simulation/music_passed.go`; townsfolk borrow from each other and ask you, and bring a piece to your door, or leave it on the mat): give a piece for good, or lend it. You're without it while it's out. Most people bring it back in a few days; some forget and need asking, by their nature. You can borrow the same way, and they mind if you don't return it.
-  - **New pieces at the shop:** a few new ones each week, common ones often and rare ones now and then; you can order any piece and it comes in a few days; and townsfolk who like music mention what they've seen there.
+  - **New pieces at the shop** (**built**, 28 December 2026: `internal/simulation/music_orders.go`; type `order the music for PIECE` or `order the record of PIECE` in the shop, or pick from everything there is by who wrote it; a note says it's come, and it's handed to you there): a few new ones each week, common ones often and rare ones now and then; you can order any piece and it comes in a few days; and townsfolk who like music mention what they've seen there.
   - **Singing:** you can sing anywhere, and people near react as they do to playing; a band can have a singer, and you can sing along with somebody playing; townsfolk sing by themselves, at work, on the way home and in the pub, by their nature. The voice is made by the computer: humming and *la la la*, no words sung.
 
 ### Steps
