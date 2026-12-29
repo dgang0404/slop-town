@@ -232,7 +232,12 @@ After hearing the listening page: "I love the sound. We need tons of music and a
   - **A time to meet** (`internal/simulation/meet_to_play.go`): `meet NAME to play PIECE tonight at home`. It can be three this afternoon or seven tonight, or the same times tomorrow, at home or where you are. In the menu it's under the person and under Music, for anybody you've reason to know plays. Whoever agrees fetches their instrument from home and comes to the door. About four in five come or better, more if they're careful; some are late; a few don't come, and you're told once you've waited long enough. You're reminded half an hour before. Coming when you said earns trust, and not being there loses it, for you as well. Nobody can bring a piano, or agree to a time they're working.
   - **Townsfolk arrange evenings with each other,** at whoever asked's home, when they're beside somebody they know plays.
   - **A knock at your own door** (`door_knock.go`; owner, 28 December 2026: "You're told, and you pick"). Your front door was never opened to a townsperson who knocked, so whoever came to see you went away. Now you're told who it is, or that it's nobody you know, and it stops a block. `let them in` or `leave the door`, first in the menu while they wait. They wait four to nine minutes, then go, and some mind. Somebody asked round to play is let straight in.
-- **Not yet:** bands, lending and giving music, more pieces arriving at the shop, singing.
+- **Bands, built** (`internal/simulation/bands.go`):
+  - **Starting one:** after two to four pieces with somebody (it depends on who), `start a band with NAME called ANYTHING`. The menu offers three names and one of your own. They answer by how they like you, how much you've played together, and their nature; after a no, they aren't asked for a few days. `ask NAME to join the band`, up to five people. `name the band`, `leave the band`, or `tell NAME to leave the band`, who minds.
+  - **Better together:** a band's rough edges go as it plays more pieces together, and bandmates say yes to playing more readily.
+  - **Known in town:** who's heard them is counted, and somebody who's heard them before tips more readily.
+  - **Townsfolk's own:** about one band to seventy people in a new town, more started by themselves after playing together, and a practice some evenings at the home of whoever has the music.
+- **Not yet:** a band's gigs, and people leaving for reasons, lending and giving music, more pieces arriving at the shop, singing.
 
 ### Steps
 

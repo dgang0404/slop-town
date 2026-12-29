@@ -229,7 +229,7 @@ func (b *Town) playsAlong(id, who string) bool {
 	if b.lateForMusic(b.now) {
 		late = lateToPlay
 	}
-	return b.check("together/ask/"+who+"/"+id, uint64(b.now), b.numberOf(who, playAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows, late)
+	return b.check("together/ask/"+who+"/"+id, uint64(b.now), b.numberOf(who, playAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows, late, b.bandmates(id, who))
 }
 
 // workSoon is whether somebody's shift is on, or about to be.
@@ -290,6 +290,7 @@ func (b *Town) gather(id, instrument string, p *Performance) bool {
 			}
 			missing := len(p.Song.inParts()) - len(parts)
 			p.Rough = min(100, rough/len(parts)+missing*thinPart)
+			b.asBand(id, p) // bands.go
 			return true
 		}
 		who, on = who[:len(who)-1], on[:len(on)-1] // Somebody's instrument has changed hands.
@@ -318,6 +319,9 @@ func (b *Town) joinedIn(event Event) {
 		b.Entities[lead] = e
 	}
 	p := b.Entities[lead].Playing
+	if len(p.With) > 0 {
+		b.playedTogether(lead, p) // bands.go
+	}
 	for _, hand := range p.With {
 		e := b.Entities[hand.Who]
 		b.finishStudy(hand.Who, &e, event.Tick)
@@ -484,6 +488,8 @@ func (b *Town) tookUpPart(event Event) {
 		rough += h.Slips
 	}
 	p.Rough = min(100, rough/(1+len(p.With))+max(0, len(p.Song.inParts())-1-len(p.With))*thinPart)
+	b.asBand(event.Payload.Target, &p) // bands.go
+	b.playedTogether(event.Payload.Target, &p)
 	lead.Playing = &p
 	b.Entities[event.Payload.Target] = lead
 	b.warmTo(id, event.Payload.Target)

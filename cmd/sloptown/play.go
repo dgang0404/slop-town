@@ -1146,6 +1146,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return "wash my clothes"
 	case simulation.ActionCollect:
 		return "collect my clothes"
+	case simulation.ActionBand:
+		return bandCommand(option.Args) // songs.go
 	case simulation.ActionLetIn:
 		return "let them in"
 	case simulation.ActionLeaveDoor:
@@ -1399,6 +1401,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	}
 	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
 		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if do, who, name, ok := simulation.BandWords(strings.Join(words, " ")); ok {
+		if who != "" {
+			who = noun(strings.Fields(who))
+		}
+		return simulation.ActionBand, simulation.ActionArgs{Stream: do, Target: who, Body: name}, nil // simulation/bands.go
 	}
 	if action, ok := simulation.DoorWords(strings.Join(words, " ")); ok {
 		return action, args, nil // door_knock.go

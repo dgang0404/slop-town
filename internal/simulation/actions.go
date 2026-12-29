@@ -423,7 +423,22 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			}
 		}
 	}
+	mine := b.bandOf(actorID)
+	if mine >= 0 { // bands.go
+		offer(ActionBand, ActionArgs{Stream: bandLeave})
+	}
 	for _, t := range view.Targets {
+		switch {
+		case mine >= 0 && slices.Contains(b.Bands.List[mine].Members, t.Ref):
+			offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandOut})
+		case !b.canBeAsked(actorID, t.Ref):
+		case mine >= 0:
+			offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandAsk})
+		default:
+			for _, name := range b.BandNames(actorID, bandNamesOffered) {
+				offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandStart, Body: name})
+			}
+		}
 		if b.canJoinIn(actorID, t.Ref) {
 			offer(ActionPlayPiece, ActionArgs{Target: t.Ref}) // playing_together.go
 		}

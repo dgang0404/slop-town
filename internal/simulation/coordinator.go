@@ -726,6 +726,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + line
 				stopped(StoppedByCall, line)
 			}
+			if line := nextTown.bandLine(actorID, e, scene.hasTarget(e.ActorID)); line != "" {
+				result.Message += "\n" + line // bands.go
+			}
 			if line := nextTown.playDateLine(actorID, e); line != "" {
 				interrupted = true // Worth stopping for (meet_to_play.go).
 				result.Message += "\n" + line

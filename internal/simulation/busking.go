@@ -137,13 +137,17 @@ func (b *Town) hearsBusker(id, player string, tick int64) {
 	if did != "" {
 		b.note(id, buskMoment, EventPayload{Target: player, Verdict: did})
 	}
+	known := 0
+	if b.bandHeard(id, &p) {
+		known = bandKnownBonus // Oh, it's them (bands.go).
+	}
 	if did != buskGrumble && !b.isChild(id) {
-		b.tipsBusker(id, player, tick)
+		b.tipsBusker(id, player, known, tick)
 	}
 }
 
 // tipsBusker is a coin or two in the case, from what a listener can spare.
-func (b *Town) tipsBusker(id, player string, tick int64) {
+func (b *Town) tipsBusker(id, player string, known int, tick int64) {
 	e, by := b.Entities[id], b.Entities[player]
 	skill := 0
 	for _, h := range by.Hobbies {
@@ -151,7 +155,7 @@ func (b *Town) tipsBusker(id, player string, tick int64) {
 			skill = h.Skill
 		}
 	}
-	if !b.chance("busk/tips/"+id, uint64(by.Playing.From), 100, int64(max(0, b.numberOf(id, tipsAnyway)+skillTips*skill+2*e.Affection[player]-by.Playing.rough()/2))) {
+	if !b.chance("busk/tips/"+id, uint64(by.Playing.From), 100, int64(max(0, b.numberOf(id, tipsAnyway)+skillTips*skill+2*e.Affection[player]+known-by.Playing.rough()/2))) {
 		return
 	}
 	tip := b.coinsBetween("busk/tip/"+id, uint64(tick), 1, 2)
@@ -208,6 +212,11 @@ func (b *Town) buskLine(viewer string, event Event, sees bool) string {
 // buskTurn is a townsperson with their instrument about them, out with time on their
 // hands, playing a few pieces to whoever's there.
 func (b *Town) buskTurn(scope Scope, id string, tick int64, planned spatialEffect) spatialEffect {
+	if planned.kind == "" && b.Entities[id].aware() {
+		if effect, ok := b.startsBands(scope, id, tick); ok {
+			return effect // bands.go
+		}
+	}
 	if together := b.togetherTurn(scope, id, tick, planned); together.kind != planned.kind {
 		return together
 	}

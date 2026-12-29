@@ -194,6 +194,7 @@ func songMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 			items = append(items, meetMenu(scene, options, o.Args.Target)...)
 		}
 	}
+	items = append(items, bandsMenu(scene, options)...)
 	if len(items) == 0 {
 		return nil
 	}
@@ -227,6 +228,64 @@ func meetMenu(scene simulation.Scene, options []simulation.ActionOption, name st
 		return nil
 	}
 	return []menuChoice{opens("Agree a time to play with "+who, "they bring their instrument", times)}
+}
+
+// bandCommand is what's typed to do it (simulation/bands.go).
+func bandCommand(a simulation.ActionArgs) string {
+	switch a.Stream {
+	case "start":
+		return "start a band with " + a.Target + " called " + a.Body
+	case "ask":
+		return "ask " + a.Target + " to join the band"
+	case "out":
+		return "tell " + a.Target + " to leave the band"
+	case "rename":
+		return "name the band " + a.Body
+	}
+	return "leave the band"
+}
+
+// bandMenu is what there is to do about a band with somebody near: the one named, or
+// whoever the options are for.
+func bandMenu(scene simulation.Scene, options []simulation.ActionOption, name string) (items []menuChoice) {
+	var names []menuChoice
+	who := name
+	for _, o := range options {
+		if o.Action != simulation.ActionBand || o.Args.Target == "" || name != "" && o.Args.Target != name {
+			continue
+		}
+		who = o.Args.Target
+		command := sceneCommand(o, scene)
+		switch o.Args.Stream {
+		case "start":
+			names = append(names, explained("Call it "+o.Args.Body, command, "they'll say yes or no"))
+		case "ask":
+			items = append(items, explained("Ask "+who+" to join the band", command, "they'll say yes or no"))
+		case "out":
+			items = append(items, explained("Tell "+who+" to leave the band", command, "they'll mind"))
+		}
+	}
+	if len(names) > 0 {
+		names = append(names, menuChoice{label: "A name of your own…" + noteMark + "you type it", value: "start a band with " + who + " called ", ask: "The band's name"})
+		items = append(items, opens("Start a band with "+who, "you've played together a few times", names))
+	}
+	return items
+}
+
+// bandsMenu is everything about bands from where you stand, for Music.
+func bandsMenu(scene simulation.Scene, options []simulation.ActionOption) (items []menuChoice) {
+	var asked []string
+	for _, o := range options {
+		if o.Action == simulation.ActionBand && o.Args.Target != "" && !slices.Contains(asked, o.Args.Target) {
+			asked = append(asked, o.Args.Target)
+			items = append(items, bandMenu(scene, options, o.Args.Target)...)
+		}
+		if o.Action == simulation.ActionBand && o.Args.Stream == "leave" {
+			items = append(items, menuChoice{label: "A new name for the band…" + noteMark + "you type it", value: "name the band ", ask: "The band's name"},
+				menuChoice{label: "Leave the band" + noteMark + "they carry on without you, if there are enough of them", value: "leave the band", sure: "Leave the band?"})
+		}
+	}
+	return items
 }
 
 // hardness is how hard a piece is to play, in a word.

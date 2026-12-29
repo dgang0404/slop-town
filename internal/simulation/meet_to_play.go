@@ -192,7 +192,7 @@ func (b *Town) meetsToPlay(id, who string, meet int64) bool {
 	if e.Affection[id] == 0 {
 		knows = strangerPlay
 	}
-	return b.check("together/meet/"+who+"/"+id, uint64(b.now), b.numberOf(who, playMeetAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows)
+	return b.check("together/meet/"+who+"/"+id, uint64(b.now), b.numberOf(who, playMeetAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows, b.bandmates(id, who))
 }
 
 // agreedToPlay has whoever said yes keep the time, and whoever said no not be asked

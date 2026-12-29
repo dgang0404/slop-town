@@ -60,6 +60,7 @@ type Performance struct {
 	Lead  string       `json:",omitempty"` // Whoever began it, when it's somebody else.
 	With  []PlayedPart `json:",omitempty"` // Everybody else, for whoever began it.
 	Rough int          `json:",omitempty"` // How it sounds, all told, out of a hundred.
+	Band  string       `json:",omitempty"` // Whose name it's played under (bands.go).
 	// Played to people, out of doors or where they sit (busking.go).
 	Set     int      `json:",omitempty"` // Pieces before it, one after another.
 	Heard   []string `json:",omitempty"` // Who's made up their mind about it.
@@ -239,6 +240,9 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	message := b.fillPhrase(begin, beginning, words) + " " + b.phrase(how, fallback)
 	if n := len(sheet.inParts()) - 1 - len(actor.Playing.With); n > 0 {
 		message += " " + b.phrase("together-thin", "It sounds a little thin, with a part missing.")
+	}
+	if band := actor.Playing.Band; band != "" {
+		message += " " + b.fillPhrase("band-plays-as", "You're playing as {band}.", map[string]string{"band": band})
 	}
 	if b.practisedPiece(id, &actor, sheet.Song) {
 		message += " " + b.phrase("piece-learned", "You didn't look at the sheet once. You know it by heart.")

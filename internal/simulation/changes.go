@@ -90,10 +90,11 @@ func (b *Town) townChanges(tick int64) {
 	b.conditionRounds(tick) // condition.go
 	b.breakRounds(tick)
 	b.holdGames(tick)
-	b.buskRounds(tick)  // busking.go
-	b.playDates(tick)   // meet_to_play.go
-	b.doorstep(tick)    // door_knock.go
-	b.noticeMusic(tick) // music_noticed.go
+	b.buskRounds(tick)    // busking.go
+	b.playDates(tick)     // meet_to_play.go
+	b.bandPractices(tick) // bands.go
+	b.doorstep(tick)      // door_knock.go
+	b.noticeMusic(tick)   // music_noticed.go
 	b.shopRounds(tick)
 	b.toyRounds(tick)    // sex_toys.go
 	b.touchRounds(tick)  // self_touch.go
