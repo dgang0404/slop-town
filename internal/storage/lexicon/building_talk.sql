@@ -23,3 +23,7 @@ INSERT INTO pattern(id, body) VALUES
  ('words-thread_eyesore_back_open','Has anybody done anything about that place {~building_where}?|Did you say anything to the council about that empty house?|Is that place {~building_where} still empty?|Been past that empty house again?'),
  ('words-thread_eyesore_back_done','I said something at the hall. They wrote it down, at least.|I had a look at it. It''s not as bad as all that.|I did. I pulled a few weeds up while I was there.|I went by. The door still shuts, so there''s hope.'),
  ('words-thread_eyesore_back_not','Not a thing. It''s just the same.|No. I keep walking past it.|Nobody has, as far as I know.|I forgot, if I''m honest.');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('building talk','whether people bring it up with you'),
+ ('building talk on','hear what''s going up and what''s coming down'),
+ ('building talk off','people don''t bring it up with you');

@@ -420,6 +420,7 @@ type SpatialEntity struct {
 	Sheets               []Sheet             `json:",omitempty"` // The sheet music they have (playing_music.go).
 	PlayWith             *PlayWith           `json:",omitempty"` // Who they've said they'll play a piece with, or won't (playing_together.go).
 	PlayDate             *PlayDate           `json:",omitempty"` // A time they've agreed to play with somebody (meet_to_play.go).
+	NoBuildTalk          bool                `json:",omitempty"` // The player's setting: nobody brings building up with them (building_talk.go).
 	Singing              *Singing            `json:",omitempty"` // What they're singing, or last sang (singing.go).
 	Playing              *Performance        `json:",omitempty"` // What they're playing on an instrument, or last did.
 	Songs                *SongPlayer         `json:",omitempty"` // What's by a gramophone or the like, and what's on it (songs.go).

@@ -15,7 +15,7 @@ const (
 
 // buildingThread is a thread about a building, and the words it keeps, or "".
 func (b *Town) buildingThread(id, other, key string) (string, map[string]string) {
-	if !b.builds() || !b.chance("thread/building/"+key, 0, buildingTalk, 1) || !b.hasWordList("thread_"+threadGoingUp+"_open") {
+	if !b.builds() || b.Entities[other].NoBuildTalk || !b.chance("thread/building/"+key, 0, buildingTalk, 1) || !b.hasWordList("thread_"+threadGoingUp+"_open") {
 		return "", nil
 	}
 	type subject struct {
@@ -43,6 +43,22 @@ func (b *Town) buildingThread(id, other, key string) (string, map[string]string)
 	}
 	s := about[seededSample(b.Seed, "thread/building/which/"+key, 0)%uint64(len(about))]
 	return s.kind, s.keep
+}
+
+// buildingNews is a sight of somebody building or pulling something down.
+func buildingNews(a ActionKind) bool { return a == SightHouseUp || a == SightDown }
+
+// Builds is whether there's building in this town, and so whether to offer hearing
+// less of it.
+func (b *Town) Builds() bool { return b.builds() }
+
+// SetBuildTalk is a player's own choice (owner, 28 December 2026, by the question tool:
+// "people don't bring it up with you"): off, nobody brings up what's going up or coming
+// down. It shows on the map as ever, and they answer when they're asked.
+func (b *Town) SetBuildTalk(id string, on bool) {
+	e := b.Entities[id]
+	e.NoBuildTalk = !on
+	b.Entities[id] = e
 }
 
 // buildingThreadLists are its word lists.

@@ -404,7 +404,7 @@ func (b *Town) residentReport(scope Scope, speaker, listener string) spatialEffe
 	entries := b.Notebooks[speaker]
 	for i := len(entries) - 1; i >= 0; i-- {
 		fact := entries[i]
-		if !fact.isObservation() || !b.worthTelling(fact) || fact.Subject == listener || told[fact.SourceSequence] {
+		if !fact.isObservation() || !b.worthTelling(fact) || buildingNews(fact.Action) && b.Entities[listener].NoBuildTalk || fact.Subject == listener || told[fact.SourceSequence] {
 			continue
 		}
 		view, err := b.Observe(scope, speaker)

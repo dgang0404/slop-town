@@ -462,6 +462,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd = townCommand{}
 			fmt.Fprintln(out, "Cancelled.")
 			continue
+		case "building talk", "building talk on", "building talk off":
+			fmt.Fprintln(out, s.setBuildTalk(line)) // scenes.go
+			continue
 		case "scenes", "scenes cut", "scenes full":
 			fmt.Fprintln(out, s.setScenes(line))
 			continue
