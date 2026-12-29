@@ -64,6 +64,7 @@ var stopLabels = map[string]string{
 	"danger": "terminal-stop-danger",
 	"duty":   "terminal-stop-duty",
 	"show":   "terminal-stop-show",
+	"call":   "terminal-stop-call",
 }
 
 var (

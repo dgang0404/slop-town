@@ -631,6 +631,7 @@ type Town struct {
 	PlayerSpeech         string                      `json:",omitempty"` // The way the player picked to talk: a speech mod, "plain", or none for the seed's (speech_mods.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	MusicNoticed         map[string]int64            `json:",omitempty"` // The day each last remarked on it (music_noticed.go).
+	AtDoor               *DoorKnock                  `json:",omitempty"` // Whoever's knocked at the player's door (door_knock.go).
 	Scores               []Song                      `json:",omitempty"` // The music the shop sells to play (music_shop.go),
 	Records              []Song                      `json:",omitempty"` // and to listen to.
 	Airs                 []Song                      `json:",omitempty"` // The music people in town have at home (neighbours_music.go).

@@ -15,4 +15,5 @@ const (
 	StoppedByDanger = "danger" // They're struck or arrested, or an officer comes to them.
 	StoppedByDuty   = "duty"   // A recruit is called to trouble.
 	StoppedByShow   = "show"   // A show on the stage in front of them.
+	StoppedByCall   = "call"   // A knock at their door, or a time they've agreed (door_knock.go, meet_to_play.go).
 )

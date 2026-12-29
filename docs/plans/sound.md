@@ -203,6 +203,11 @@ After hearing the listening page: "I love the sound. We need tons of music and a
   - **A part nobody has isn't heard.** Two players are enough to begin. It sounds thinner, and people like it less.
   - **Getting people, all three ways:** ask somebody ("Will you play this with me?"), who says yes or no by how they like you, their nature and whether they're free; musicians nearby join in by themselves, and you can join in with them; or agree a time and place, and they turn up, some late and a few not at all.
   - **Bands, with a name you pick.** The same people playing together get better together, the town gets to know the band, and tips are shared out. Townsfolk have them too.
+  - **How bands go** (28 December 2026, by the question tool):
+    - **Starting:** once you've played with somebody a few times, you can ask them to start one. They say yes or no by how they like you and how it's gone. You pick the name, and can change it later.
+    - **Where they play:** at home, in the street, pubs and cafés (you ask whoever runs it, who goes by how well known the band is, for a fee and tips), a Sunday afternoon at the bandstand (no fee, but many hear it), and dances, fairs and weddings once people know the band and ask for it.
+    - **Leaving:** townsfolk leave for reasons you can see: falling out, never practising, or somebody who keeps not turning up. They say so first, so it can be put right. You can leave, or ask somebody to go, and they'll mind.
+    - **One band at a time.** Anybody can still play with anybody.
   - Built in that order: asking, joining in, a time to meet, bands.
 
 **The order it's built in** (ours): instruments, sheets and playing a piece, heard with its wrong notes; the shop; playing in the street; playing together; then townsfolk's half noticing.
@@ -226,7 +231,7 @@ After hearing the listening page: "I love the sound. We need tons of music and a
   - **Joining in:** a townsperson near with something to play a missing part on can come in by themselves, and is heard from then on. They make up their mind once a piece: harder for somebody they don't know, or who's playing badly. **`join in with NAME`** does the same for you, with anybody playing a piece that has a part for you.
   - **A time to meet** (`internal/simulation/meet_to_play.go`): `meet NAME to play PIECE tonight at home`. It can be three this afternoon or seven tonight, or the same times tomorrow, at home or where you are. In the menu it's under the person and under Music, for anybody you've reason to know plays. Whoever agrees fetches their instrument from home and comes to the door. About four in five come or better, more if they're careful; some are late; a few don't come, and you're told once you've waited long enough. You're reminded half an hour before. Coming when you said earns trust, and not being there loses it, for you as well. Nobody can bring a piano, or agree to a time they're working.
   - **Townsfolk arrange evenings with each other,** at whoever asked's home, when they're beside somebody they know plays.
-  - Found on the way: the player's front door is never answered to a townsperson who knocks, so somebody who comes to see the player at home goes away again. Only whoever's asked round to play is let in for now. How it should go is the owner's to pick.
+  - **A knock at your own door** (`door_knock.go`; owner, 28 December 2026: "You're told, and you pick"). Your front door was never opened to a townsperson who knocked, so whoever came to see you went away. Now you're told who it is, or that it's nobody you know, and it stops a block. `let them in` or `leave the door`, first in the menu while they wait. They wait four to nine minutes, then go, and some mind. Somebody asked round to play is let straight in.
 - **Not yet:** bands, lending and giving music, more pieces arriving at the shop, singing.
 
 ### Steps

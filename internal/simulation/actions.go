@@ -406,6 +406,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionBathe, ActionArgs{})
 	offer(ActionMirror, ActionArgs{})
 	offer(ActionMirror, ActionArgs{Body: "tidy"})
+	offer(ActionLetIn, ActionArgs{}) // door_knock.go
+	offer(ActionLeaveDoor, ActionArgs{})
 	for _, sheet := range b.Entities[actorID].Sheets { // playing_music.go
 		offer(ActionPlayPiece, ActionArgs{Body: sheet.ID})
 		for _, t := range view.Targets {

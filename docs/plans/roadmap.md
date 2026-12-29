@@ -69,7 +69,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 12.10 | Five levels of friendship, with deeper talk | ✅ Completed |  |
 | 13 | Shared systems for mods | 🟡 Pending | materials, wear and mending, gathering and making things are built |
 | 13a | Packs that fit together, on the new-game screen | 🟡 Pending | what a pack needs, what two packs open up, clashes, bundles |
-| 13b | The ghosts and ghouls pack, and the lore of slop | ⬜ Not started |  |
+| 13b | The ghosts and ghouls pack, and the lore of slop | ➡️ Step 20 | moved to step 20 with the other packs (owner, 28 December 2026) |
 | 13c | The building and construction pack | 🟡 Pending | breaking and mending, plots, building a house by hand or as a game, building days, plumbing, taking homes and shops down, empty buildings, sheds, porches, garden walls, extra rooms, roofs and chimneys, your own rooms, cellars, noise, talk of buildings, townsfolk building houses on their own, the town's own places coming down, taller houses by era and building all day built; how much of the building you see and hear, and slop material (with the packs that bring it) to go |
 | 13d | Getting through a day in blocks | 🟡 Pending | planning a day, its playing by itself and its pace are built; tidying up in a block, townsfolk's plans being asked about and a line a day, to go |
 | 13e | Music: your own songs | 🟡 Pending | brought forward from step 24 (owner, 28 December 2026); your three songs, neighbours' music and playing an instrument are built; the shop, the street and playing together next |
@@ -79,7 +79,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 | 17 | Fighting as a choice | ⬜ Not started |  |
 | 18 | Growing's last parts | ⬜ Not started |  |
 | 19 | The harsh weather and house fire packs | ⬜ Not started |  |
-| 20 | The rest of the packs, in the owner's order | ⬜ Not started |  |
+| 20 | The rest of the packs, in the owner's order, with the ghosts and ghouls and the lore of slop | ⬜ Not started |  |
 | 21 | The big town's later steps | ⬜ Not started |  |
 | 22 | The newspaper | ⬜ Not started |  |
 | 23 | Lives that move on and towns that last | ⬜ Not started |  |
@@ -174,7 +174,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
       - bundles: one name for a set that packcheck has checked together, offered on the same screen, and `newbundle` for making your own;
       - **Built, 27 December 2026** (`pack_fit.go`): the first three. A pack's file can say `goes_with`, `clashes_with` and `opens` ([content packs](../content-packs.md)). A clash is warned of, not refused. Nothing about an adult pack is told to somebody who hasn't said they're an adult. The owner's own packs don't say these things yet. **Bundles are built too** (`internal/content/bundle.go`, `cmd/sloptown/bundles.go`), with *A whodunit* and *Hedge and hearth*; the other agreed ones wait for their packs;
       - packs whose needs come from here: Slop Waves (the brawler's pack and the magic mod), and later the building pack for those that want it.
-    13b. **[⬜ Not started]** **The ghosts and ghouls pack, and the lore of slop** (owner, 27 December 2026; [mods](mods.md#the-ghosts-and-ghouls-pack-and-the-lore-of-slop-owner-27-december-2026)): townsfolk's names for the 30 slop creatures, from public-domain folklore; where several packs name the same one, each person has their own word for it by the seed; and the many meanings of "slop" worked through the town's everyday talk.
+    13b. **[➡️ Step 20]** **The ghosts and ghouls pack, and the lore of slop**, moved to step 20 with the other packs (owner, 28 December 2026).
     13c. **[🟡 Pending]** **The building and construction pack** ([mods](mods.md#a-building-and-construction-pack)), moved here from step 19 (owner, 27 December 2026, by the question tool), so clothes and furniture (step 15) can use it. The [house fire](mods.md#a-house-fire-pack) pack stays in step 19 and uses the same shared system.
     13d. **[🟡 Pending]** **Getting through a day in blocks** ([town clock](town-clock.md#getting-through-a-day-owner-28-december-2026)), started before the ghosts and ghouls (owner, 28 December 2026: "start the day blocks").
     13e. **[🟡 Pending]** **Music: your own songs** ([sound](sound.md#music-comes-first-now-owner-28-december-2026)), brought forward from step 24 (owner, 28 December 2026).
@@ -186,8 +186,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
       4. making things, with recipes that need several ingredients, and selling them (step 5): built, 27 December 2026;
       5. **everything in town can be made:** the check below: built, 27 December 2026, all but whole buildings, which are the building pack's;
       6. packs that fit together (13a), and speech mods for each person;
-      7. the building pack (13c);
-      8. the ghosts and ghouls pack and the lore of slop (13b).
+      7. the building pack (13c).
 
     **The owner's answers for step 13 (27 December 2026, by the question tool):**
       - **A missing ingredient means it isn't made.** Nothing is swapped in; the thing waits until every part has come.
@@ -214,7 +213,7 @@ Every item on this page has one of three marks: **✅ Completed**, **🟡 Pendin
 19. **[⬜ Not started]** **The harsh weather and house fire packs**, together (pack 2), with lasting changes to the town, on top of the building pack from step 13. **Then the seasonal activity pass** (owner, 22 December 2026: after the building and materials work), so fires, shelters and gathered wood are there to use: bonfires and fireplaces for winter, and the same for the other seasons ([town calendar](town-calendar.md), "A pass on what each season brings to do").
     **Done when:** all three pass packcheck and stack with each other and the base.
     
-20. **[⬜ Not started]** **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing they start by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, hair and nails (owner, 27 December 2026: here, with the other packs; [mods](mods.md#a-hair-and-nails-pack-owner-20-december-2026)), faith and spirit last.
+20. **[⬜ Not started]** **The rest of the packs, in the owner's order:** arts (with E3's books and music; on by default), health, schooling, birdwatching, reptiles and amphibians (owner, 17 December 2026: like bug collecting, birdwatching and fishing they start by a seeded townsperson's easy task; [mods](mods.md#a-reptiles-and-amphibians-pack)), political, hunting and fishing (with the foodie pack on too, its catch gives the foodie recipes new dishes and starts new supply chains: owner, 17 December 2026; [mods](mods.md#mods-work-together-owner-rule-14-december-2026)), the Card Room ([card room](card-room.md)), the first-person fight maze, hair and nails (owner, 27 December 2026: here, with the other packs; [mods](mods.md#a-hair-and-nails-pack-owner-20-december-2026)), faith and spirit last. **The ghosts and ghouls pack, and the lore of slop** (owner, 27 December 2026; here since 28 December 2026: "lets do then the ghosts and ghouls lore in 20"; [mods](mods.md#the-ghosts-and-ghouls-pack-and-the-lore-of-slop-owner-27-december-2026)): townsfolk's names for the 30 slop creatures, from public-domain folklore; where several packs name the same one, each person has their own word for it by the seed; and the many meanings of "slop".
     **Every game at the arcade** (moved here from step 12: owner, 27 December 2026) (owner, 26 December 2026), with the shelter: every game the game has (card and table games, sports in the game window, the job games) gets its machine or table at the arcade place, and every arcade game its typed command, with a test that the two lists match ([pastimes](pastimes.md#every-game-in-the-arcade-and-every-arcade-game-a-command-owner-rule-26-december-2026)). Living at the shelter on free meals and spending the days at the arcade is a whole way to play.
     **Done when:** each passes packcheck, stacks with the base, and is marked built in [mods](mods.md).
     

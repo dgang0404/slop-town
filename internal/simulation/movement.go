@@ -409,6 +409,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planCollect(view.ObserverID, actor)
 		}
 		return b.planLaunder(view.ObserverID, actor, args.Body) // laundry.go
+	case ActionLetIn, ActionLeaveDoor:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.actionFail("target_unavailable", "fail-door-nobody", "There's nobody at the door.")
+		}
+		return b.planAnswerDoor(view.ObserverID, actor, action) // door_knock.go
 	case ActionWearGlasses:
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-glasses-args", "Use take off my glasses, or put on my glasses.")

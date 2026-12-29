@@ -34,12 +34,19 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if fight := fightMenu(scene, town, options); len(fight) > 0 {
 		out = append(out, quick(opens("Fight", "your blows and your guard: one a turn", fight))) // First, while one's on.
 	}
+	if offers(options, simulation.ActionLetIn) && town != nil {
+		who := town.AtTheDoor(scene.ObserverID)
+		out = append(out, quick(opens("Answer the door", who+" is waiting on the step", []menuChoice{
+			explained("Let them in", "let them in", "they've come to see you"),
+			explained("Leave it", "leave the door", "they'll go away, and might mind"),
+		})))
+	}
 	if items := actMenu(scene, town, options, ""); len(items) > 0 {
 		near := opens("What's near me", "everything you can do with the people and things around you", items)
 		near.act = true
 		out = append(out, near)
 	}
-	pass := kinds["your time"]
+	pass := slices.DeleteFunc(kinds["your time"], func(c menuChoice) bool { return c.value == "let them in" || c.value == "leave the door" }) // First of all, above.
 	take := func(wanted func(menuChoice) bool) (some []menuChoice) {
 		some, pass = parted(pass, wanted)
 		return some

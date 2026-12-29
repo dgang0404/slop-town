@@ -132,6 +132,7 @@ var helpSubjects = []helpSubject{
 		"football, cricket: when people nearby are free; football no turns one down",
 		"ask NAME to play PIECE: play a piece in parts with somebody who has something here to play it on",
 		"meet NAME to play PIECE tonight at home: agree a time with somebody who plays; it can be here, this afternoon, or tomorrow afternoon or evening",
+		"let them in, or leave the door: when somebody knocks at yours",
 		"join in with NAME: take a part nobody has in a piece they're playing",
 		"lesson in music from NAME, coach NAME in music: pay for a lesson, or be paid for one",
 		"tip NAME, tip 2 to NAME: give something to whoever's just performed",
