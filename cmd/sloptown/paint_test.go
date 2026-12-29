@@ -68,7 +68,7 @@ func TestWhatStopsThePlayerStandsOut(t *testing.T) {
 			t.Fatal(pretty, got)
 		}
 	}
-	for _, by := range []string{simulation.StoppedByPerson, simulation.StoppedByDanger, simulation.StoppedByDuty, simulation.StoppedByShow} {
+	for _, by := range []string{simulation.StoppedByPerson, simulation.StoppedByDanger, simulation.StoppedByDuty, simulation.StoppedByShow, simulation.StoppedByCall} {
 		if walkPhrase(stopLabels[by], nil) == "" {
 			t.Fatal("no label for", by)
 		}

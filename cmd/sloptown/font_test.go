@@ -16,7 +16,7 @@ import (
 func TestChoosingAFont(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
-	if got := readStyle(); got != (view.Style{Font: "usual", Size: "normal", Palette: "kawaii"}) {
+	if got := readStyle(); got != (view.Style{Font: "usual", Size: "normal", Palette: "kawaii", Sound: "on"}) {
 		t.Fatal(got)
 	}
 	path, err := settingsPath()
@@ -33,7 +33,7 @@ func TestChoosingAFont(t *testing.T) {
 			}
 		}
 	}
-	if got := readStyle(); got != (view.Style{Font: "garamond", Size: "larger", Palette: "kawaii"}) || s.web.Style() != got {
+	if got := readStyle(); got != (view.Style{Font: "garamond", Size: "larger", Palette: "kawaii", Sound: "on"}) || s.web.Style() != got {
 		t.Fatal(got, s.web.Style())
 	}
 	if data, _ := os.ReadFile(path); !strings.Contains(string(data), `"kept"`) {

@@ -721,9 +721,42 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.buskLine(actorID, e, e.Payload.Target == actorID || scene.hasTarget(e.ActorID)); line != "" {
 				result.Message += "\n" + line // busking.go
 			}
+			if line := nextTown.doorLine(actorID, e); line != "" {
+				interrupted = true // Theirs to answer (door_knock.go).
+				result.Message += "\n" + line
+				stopped(StoppedByCall, line)
+			}
+			if line, asks := nextTown.musicPassedLine(actorID, e); line != "" {
+				result.Message += "\n" + line // music_passed.go
+				if asks {
+					interrupted = true // Theirs to answer.
+					stopped(StoppedByCall, line)
+				}
+			}
+			if line := nextTown.musicOrderLine(actorID, e); line != "" {
+				result.Message += "\n" + line // music_orders.go
+			}
+			if line := nextTown.carriedLine(actorID, e); line != "" {
+				result.Message += "\n" + line // carried_music.go
+			}
+			if line := nextTown.danceOfferLine(actorID, e); line != "" {
+				interrupted = true // Theirs to answer (bandstand.go).
+				result.Message += "\n" + line
+				stopped(StoppedByCall, line)
+			}
+			if line := nextTown.bandWarnedLine(actorID, e, scene.hasTarget(e.ActorID)); line != "" {
+				result.Message += "\n" + line // band_leaving.go
+			}
+			if line := nextTown.gigLine(actorID, e); line != "" {
+				result.Message += "\n" + line // gigs.go
+			}
+			if line := nextTown.bandLine(actorID, e, scene.hasTarget(e.ActorID)); line != "" {
+				result.Message += "\n" + line // bands.go
+			}
 			if line := nextTown.playDateLine(actorID, e); line != "" {
 				interrupted = true // Worth stopping for (meet_to_play.go).
 				result.Message += "\n" + line
+				stopped(StoppedByCall, line)
 			}
 			if line := nextTown.cameInLine(actorID, e, scene.hasTarget(e.ActorID)); line != "" {
 				result.Message += "\n" + line // playing_together.go

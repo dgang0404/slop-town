@@ -560,6 +560,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		case "sound", "sound on", "sound off":
 			fmt.Fprintln(out, s.setSound(line)) // songs.go
 			continue
+		case "music", "songs":
+			fmt.Fprintln(out, s.musicSays()) // songs.go
+			continue
 		case "tips", "tips on", "tips off":
 			fmt.Fprintln(out, s.setTips(line))
 			continue
@@ -1146,6 +1149,14 @@ func actionCommand(option simulation.ActionOption) string {
 		return "wash my clothes"
 	case simulation.ActionCollect:
 		return "collect my clothes"
+	case simulation.ActionBand:
+		return bandCommand(option.Args) // songs.go
+	case simulation.ActionMusic:
+		return musicCommand(option.Args) // songs.go
+	case simulation.ActionLetIn:
+		return "let them in"
+	case simulation.ActionLeaveDoor:
+		return "leave the door"
 	case simulation.ActionWearGlasses:
 		if option.Args.Body == "off" {
 			return "take off my glasses"
@@ -1395,6 +1406,21 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	}
 	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
 		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if music, ok := simulation.MusicPassedWords(strings.Join(words, " ")); ok {
+		if music.Target != "" {
+			music.Target = noun(strings.Fields(music.Target))
+		}
+		return simulation.ActionMusic, music, nil // simulation/music_passed.go
+	}
+	if do, who, name, ok := simulation.BandWords(strings.Join(words, " ")); ok {
+		if who != "" {
+			who = noun(strings.Fields(who))
+		}
+		return simulation.ActionBand, simulation.ActionArgs{Stream: do, Target: who, Body: name}, nil // simulation/bands.go
+	}
+	if action, ok := simulation.DoorWords(strings.Join(words, " ")); ok {
+		return action, args, nil // door_knock.go
 	}
 	if action, song, ok := songCommand(strings.Join(words, " ")); ok { // songs.go
 		return action, simulation.ActionArgs{Body: song}, nil

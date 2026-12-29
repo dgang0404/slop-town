@@ -631,6 +631,9 @@ type Town struct {
 	PlayerSpeech         string                      `json:",omitempty"` // The way the player picked to talk: a speech mod, "plain", or none for the seed's (speech_mods.go).
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	MusicNoticed         map[string]int64            `json:",omitempty"` // The day each last remarked on it (music_noticed.go).
+	AtDoor               *DoorKnock                  `json:",omitempty"` // Whoever's knocked at the player's door (door_knock.go).
+	Music                MusicTown                   `json:",omitzero"`  // What music is lent, and to whom (music_passed.go).
+	Bands                BandsTown                   `json:",omitzero"`  // Who plays with whom, and under what name (bands.go).
 	Scores               []Song                      `json:",omitempty"` // The music the shop sells to play (music_shop.go),
 	Records              []Song                      `json:",omitempty"` // and to listen to.
 	Airs                 []Song                      `json:",omitempty"` // The music people in town have at home (neighbours_music.go).
@@ -981,7 +984,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.seedMoodThresholds()
 		b.seedHobbies()
 		b.addInstruments(setup.Songs) // playing_music.go
-		b.seedTeachers()              // teaching_places.go
+		b.addBands(setup.Songs)
+		b.addBandstand() // bandstand.go
+		b.seedTeachers() // teaching_places.go
 		b.seedTrades()
 		b.seedCrafts() // condition.go
 		b.chooseGuide()

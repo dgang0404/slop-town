@@ -60,6 +60,7 @@ type Performance struct {
 	Lead  string       `json:",omitempty"` // Whoever began it, when it's somebody else.
 	With  []PlayedPart `json:",omitempty"` // Everybody else, for whoever began it.
 	Rough int          `json:",omitempty"` // How it sounds, all told, out of a hundred.
+	Band  string       `json:",omitempty"` // Whose name it's played under (bands.go).
 	// Played to people, out of doors or where they sit (busking.go).
 	Set     int      `json:",omitempty"` // Pieces before it, one after another.
 	Heard   []string `json:",omitempty"` // Who's made up their mind about it.
@@ -142,21 +143,26 @@ func (b *Town) addInstruments(all []Song) {
 }
 
 // instrumentFor is the instrument somebody would play a piece on: one they're
-// carrying, or one in the same place, anywhere in a home, that isn't in
-// anybody's hands.
-func (b *Town) instrumentFor(id string, song Song) (ref string, ok bool) {
-	at, held := b.Entities[id].Placement.Cell, false
+// carrying, their own, or any in the same place, anywhere in a home, that isn't in
+// anybody's hands or taken for another part.
+func (b *Town) instrumentFor(id string, song Song, taken ...string) (ref string, ok bool) {
+	at, best := b.Entities[id].Placement.Cell, 0
 	home := b.homeAt(at)
 	for other, e := range b.Entities {
-		if e.Kind == Actor || e.Gone || !song.playable(e.Name) || !slices.Contains(Instruments, e.Name) {
+		if e.Kind == Actor || e.Gone || !song.playable(e.Name) || !slices.Contains(Instruments, e.Name) || slices.Contains(taken, other) {
 			continue
 		}
-		mine := e.Placement.HolderID == id
-		if !mine && (held || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != at.FloorID && (home == nil || b.homeAt(e.Placement.Cell) != home)) {
+		rank := 1
+		switch {
+		case e.Placement.HolderID == id:
+			rank = 3
+		case e.Placement.HolderID != "" || e.Placement.Cell.FloorID != at.FloorID && (home == nil || b.homeAt(e.Placement.Cell) != home):
 			continue
+		case other == instrumentID(id):
+			rank = 2
 		}
-		if ref == "" || mine && !held || other < ref {
-			ref, held = other, mine
+		if rank > best || rank == best && other < ref {
+			ref, best = other, rank
 		}
 	}
 	return ref, ref != ""
@@ -239,6 +245,9 @@ func (b *Town) planPiece(id string, actor SpatialEntity, song string) (spatialEf
 	message := b.fillPhrase(begin, beginning, words) + " " + b.phrase(how, fallback)
 	if n := len(sheet.inParts()) - 1 - len(actor.Playing.With); n > 0 {
 		message += " " + b.phrase("together-thin", "It sounds a little thin, with a part missing.")
+	}
+	if band := actor.Playing.Band; band != "" {
+		message += " " + b.fillPhrase("band-plays-as", "You're playing as {band}.", map[string]string{"band": band})
 	}
 	if b.practisedPiece(id, &actor, sheet.Song) {
 		message += " " + b.phrase("piece-learned", "You didn't look at the sheet once. You know it by heart.")

@@ -165,8 +165,11 @@ func (b *Town) planMeetPlay(view Observation, actor SpatialEntity, args ActionAr
 // meetWhen is a time agreed, as it's said: "at seven tonight".
 func (b *Town) meetWhen(meet, now int64) string {
 	at := "at " + b.spokenClock(b.ClockMinute(meet))
-	if townDay(meet) != townDay(now) {
+	switch days := townDay(meet) - townDay(now); {
+	case days == 1:
 		return "tomorrow " + at
+	case days > 1:
+		return "in " + numberWord(int(days)) + " days, " + at
 	}
 	return at
 }
@@ -192,7 +195,7 @@ func (b *Town) meetsToPlay(id, who string, meet int64) bool {
 	if e.Affection[id] == 0 {
 		knows = strangerPlay
 	}
-	return b.check("together/meet/"+who+"/"+id, uint64(b.now), b.numberOf(who, playMeetAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows)
+	return b.check("together/meet/"+who+"/"+id, uint64(b.now), b.numberOf(who, playMeetAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows, b.bandmates(id, who))
 }
 
 // agreedToPlay has whoever said yes keep the time, and whoever said no not be asked
@@ -226,6 +229,11 @@ func (b *Town) playDateTurn(scope Scope, id string, tick int64) (spatialEffect, 
 	d := e.PlayDate
 	if d != nil && d.There && d.Host == id && e.PlayWith != nil && e.PlayWith.With == id && tick < d.Meet+waitsForHost && !b.residentBusy(id, tick) {
 		return b.togetherTurn(scope, id, tick, spatialEffect{}), true // Waiting for the others, and then beginning.
+	}
+	if d != nil && d.There && d.Place == meetGig && e.aware() && !b.residentBusy(id, tick) {
+		if i := b.bandOf(id); i >= 0 && b.Bands.List[i].Gig != nil && b.Bands.List[i].Gig.Pieces > 0 && b.gigHere(b.Bands.List[i].Gig, e.Placement.Cell) {
+			return b.togetherTurn(scope, id, tick, spatialEffect{}), true // The evening's not over: nobody wanders off between pieces.
+		}
 	}
 	if d == nil || d.There || d.Host != id && !d.Coming || tick < d.Meet+d.Late-setOffBefore || tick >= d.Meet+stayToPlay || !e.aware() || e.HeldUntil > 0 || b.residentBusy(id, tick) {
 		return spatialEffect{}, false
@@ -375,6 +383,7 @@ func (b *Town) playDates(tick int64) {
 				set(func(d *PlayDate) { d.Told = true })
 				if hostHere {
 					b.trustLess(d.Host, id, 1)
+					b.missedBand(id, d.Host) // band_leaving.go
 					b.note(id, noShowToPlay, EventPayload{Target: d.Host})
 				}
 			}
@@ -387,6 +396,7 @@ func (b *Town) playDates(tick int64) {
 				case tick >= d.Meet+waitsForHost:
 					set(func(d *PlayDate) { d.Told = true })
 					b.trustLess(id, d.Host, 1) // They came for nothing.
+					b.missedBand(d.Host, id)
 				}
 			}
 		}
@@ -462,8 +472,11 @@ func (b *Town) playDateLine(viewer string, event Event) string {
 		return b.fillPhrase("meet-play-missed", "There's no sign of {name}. They're not coming.", words)
 	case playReminder:
 		words["title"], words["when"], words["where"] = event.Payload.Body, "at "+b.spokenClock(b.ClockMinute(int64(event.Payload.Value))), "at home"
-		if event.Payload.Stream == meetHere {
+		switch event.Payload.Stream {
+		case meetHere:
 			words["where"] = "where you agreed"
+		case meetGig:
+			words["where"] = "at the " + b.gigWhere(viewer) // gigs.go
 		}
 		return b.fillPhrase("meet-play-remind", "You're to play {title} {when}, {where}.", words)
 	}
@@ -471,7 +484,7 @@ func (b *Town) playDateLine(viewer string, event Event) string {
 }
 
 func (b *Town) validPlayDate(id string, e SpatialEntity) error {
-	if d := e.PlayDate; d != nil && (e.Kind != Actor || b.Entities[d.Host].Kind != Actor || d.Meet <= 0 || d.Late < 0 || d.Song == "" || d.Place != meetHere && d.Place != meetHome) {
+	if d := e.PlayDate; d != nil && (e.Kind != Actor || b.Entities[d.Host].Kind != Actor || d.Meet <= 0 || d.Late < 0 || d.Song == "" || d.Place != meetHere && d.Place != meetHome && d.Place != meetGig) {
 		return fmt.Errorf("invalid time to play for %q", id)
 	}
 	return nil

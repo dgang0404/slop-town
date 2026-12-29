@@ -1868,12 +1868,12 @@ The `go test ./...` suite (internal/simulation 133 s), the phase 0 check script 
 
 ## The ghosts and ghouls pack, and the lore of slop (owner, 27 December 2026)
 
-**When:** roadmap step 13.
+**When:** roadmap step 20, with the other packs (owner, 28 December 2026; it was step 13).
 
 **The pack is names, and nothing else.** With it on, townsfolk call the 30 kinds of slop creature by the names of old monsters. It adds no creatures, places or rules.
 - Every name comes from an open source: public-domain folklore and myth ([decision 0004](../decisions/0004-free-and-open-content.md)). Each of the 30 gets names that fit how it looks, moves and what kind of magic it is.
 - **More than one pack can name the same creature.** Then who says what goes by the seed, person by person, the way people hold different conspiracy theories. One neighbour swears it's one thing, the next says it's another, and each keeps to their own word for it. Two people with different names for it can argue it out, or work out that they mean the same thing.
-- The names are data that any pack can bring, so step 13 lays down the shared list: a creature, a pack's name for it, and who uses which.
+- The names are data that any pack can bring, so this step lays down the shared list: a creature, a pack's name for it, and who uses which.
 - The creatures themselves still come with Slop Waves and the Underslop. Without those, the names are only talk.
 
 **The lore is built round the word "slop".** It has a lot of honest meanings already, and the town uses them all: slop spilled from a bucket, pig slops, thin soup, mud, sloppy work, a slop bowl on a tea table, slops as a sailor's working clothes, the slop chest they were sold from, and rubbish that's been churned out without care. When somebody says it, nobody can be quite sure which they mean, or whether they know more than they're letting on. The town's own name is part of it.

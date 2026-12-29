@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math/rand/v2"
 	"slices"
 	"strings"
@@ -79,6 +80,9 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 		}
 		if i < 0 {
 			s.songs.since[h.Ref] = s.songs.now()
+			if s.web != nil && !s.aloud() && h.Near == simulation.MusicHere {
+				fmt.Fprintln(out, "The sound is off, so the page stays quiet. Type sound on to hear it.")
+			}
 		}
 		if i >= 0 && was[i].Near == h.Near || i < 0 && h.Near == simulation.MusicHere && h.In == 0 {
 			continue // Told already, or just put on.
@@ -194,6 +198,15 @@ func songMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 			items = append(items, meetMenu(scene, options, o.Args.Target)...)
 		}
 	}
+	items = append(items, bandsMenu(scene, options)...)
+	items = append(items, passesMenu(scene, options)...)
+	items = append(items, ordersMenu(scene, town)...)
+	if own, away := town.OwnSongPlayer(scene); away { // Listed wherever you are, so it's found.
+		items = append(items, explained("Go home to your music", "go home", "your songs are by the "+own+" there"))
+		if len(items) == 1 {
+			about = "yours is at home, on the " + own
+		}
+	}
 	if len(items) == 0 {
 		return nil
 	}
@@ -229,6 +242,196 @@ func meetMenu(scene simulation.Scene, options []simulation.ActionOption, name st
 	return []menuChoice{opens("Agree a time to play with "+who, "they bring their instrument", times)}
 }
 
+// bandCommand is what's typed to do it (simulation/bands.go).
+func bandCommand(a simulation.ActionArgs) string {
+	switch a.Stream {
+	case "start":
+		return "start a band with " + a.Target + " called " + a.Body
+	case "ask":
+		return "ask " + a.Target + " to join the band"
+	case "out":
+		return "tell " + a.Target + " to leave the band"
+	case "stand":
+		return "take the bandstand"
+	case "accept":
+		return "play the dance"
+	case "decline":
+		return "turn down the dance"
+	case "gig":
+		return "ask " + a.Target + " for a gig"
+	case "rename":
+		return "name the band " + a.Body
+	}
+	return "leave the band"
+}
+
+// bandMenu is what there is to do about a band with somebody near: the one named, or
+// whoever the options are for.
+func bandMenu(scene simulation.Scene, options []simulation.ActionOption, name string) (items []menuChoice) {
+	var names []menuChoice
+	who := name
+	for _, o := range options {
+		if o.Action != simulation.ActionBand || o.Args.Target == "" || name != "" && o.Args.Target != name {
+			continue
+		}
+		who = o.Args.Target
+		command := sceneCommand(o, scene)
+		switch o.Args.Stream {
+		case "start":
+			names = append(names, explained("Call it "+o.Args.Body, command, "they'll say yes or no"))
+		case "ask":
+			items = append(items, explained("Ask "+who+" to join the band", command, "they'll say yes or no"))
+		case "gig":
+			items = append(items, explained("Ask "+who+" for a gig", command, "an evening for your band here, for a fee and tips"))
+		case "out":
+			items = append(items, explained("Tell "+who+" to leave the band", command, "they'll mind"))
+		}
+	}
+	if len(names) > 0 {
+		names = append(names, menuChoice{label: "A name of your own…" + noteMark + "you type it", value: "start a band with " + who + " called ", ask: "The band's name"})
+		items = append(items, opens("Start a band with "+who, "you've played together a few times", names))
+	}
+	return items
+}
+
+// bandsMenu is everything about bands from where you stand, for Music.
+func bandsMenu(scene simulation.Scene, options []simulation.ActionOption) (items []menuChoice) {
+	var asked []string
+	for _, o := range options {
+		if o.Action == simulation.ActionBand && o.Args.Target != "" && !slices.Contains(asked, o.Args.Target) {
+			asked = append(asked, o.Args.Target)
+			items = append(items, bandMenu(scene, options, o.Args.Target)...)
+		}
+		if o.Action == simulation.ActionBand {
+			switch o.Args.Stream {
+			case "stand":
+				items = append(items, explained("Take the bandstand", "take the bandstand", "the next free Sunday afternoon; no fee, but a lot of people hear you"))
+			case "accept":
+				items = append(items, explained("Play the hall's dance", "play the dance", "they've asked your band, for a fee and tips"))
+			case "decline":
+				items = append(items, explained("Turn down the hall's dance", "turn down the dance", "they'll ask somebody else another week"))
+			}
+		}
+		if o.Action == simulation.ActionBand && o.Args.Stream == "leave" {
+			items = append(items, menuChoice{label: "A new name for the band…" + noteMark + "you type it", value: "name the band ", ask: "The band's name"},
+				menuChoice{label: "Leave the band" + noteMark + "they carry on without you, if there are enough of them", value: "leave the band", sure: "Leave the band?"})
+		}
+	}
+	return items
+}
+
+// musicCommand is what's typed to do it (simulation/music_passed.go).
+func musicCommand(a simulation.ActionArgs) string {
+	piece := a.Body
+	if i := slices.IndexFunc(townSongs, func(s simulation.Song) bool { return s.ID == piece }); i >= 0 {
+		piece = townSongs[i].Title
+	}
+	kind := "the music for "
+	if a.Place == "record" {
+		kind = "the record of "
+	}
+	switch a.Stream {
+	case "give", "lend":
+		return a.Stream + " " + kind + piece + " to " + a.Target
+	case "borrow":
+		return "borrow the music for " + piece + " from " + a.Target
+	case "back":
+		return "return the music for " + piece + " to " + a.Target
+	case "remind":
+		return "ask for " + kind + piece + " back from " + a.Target
+	case "order":
+		return "order " + kind + piece
+	case "yes":
+		return "lend them the music"
+	}
+	return "keep the music"
+}
+
+// ordersMenu is every piece the shop could send for, by who wrote it, and what's new
+// in (simulation/music_orders.go).
+func ordersMenu(scene simulation.Scene, town *simulation.Town) []menuChoice {
+	pieces, holds, fresh := town.MusicToOrder(scene)
+	if len(pieces) == 0 {
+		return nil
+	}
+	by := map[string][]menuChoice{}
+	for _, p := range pieces {
+		command, note := "order the music for "+p.ID, "to play, "+hardness(p.Hard)+"; "+p.Price
+		if p.Record {
+			command, note = "order the record of "+p.ID, "a "+holds+" to listen to; "+p.Price
+		}
+		by[p.Composer] = append(by[p.Composer], explained(p.Title, command, note))
+	}
+	items := []menuChoice{{label: "Say which piece…" + noteMark + "you type its name", value: "order the music for ", ask: "The piece, to play"},
+		{label: "Say which piece, to listen to…" + noteMark + "you type its name", value: "order the record of ", ask: "The piece, to listen to"}}
+	for _, who := range slices.Sorted(maps.Keys(by)) {
+		items = append(items, opens(who, fmt.Sprintf("%d %s", len(by[who]), plural(len(by[who]), "piece", "pieces")), by[who]))
+	}
+	note := "you pay now, and it comes in a few days"
+	if len(fresh) > 0 {
+		note += "; new on the shelf: " + joinAnd(fresh)
+	}
+	return []menuChoice{opens("Order some music", note, items)}
+}
+
+// passMenu is what music there is to give, lend, borrow or return with somebody near:
+// the one named, or whoever the options are for.
+func passMenu(scene simulation.Scene, options []simulation.ActionOption, name string) (items []menuChoice) {
+	who := name
+	lists := map[string][]menuChoice{}
+	for _, o := range options {
+		if o.Action != simulation.ActionMusic || o.Args.Target == "" || name != "" && o.Args.Target != name {
+			continue
+		}
+		who = o.Args.Target
+		command, title, note := sceneCommand(o, scene), o.Args.Body, "the music, to play"
+		if i := slices.IndexFunc(townSongs, func(s simulation.Song) bool { return s.ID == title }); i >= 0 {
+			title = townSongs[i].Title
+		}
+		if o.Args.Place == "record" {
+			note = "your own, to listen to"
+		}
+		switch o.Args.Stream {
+		case "back":
+			items = append(items, explained("Give back "+title, command, "it's theirs"))
+		case "remind":
+			items = append(items, explained("Ask for "+title+" back", command, "they'll bring it round tomorrow"))
+		default:
+			lists[o.Args.Stream] = append(lists[o.Args.Stream], explained(title, command, note))
+		}
+	}
+	for _, l := range []struct{ do, label, note string }{
+		{"give", "Give " + who + " some music", "theirs to keep"},
+		{"lend", "Lend " + who + " some music", "you're without it until they bring it back"},
+		{"borrow", "Borrow music from " + who, "they'll say yes or no, and want it back in a few days"},
+	} {
+		if len(lists[l.do]) > 0 {
+			items = append(items, opens(l.label, l.note, lists[l.do]))
+		}
+	}
+	return items
+}
+
+// passesMenu is the same for everybody near, and for whoever's asking you.
+func passesMenu(scene simulation.Scene, options []simulation.ActionOption) (items []menuChoice) {
+	var asked []string
+	for _, o := range options {
+		if o.Action != simulation.ActionMusic {
+			continue
+		}
+		switch {
+		case o.Args.Stream == "yes":
+			items = append(items, explained("Lend them the music", "lend them the music", "they'll bring it back in a few days, mostly"))
+		case o.Args.Stream == "no":
+			items = append(items, explained("Keep the music", "keep the music", "not this time"))
+		case !slices.Contains(asked, o.Args.Target):
+			asked = append(asked, o.Args.Target)
+			items = append(items, passMenu(scene, options, o.Args.Target)...)
+		}
+	}
+	return items
+}
+
 // hardness is how hard a piece is to play, in a word.
 func hardness(hard int) string {
 	switch {
@@ -242,8 +445,44 @@ func hardness(hard int) string {
 	return "very hard"
 }
 
+// musicSays answers "music": what there is to play here, and what to type for it.
+func (s townSession) musicSays() string {
+	town := sessionTown(s)
+	scene, err := s.observe()
+	if town == nil || err != nil {
+		return "There's no music to play here."
+	}
+	var says []string
+	player, _, songs, on := town.SongsHere(scene)
+	if on != nil {
+		says = append(says, on.Title+" is on. Type stop the music to turn it off.")
+	}
+	if len(songs) > 0 {
+		says = append(says, "Your songs, for the "+player+":")
+		for _, song := range songs {
+			says = append(says, fmt.Sprintf("  play song %s // %s, by %s", song.ID, song.Title, song.Composer))
+		}
+	}
+	if pieces := town.PiecesHere(scene); len(pieces) > 0 {
+		says = append(says, "To play yourself:")
+		for _, p := range pieces {
+			says = append(says, fmt.Sprintf("  play piece %s // %s, by %s, on the %s", p.ID, p.Title, p.Composer, p.On))
+		}
+	}
+	if own, away := town.OwnSongPlayer(scene); away {
+		says = append(says, "Your songs are at home, by the "+own+". The shop that sells music has something to play them on that you can carry.")
+	}
+	if len(says) == 0 {
+		return "There's no music to play here."
+	}
+	if s.web != nil && !s.aloud() {
+		says = append(says, "The sound is off, so the page stays quiet. Type sound on to hear it.")
+	}
+	return strings.Join(says, "\n")
+}
+
 // setSound answers "sound", "sound on" and "sound off": whether the page plays the
-// town and its music aloud. It's off until it's asked for.
+// town and its music aloud. It's on until it's turned off.
 func (s townSession) setSound(line string) string {
 	if s.web == nil {
 		return "Sounds and music play on the page in the browser, and this game hasn't one open."

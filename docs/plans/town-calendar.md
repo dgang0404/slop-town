@@ -60,7 +60,7 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 
 ## Trading shifts, and up to three careers (owner, 28 December 2026)
 
-**When:** with the longer year and paid time off, right after the music and what's left of the building pack, before the ghosts and ghouls (owner, by the question tool, 28 December 2026).
+**When:** with the longer year and paid time off, right after the music and what's left of the building pack, before step 14 (owner, by the question tool, 28 December 2026).
 
 "You should be able to give people stuff for taking your shift, and get things for taking other people's shifts. This is how people can work at different places and have multiple careers. Let's say you can only do up to 3."
 

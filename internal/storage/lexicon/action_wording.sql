@@ -1893,6 +1893,7 @@ INSERT INTO pattern VALUES
  ('terminal-stop-danger','Watch out:'),
  ('terminal-stop-duty','You''re needed:'),
  ('terminal-stop-show','On the stage:'),
+ ('terminal-stop-call','For you:'),
  ('terminal-sit-down','{names} sit down.'),
  ('terminal-carry','You see {names}.'),
  ('terminal-carry-others','You see {names} carrying something.'),

@@ -406,6 +406,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionBathe, ActionArgs{})
 	offer(ActionMirror, ActionArgs{})
 	offer(ActionMirror, ActionArgs{Body: "tidy"})
+	offer(ActionLetIn, ActionArgs{}) // door_knock.go
+	offer(ActionLeaveDoor, ActionArgs{})
 	for _, sheet := range b.Entities[actorID].Sheets { // playing_music.go
 		offer(ActionPlayPiece, ActionArgs{Body: sheet.ID})
 		for _, t := range view.Targets {
@@ -421,13 +423,45 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			}
 		}
 	}
+	var near []string
 	for _, t := range view.Targets {
+		if b.Entities[t.Ref].Kind == Actor {
+			near = append(near, t.Ref)
+		}
+	}
+	b.musicOffers(actorID, near, func(kind ActionKind, args ActionArgs) { offer(kind, args) }) // music_passed.go
+	mine := b.bandOf(actorID)
+	if mine >= 0 { // bands.go
+		offer(ActionBand, ActionArgs{Stream: bandLeave})
+		if b.canTakeStand(actorID) {
+			offer(ActionBand, ActionArgs{Stream: bandStand}) // bandstand.go
+		}
+		if b.Bands.List[mine].Offer != nil {
+			offer(ActionBand, ActionArgs{Stream: bandAccept})
+			offer(ActionBand, ActionArgs{Stream: bandDecline})
+		}
+	}
+	for _, t := range view.Targets {
+		if b.canAskGig(actorID, t.Ref) {
+			offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandGig}) // gigs.go
+		}
+		switch {
+		case mine >= 0 && slices.Contains(b.Bands.List[mine].Members, t.Ref):
+			offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandOut})
+		case !b.canBeAsked(actorID, t.Ref):
+		case mine >= 0:
+			offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandAsk})
+		default:
+			for _, name := range b.BandNames(actorID, bandNamesOffered) {
+				offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandStart, Body: name})
+			}
+		}
 		if b.canJoinIn(actorID, t.Ref) {
 			offer(ActionPlayPiece, ActionArgs{Target: t.Ref}) // playing_together.go
 		}
 	}
-	if _, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
-		for _, song := range machine.Songs.Songs {
+	if ref, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
+		for _, song := range b.songsFor(ref, machine) {
 			offer(ActionPlaySong, ActionArgs{Body: song.ID})
 		}
 		offer(ActionStopSong, ActionArgs{})

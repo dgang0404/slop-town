@@ -34,12 +34,19 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if fight := fightMenu(scene, town, options); len(fight) > 0 {
 		out = append(out, quick(opens("Fight", "your blows and your guard: one a turn", fight))) // First, while one's on.
 	}
+	if offers(options, simulation.ActionLetIn) && town != nil {
+		who := town.AtTheDoor(scene.ObserverID)
+		out = append(out, quick(opens("Answer the door", who+" is waiting on the step", []menuChoice{
+			explained("Let them in", "let them in", "they've come to see you"),
+			explained("Leave it", "leave the door", "they'll go away, and might mind"),
+		})))
+	}
 	if items := actMenu(scene, town, options, ""); len(items) > 0 {
 		near := opens("What's near me", "everything you can do with the people and things around you", items)
 		near.act = true
 		out = append(out, near)
 	}
-	pass := kinds["your time"]
+	pass := slices.DeleteFunc(kinds["your time"], func(c menuChoice) bool { return c.value == "let them in" || c.value == "leave the door" }) // First of all, above.
 	take := func(wanted func(menuChoice) bool) (some []menuChoice) {
 		some, pass = parted(pass, wanted)
 		return some
@@ -63,7 +70,13 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}) // There once is enough.
 	waits := take(is("wait"))
 	free := []menuChoice{opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))}
-	free = append(free, songMenu(scene, town, options, s.stillSounding())...) // songs.go
+	songs := songMenu(scene, town, options, s.stillSounding()) // songs.go
+	if len(songs) > 0 && s.web != nil && !s.aloud() {
+		on := explained("Turn the sound on", "sound on", "it's off, so you'd only read about the music; the page plays it")
+		on.of = songs[0].items[0].of // Clicked on the map, what plays it offers it too.
+		songs[0].items = append(songs[0].items, on)
+	}
+	free = append(free, songs...)
 	if plot := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "plot ") }); len(plot) > 0 {
 		free = append(free, opens("Your plot", "sow, water, weed and pick what you grow here", plot))
 	}

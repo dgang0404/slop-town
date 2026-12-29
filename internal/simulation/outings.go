@@ -510,6 +510,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect, handled = b.playDateTurn(primary.Scope, id, clock.Tick()) // meet_to_play.go
 		}
 		if !handled {
+			effect, handled = b.musicTurn(primary.Scope, id, clock.Tick()) // music_passed.go
+		}
+		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 		}
 		if !handled && b.Entities[id].WalkWith == nil {
@@ -584,6 +587,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			}
 		}
 		effect, handled := b.playDateTurn(primary.Scope, id, clock.Tick()) // meet_to_play.go
+		if !handled {
+			effect, handled = b.musicTurn(primary.Scope, id, clock.Tick()) // music_passed.go
+		}
 		if !handled {
 			effect = b.castTurn(primary.Scope, id, clock.Tick())
 		}
@@ -829,6 +835,9 @@ func (b *Town) chooseOuting(id string, tick int64) string {
 	}
 	if place := b.cabinetErrand(id, tick); place != "" {
 		return place // A go on the arcade's cabinet (job_cabinet.go).
+	}
+	if place := b.gigErrand(id, tick); place != "" {
+		return place // To hear a band (gigs.go).
 	}
 	if place := b.iceErrand(id, tick); place != "" {
 		return place // For an ice (ice_cream.go).

@@ -118,7 +118,7 @@ func (b *Town) readyWith(id string, song Song, taken ...string) (who, on []strin
 			!e.aware() || !b.playNear(at, e.Placement.Cell) || b.residentBusy(other, b.now) {
 			continue
 		}
-		if ref, ok := b.instrumentFor(other, song); ok && !slices.Contains(taken, ref) {
+		if ref, ok := b.instrumentFor(other, song, taken...); ok {
 			taken = append(taken, ref)
 			who, on = append(who, other), append(on, b.Entities[ref].Name)
 		}
@@ -143,8 +143,8 @@ func (b *Town) canAskToPlay(id, who string, song Song) bool {
 // togetherFits is whether there's a part for one more beside whoever's ready.
 func (b *Town) togetherFits(id, who string, song Song) bool {
 	mine, ok := b.instrumentFor(id, song)
-	theirs, can := b.instrumentFor(who, song)
-	if !ok || !can || mine == theirs {
+	theirs, can := b.instrumentFor(who, song, mine)
+	if !ok || !can {
 		return false
 	}
 	_, on := b.readyWith(id, song, mine, theirs)
@@ -229,7 +229,7 @@ func (b *Town) playsAlong(id, who string) bool {
 	if b.lateForMusic(b.now) {
 		late = lateToPlay
 	}
-	return b.check("together/ask/"+who+"/"+id, uint64(b.now), b.numberOf(who, playAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows, late)
+	return b.check("together/ask/"+who+"/"+id, uint64(b.now), b.numberOf(who, playAsks), e.Affection[id], modifier(e.Outgoing), modifier(e.Curious), min(2, b.skillOf(who, "music")/3), knows, late, b.bandmates(id, who))
 }
 
 // workSoon is whether somebody's shift is on, or about to be.
@@ -290,6 +290,7 @@ func (b *Town) gather(id, instrument string, p *Performance) bool {
 			}
 			missing := len(p.Song.inParts()) - len(parts)
 			p.Rough = min(100, rough/len(parts)+missing*thinPart)
+			b.asBand(id, p) // bands.go
 			return true
 		}
 		who, on = who[:len(who)-1], on[:len(on)-1] // Somebody's instrument has changed hands.
@@ -318,6 +319,9 @@ func (b *Town) joinedIn(event Event) {
 		b.Entities[lead] = e
 	}
 	p := b.Entities[lead].Playing
+	if len(p.With) > 0 {
+		b.playedTogether(lead, p) // bands.go
+	}
 	for _, hand := range p.With {
 		e := b.Entities[hand.Who]
 		b.finishStudy(hand.Who, &e, event.Tick)
@@ -426,8 +430,12 @@ func (b *Town) joinWith(id, lead string) (p *Performance, instrument string, par
 	if p == nil || over || p.Lead != "" || p.Parts == "" || p.has(id) || p.Until-b.now <= joinLeast || !b.playNear(p.At, b.Entities[id].Placement.Cell) {
 		return nil, "", 0, false
 	}
-	ref, ok := b.instrumentFor(id, p.Song)
-	if !ok || ref == b.instrumentUsed(lead, p.Song) || slices.ContainsFunc(p.With, func(h PlayedPart) bool { return b.instrumentUsed(h.Who, p.Song) == ref }) {
+	taken := []string{b.instrumentUsed(lead, p.Song)}
+	for _, h := range p.With {
+		taken = append(taken, b.instrumentUsed(h.Who, p.Song))
+	}
+	ref, ok := b.instrumentFor(id, p.Song, taken...)
+	if !ok {
 		return nil, "", 0, false
 	}
 	instrument = b.Entities[ref].Name
@@ -484,6 +492,8 @@ func (b *Town) tookUpPart(event Event) {
 		rough += h.Slips
 	}
 	p.Rough = min(100, rough/(1+len(p.With))+max(0, len(p.Song.inParts())-1-len(p.With))*thinPart)
+	b.asBand(event.Payload.Target, &p) // bands.go
+	b.playedTogether(event.Payload.Target, &p)
 	lead.Playing = &p
 	b.Entities[event.Payload.Target] = lead
 	b.warmTo(id, event.Payload.Target)

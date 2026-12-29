@@ -409,6 +409,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planCollect(view.ObserverID, actor)
 		}
 		return b.planLaunder(view.ObserverID, actor, args.Body) // laundry.go
+	case ActionLetIn, ActionLeaveDoor:
+		if p.ByName || args != (ActionArgs{}) {
+			return spatialEffect{}, b.actionFail("target_unavailable", "fail-door-nobody", "There's nobody at the door.")
+		}
+		return b.planAnswerDoor(view.ObserverID, actor, action) // door_knock.go
 	case ActionWearGlasses:
 		if args != (ActionArgs{Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-glasses-args", "Use take off my glasses, or put on my glasses.")
@@ -657,6 +662,21 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planGiveIn(view.ObserverID, actor)
 		}
 		return b.planEnterRing(view.ObserverID, actor)
+	case ActionMusic:
+		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream, Place: args.Place}) || args.Place != "" && args.Place != musicRecord || args.Target != "" && !validID(args.Target) ||
+			args.Stream == musicOrder && (args.Target != "" || args.Body == "") || args.Stream != musicOrder && (args.Target == "" || args.Body == "") != (args.Stream == musicYes || args.Stream == musicNo) {
+			return spatialEffect{}, b.invalidRequest("fail-music-args", "Say who, and which piece.")
+		}
+		if args.Target == "" {
+			return b.planMusic(view, actor, args) // music_passed.go
+		}
+	case ActionBand:
+		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream}) || args.Target != "" && !validID(args.Target) || args.Target == "" && (args.Stream == bandStart || args.Stream == bandAsk || args.Stream == bandOut || args.Stream == bandGig) {
+			return spatialEffect{}, b.invalidRequest("fail-band-args", "Say start a band with somebody called a name, ask somebody to join the band, name the band, or leave it.")
+		}
+		if args.Target == "" {
+			return b.planBand(view, actor, args) // bands.go
+		}
 	case ActionMeetPlay:
 		if !validID(args.Target) || args.Body == "" || args.Place != meetHere && args.Place != meetHome || args != (ActionArgs{Target: args.Target, Body: args.Body, Until: args.Until, Place: args.Place}) {
 			return spatialEffect{}, b.invalidRequest("fail-meet-play-args", "Say meet, their name, to play, the piece, when, and at home or here.")
@@ -777,6 +797,12 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionPlayPiece {
 		return b.planJoinIn(view, actor, args.Target) // playing_together.go
+	}
+	if action == ActionMusic {
+		return b.planMusic(view, actor, args) // music_passed.go
+	}
+	if action == ActionBand {
+		return b.planBand(view, actor, args) // bands.go
 	}
 	if action == ActionMeetPlay {
 		return b.planMeetPlay(view, actor, args) // meet_to_play.go
