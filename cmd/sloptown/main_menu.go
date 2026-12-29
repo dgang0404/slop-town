@@ -70,7 +70,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}) // There once is enough.
 	waits := take(is("wait"))
 	free := []menuChoice{opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))}
-	free = append(free, songMenu(scene, town, options, s.stillSounding())...) // songs.go
+	songs := songMenu(scene, town, options, s.stillSounding()) // songs.go
+	if len(songs) > 0 && s.web != nil && !s.aloud() {
+		songs[0].items = append(songs[0].items, explained("Turn the sound on", "sound on", "it's off, so you'd only read about the music; the page plays it"))
+	}
+	free = append(free, songs...)
 	if plot := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "plot ") }); len(plot) > 0 {
 		free = append(free, opens("Your plot", "sow, water, weed and pick what you grow here", plot))
 	}

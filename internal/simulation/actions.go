@@ -423,6 +423,13 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			}
 		}
 	}
+	var near []string
+	for _, t := range view.Targets {
+		if b.Entities[t.Ref].Kind == Actor {
+			near = append(near, t.Ref)
+		}
+	}
+	b.musicOffers(actorID, near, func(kind ActionKind, args ActionArgs) { offer(kind, args) }) // music_passed.go
 	mine := b.bandOf(actorID)
 	if mine >= 0 { // bands.go
 		offer(ActionBand, ActionArgs{Stream: bandLeave})

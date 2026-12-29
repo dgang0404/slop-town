@@ -316,12 +316,21 @@ func (b *Town) SongsHere(scene Scene) (player, holds string, songs []Song, on *S
 	return e.Name, e.Songs.Holds, slices.Clone(e.Songs.Songs), e.Songs.playing(scene.tick)
 }
 
+// OwnSongPlayer is what the player has at home to put songs on, if they aren't by it.
+func (b *Town) OwnSongPlayer(scene Scene) (name string, away bool) {
+	if b.Home == nil {
+		return "", false
+	}
+	e := b.Entities[songPlayerID(b.Home.FloorID)]
+	return e.Name, e.Songs != nil && b.homeAt(b.Entities[scene.ObserverID].Placement.Cell) != b.homeAt(e.Placement.Cell)
+}
+
 func (b *Town) validSongs(id string, e SpatialEntity) error {
 	if e.Songs == nil {
 		return nil
 	}
 	p := e.Songs
-	bad := e.Kind != Bench || id != songPlayerID(e.Placement.Cell.FloorID) || len(p.Songs) == 0 || p.Holds == "" ||
+	bad := e.Kind != Bench || id != songPlayerID(e.Placement.Cell.FloorID) || p.Holds == "" ||
 		(p.On == "") != (p.Until == 0) || p.On != "" && (p.song(p.On) == nil || p.From < 0 || p.Until <= p.From)
 	for i, s := range p.Songs {
 		bad = bad || s.ID == "" || s.Title == "" || s.Composer == "" || s.Minutes < 1 || slices.ContainsFunc(p.Songs[:i], func(o Song) bool { return o.ID == s.ID })

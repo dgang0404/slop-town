@@ -195,6 +195,13 @@ func songMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 		}
 	}
 	items = append(items, bandsMenu(scene, options)...)
+	items = append(items, passesMenu(scene, options)...)
+	if own, away := town.OwnSongPlayer(scene); away { // Listed wherever you are, so it's found.
+		items = append(items, explained("Go home to your music", "go home", "your songs are by the "+own+" there"))
+		if len(items) == 1 {
+			about = "yours is at home, on the " + own
+		}
+	}
 	if len(items) == 0 {
 		return nil
 	}
@@ -303,6 +310,89 @@ func bandsMenu(scene simulation.Scene, options []simulation.ActionOption) (items
 		if o.Action == simulation.ActionBand && o.Args.Stream == "leave" {
 			items = append(items, menuChoice{label: "A new name for the band…" + noteMark + "you type it", value: "name the band ", ask: "The band's name"},
 				menuChoice{label: "Leave the band" + noteMark + "they carry on without you, if there are enough of them", value: "leave the band", sure: "Leave the band?"})
+		}
+	}
+	return items
+}
+
+// musicCommand is what's typed to do it (simulation/music_passed.go).
+func musicCommand(a simulation.ActionArgs) string {
+	piece := a.Body
+	if i := slices.IndexFunc(townSongs, func(s simulation.Song) bool { return s.ID == piece }); i >= 0 {
+		piece = townSongs[i].Title
+	}
+	kind := "the music for "
+	if a.Place == "record" {
+		kind = "the record of "
+	}
+	switch a.Stream {
+	case "give", "lend":
+		return a.Stream + " " + kind + piece + " to " + a.Target
+	case "borrow":
+		return "borrow the music for " + piece + " from " + a.Target
+	case "back":
+		return "return the music for " + piece + " to " + a.Target
+	case "remind":
+		return "ask for " + kind + piece + " back from " + a.Target
+	case "yes":
+		return "lend them the music"
+	}
+	return "keep the music"
+}
+
+// passMenu is what music there is to give, lend, borrow or return with somebody near:
+// the one named, or whoever the options are for.
+func passMenu(scene simulation.Scene, options []simulation.ActionOption, name string) (items []menuChoice) {
+	who := name
+	lists := map[string][]menuChoice{}
+	for _, o := range options {
+		if o.Action != simulation.ActionMusic || o.Args.Target == "" || name != "" && o.Args.Target != name {
+			continue
+		}
+		who = o.Args.Target
+		command, title, note := sceneCommand(o, scene), o.Args.Body, "the music, to play"
+		if i := slices.IndexFunc(townSongs, func(s simulation.Song) bool { return s.ID == title }); i >= 0 {
+			title = townSongs[i].Title
+		}
+		if o.Args.Place == "record" {
+			note = "your own, to listen to"
+		}
+		switch o.Args.Stream {
+		case "back":
+			items = append(items, explained("Give back "+title, command, "it's theirs"))
+		case "remind":
+			items = append(items, explained("Ask for "+title+" back", command, "they'll bring it round tomorrow"))
+		default:
+			lists[o.Args.Stream] = append(lists[o.Args.Stream], explained(title, command, note))
+		}
+	}
+	for _, l := range []struct{ do, label, note string }{
+		{"give", "Give " + who + " some music", "theirs to keep"},
+		{"lend", "Lend " + who + " some music", "you're without it until they bring it back"},
+		{"borrow", "Borrow music from " + who, "they'll say yes or no, and want it back in a few days"},
+	} {
+		if len(lists[l.do]) > 0 {
+			items = append(items, opens(l.label, l.note, lists[l.do]))
+		}
+	}
+	return items
+}
+
+// passesMenu is the same for everybody near, and for whoever's asking you.
+func passesMenu(scene simulation.Scene, options []simulation.ActionOption) (items []menuChoice) {
+	var asked []string
+	for _, o := range options {
+		if o.Action != simulation.ActionMusic {
+			continue
+		}
+		switch {
+		case o.Args.Stream == "yes":
+			items = append(items, explained("Lend them the music", "lend them the music", "they'll bring it back in a few days, mostly"))
+		case o.Args.Stream == "no":
+			items = append(items, explained("Keep the music", "keep the music", "not this time"))
+		case !slices.Contains(asked, o.Args.Target):
+			asked = append(asked, o.Args.Target)
+			items = append(items, passMenu(scene, options, o.Args.Target)...)
 		}
 	}
 	return items

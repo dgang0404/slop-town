@@ -474,6 +474,9 @@ func (b *Town) validOccasion() error {
 	if err := b.validBands(); err != nil {
 		return err
 	}
+	if err := b.validMusicPassed(); err != nil {
+		return err
+	}
 	if err := b.validDoor(); err != nil {
 		return err
 	}

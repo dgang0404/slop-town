@@ -133,6 +133,7 @@ var helpSubjects = []helpSubject{
 		"ask NAME to play PIECE: play a piece in parts with somebody who has something here to play it on",
 		"meet NAME to play PIECE tonight at home: agree a time with somebody who plays; it can be here, this afternoon, or tomorrow afternoon or evening",
 		"start a band with NAME called ANYTHING: once you've played together a few times",
+		"give, lend or borrow the music for PIECE to or from NAME: they mostly bring it back; return what you borrow",
 		"ask NAME to join the band, name the band ANYTHING, or leave the band",
 		"ask NAME for a gig: an evening for your band, from somebody at work in a pub or a café",
 		"take the bandstand: put your band down for a Sunday afternoon there",

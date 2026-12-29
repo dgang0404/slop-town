@@ -42,7 +42,7 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 				accusations = append(accusations, menuChoice{label: line, value: line})
 				continue
 			}
-			if o.Action == simulation.ActionMeetPlay || o.Action == simulation.ActionBand {
+			if o.Action == simulation.ActionMeetPlay || o.Action == simulation.ActionBand || o.Action == simulation.ActionMusic {
 				continue // Together, below.
 			}
 			choice := menuChoice{label: noted(line, scene.WorkBench), value: line}
@@ -56,6 +56,7 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 		}
 		actions = append(actions, meetMenu(scene, t.Options, "")...) // songs.go
 		actions = append(actions, bandMenu(scene, t.Options, "")...)
+		actions = append(actions, passMenu(scene, t.Options, "")...)
 		if len(accusations) > 0 {
 			actions = append(actions, submenu("accuse them", accusations))
 		}
