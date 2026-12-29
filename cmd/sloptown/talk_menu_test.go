@@ -114,7 +114,7 @@ func TestTheMenuHoldsEveryAction(t *testing.T) {
 				var bare func(string, []menuChoice)
 				bare = func(in string, list []menuChoice) {
 					for _, item := range list {
-						named := in != "" && !strings.HasPrefix(in, "Settings") && !strings.HasPrefix(in, "Wait longer") // A name, a font or a length of time explains itself.
+						named := in != "" && !strings.HasPrefix(in, "Settings") && !strings.HasPrefix(item.value, "wait ") // A name, a font or a length of time explains itself.
 						if item.items == nil && named && !strings.Contains(item.label, noteMark) && !strings.HasPrefix(item.value, "talk to ") && !strings.HasPrefix(item.value, "examine ") && !strings.HasPrefix(item.value, "accuse ") && !strings.Contains(item.label, " hour") && item.ask == "" {
 							t.Errorf("%q, in %q, has no explanation", item.label, in)
 						}

@@ -184,10 +184,10 @@ func (b *Town) bugPace(id string) int {
 
 // lookForBugs is a minute spent looking for bugs where you stand.
 func (b *Town) lookForBugs(view Observation, actor SpatialEntity) (spatialEffect, *actionFailure) {
-	return b.lookForBugsWith(view, actor, 0)
+	return b.lookForBugsWith(view, actor, bugLookHelp)
 }
 
-// lookForBugsWith is a look for bugs with a modifier: less, when it's a
+// lookForBugsWith is a look for bugs with a modifier: more for a look for nothing else, less, when it's a
 // look for anything wild that happens on a bug (wildlife_watch.go).
 func (b *Town) lookForBugsWith(view Observation, actor SpatialEntity, extra int) (spatialEffect, *actionFailure) {
 	id := view.ObserverID

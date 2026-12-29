@@ -34,6 +34,9 @@ func (b *Town) answerDoor(h *doorHost) {
 // someone who knows them is in.
 func (b *Town) letIn(knocker, door string, effect *spatialEffect) {
 	home, ok := b.homeBehind(door)
+	if !ok && b.Home != nil && b.Home.Door == door && b.askedRound(b.playerID(), knocker) {
+		home, ok = b.Home, true // Asked round by the player (meet_to_play.go).
+	}
 	if !ok || home.livesIn(knocker) {
 		return
 	}

@@ -22,6 +22,7 @@ const (
 var (
 	shopInstruments = seededNumber{"instruments in the shop", 3, 5}
 	shopScores      = seededNumber{"scores in the shop", 7, 11}
+	shopTogether    = seededNumber{"scores for two or more in the shop", 3, 6}
 	shopRecords     = seededNumber{"records in the shop", 4, 7}
 )
 
@@ -52,16 +53,20 @@ func (b *Town) stockMusic(all []Song) {
 		sell(names[j], instrumentPrices[names[j]][0], instrumentPrices[names[j]][1])
 		names = slices.Delete(names, j, j+1)
 	}
-	var alone, short []Song
+	var alone, parts, short []Song
 	for _, s := range all {
 		if s.For != "" {
 			alone = append(alone, s)
+		}
+		if s.Parts != "" {
+			parts = append(parts, s) // playing_together.go
 		}
 		if s.Minutes >= seededSong[0] && s.Minutes <= seededSong[1] {
 			short = append(short, s)
 		}
 	}
 	b.Scores = pick(alone, "music shop/score", b.number(shopScores))
+	b.Scores = append(b.Scores, pick(parts, "music shop/together", b.number(shopTogether))...)
 	for _, s := range b.Scores {
 		sell(scoreOf+s.Title, 3+int64(s.Hard)/3, 6+int64(s.Hard))
 	}
@@ -145,7 +150,7 @@ func (b *Town) wantsMusic(id, ware string) bool {
 	}
 	i := slices.IndexFunc(b.Scores, func(s Song) bool { return s.Title == title })
 	return i >= 0 && !slices.ContainsFunc(e.Sheets, func(s Sheet) bool { return s.ID == b.Scores[i].ID }) &&
-		slices.ContainsFunc(b.instrumentsOf(id), b.Scores[i].suits)
+		slices.ContainsFunc(b.instrumentsOf(id), b.Scores[i].playable)
 }
 
 // instrumentsOf is what somebody has to play: carried, or in their home.

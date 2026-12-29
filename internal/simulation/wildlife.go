@@ -126,6 +126,12 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 		result.entity = e
 		return result, nil
 	}
+	return b.lookForWildlife(id, e, 0), nil
+}
+
+// lookForWildlife is a look about for a wild animal, with a modifier: less, when it's
+// a search for anything at all (look_around.go).
+func (b *Town) lookForWildlife(id string, e SpatialEntity, extra int) spatialEffect {
 	e.Watch = nil
 	heard := b.heardHere(id, b.now) // A sound to go after (wildlife_watch.go).
 	e.Heard = nil
@@ -148,7 +154,7 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 			help = wildHauntHelp // They know where to look.
 		}
 
-		if heard == nil && !b.check("wild/notice/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Curious), b.BodyModifier(id, b.now), help) {
+		if heard == nil && !b.check("wild/notice/"+id+"/"+a.kind, uint64(b.now), b.numberOf(a.kind, seededNumber{"wild caution", 9, 16}), b.eye(id), modifier(e.Curious), b.BodyModifier(id, b.now), help, extra) {
 			result.message = b.phrase("wild-miss", "")
 			continue
 		}
@@ -166,7 +172,7 @@ func (b *Town) watchWildlife(id string) (spatialEffect, *actionFailure) {
 		result.entity = e
 		break
 	}
-	return result, nil
+	return result
 }
 
 func (b *Town) stopsForWildlife(id string, e SpatialEntity, tick int64) bool {

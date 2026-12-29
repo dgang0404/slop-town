@@ -17,7 +17,7 @@ const ActionSearch ActionKind = "search"
 
 const searchHarder = 2 // From across the room, against a close look.
 
-var lookAroundPhraseIDs = []string{"search-moment", "search-nothing", "search-found"}
+var lookAroundPhraseIDs = []string{"search-moment", "search-moment-out", "search-nothing", "search-found"}
 
 // search is what looking around finds for this person now.
 func (b *Town) search(view Observation, actor SpatialEntity) (spatialEffect, *actionFailure) {
@@ -37,19 +37,59 @@ func (b *Town) search(view Observation, actor SpatialEntity) (spatialEffect, *ac
 		lines = append(lines, b.fillPhrase("search-found", "By the "+e.Name+", you notice "+e.SubtleDetail+".",
 			map[string]string{"name": e.Name, "detail": e.SubtleDetail}))
 	}
-	if len(lines) == 0 && b.check("room/"+observer+"/"+here, uint64(b.now), b.rangeFor("hides/"+here, 10, 16)+searchHarder, b.eye(observer)) {
+	living, alive := b.searchLiving(view, actor)
+	if len(lines) == 0 && !alive && b.check("room/"+observer+"/"+here, uint64(b.now), b.rangeFor("hides/"+here, 10, 16)+searchHarder, b.eye(observer)) {
 		if line := b.roomWords(actor.Placement.Cell, true); line != "" {
 			lines = append(lines, line)
 		}
 	}
 	message := b.phrase("search-moment", "You look around the room for a while.")
-	if len(lines) == 0 {
+	if b.outdoors(actor.Placement.Cell) {
+		message = b.phrase("search-moment-out", "You take a good look around.")
+	}
+	if len(lines) == 0 && !alive {
 		message += " " + b.phrase("search-nothing", "Nothing new catches your eye.")
 	}
 	for _, line := range lines {
 		message += "\n" + line
 	}
+	if alive {
+		living.message = message + "\n" + living.message
+		return living, nil
+	}
 	return spatialEffect{kind: "room_searched", message: message, entityID: observer, entity: actor}, nil
+}
+
+// searchLiving is a bug or a wild animal a search happens on out of doors (owner, 28
+// December 2026: "search should turn up anything", and looking for one thing has
+// better odds of finding it). Looking for bugs, or for wildlife, does without what a
+// search takes off.
+func (b *Town) searchLiving(view Observation, actor SpatialEntity) (spatialEffect, bool) {
+	id := view.ObserverID
+	animal := func() (spatialEffect, bool) {
+		if !b.canWatchWildlife(id) || b.watching(id, b.now) != nil {
+			return spatialEffect{}, false
+		}
+		found := b.lookForWildlife(id, actor, -wildBugLess)
+		return found, found.kind == "wildlife_seen"
+	}
+	bug := func() (spatialEffect, bool) {
+		if len(b.Bugs) == 0 || b.bugPlace(id, view) == "" {
+			return spatialEffect{}, false
+		}
+		found, failure := b.lookForBugsWith(view, actor, -wildBugLess)
+		return found, failure == nil && found.payload.Body != ""
+	}
+	ways := []func() (spatialEffect, bool){animal, bug}
+	if seededSample(b.Seed, "search/living/"+id, uint64(b.now))%2 == 1 {
+		ways[0], ways[1] = bug, animal
+	}
+	for _, way := range ways {
+		if found, ok := way(); ok {
+			return found, true
+		}
+	}
+	return spatialEffect{}, false
 }
 
 // spaceAt is the room or space a floor cell belongs to.

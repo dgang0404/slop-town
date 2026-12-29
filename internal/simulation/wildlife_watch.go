@@ -26,6 +26,7 @@ const (
 	wildKeepTrack = 8  // The number to beat, on a d20, to keep track of it.
 	wildHauntHelp = 3  // What knowing its haunt adds to spotting it there.
 	mostHaunts    = 24 // Haunts anyone keeps: the oldest go first.
+	bugLookHelp   = 4  // What looking for bugs and nothing else adds to finding one (owner, 28 December 2026).
 	wildBugLess   = 4  // What looking for anything wild takes off finding a bug, beside looking for bugs.
 )
 

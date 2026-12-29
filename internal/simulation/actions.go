@@ -408,6 +408,23 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionMirror, ActionArgs{Body: "tidy"})
 	for _, sheet := range b.Entities[actorID].Sheets { // playing_music.go
 		offer(ActionPlayPiece, ActionArgs{Body: sheet.ID})
+		for _, t := range view.Targets {
+			if sheet.Parts != "" && b.canAskToPlay(actorID, t.Ref, sheet.Song) {
+				offer(ActionAskPlay, ActionArgs{Target: t.Ref, Body: sheet.ID}) // playing_together.go
+			}
+			if sheet.Parts != "" && b.Entities[t.Ref].Kind == Actor && b.knowsTheyPlay(actorID, t.Ref) {
+				for _, when := range meetTimes { // meet_to_play.go
+					for _, place := range []string{meetHere, meetHome} {
+						offer(ActionMeetPlay, ActionArgs{Target: t.Ref, Body: sheet.ID, Until: when, Place: place})
+					}
+				}
+			}
+		}
+	}
+	for _, t := range view.Targets {
+		if b.canJoinIn(actorID, t.Ref) {
+			offer(ActionPlayPiece, ActionArgs{Target: t.Ref}) // playing_together.go
+		}
 	}
 	if _, machine, ok := b.songPlayerFor(actorID); ok { // songs.go
 		for _, song := range machine.Songs.Songs {

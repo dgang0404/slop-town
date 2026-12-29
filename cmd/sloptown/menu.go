@@ -217,12 +217,20 @@ func asMenuItems(choices []menuChoice) []view.MenuItem {
 // observationMenu uses the same tags as the two printed lists. A place
 // number belongs to travel and a person number belongs to the local map.
 func observationMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
-	var items []menuChoice
-	if scene.TownMap != nil {
-		items = append(items, opens("Town map", "the streets, and the places you've been", []menuChoice{
-			explained("Read the town map in words", mapInWords, "each street and what you know on it"),
-			explained("See it drawn", "town map", "the map, drawn in the terminal")}))
+	if scene.TownMap == nil {
+		return lookCloser(scene, options)
 	}
+	return append([]menuChoice{townMapMenu()}, lookCloser(scene, options)...)
+}
+
+func townMapMenu() menuChoice {
+	return opens("Town map", "the streets, and the places you've been", []menuChoice{
+		explained("Read the town map in words", mapInWords, "each street and what you know on it"),
+		explained("See it drawn", "town map", "the map, drawn in the terminal")})
+}
+
+// lookCloser is studying one person or thing, if there's any to.
+func lookCloser(scene simulation.Scene, options []simulation.ActionOption) (items []menuChoice) {
 	examinable := map[string]bool{}
 	for _, o := range options {
 		if o.Action == simulation.ActionExamine {

@@ -418,6 +418,8 @@ type SpatialEntity struct {
 	HandsDirty           int64               `json:",omitempty"` // The tick their hands last wanted washing, and one more, and when they last washed them (washing.go).
 	HandsWashed          int64               `json:",omitempty"`
 	Sheets               []Sheet             `json:",omitempty"` // The sheet music they have (playing_music.go).
+	PlayWith             *PlayWith           `json:",omitempty"` // Who they've said they'll play a piece with, or won't (playing_together.go).
+	PlayDate             *PlayDate           `json:",omitempty"` // A time they've agreed to play with somebody (meet_to_play.go).
 	Playing              *Performance        `json:",omitempty"` // What they're playing on an instrument, or last did.
 	Songs                *SongPlayer         `json:",omitempty"` // What's by a gramophone or the like, and what's on it (songs.go).
 	BathedDay            int64               `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
@@ -1516,6 +1518,12 @@ func (b *Town) Validate() error {
 			return err
 		}
 		if err := b.validToilet(id, e); err != nil {
+			return err
+		}
+		if err := b.validPlayDate(id, e); err != nil {
+			return err
+		}
+		if err := b.validPlayWith(id, e); err != nil {
 			return err
 		}
 		if err := b.validMusician(id, e); err != nil {

@@ -199,6 +199,12 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **Learning a piece:** get the sheet music and play from it at once, badly at first. Practised enough, it's known by heart and needs no sheet. Harder pieces take longer. Learning by ear was offered and not chosen.
 - **Playing in the street** can bring all four: tips from people who like it, somebody asking to join in where the piece has a part for them, grumbles for bad playing or late nights (and a word from the law if it's kept up), and people dancing to lively pieces.
 
+- **Playing together** (28 December 2026, by the question tool):
+  - **A part nobody has isn't heard.** Two players are enough to begin. It sounds thinner, and people like it less.
+  - **Getting people, all three ways:** ask somebody ("Will you play this with me?"), who says yes or no by how they like you, their nature and whether they're free; musicians nearby join in by themselves, and you can join in with them; or agree a time and place, and they turn up, some late and a few not at all.
+  - **Bands, with a name you pick.** The same people playing together get better together, the town gets to know the band, and tips are shared out. Townsfolk have them too.
+  - Built in that order: asking, joining in, a time to meet, bands.
+
 **The order it's built in** (ours): instruments, sheets and playing a piece, heard with its wrong notes; the shop; playing in the street; playing together; then townsfolk's half noticing.
 
 **Instruments and playing, built** (28 December 2026; `internal/simulation/playing_music.go`, `internal/music/playing.go`):
@@ -207,11 +213,21 @@ After hearing the listening page: "I love the sound. We need tons of music and a
 - **How it goes** is a die with skill, how well they know it and the state they're in, against how hard it is. On average, out of a hundred, a beginner at a hard piece slips 50, somebody skilled 21, and the beginner who knows it by heart 32. Slips are heard: wrong, late and missed notes, and a wandering pace.
 - **By heart** after a number of times that's each person's own, more for hard pieces. Somebody with no hobby of music, and room for one, takes it up by playing.
 - **Townsfolk** play at home of an evening, and are heard from the street like any music.
-- 404 of the 640 pieces can be played by one person. The rest wait for playing together.
+- 404 of the 640 pieces can be played by one person. Another 222 take two or more.
 - **The music shop** (`internal/simulation/music_shop.go`): every big town has one, under its era's name: a music seller's in the twenties, a music and record shop in the fifties, an archive kiosk in the colony. A smaller town's music is sold in one of its other shops. It has three to five kinds of instrument, seven to eleven scores and four to seven records (or CDs, or music chips), picked by the seed. A score is yours to play from then on; a record goes with the ones at home. Townsfolk buy there too: an instrument if they've none, and scores they can play. You can try an instrument at the counter.
 - **Playing in the street** (`internal/simulation/busking.go`; the owner chose all four, 28 December 2026): play out of doors, or somewhere people sit, and everyone in earshot makes up their own mind, once a set. Some tip, and tips are taxed like any income. Some dance, some hum, clap or sing along, and some grumble. It goes by their nature and hobbies, how well it's going, whether they like you, and the hour: late at night nearly everyone grumbles. Some townsfolk take a light instrument about with them and play a few pieces to the street of an afternoon, by the same rules.
 - **They half notice** (`internal/simulation/music_noticed.go`): with music on beside you, somebody now and then remarks that time goes oddly with it, or that there's always a tune about when you are. How they put it is by their nature, and nobody says it again for days.
-- **Not yet:** lending and giving music, more pieces arriving at the shop, somebody joining in on their own instrument, playing together, singing.
+- **Playing together: asking** (`internal/simulation/playing_together.go`, 28 December 2026): a piece in parts needs two people or more, each with something to play a part on.
+  - **`ask NAME to play PIECE`,** or Music in the menu, which lists who near you has something to play it on. Yes or no goes by how they like you, their nature, how good they are, the hour and whether they're at work. A no holds for a few hours. A yes keeps them by you, ready, for about half an hour, and playing the piece starts you all.
+  - **Each part is played by whoever has it,** on their own instrument and with their own slips. A part nobody has isn't heard, and counts against how it's liked. When whoever began it leaves off, it's over for everybody.
+  - **In the street** what's in the case is shared out evenly, and what won't divide goes to whoever began it.
+  - **The music:** a musician's first sheets have one in parts where there's one they could play, and the shop has three to six more. 222 pieces are open to two players or more, 118 of them with two parts. How hard one is goes by its hardest part.
+  - **Townsfolk ask each other,** at home of an evening and in the street, by the same rules. They don't ask the player yet.
+  - **Joining in:** a townsperson near with something to play a missing part on can come in by themselves, and is heard from then on. They make up their mind once a piece: harder for somebody they don't know, or who's playing badly. **`join in with NAME`** does the same for you, with anybody playing a piece that has a part for you.
+  - **A time to meet** (`internal/simulation/meet_to_play.go`): `meet NAME to play PIECE tonight at home`. It can be three this afternoon or seven tonight, or the same times tomorrow, at home or where you are. In the menu it's under the person and under Music, for anybody you've reason to know plays. Whoever agrees fetches their instrument from home and comes to the door. About four in five come or better, more if they're careful; some are late; a few don't come, and you're told once you've waited long enough. You're reminded half an hour before. Coming when you said earns trust, and not being there loses it, for you as well. Nobody can bring a piano, or agree to a time they're working.
+  - **Townsfolk arrange evenings with each other,** at whoever asked's home, when they're beside somebody they know plays.
+  - Found on the way: the player's front door is never answered to a townsperson who knocks, so somebody who comes to see the player at home goes away again. Only whoever's asked round to play is let in for now. How it should go is the owner's to pick.
+- **Not yet:** bands, lending and giving music, more pieces arriving at the shop, singing.
 
 ### Steps
 

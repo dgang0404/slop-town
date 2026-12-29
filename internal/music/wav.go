@@ -32,6 +32,11 @@ func (p *Piece) Played(own string, slips int, seed uint64) ([]byte, error) {
 			}
 		}
 	}
+	return mixed(notes, parts, long), nil
+}
+
+// mixed is the notes of a piece, sounded.
+func mixed(notes []Note, parts []Part, long int32) []byte {
 	mix := make([]float64, int(float64(long)*Tick*Rate)+Rate) // A second for the last notes to die away.
 	type key struct {
 		on    Instrument
@@ -61,5 +66,5 @@ func (p *Piece) Played(own string, slips int, seed uint64) ([]byte, error) {
 			mix[at+i] += float64(v) * fade
 		}
 	}
-	return sound.File(mix, .8), nil
+	return sound.File(mix, .8)
 }

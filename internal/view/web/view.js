@@ -890,7 +890,7 @@ function drawMenu(tree, path = []) {
     return;
   }
   const more = tree.filter(item => !item.quick && !item.act);
-  reopen([...tree.filter(item => item.quick), {label: "Everything else… // look around, pass the time, settings, saved games", items: more}], path, panelLevel);
+  reopen([...tree.filter(item => item.quick), {label: "Everything else… // settings, saved games, notes and help", items: more}], path, panelLevel);
 }
 
 // One level of the menu as buttons, each with a few words on what it does.

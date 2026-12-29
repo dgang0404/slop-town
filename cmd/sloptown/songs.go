@@ -25,6 +25,12 @@ var townSongs = func() []simulation.Song {
 		out[i] = simulation.Song{ID: p.ID, Title: p.Title, Composer: p.Composer, Minutes: int64((p.Lasts() + time.Minute - 1) / time.Minute)}
 		if alone := p.Alone(); len(alone) > 0 {
 			out[i].For, out[i].Hard = strings.Join(alone, " "), p.Hard()
+		} else if together := p.Together(); together != nil {
+			parts := make([]string, len(together))
+			for j, on := range together {
+				parts[j] = strings.Join(on, " ")
+			}
+			out[i].Parts, out[i].Hard = strings.Join(parts, "|"), p.Hard()
 		}
 	}
 	return out
@@ -81,7 +87,11 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 		case h.Yours: // Told as it's done.
 			continue
 		case h.By != "":
-			fmt.Fprintf(out, "%s is playing %s, by %s, on the %s.\n", capitalized(h.By), h.Title, h.Composer, h.Player)
+			with := ""
+			if h.With != "" {
+				with = ", with " + h.With
+			}
+			fmt.Fprintf(out, "%s is playing %s, by %s, on the %s%s.\n", capitalized(h.By), h.Title, h.Composer, h.Player, with)
 			continue
 		case h.PlayedBadly():
 			fmt.Fprintf(out, "You can hear somebody near having trouble with %s.\n", h.Title)
@@ -129,7 +139,7 @@ func songCommand(line string) (simulation.ActionKind, string, bool) {
 
 // songMenu is the songs there are to put on here, or stopping the one that's on, or
 // that can still be heard.
-func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []menuChoice {
+func songMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption, sounding bool) []menuChoice {
 	if town == nil {
 		return nil
 	}
@@ -155,6 +165,21 @@ func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []me
 		if p.ByHeart {
 			note += "; you know it by heart"
 		}
+		if p.Parts != "" { // With somebody else (simulation/playing_together.go).
+			var ask []menuChoice
+			for _, name := range p.Ask {
+				ask = append(ask, explained("Ask "+name, "ask "+name+" to play "+p.ID, "they have something here to play it on"))
+			}
+			if len(ask) > 0 {
+				item := opens("Ask somebody to play "+p.Title+" with you", fmt.Sprintf("%s, %d parts; %s", p.Composer, 1+strings.Count(p.Parts, "|"), hardness(p.Hard)), ask)
+				item.of = p.On
+				items = append(items, item)
+			}
+			if len(p.Ready) == 0 {
+				continue
+			}
+			note += "; " + joinAnd(p.Ready) + " " + plural(len(p.Ready), "is", "are") + " ready"
+		}
 		item := explained("Play "+p.Title+" on the "+p.On, "play piece "+p.ID, note)
 		item.of = p.On
 		items = append(items, item)
@@ -162,10 +187,46 @@ func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []me
 			about = "play the " + p.On
 		}
 	}
+	var asked []string
+	for _, o := range options {
+		if o.Action == simulation.ActionMeetPlay && !slices.Contains(asked, o.Args.Target) {
+			asked = append(asked, o.Args.Target)
+			items = append(items, meetMenu(scene, options, o.Args.Target)...)
+		}
+	}
 	if len(items) == 0 {
 		return nil
 	}
+	if about == "a  of yours on the " {
+		about = "play with somebody"
+	}
 	return []menuChoice{opens("Music", about, items)}
+}
+
+// meetMenu is agreeing a time to play with somebody, by the piece, when and where
+// (simulation/meet_to_play.go): with the one named, or whoever the options are for.
+func meetMenu(scene simulation.Scene, options []simulation.ActionOption, name string) []menuChoice {
+	var times []menuChoice
+	who := name
+	for _, o := range options {
+		if o.Action != simulation.ActionMeetPlay || name != "" && o.Args.Target != name {
+			continue
+		}
+		who = o.Args.Target
+		title := o.Args.Body
+		if i := slices.IndexFunc(townSongs, func(s simulation.Song) bool { return s.ID == title }); i >= 0 {
+			title = townSongs[i].Title
+		}
+		where := "where you are now"
+		if o.Args.Place == "home" {
+			where = "at your home"
+		}
+		times = append(times, explained(title+", "+o.Args.Until, sceneCommand(o, scene), where))
+	}
+	if len(times) == 0 {
+		return nil
+	}
+	return []menuChoice{opens("Agree a time to play with "+who, "they bring their instrument", times)}
 }
 
 // hardness is how hard a piece is to play, in a word.

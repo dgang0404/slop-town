@@ -66,6 +66,8 @@ func (b *Town) carryOnSet(id string, was, now *Performance) {
 // the end of each piece. Called each minute (changes.go).
 func (b *Town) buskRounds(tick int64) {
 	for _, id := range b.idsOfKind(Actor) {
+		b.playedOut(id, tick) // playing_together.go
+		b.joinsIn(id, tick)
 		if p := b.Entities[id].Playing; p == nil || p.Counted || tick <= p.From || !b.buskable(p.At) {
 			continue
 		}
@@ -76,7 +78,7 @@ func (b *Town) buskRounds(tick int64) {
 		}
 		for _, other := range b.idsOfKind(Actor) {
 			e := b.Entities[other]
-			if other == id || other == b.playerID() || !e.aware() || e.Placement.Cell.FloorID != p.At.FloorID || slices.Contains(p.Heard, other) ||
+			if other == id || other == b.playerID() || !e.aware() || e.Placement.Cell.FloorID != p.At.FloorID || slices.Contains(p.Heard, other) || p.has(other) ||
 				!b.soundReaches(p.At, e.Placement.Cell, playingCarries) {
 				continue
 			}
@@ -104,7 +106,7 @@ func (b *Town) hearsBusker(id, player string, tick int64) {
 		return n > 0 && b.chance("busk/"+key+"/"+id, uint64(p.From), 100, int64(n))
 	}
 	late, fond, lively := b.lateForMusic(tick), e.Affection[player], modifier(e.Outgoing)
-	grumble := b.numberOf(id, buskGrumbles) + p.Slips/2 - 2*fond
+	grumble := b.numberOf(id, buskGrumbles) + p.rough()/2 - 2*fond
 	if late {
 		grumble += b.numberOf(id, buskNight)
 	}
@@ -115,10 +117,10 @@ func (b *Town) hearsBusker(id, player string, tick int64) {
 	switch {
 	case chance("grumble", grumble):
 		did = buskGrumble
-	case late || p.Slips >= badSlip:
-	case chance("dance", b.numberOf(id, buskDances)+hobby("dancing")+2*lively+fond-p.Slips/4):
+	case late || p.rough() >= badSlip:
+	case chance("dance", b.numberOf(id, buskDances)+hobby("dancing")+2*lively+fond-p.rough()/4):
 		did = buskDance
-	case chance("join", b.numberOf(id, buskJoins)+hobby("music")+2*lively+fond-p.Slips/4):
+	case chance("join", b.numberOf(id, buskJoins)+hobby("music")+2*lively+fond-p.rough()/4):
 		did = buskJoin
 	}
 	switch did {
@@ -149,7 +151,7 @@ func (b *Town) tipsBusker(id, player string, tick int64) {
 			skill = h.Skill
 		}
 	}
-	if !b.chance("busk/tips/"+id, uint64(by.Playing.From), 100, int64(max(0, b.numberOf(id, tipsAnyway)+skillTips*skill+2*e.Affection[player]-by.Playing.Slips/2))) {
+	if !b.chance("busk/tips/"+id, uint64(by.Playing.From), 100, int64(max(0, b.numberOf(id, tipsAnyway)+skillTips*skill+2*e.Affection[player]-by.Playing.rough()/2))) {
 		return
 	}
 	tip := b.coinsBetween("busk/tip/"+id, uint64(tick), 1, 2)
@@ -177,14 +179,21 @@ func (b *Town) countTakings(id string) {
 	p := *e.Playing
 	p.Counted = true
 	e.Playing = &p
+	each, took := b.shareTakings(&p, &e), p.Taken
 	b.Entities[id] = e
 	b.Shown = &Shown{Lead: id, Tick: b.now, Earned: p.Taken}
-	b.note(id, buskOver, EventPayload{Delta: p.Taken, Value: uint64(len(p.Heard))})
+	shared := ""
+	if each > 0 {
+		shared = b.amount(each)
+	}
+	b.note(id, buskOver, EventPayload{Delta: took - each*int64(len(p.With)), Body: shared, Value: uint64(len(p.Heard))})
 }
 
 // buskLine is what somebody finds out about it: whoever's playing, and whoever's there.
 func (b *Town) buskLine(viewer string, event Event, sees bool) string {
 	switch {
+	case event.Kind == buskOver && event.ActorID == viewer && event.Payload.Body != "":
+		return b.fillPhrase("together-shared", "Shared out, it's {amount} each, after tax.", map[string]string{"amount": event.Payload.Body})
 	case event.Kind == buskOver && event.ActorID == viewer && event.Payload.Delta > 0:
 		return b.fillPhrase("busk-over", "There's {amount} in the case, after tax.", map[string]string{"amount": b.amount(event.Payload.Delta)})
 	case event.Kind == buskOver && event.ActorID == viewer && event.Payload.Value > 0:
@@ -199,6 +208,9 @@ func (b *Town) buskLine(viewer string, event Event, sees bool) string {
 // buskTurn is a townsperson with their instrument about them, out with time on their
 // hands, playing a few pieces to whoever's there.
 func (b *Town) buskTurn(scope Scope, id string, tick int64, planned spatialEffect) spatialEffect {
+	if together := b.togetherTurn(scope, id, tick, planned); together.kind != planned.kind {
+		return together
+	}
 	e := b.Entities[id]
 	if planned.kind != "" || len(e.Sheets) == 0 || !e.aware() || e.HeldUntil > 0 || b.lateForMusic(tick) || !b.outdoors(e.Placement.Cell) || b.residentBusy(id, tick) || b.onShift(id) {
 		return planned
@@ -210,11 +222,17 @@ func (b *Town) buskTurn(scope Scope, id string, tick int64, planned spatialEffec
 	if p := e.Playing; p != nil && townDay(p.From) == day && b.buskable(p.At) && (p.Set+1 >= b.numberOf(id, buskSet) || p.At != e.Placement.Cell) {
 		return planned // They've done their set.
 	}
-	sheet := e.Sheets[seededSample(b.Seed, "busk/piece/"+id, uint64(tick))%uint64(len(e.Sheets))]
-	if ref, ok := b.instrumentFor(id, sheet.Song); !ok || b.Entities[ref].Placement.HolderID != id {
+	if effect, ok := b.asksToPlay(scope, id, tick); ok {
+		return effect // Somebody else about with something to play (playing_together.go).
+	}
+	piece, ok := b.pieceAlone(id, "busk/piece/"+id, uint64(tick))
+	if !ok {
 		return planned
 	}
-	effect, failure := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionPlayPiece, Args: ActionArgs{Body: sheet.ID}})
+	if ref, ok := b.instrumentFor(id, b.sheetNamed(id, piece)); !ok || b.Entities[ref].Placement.HolderID != id {
+		return planned
+	}
+	effect, failure := b.resolveSpatial(id, Proposal{Scope: scope, Action: ActionPlayPiece, Args: ActionArgs{Body: piece}})
 	if failure != nil {
 		return planned
 	}

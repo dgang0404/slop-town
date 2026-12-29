@@ -2,8 +2,6 @@
 package main
 
 import (
-	"slices"
-
 	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
@@ -46,28 +44,6 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 	}
 	out := []menuChoice{opens("My things", "tasks, money, hobbies and what you carry", me)}
-	if scene.Clock != "" && slices.ContainsFunc(options, func(o simulation.ActionOption) bool { return o.Action == simulation.ActionWait }) {
-		if plans := s.planMenu(scene); len(plans) > 0 {
-			out = append(out, opens("Plan the day", "say what the time's for, and it plays by itself until something needs you", plans))
-		}
-		var waits []menuChoice
-		if s.waits != nil && s.waits.ok {
-			waits = append(waits, explained("Keep waiting", "keep waiting", "go on with the wait that stopped early"))
-		}
-		if s.waits != nil && s.waits.task != "" && !s.waits.game {
-			waits = append(waits, explained("Carry on", "carry on", "go back to what you were doing"))
-		}
-		waits = append(waits, explained("Wait an hour", "wait an hour", "it stops early if someone wants you or something happens"))
-		for _, when := range []string{"early morning", "morning", "noon", "afternoon", "evening", "late evening", "night"} {
-			waits = append(waits, menuChoice{label: "Wait until " + when, value: "wait until " + when})
-		}
-		for _, minutes := range []string{"5", "10", "15", "30", "45"} {
-			waits = append(waits, menuChoice{label: "Wait " + minutes + " minutes", value: "wait " + minutes})
-		}
-		waits = append(waits, menuChoice{label: "Wait until a time…" + noteMark + "you type it, such as 7pm", value: "wait until ", ask: "What time"})
-		waits = append(waits, menuChoice{label: "Wait another number of minutes…" + noteMark + "you type how many", value: "wait ", ask: "How many minutes"})
-		out = append(out, opens("Wait longer", "let minutes or hours go by; it stops if something happens", waits))
-	}
 	// Settings, in four (owner, 24 December 2026: "it has gotten kind of big").
 	game := []menuChoice{explained("Difficulty and saving", "difficulty", "the level you chose, and what it means"), explained("Map key", "key", "what the marks on the map stand for")}
 	var told, look, playing []menuChoice
@@ -184,6 +160,33 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 	}
 	staying(settings)
 	return append(out, opens("Settings", "the game, how turns are told, the look of the page, playing", settings))
+}
+
+// waitMenu is letting time go by: a planned day, or waiting.
+func (s townSession) waitMenu(scene simulation.Scene, options []simulation.ActionOption) (items []menuChoice) {
+	if scene.Clock == "" || !offers(options, simulation.ActionWait) {
+		return nil
+	}
+	if s.waits != nil && s.waits.ok {
+		items = append(items, explained("Keep waiting", "keep waiting", "go on with the wait that stopped early"))
+	}
+	if s.waits != nil && s.waits.task != "" && !s.waits.game {
+		items = append(items, explained("Carry on", "carry on", "go back to what you were doing"))
+	}
+	if plans := s.planMenu(scene); len(plans) > 0 {
+		items = append(items, opens("Plan the day", "say what the time's for, and it plays by itself until something needs you", plans))
+	}
+	items = append(items, explained("Wait an hour", "wait an hour", "it stops early if someone wants you or something happens"))
+	var until, minutes []menuChoice
+	for _, when := range []string{"early morning", "morning", "noon", "afternoon", "evening", "late evening", "night"} {
+		until = append(until, menuChoice{label: "Wait until " + when, value: "wait until " + when})
+	}
+	for _, n := range []string{"5", "10", "15", "30", "45"} {
+		minutes = append(minutes, menuChoice{label: "Wait " + n + " minutes", value: "wait " + n})
+	}
+	until = append(until, menuChoice{label: "Wait until a time…" + noteMark + "you type it, such as 7pm", value: "wait until ", ask: "What time"})
+	minutes = append(minutes, menuChoice{label: "Wait another number of minutes…" + noteMark + "you type how many", value: "wait ", ask: "How many minutes"})
+	return append(items, opens("Wait until", "a part of the day, or a time you type", until), opens("Wait some minutes", "5 to 45, or as many as you type", minutes))
 }
 
 // aboutMe reports whether someone is asking who they are.
