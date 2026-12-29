@@ -57,4 +57,10 @@ func TestTalkOfBuildings(t *testing.T) {
 	if got[threadGoingUp] == 0 || b.unlookedAfter(h.Door) && got[threadEyesore] == 0 {
 		t.Fatal("nobody mentions it", got)
 	}
+	for n := 1; n <= all; n++ {
+		b.SetBuildTalk(b.TownsfolkID(n), false) // Asked not to: nobody brings it up.
+	}
+	if got := heard(); len(got) != 0 {
+		t.Fatal("brought up all the same", got)
+	}
 }

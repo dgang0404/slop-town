@@ -186,15 +186,15 @@ func TestTheMenuFollowsTheTown(t *testing.T) {
 			var names []string
 			for _, crop := range b.menuOf(bz, day) {
 				names = append(names, crop.Dish.Name)
-				if !cropInStore(crop, calendarDay(day-1).Season) {
+				if !cropInStore(crop, b.season(day-1)) {
 					t.Fatal(seed, crop.Name, "out of season")
 				}
 			}
 			if len(names) == 0 {
-				t.Fatal("seed", seed, "nothing in", calendarDay(day-1).Season)
+				t.Fatal("seed", seed, "nothing in", b.season(day-1))
 			}
 			seen[strings.Join(names, ", ")] = true
-			t.Log(seed, b.Setting, b.climate(), calendarDay(day-1).Season, b.shopName(bz), names)
+			t.Log(seed, b.Setting, b.climate(), b.season(day-1), b.shopName(bz), names)
 		}
 		if len(seen) > 1 {
 			boards++

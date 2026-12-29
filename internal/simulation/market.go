@@ -63,7 +63,7 @@ func (b *Town) marketWares(bz *Business) []catalog.Ware {
 
 // cropsIn are the crops being picked on a town day, by their bag.
 func (b *Town) cropsIn(day int64) []string {
-	season := calendarDay(day - 1).Season
+	season := b.season(day - 1)
 	var bags []string
 	for _, c := range b.cropsGoingTo("greengrocer") {
 		if slices.Contains(strings.Fields(c.Harvest), season) {

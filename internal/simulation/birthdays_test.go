@@ -27,8 +27,8 @@ func TestAgesAndBirthdays(t *testing.T) {
 		}
 		days[born], ages[b.Age(id, 0)] = true, true
 		up := 0
-		for day := int64(1); day < 2*daysPerYear; day++ {
-			today := calendarDay(day)
+		for day := int64(1); day < 2*b.daysPerYear(); day++ {
+			today := b.calendarDay(day)
 			on := today.Day == born.Day && today.Season == born.Season
 			if older := b.Age(id, day*minutesPerDay) - b.Age(id, (day-1)*minutesPerDay); older != 0 && !on || on && older != 1 {
 				t.Fatal(id, "born", born, "on", today, "older by", older)
@@ -60,18 +60,22 @@ func TestAChosenBirthday(t *testing.T) {
 	b := townWith(t, 7, TownLarge, 0, -1, nil).town
 	id := b.playerID()
 	seeded, _ := b.Birthday(id)
-	b.Self = &Self{Age: 34, BornSeason: "winter", BornDay: "5"}
+	b.Self = &Self{Age: 34, BornMonth: "January", BornDay: "25"}
 	if err := b.Self.validate(nil); err != nil {
 		t.Fatal(err)
 	}
-	if d, _ := b.Birthday(id); d != (TownDate{Day: 5, Season: "winter"}) || b.Age(id, 0) != 34 || b.Age(id, daysPerYear*minutesPerDay) != 35 {
+	if d, _ := b.Birthday(id); d != (TownDate{Day: 5, Month: "January", Season: "winter"}) || b.Age(id, 0) != 34 || b.Age(id, b.daysPerYear()*minutesPerDay) != 35 {
 		t.Fatal(d, b.Age(id, 0))
 	}
-	b.Self = &Self{BornSeason: "autumn"}
-	if d, _ := b.Birthday(id); d != (TownDate{Day: seeded.Day, Season: "autumn"}) {
+	b.Self = &Self{BornMonth: "october"}
+	if d, _ := b.Birthday(id); d.Month != "October" || d.Season != "autumn" {
 		t.Fatal(d, seeded)
 	}
-	for _, s := range []Self{{Age: 17}, {Age: 71}, {BornDay: "8"}, {BornSeason: "monsoon"}} {
+	b.Self = &Self{BornDay: "2"}
+	if d, _ := b.Birthday(id); d.Month != seeded.Month {
+		t.Fatal(d, seeded)
+	}
+	for _, s := range []Self{{Age: 17}, {Age: 71}, {BornDay: "32"}, {BornMonth: "Smarch"}} {
 		if s.validate(nil) == nil {
 			t.Fatal("allowed", s)
 		}

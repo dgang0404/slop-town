@@ -406,6 +406,8 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	offer(ActionBathe, ActionArgs{})
 	offer(ActionMirror, ActionArgs{})
 	offer(ActionMirror, ActionArgs{Body: "tidy"})
+	offer(ActionSing, ActionArgs{}) // singing.go
+	offer(ActionSing, ActionArgs{Stream: singStop})
 	offer(ActionLetIn, ActionArgs{}) // door_knock.go
 	offer(ActionLeaveDoor, ActionArgs{})
 	for _, sheet := range b.Entities[actorID].Sheets { // playing_music.go
@@ -455,6 +457,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			for _, name := range b.BandNames(actorID, bandNamesOffered) {
 				offer(ActionBand, ActionArgs{Target: t.Ref, Stream: bandStart, Body: name})
 			}
+		}
+		if b.Entities[t.Ref].Kind == Actor && b.canSingWith(actorID, t.Ref) {
+			offer(ActionSing, ActionArgs{Target: t.Ref}) // singing.go
 		}
 		if b.canJoinIn(actorID, t.Ref) {
 			offer(ActionPlayPiece, ActionArgs{Target: t.Ref}) // playing_together.go

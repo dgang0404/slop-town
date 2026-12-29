@@ -462,6 +462,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd = townCommand{}
 			fmt.Fprintln(out, "Cancelled.")
 			continue
+		case "building talk", "building talk on", "building talk off":
+			fmt.Fprintln(out, s.setBuildTalk(line)) // scenes.go
+			continue
 		case "scenes", "scenes cut", "scenes full":
 			fmt.Fprintln(out, s.setScenes(line))
 			continue
@@ -472,6 +475,15 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			if town := sessionTown(s); town != nil {
 				fmt.Fprintln(out, myJobExplanation(town, scene)) // job_work.go
+			}
+			continue
+		case "time off", "days off", "my time off":
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if town := sessionTown(s); town != nil {
+				fmt.Fprintln(out, timeOffSays(town, scene)) // time_off.go
 			}
 			continue
 		case "shift":
@@ -1153,6 +1165,21 @@ func actionCommand(option simulation.ActionOption) string {
 		return bandCommand(option.Args) // songs.go
 	case simulation.ActionMusic:
 		return musicCommand(option.Args) // songs.go
+	case simulation.ActionTimeOff:
+		if option.Args.Stream != "" {
+			return "cancel time off " + option.Args.Body
+		}
+		return "time off " + option.Args.Body
+	case simulation.ActionSing:
+		switch a := option.Args; {
+		case a.Stream != "":
+			return "stop singing"
+		case a.Target != "":
+			return "sing along with " + a.Target
+		case a.Body != "":
+			return "sing " + a.Body
+		}
+		return "sing"
 	case simulation.ActionLetIn:
 		return "let them in"
 	case simulation.ActionLeaveDoor:
@@ -1406,6 +1433,15 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	}
 	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
 		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if off, ok := simulation.TimeOffWords(strings.Join(words, " ")); ok {
+		return simulation.ActionTimeOff, off, nil // simulation/time_off.go
+	}
+	if sing, ok := simulation.SingWords(strings.Join(words, " ")); ok {
+		if sing.Target != "" {
+			sing.Target = noun(strings.Fields(sing.Target))
+		}
+		return simulation.ActionSing, sing, nil // simulation/singing.go
 	}
 	if music, ok := simulation.MusicPassedWords(strings.Join(words, " ")); ok {
 		if music.Target != "" {
@@ -2197,10 +2233,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errUnknownCommand
 		}
 		return simulation.ActionUse, simulation.ActionArgs{Target: noun(rest[1:])}, nil
-	case "sing": // By the inn's fire (fireside.go).
-		if len(rest) > 0 && strings.Join(rest, " ") != "a song" {
-			return "", args, errors.New("Use sing a song, at the inn of an evening.")
-		}
+	case "sing": // By the inn's fire (fireside.go). Anything else is read above, as singing.
 		return simulation.ActionSong, args, nil
 	case "tell":
 		if words := strings.Join(rest, " "); words == "a story" || words == "story" {

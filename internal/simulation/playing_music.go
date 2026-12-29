@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strings"
@@ -315,8 +316,13 @@ func (b *Town) playersNear(id string, at, outside CellPosition, mine *Home, tick
 			continue
 		}
 		song := HeardSong{Song: p.Song, Player: p.On, Ref: "playing/" + other, In: tick - p.From, From: p.From, Near: near, Over: over, Slips: p.rough(), Hands: p.hands(), Yours: other == id || p.has(id)}
+		sung, singers := b.singersWith(other, p, tick) // singing.go
+		if len(sung) > 0 {
+			song.Hands = strings.Join(append([]string{cmp.Or(song.Hands, p.oneHand(PlayedPart{On: p.On, Slips: p.Slips}))}, sung...), "~")
+			song.Yours = song.Yours || slices.Contains(singers, id)
+		}
 		if other != id && near == MusicHere {
-			song.By, song.With = b.theName(other), b.withOthers(p, id)
+			song.By, song.With = b.theName(other), b.andSingers(b.withOthers(p, id), singers, id)
 		}
 		heard = append(heard, song)
 	}
@@ -383,6 +389,12 @@ func (b *Town) validInstrument(id string, e SpatialEntity) bool {
 }
 
 func (b *Town) validMusician(id string, e SpatialEntity) error {
+	if err := b.validTimeOff(id, e); err != nil {
+		return err
+	}
+	if err := b.validSinging(id, e); err != nil {
+		return err // singing.go
+	}
 	if e.Kind != Actor && (len(e.Sheets) > 0 || e.Playing != nil) {
 		return fmt.Errorf("unexpected music for %q", id)
 	}

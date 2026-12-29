@@ -29,7 +29,7 @@ func TestWeatherAndLight(t *testing.T) {
 			if tick < 0 {
 				continue
 			}
-			weather, season := b.weatherAt(tick), calendarDay(day).Season
+			weather, season := b.weatherAt(tick), b.season(day)
 			if weather == "snow" && season != "winter" || weather == "frost" && (minute >= 10*60 || season == "spring" || season == "summer") {
 				t.Fatalf("%s on day %d at %d:%02d in %s", weather, day, minute/60, minute%60, season)
 			}

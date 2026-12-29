@@ -470,7 +470,7 @@ func (b *Town) bandHost(members []string) (host string, song Song) {
 		on := []string{}
 		for _, who := range members {
 			name := b.Entities[instrumentID(who)].Name
-			if name == "" || who != id && instrumentWeights[name] == 0 {
+			if name == "" || who != id && !b.brings(who, name) {
 				break // A piano stays where it is.
 			}
 			on = append(on, name)
@@ -510,6 +510,9 @@ func (b *Town) addBands(songs []Song) {
 		size := b.rangeFor("band/size/"+id, 2, 4)
 		for _, who := range players[i+1:] {
 			name := b.Entities[instrumentID(who)].Name
+			if !b.brings(who, name) && slices.ContainsFunc(members, func(id string) bool { return !b.brings(id, b.Entities[instrumentID(id)].Name) }) {
+				continue // They couldn't both practise at home.
+			}
 			if len(members) < size && b.bandOf(who) < 0 && song.share(append(slices.Clone(on), name)) != nil {
 				members, on = append(members, who), append(on, name)
 			}
@@ -541,7 +544,7 @@ func (b *Town) worksEvenings(id string) bool {
 // bandReady puts first whoever has something to carry to an evening out, with a piece
 // that two of the band can play there.
 func (b *Town) bandReady(members []string, songs []Song) {
-	i := slices.IndexFunc(members, func(id string) bool { return instrumentWeights[b.Entities[instrumentID(id)].Name] > 0 })
+	i := slices.IndexFunc(members, func(id string) bool { return b.brings(id, b.Entities[instrumentID(id)].Name) })
 	if len(members) < 2 || i < 0 {
 		return
 	}
@@ -554,7 +557,7 @@ func (b *Town) bandReady(members []string, songs []Song) {
 	for _, s := range songs {
 		if s.Parts != "" && slices.ContainsFunc(members[1:], func(id string) bool {
 			theirs := b.Entities[instrumentID(id)].Name
-			return instrumentWeights[theirs] > 0 && s.share([]string{b.Entities[instrumentID(lead)].Name, theirs}) != nil
+			return b.brings(id, theirs) && s.share([]string{b.Entities[instrumentID(lead)].Name, theirs}) != nil
 		}) {
 			fit = append(fit, s)
 		}

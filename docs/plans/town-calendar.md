@@ -58,6 +58,14 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 - **Townsfolk choose their own days** by nature: a few long breaks or many single days, near birthdays, festivals and good weather. They spend them as free days are spent now, and talk about them before and after.
 - **The player** asks for theirs at work, and can take a day off from the day's plan.
 
+**Built, 28 December 2026** (`time_off.go`):
+
+- **Townsfolk's days** come from the seed and their nature, spread over the year: the curious go off for longer, others take a day here and there, and one break falls round their birthday. In a large town (seed 7) people got 18 of their 30 days on average, and 18 of 81 workers had nobody to cover for them all year. Festivals and the weather aren't part of the choice yet.
+- **The player** types `time off` for what's left, and `time off Thursday`, `time off 3 days from 14 July` or `cancel time off Thursday`; it's under Work in the menu too. It can be asked from anywhere, not only at work, to make it easy (ours). Next year's days can't be asked for yet.
+- **Cover** is anybody else on the place's own staff working that day. Trading shifts will add to it.
+- **Pay** comes at the hour the shift would have ended.
+- **Talk:** people mention time off that's coming in the next week, and that's just been.
+
 ## Trading shifts, and up to three careers (owner, 28 December 2026)
 
 **When:** with the longer year and paid time off, right after the music and what's left of the building pack, before step 14 (owner, by the question tool, 28 December 2026).
@@ -97,7 +105,7 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 
 ### What the code has now
 
-- `calendar.go` turns a day number into a date with a fixed seven days a season and four seasons a year (`daysPerSeason = 7`). About a dozen files use the date: the weather, the bugs by season, the town's history and story, the journal and lies.
+- Before step 1, `calendar.go` turned a day number into a date with a fixed seven days a season and four seasons a year (`daysPerSeason = 7`). About a dozen files use the date: the weather, the bugs by season, the town's history and story, the journal and lies.
 - `days_off.go` gives everyone one or two free days in each seven, but the seven days have no names.
 - Shops have one opening and closing hour for every day (`street_business.opens/closes`).
 - Nobody has an age. A child is someone with parents (`family.go`), and the oldest are known only by how long they've lived in town (`setting.oldest_least/most`).
@@ -116,9 +124,13 @@ Everything that names or counts days comes from the catalog, so a pack can chang
 
 ### In the simulation
 
-- **The date** (`calendar.go`):
+- **The date** (`calendar.go`; built, 28 December 2026):
   - Dates are the normal ones, by month: "Tuesday 14 July", and a birthday is "14 July" (owner, 28 December 2026: 365 days in a year "like normal"). "Day 4 of summer" goes.
-  - `Town.SeasonDays`, set once at a new game from the chosen length, or the seed's pick. A year is four seasons.
+  - `Town.SeasonDays`, set once at a new game from the chosen length (`year` in the menu, or `-year`), a real season if nobody picks. A year is four seasons.
+  - A real season is three real months, so 1 March to 28 February is 365 days, and the year goes up on New Year's Day. The first day is a Monday.
+  - **Shorter years have four months** (ours): a season is one month, named for the middle of it, so April, July, October and January. The choices are a week, a fortnight and a month to a season. Half a year and a whole year to a season were dropped: they don't fit dates "like normal".
+  - **The time of year it starts** (`starts`, or `-starts`; ours, by the owner's rule that there's always a choice): spring unless the player picks another season, or leaves it to the seed. With a real year, a town that always began in spring would hardly ever see another season.
+  - A birthday is picked by month and day. In a short year it's the nearest day there is.
   - `dateAt(tick)` gives the date with the weekday's name.
   - Every place that assumed seven days asks `seasonDays()` instead: the bugs, the weather, the history, the journal's dates.
 - **The week:**
@@ -171,7 +183,7 @@ Everything that names or counts days comes from the catalog, so a pack can chang
 
 ### Steps
 
-1. **Season length as a new-game choice**, and every seven-day assumption moved onto it.
+1. **Built, 28 December 2026.** **Season length as a new-game choice**, and every seven-day assumption moved onto it.
    - Test: towns of each length keep dates, bugs, weather and history consistent over a year.
    - Saves from before it keep seven, until the old-save clean-up.
 2. **The week:** named days, days off on named days, shop hours by day, the quiet day.

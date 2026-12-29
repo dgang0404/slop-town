@@ -38,7 +38,7 @@ func TestFittingOutAHouse(t *testing.T) {
 	t.Log(b.fitLook(player, b.now))
 	winter := int64(0)
 	for day := int64(1); winter == 0; day++ {
-		if d, _ := minuteClockDay(tickAt(day, 22*60)); calendarDay(d).Season == "winter" {
+		if d, _ := minuteClockDay(tickAt(day, 22*60)); b.season(d) == "winter" {
 			winter = tickAt(day, 22*60)
 		}
 	}

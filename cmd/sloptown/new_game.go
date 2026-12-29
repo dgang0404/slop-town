@@ -34,6 +34,7 @@ type newGamePicks struct {
 	rowdy                                string        // How rough the town is, with the brawler's pack (rowdy_choice.go).
 	speech                               string        // The way the player talks, of the ticked packs' (speech_choice.go).
 	took                                 time.Duration // How long the town took to make (make_time.go).
+	year, starts                         string        // How long a year is, and the season it starts in; "" for 365 days, from spring (year_choice.go).
 	talk, grewUp                         string        // Who talks the town's way, and where the player grew up; "" for the usual (era_climate.go).
 	figure                               string        // The player's figure on the map, from 1, or "" for the seed's (figure.go).
 	businesses                           int           // -1 for the seed's.
@@ -58,6 +59,7 @@ type newGameChoice struct {
 	narrows     bool                                     // It only narrows another choice's list, and isn't a pick of its own.
 	fits        func(p *newGamePicks, value string) bool // Whether an option goes with the other picks, or nil if they all do.
 	word, title string
+	usual       string // What it is when nobody picks, where that isn't the seed's choice.
 	options     []newGameOption
 	ask         string // What to type for a pick of the player's own, if it takes one.
 	askLabel    string
@@ -206,7 +208,7 @@ func newGameChoices(packs ...string) []newGameChoice {
 				p.businesses = n
 				return nil
 			}},
-		eraChoice(), climateChoice(), regionChoice(), talkChoice(), grewUpChoice(), food, level, background, reason, figureChoice(),
+		eraChoice(), climateChoice(), regionChoice(), yearChoice(), startsChoice(), talkChoice(), grewUpChoice(), food, level, background, reason, figureChoice(),
 	}, slices.Concat(rowdyChoices(packs), speechChoices(packs), selfChoices(packs))...)
 }
 
@@ -227,6 +229,9 @@ func (c newGameChoice) says(p *newGamePicks) string {
 	}
 	if now == "" && c.narrows {
 		return c.title + ": any"
+	}
+	if now == "" && c.usual != "" {
+		return c.title + ": " + c.usual
 	}
 	if now == "" {
 		return c.title + ": the seed's choice"
@@ -262,6 +267,9 @@ func (c newGameChoice) menu() []menuChoice {
 	}
 	if c.narrows {
 		first = "Any"
+	}
+	if c.usual != "" {
+		first = capitalized(c.usual)
 	}
 	out := []menuChoice{{label: first, value: c.word + " " + seedsPick}}
 	options := c.options
@@ -591,6 +599,7 @@ func (p *newGamePicks) apply() error {
 	s.Difficulty, s.Vegan = p.difficulty, p.food == "vegan"
 	s.Era, s.Setting = splitEra(p.era) // era_climate.go
 	s.Climate, s.Region = p.climate, p.region
+	s.SeasonDays, s.Starts = seasonDays(p.year), p.starts
 	s.TalkMix, s.GrewUp = p.talk, p.grewUp
 	s.Speech = p.speechPick()
 	s.Rowdiness = p.rowdy

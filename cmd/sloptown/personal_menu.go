@@ -113,6 +113,13 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 	}
 	playing = append(playing, resolutionMenu())
+	if town := sessionTown(s); town != nil && town.Builds() {
+		c := explained("Hear less about building", "building talk off", "people don't bring up what's going up or coming down")
+		if town.Entities[s.player].NoBuildTalk {
+			c = explained("Hear about building again", "building talk on", "what's going up, and what's coming down")
+		}
+		told = append(told, c)
+	}
 	if town := sessionTown(s); town != nil && town.CloseCompanyOn() {
 		evenings := menuChoice{label: "Have private evenings told in full", value: "scenes full"}
 		if town.ScenesFull {

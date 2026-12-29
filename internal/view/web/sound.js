@@ -29,7 +29,7 @@ function whenTouched(then) {
 
 // address is where a piece is, played by whoever's playing it.
 function address(h) {
-  const own = h.ref.startsWith("playing/") ? `?on=${encodeURIComponent(h.player)}&slips=${h.slips || 0}&seed=${h.from || 0}${h.hands ? "&hands=" + encodeURIComponent(h.hands) : ""}` : "";
+  const own = /^(playing|singing)\//.test(h.ref) ? `?on=${encodeURIComponent(h.player)}&slips=${h.slips || 0}&seed=${h.from || 0}${h.hands ? "&hands=" + encodeURIComponent(h.hands) : ""}` : "";
   return "/music/" + encodeURIComponent(h.ID) + own;
 }
 

@@ -88,5 +88,5 @@ func writeAccounts(dst io.Writer, accounts []simulation.HeardAccount, town *simu
 }
 
 func formatTownDate(date simulation.TownDate) string {
-	return fmt.Sprintf("Day %d of %s, year %d", date.Day, date.Season, date.Year)
+	return date.String()
 }

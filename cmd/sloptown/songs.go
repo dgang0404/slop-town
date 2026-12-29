@@ -90,6 +90,12 @@ func (s townSession) tellMusic(out io.Writer, heard []simulation.HeardSong) {
 		switch {
 		case h.Yours: // Told as it's done.
 			continue
+		case h.By != "" && h.Sung():
+			fmt.Fprintf(out, "%s is singing %s, by %s.\n", capitalized(h.By), h.Title, h.Composer)
+			continue
+		case h.Sung():
+			fmt.Fprintf(out, "You can hear somebody near singing %s.\n", h.Title)
+			continue
 		case h.By != "":
 			with := ""
 			if h.With != "" {
@@ -191,6 +197,7 @@ func songMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 			about = "play the " + p.On
 		}
 	}
+	items = append(items, singMenu(scene, town)...)
 	var asked []string
 	for _, o := range options {
 		if o.Action == simulation.ActionMeetPlay && !slices.Contains(asked, o.Args.Target) {
@@ -210,8 +217,8 @@ func songMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if len(items) == 0 {
 		return nil
 	}
-	if about == "a  of yours on the " {
-		about = "play with somebody"
+	if about == "a  of yours on the " && player == "" {
+		about = "sing, or play with somebody"
 	}
 	return []menuChoice{opens("Music", about, items)}
 }
@@ -345,6 +352,25 @@ func musicCommand(a simulation.ActionArgs) string {
 		return "lend them the music"
 	}
 	return "keep the music"
+}
+
+// singMenu is what there is to sing, anywhere, or leaving off (simulation/singing.go).
+func singMenu(scene simulation.Scene, town *simulation.Town) (items []menuChoice) {
+	tunes, with, now := town.TunesToSing(scene)
+	if now != "" {
+		items = append(items, explained("Stop singing", "stop singing", "you're singing "+now))
+	}
+	for _, name := range with {
+		items = append(items, explained("Sing along with "+name, "sing along with "+name, "to what they're playing"))
+	}
+	if len(tunes) == 0 {
+		return items
+	}
+	sing := []menuChoice{explained("Anything", "sing", "whatever comes to you")}
+	for _, s := range tunes {
+		sing = append(sing, explained(s.Title, "sing "+s.ID, fmt.Sprintf("%s, about %d %s", s.Composer, s.Minutes, plural(int(s.Minutes), "minute", "minutes"))))
+	}
+	return append(items, opens("Sing", "you carry on with what you're doing, and people near hear you", sing))
 }
 
 // ordersMenu is every piece the shop could send for, by who wrote it, and what's new

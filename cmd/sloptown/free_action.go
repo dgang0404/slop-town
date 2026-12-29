@@ -40,7 +40,7 @@ func (t *turnLeft) asked() {
 
 func freeAction(line string) bool {
 	switch line {
-	case "look", "l", "time", "calendar", "help", "?", "hobbies", "tasks", "quests", "money", "count money", "places", "shift", "mentor", "accounts",
+	case "look", "l", "time", "calendar", "help", "?", "hobbies", "tasks", "quests", "money", "count money", "places", "shift", "time off", "days off", "my time off", "mentor", "accounts",
 		leadsCommand, "town map", "map", "the map", "see the map", "see the town map", "show the map", mapInWords, "map of the town", "key", "map key", "legend":
 		return true
 	}

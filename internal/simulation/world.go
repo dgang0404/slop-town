@@ -420,6 +420,9 @@ type SpatialEntity struct {
 	Sheets               []Sheet             `json:",omitempty"` // The sheet music they have (playing_music.go).
 	PlayWith             *PlayWith           `json:",omitempty"` // Who they've said they'll play a piece with, or won't (playing_together.go).
 	PlayDate             *PlayDate           `json:",omitempty"` // A time they've agreed to play with somebody (meet_to_play.go).
+	NoBuildTalk          bool                `json:",omitempty"` // The player's setting: nobody brings building up with them (building_talk.go).
+	TimeOff              *TimeOff            `json:",omitempty"` // The days off they've asked for (time_off.go).
+	Singing              *Singing            `json:",omitempty"` // What they're singing, or last sang (singing.go).
 	Playing              *Performance        `json:",omitempty"` // What they're playing on an instrument, or last did.
 	Songs                *SongPlayer         `json:",omitempty"` // What's by a gramophone or the like, and what's on it (songs.go).
 	BathedDay            int64               `json:",omitempty"` // The days they last bathed, and last thought anything of the mirror.
@@ -637,6 +640,8 @@ type Town struct {
 	Scores               []Song                      `json:",omitempty"` // The music the shop sells to play (music_shop.go),
 	Records              []Song                      `json:",omitempty"` // and to listen to.
 	Airs                 []Song                      `json:",omitempty"` // The music people in town have at home (neighbours_music.go).
+	SeasonDays           int                         `json:",omitempty"` // How long a season is: 7 to 30 days, or RealSeason; 0 is 7 (calendar.go).
+	FirstSeason          int                         `json:",omitempty"` // Which of the seasons the town started in, from spring, 0.
 	Climate              string                      `json:",omitempty"` // cold, temperate, hot, dry or wet; none yet is temperate (scenery.go). Chosen in the new-game menu from roadmap step 12.
 	Phrases              map[string]string           `json:",omitempty"` // Saved player-facing lines from the catalog (action_wording.go).
 	Entities             map[string]SpatialEntity
@@ -705,6 +710,10 @@ type TownSetup struct {
 	// settings, and Climate cold, temperate, hot, dry or wet; the seed picks
 	// whichever is empty (setting_era.go, scenery.go).
 	Era, Setting, Climate string
+	// SeasonDays is how long a season is, 0 for the shortest, and Starts the
+	// season the town starts in, "" for spring (calendar.go).
+	SeasonDays int
+	Starts     string
 	// Region is english or midwest, or empty for the seed's (region.go), and
 	// RegionPlaces the places' names in each region but England's.
 	Region       string
@@ -795,6 +804,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	}
 	if err == nil && b != nil {
 		b.MinuteClock, b.ClockRules = true, latestClockRules
+		if err := b.setYear(setup.SeasonDays, setup.Starts); err != nil {
+			return nil, err // Before anything grows or is stocked.
+		}
 	}
 	if err == nil && b != nil && setup.Content != nil {
 		if b.ContentVersion < relationshipContentVersion {
@@ -1138,6 +1150,9 @@ func (b *Town) Validate() error {
 	}
 	if b.InteriorID != prefix+"workplace-1" || b.InteriorKind == "" {
 		return fmt.Errorf("invalid workplace identity")
+	}
+	if err := b.validYear(); err != nil {
+		return err
 	}
 	if err := b.validHistory(); err != nil {
 		return err

@@ -80,11 +80,11 @@ func (b *Town) gigTime(bz *Business, now int64) int64 {
 // play with them away from home, where there's no piano.
 func (b *Town) gigSong(lead string, members []string, after string) (song Song, ok bool) {
 	carried := func(id string) string {
-		if own := b.Entities[instrumentID(id)]; !own.Gone && instrumentWeights[own.Name] > 0 && slices.Contains(b.instrumentsOf(id), own.Name) {
+		if own := b.Entities[instrumentID(id)]; !own.Gone && b.brings(id, own.Name) && slices.Contains(b.instrumentsOf(id), own.Name) {
 			return own.Name
 		}
 		for _, name := range b.instrumentsOf(id) {
-			if instrumentWeights[name] > 0 {
+			if b.brings(id, name) {
 				return name
 			}
 		}
@@ -180,8 +180,8 @@ func (b *Town) bookGig(i int, lead string, song Song, at CellPosition, meet int6
 		if e.PlayDate != nil && id != lead {
 			continue // Promised elsewhere.
 		}
-		if id != lead && !slices.ContainsFunc(b.instrumentsOf(id), func(name string) bool { return instrumentWeights[name] > 0 && song.partFor(name) }) {
-			continue // Nothing they could bring.
+		if id != lead && len(b.instrumentsOf(id)) > 0 && !slices.ContainsFunc(b.instrumentsOf(id), func(name string) bool { return b.brings(id, name) && song.partFor(name) }) {
+			continue // Nothing they could bring. Somebody with none at all sings (singing.go).
 		}
 		coming := b.chance("gig/comes/"+id, uint64(meet), 100, int64(b.numberOf(id, comesToPlay)+2*e.Careful+bandKnownBonus))
 		e.PlayDate = &PlayDate{Host: lead, Song: song.ID, Title: song.Title, Place: meetGig, At: at, Meet: meet, Coming: coming || id == lead}

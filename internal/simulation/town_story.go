@@ -392,7 +392,7 @@ func (p TownPlay) weight() int {
 func (b *Town) momentWhen(tick int64) string {
 	d := b.dateAt(tick)
 	minute := b.ClockMinute(tick)
-	return fmt.Sprintf("day %d of %s, %d:%02d", d.Day, d.Season, minute/60, minute%60)
+	return fmt.Sprintf("%s, %d:%02d", d.DayMonth(), minute/60, minute%60)
 }
 
 // validTownStory checks a saved town story against the town's plays.

@@ -170,7 +170,7 @@ func (b *Town) fitsWord(w TaggedWord, m wordMoment) bool {
 				return false
 			}
 			day, _ := minuteClockDay(m.tick)
-			got = calendarDay(day).Season
+			got = b.season(day)
 		case "weather":
 			if m.stable {
 				return false

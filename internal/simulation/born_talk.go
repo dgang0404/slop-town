@@ -70,7 +70,7 @@ func (b *Town) bornAsked(id, other string, c DialogueChoice) spatialEffect {
 	return b.socialEffect(id, other, x)
 }
 
-func birthdayWords(d TownDate) string { return fmt.Sprintf("day %d of %s", d.Day, d.Season) }
+func birthdayWords(d TownDate) string { return d.DayMonth() }
 
 // noteBorn keeps what was said, on whoever asked.
 func (b *Town) noteBorn(event Event) {

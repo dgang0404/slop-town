@@ -107,6 +107,21 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		regionPick = choice
 		return nil
 	})
+	var yearPick, startsPick string
+	flags.Func("year", "how long a new town's year is: "+strings.Join(yearWords(), ", ")+", for that long to each season; 365 days if not given", func(choice string) error {
+		if !slices.Contains(yearWords(), choice) { // year_choice.go
+			return errors.New("choose " + strings.Join(yearWords(), ", "))
+		}
+		yearPick = choice
+		return nil
+	})
+	flags.Func("starts", "the season a new town starts in: "+strings.Join(startWords(), ", ")+"; spring if not given", func(choice string) error {
+		if !slices.Contains(startWords(), choice) {
+			return errors.New("choose " + strings.Join(startWords(), ", "))
+		}
+		startsPick = choice
+		return nil
+	})
 	businesses := -1
 	flags.Func("businesses", "how many businesses besides the starting workplace a new town made with -town has; the seed picks if not given", func(value string) error {
 		n, err := strconv.Atoi(value)
@@ -117,7 +132,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		return nil
 	})
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-era WHEN] [-climate cold|temperate|hot|dry|wet] [-region english|midwest] [-food everything|vegan] [-background WHO] [-reason WHY] [-you \"WORD CHOICE\"] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
+		fmt.Fprintln(stderr, "Usage: sloptown town [-seed N] [-town village|town|large|city|N [-businesses N]] [-difficulty LEVEL] [-era WHEN] [-climate cold|temperate|hot|dry|wet] [-region english|midwest] [-year month|fortnight|week] [-starts SEASON] [-food everything|vegan] [-background WHO] [-reason WHY] [-you \"WORD CHOICE\"] [-mod PACK] [-db PATH] [-timeline NAME] [-batch ID] [-play [-narration brief|story] | [-full] ACTION ...]")
 		fmt.Fprintln(stderr, "sloptown town is the older name for this command.")
 		fmt.Fprintln(stderr, "Actions: wait | rest | listen | work | move DIRECTION | open NAME | close NAME | knock NAME | examine NAME | water NAME | harvest NAME | take NAME | discreet_take NAME | drop NAME | put ITEM CONTAINER | introduce PERSON | approach NAME | hide NAME | emerge | post PERSON MESSAGE | read_letter | call NAME_OR_NUMBER")
 	}
@@ -167,7 +182,8 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 		Businesses: max(businesses, 0), BusinessesChosen: businesses >= 0}
 	setup.Era, setup.Setting = splitEra(eraPick) // era_climate.go
 	setup.Region, setup.RegionPlaces = regionPick, lexicon.RegionPlaces
-	setup.Rowdiness, setup.Songs = *rowdy, townSongs // songs.go
+	setup.SeasonDays, setup.Starts = seasonDays(yearPick), startsPick // year_choice.go
+	setup.Rowdiness, setup.Songs = *rowdy, townSongs                  // songs.go
 	if len(mods) > 0 {
 		dirs, err := content.Resolve(mods)
 		if err != nil {
@@ -285,7 +301,7 @@ func playTown(args []string, saves string, stdin io.Reader, stdout, stderr io.Wr
 	loaded := !newGame(*path)
 	if *play && setup.Town != "" && newGame(*path) {
 		var err error
-		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, region: regionPick, rowdy: *rowdy, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
+		picks := newGamePicks{seed: *seed, era: eraPick, climate: climatePick, region: regionPick, year: yearPick, starts: startsPick, rowdy: *rowdy, difficulty: chosen["difficulty"], food: chosen["food"], background: *background, reason: *reason, town: chosen["town"], businesses: businesses, packs: mods, self: self.self, setup: &setup}
 		*seed, session.firstLine, err = picks.newGame(scope, session.input, stdout, *echo) // The new-game menu (new_game.go), then the preview.
 		took = picks.took
 		session.figurePick = picks.figure // Kept in the save once it's there (figure.go).

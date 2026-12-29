@@ -297,9 +297,9 @@ func (b *Town) StoryLine(m StoryMoment) string {
 	}
 	until := fmt.Sprintf("%d:%02d", end/60, end%60)
 	if e := b.dateAt(m.To); e != d {
-		until = fmt.Sprintf("day %d of %s, %s", e.Day, e.Season, until)
+		until = fmt.Sprintf("%s, %s", e.DayMonth(), until)
 	}
-	return fmt.Sprintf("Day %d of %s, %d:%02d  quiet %s until %s, mostly at %s", d.Day, d.Season, minute/60, minute%60, m.Part, until, where)
+	return fmt.Sprintf("%s, %d:%02d  quiet %s until %s, mostly at %s", d.DayMonth(), minute/60, minute%60, m.Part, until, where)
 }
 
 // StoryOf is a character's weighed story from this coordinator's history.

@@ -169,6 +169,9 @@ func (c newGameChoice) field(p *newGamePicks) view.StartField {
 	if c.narrows {
 		f.Options[0].Label = "Any"
 	}
+	if c.usual != "" {
+		f.Options[0].Label = capitalized(c.usual)
+	}
 	for _, o := range c.options {
 		if c.fits != nil && !c.fits(p, o.value) {
 			if c.word != songWord {

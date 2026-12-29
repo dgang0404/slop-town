@@ -18,6 +18,7 @@ const (
 	Brass
 	Voice // Sung, with no words.
 	Box   // A music box.
+	Hum   // Sung with the mouth shut.
 	instruments
 )
 
@@ -45,6 +46,7 @@ var timbres = [instruments]timbre{
 	Brass:       {.4, .035, 1.15, false, .02},
 	Voice:       {.2, .08, .9, false, .1},
 	Box:         {2.6, .001, 1.2, true, 0},
+	Hum:         {.2, .07, 2.3, false, .08},
 }
 
 // part is how loud and how high the nth part of a note is, before it falls off, and
@@ -107,7 +109,7 @@ func strike(on Instrument, number int, seconds float64) []float32 {
 		for i := range mix {
 			sin, cos = sin*dc+cos*ds, cos*dc-sin*ds
 			swell := min(1, float64(i)/Rate/is.attack)
-			if on == Horn || on == Brass { // It opens up as it's blown.
+			if on == Horn || on == Brass || on == Voice && k > 1 { // It opens up as it's blown, or sung: "la".
 				swell *= 1 - shut
 				shut *= opens
 			}
