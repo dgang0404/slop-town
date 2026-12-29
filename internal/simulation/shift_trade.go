@@ -57,7 +57,7 @@ var (
 	coverWishes = seededNumber{"wanting a shift covered", 3, 10} // In a hundred, on a day somebody could ask.
 	coverNewPay = seededNumber{"a beginner's pay", 60, 85}       // Percent of the wage.
 	coverOffers = seededNumber{"offered for a shift", 15, 50}    // Percent of its wage.
-	shiftIDs    = []string{"cover-ask-yes", "cover-ask-even", "cover-ask-more", "cover-ask-no", "cover-take-yes", "cover-take-no", "cover-said-yes", "cover-said-no", "cover-off", "cover-asked",
+	shiftIDs    = []string{"job-days", "fail-jobs-three", "cover-ask-yes", "cover-ask-even", "cover-ask-more", "cover-ask-no", "cover-take-yes", "cover-take-no", "cover-said-yes", "cover-said-no", "cover-off", "cover-asked",
 		"cover-for-money", "cover-for-thing", "cover-for-favour", "cover-for-owed", "cover-for-shift", "cover-for-nothing",
 		"cover-worked", "cover-missed", "cover-missed-you", "cover-settled-money", "cover-settled-thing", "cover-paid-money", "cover-paid-thing", "cover-short", "cover-yours", "cover-theirs", "cover-owes-you", "cover-you-owe",
 		"fail-cover-args", "fail-cover-stranger", "fail-cover-child", "fail-cover-asleep", "fail-cover-not-yours", "fail-cover-not-theirs", "fail-cover-you-busy", "fail-cover-they-busy", "fail-cover-they-off", "fail-cover-they-barred", "fail-cover-they-fixed", "cover-could", "fail-cover-trained", "fail-cover-they-trained",
@@ -133,8 +133,22 @@ func (b *Town) shiftOn(id string, day int64) (j Contract, start, end int64, ok b
 	if !ok || end <= start {
 		return Contract{}, 0, 0, false
 	}
-	if own := b.contractOn(id, day); own != nil {
-		return *own, start, end, true
+	j, ok = b.postAt(id, floor)
+	return j, start, end, ok
+}
+
+// ownPost is the job somebody has now, as one that could be handed on.
+func (b *Town) ownPost(id string) (Contract, bool) {
+	floor, _, _, _, ok := b.workShiftOf(id)
+	if !ok {
+		return Contract{}, false
+	}
+	return b.postAt(id, floor)
+}
+
+func (b *Town) postAt(id, floor string) (Contract, bool) {
+	if own := b.contractOn(id, townDay(b.now)); own != nil {
+		return *own, true
 	}
 	role := b.role(id)
 	if h := b.handOf(id); h != nil {
@@ -144,10 +158,10 @@ func (b *Town) shiftOn(id string, day int64) (j Contract, start, end int64, ok b
 	if z != nil && role == "" {
 		role = cmp.Or(roleOf(z, id), b.kindOf(z).Job)
 	}
-	j = Contract{Floor: floor, Role: role}
+	j := Contract{Floor: floor, Role: role}
 	for _, p := range b.Postings {
 		if p.Floor == floor && p.Role == role {
-			return p, start, end, true
+			return p, true
 		}
 	}
 	if z != nil {
@@ -155,7 +169,7 @@ func (b *Town) shiftOn(id string, day int64) (j Contract, start, end int64, ok b
 			j.Duty = t.Duty
 		}
 	}
-	return j, start, end, j.Duty.Action != "" || b.trainedPlace(z)
+	return j, j.Duty.Action != "" || b.trainedPlace(z)
 }
 
 // trainedPlace is where only somebody already trained can stand in: the police and the hospital.
@@ -640,7 +654,7 @@ func (b *Town) coverOver(c ShiftCover, tick int64) {
 	if e.Covered = covered; len(covered) == 0 {
 		e.Covered = nil
 	}
-	if c.Missed && e.Contract != nil && e.Contract.Floor == c.Job.Floor {
+	if c.Missed && e.worksOn(c.Job.Floor) {
 		e.Attendance.Notices++ // And it's their own place.
 	}
 	b.Entities[c.By] = e

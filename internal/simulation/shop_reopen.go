@@ -71,7 +71,8 @@ func (b *Town) reopen(i int, tick int64) {
 	}
 	who := free[b.rangeFor(fmt.Sprint("purpose/", i, "/reopener"), 0, len(free)-1)]
 	if e := b.Entities[who]; b.worksShifts(who) { // They leave the work they had.
-		e.Contract, e.SecondJob, e.WorkTask, e.Attendance, e.Leaving = nil, nil, "", Attendance{}, nil
+		e.setJobs(nil)
+		e.WorkTask, e.Attendance, e.Leaving = "", Attendance{}, nil
 		b.releasePost(who, e)
 		b.Entities[who] = e
 	}

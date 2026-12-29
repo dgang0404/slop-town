@@ -34,7 +34,11 @@ func (b *Town) dayOff(id string, day int64) bool {
 	if b.covering(id, day) != nil {
 		return false // Working somebody else's shift (shift_trade.go).
 	}
-	slot := (day - 1) % weekLength
+	return b.freeSlot(id, (day-1)%weekLength)
+}
+
+// freeSlot is whether a day of the week, from 0 for the first, is one of somebody's free ones.
+func (b *Town) freeSlot(id string, slot int64) bool {
 	first := int64(seededSample(b.Seed, "dayoff/"+id, 0) % weekLength)
 	if slot == first {
 		return true

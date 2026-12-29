@@ -78,7 +78,7 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 - **Anyone can cover, but skill shows** (by the question tool, the same day): a beginner makes more mistakes and gets less for it. Police and doctors still have to be trained.
 - **Covering is a way in:** somebody who has covered well at a place is likelier to be taken on there.
 
-**Trading shifts is built, 28 December 2026** (`shift_trade.go`); a third job is still to come:
+**Trading shifts is built, 28 December 2026** (`shift_trade.go`):
 
 - **What to type:** `ask NAME to take my shift Thursday for 5` (or `for a favour`, `for your shift Friday`, `for` a thing you're carrying, or nothing), `take NAME's shift Thursday`, and `call off the shift Thursday`. `shift` lists what's agreed and who owes whom a favour. It's in the talk menu, and under Work as *Trade shifts*.
 - **Their answer** is one roll for each shift, so asking again only helps with a better offer. If money would change their mind, they name the sum. Taking a shift of theirs, they say what they'd give you, unless you name it first.
@@ -88,6 +88,12 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 - **A few townsfolk in a hundred don't turn up,** the careless more than the careful. Whoever they let down likes and trusts them less, and the place remembers it when they ask for work there. Each shift covered helps by as much, up to a point.
 - **A beginner** gets part of the wage until they've some skill at the work.
 - **Townsfolk ask each other and the player,** mostly for days off they couldn't get because nobody could cover. The workplace's own staff can have shifts covered, but don't take others', since their posts there are fixed (ours).
+
+**Up to three jobs is built, 29 December 2026** (`week.go`):
+
+- **A day for each in turn,** over the working days of the week, so every job has its own days and no two shifts overlap. `shift` lists which days are which.
+- **The player** keeps the jobs they have when they take another, and leaves any of them at the job centre. A fourth has to wait until one's left.
+- **Townsfolk** keep an old job beside a new one by their nature, and more often when they're short of money.
 
 ## How much people work is up to them (owner, 28 December 2026)
 

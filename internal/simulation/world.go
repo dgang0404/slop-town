@@ -162,6 +162,7 @@ type SpatialEntity struct {
 	MoodFade            int         `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
 	AppliedDay          int64       `json:",omitempty"`
 	SecondJob           *Contract   `json:",omitempty"`
+	ThirdJob            *Contract   `json:",omitempty"` // The most there can be (week.go).
 	Contract            *Contract   `json:",omitempty"`
 	Teaching            Teaching
 	Choice              TaskChoice

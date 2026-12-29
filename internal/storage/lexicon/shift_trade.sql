@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: CC0-1.0
 -- Trading shifts (internal/simulation/shift_trade.go), in our own words.
 INSERT INTO pattern(id, body) VALUES
+ ('job-days','{role}: {days}.'),
+ ('fail-jobs-three','You have three jobs already. Leave one at the job centre first.'),
  ('cover-ask-yes','“All right, I''ll do it,” says {name}, {offer}. That''s {day}, from {start} to {end}.'),
  ('cover-ask-even','“All right,” says {name}. “I owed you one. That''s us even.” They''ll do it {day}, from {start} to {end}.'),
  ('cover-ask-more','“I''d want {amount} for it,” says {name}.'),

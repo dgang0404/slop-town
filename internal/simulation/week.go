@@ -6,27 +6,113 @@ import (
 	"slices"
 )
 
-// Split appointments alternate working days, so neither can silently
-// overlap the other. Each day still has a real walk to its own workplace.
+// Up to three jobs share a week's working days, a day for each in turn, so no
+// two shifts can overlap (docs/plans/town-calendar.md; owner, 28 December 2026:
+// "you can only do up to 3"). Each day still has a real walk to its own workplace.
+// Whoever plays keeps the jobs they had when they take another. Townsfolk keep
+// theirs by nature, and when they're short of money.
+const mostJobs = 3
+
+var (
+	keepsOldJob = seededNumber{"keeping a job beside a new one", 15, 45} // In a hundred.
+	shortKeeps  = seededNumber{"another job for the money", 20, 40}      // More, when they're short.
+)
+
+// jobs are the jobs somebody has taken, the newest first.
+func (e SpatialEntity) jobs() (jobs []*Contract) {
+	for _, j := range []*Contract{e.Contract, e.SecondJob, e.ThirdJob} {
+		if j != nil {
+			jobs = append(jobs, j)
+		}
+	}
+	return jobs
+}
+
+func (e *SpatialEntity) setJobs(jobs []*Contract) {
+	e.Contract, e.SecondJob, e.ThirdJob = nil, nil, nil
+	for i, at := range []**Contract{&e.Contract, &e.SecondJob, &e.ThirdJob} {
+		if i < len(jobs) {
+			*at = jobs[i]
+		}
+	}
+}
+
+func (e SpatialEntity) worksOn(floor string) bool {
+	return slices.ContainsFunc(e.jobs(), func(j *Contract) bool { return j.Floor == floor })
+}
+
+// jobDay is which of so many jobs a day's for: the working days of each week, in turn.
+func (b *Town) jobDay(id string, day int64, jobs int) int {
+	worked := 0
+	for slot := range (day - 1) % weekLength {
+		if !b.freeSlot(id, slot) {
+			worked++
+		}
+	}
+	return worked % jobs
+}
+
 func (b *Town) contractOn(id string, day int64) *Contract {
 	if c := b.covering(id, day); c != nil {
 		return &c.Job // Somebody else's, for the day (shift_trade.go).
 	}
-	if b.Entities[id].SecondJob != nil && (day-1)%weekLength%2 == 1 {
-		return b.Entities[id].SecondJob
+	e := b.Entities[id]
+	if e.SecondJob == nil || day < 1 {
+		return e.Contract
 	}
-	return b.Entities[id].Contract
+	jobs := e.jobs()
+	return jobs[b.jobDay(id, day, len(jobs))]
 }
 func (b *Town) patternFor(id string, j Contract) string {
 	return []string{"full", "part", "study", "split"}[b.rangeFor("week/"+id+"/"+j.Role, 0, 3)]
 }
 func (b *Town) appoint(id string, e *SpatialEntity, j Contract) {
-	old := e.Contract
-	e.Contract = &j
-	e.SecondJob = nil
-	if b.patternFor(id, j) == "split" && old != nil && old.Floor != j.Floor && b.patternFor(id, *old) != "full" {
-		e.SecondJob = old
+	had := e.jobs()
+	if len(had) == 0 && id != b.playerID() {
+		if old, ok := b.ownPost(id); ok && b.isTownsfolk(id) && old.Duty.Action != "" {
+			had = append(had, &old) // A post of the town's own making is kept the same way.
+		}
 	}
+	jobs := []*Contract{&j}
+	for _, old := range had {
+		if old.Floor != j.Floor && len(jobs) < mostJobs && b.keepsJob(id, *e, *old, len(jobs)) {
+			jobs = append(jobs, old)
+		}
+	}
+	e.setJobs(jobs)
+}
+
+// keepsJob is whether somebody goes on with a job they had, beside so many others.
+func (b *Town) keepsJob(id string, e SpatialEntity, old Contract, others int) bool {
+	if id == b.playerID() {
+		return true // They can leave any of them when they like (job_centre.go).
+	}
+	odds := b.numberOf(id, keepsOldJob) + 5*modifier(e.Careful)
+	if b.hasMoney() && e.Money < b.moneyKeptBack(id) {
+		odds += b.numberOf(id, shortKeeps)
+	}
+	return b.chance("jobs/keeps/"+id+"/"+old.Floor, uint64(townDay(b.now)), 100, int64(max(1, odds/others)))
+}
+
+// JobDays is each of the observer's jobs and the days of the week it's on, when they've
+// more than one.
+func (b Town) JobDays(scene Scene) (lines []string) {
+	b.now = scene.tick
+	id := scene.ObserverID
+	jobs := b.Entities[id].jobs()
+	if len(jobs) < 2 {
+		return nil
+	}
+	for i, j := range jobs {
+		var days []string
+		for slot := range int64(weekLength) {
+			if !b.freeSlot(id, slot) && b.jobDay(id, slot+1, len(jobs)) == i {
+				days = append(days, b.calendarDay(slot).Weekday)
+			}
+		}
+		lines = append(lines, b.fillPhrase("job-days", "{role}: {days}.", map[string]string{"role": capitalize(b.jobTitle(*j)), "days": joinAnd(days)}))
+	}
+	return lines
 }
 func (b *Town) contractedHours(id string, j Contract, z *Business) (int64, int64) {
 	if c := b.covering(id, townDay(b.now)); c != nil && c.Job.Floor == j.Floor {
