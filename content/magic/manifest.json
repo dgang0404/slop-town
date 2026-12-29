@@ -3,5 +3,6 @@
   "content_api": 1,
   "id": "magic",
   "version": 1,
-  "dependencies": []
+  "dependencies": [],
+  "goes_with": ["murder-mystery"]
 }

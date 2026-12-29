@@ -4,5 +4,7 @@
   "id": "brawler",
   "version": 1,
   "dependencies": [],
-  "adult": true
+  "adult": true,
+  "goes_with": ["building", "expletives"],
+  "opens": [{"with": ["magic"], "gives": "people can fight with magic"}, {"with": ["grown-up"], "gives": "there's a quiet trade the law's against"}]
 }

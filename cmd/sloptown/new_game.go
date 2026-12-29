@@ -318,10 +318,14 @@ func (p *newGamePicks) packMenu() []menuChoice {
 	return out
 }
 
+// notForPlay are packs that come with the game but aren't for a town: the smoke
+// test's own, and the example for whoever's making a pack.
+var notForPlay = []string{"smoke", "example-lists"}
+
 func offeredPacks() []content.Manifest {
 	var packs []content.Manifest
 	for _, a := range content.List() {
-		if a.Problem == "" && a.Manifest.ID != "smoke" { // The smoke test's own.
+		if a.Problem == "" && !slices.Contains(notForPlay, a.Manifest.ID) {
 			packs = append(packs, a.Manifest)
 		}
 	}
