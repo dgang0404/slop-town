@@ -42,7 +42,7 @@ var buskPhraseIDs = []string{"busk-dance", "busk-join", "busk-grumble", "busk-ti
 // they sit.
 func (b *Town) buskable(at CellPosition) bool {
 	bz := b.businessAt(at)
-	return b.outdoors(at) || bz != nil && slices.Contains(tableKinds, bz.Kind)
+	return b.outdoors(at) || bz != nil && (bz.Kind == villageHallKind || slices.Contains(tableKinds, bz.Kind))
 }
 
 // lateForMusic is when people are in bed, or would like to be.

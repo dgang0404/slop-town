@@ -41,6 +41,7 @@ type Gig struct {
 	Meet   int64
 	Fee    int64 `json:",omitempty"` // For all of them.
 	Pieces int   `json:",omitempty"` // Played there so far.
+	Stand  bool  `json:",omitempty"` // At the bandstand (bandstand.go).
 }
 
 // known is how well the town knows a band, from 0 to mostKnown: a tenth of the town
@@ -164,7 +165,9 @@ func (b *Town) gigAgreed(event Event) {
 		return
 	}
 	at, meet := event.Payload.Destination, int64(event.Payload.Value)
-	b.changeBand(i, func(x *Band) { x.Gig = &Gig{Place: at.FloorID, Meet: meet, Fee: event.Payload.Delta} })
+	b.changeBand(i, func(x *Band) {
+		x.Gig, x.Offer = &Gig{Place: at.FloorID, Meet: meet, Fee: event.Payload.Delta, Stand: event.Payload.Verdict == bandStand}, nil
+	})
 	b.bookGig(i, event.ActorID, b.sheetNamed(event.ActorID, event.Payload.Stream), at, meet)
 }
 
@@ -192,7 +195,7 @@ func (b *Town) gigNights(tick int64) {
 		playing, lead := false, ""
 		for _, id := range x.Members {
 			e := b.Entities[id]
-			if e.Placement.Cell.FloorID != x.Gig.Place || !e.aware() {
+			if !b.gigHere(x.Gig, e.Placement.Cell) || !e.aware() {
 				continue
 			}
 			there = append(there, id)
@@ -266,12 +269,19 @@ func (b *Town) gigPaid(i int, there []string) {
 			b.Entities[id] = e
 		}
 	}
-	b.note(there[0], gigOver, EventPayload{Body: x.Name, Delta: each, Value: uint64(x.Gig.Pieces), Destination: CellPosition{FloorID: x.Gig.Place}})
+	stream := ""
+	if x.Gig.Stand {
+		stream = bandStand
+	}
+	b.note(there[0], gigOver, EventPayload{Body: x.Name, Delta: each, Value: uint64(x.Gig.Pieces), Stream: stream, Destination: CellPosition{FloorID: x.Gig.Place}})
 }
 
 // gigWhere is the place somebody's band is booked at, by name.
 func (b *Town) gigWhere(id string) string {
 	if i := b.bandOf(id); i >= 0 && b.Bands.List[i].Gig != nil {
+		if b.Bands.List[i].Gig.Stand {
+			return bandstandKey
+		}
 		if bz := b.businessOn(b.Bands.List[i].Gig.Place); bz != nil {
 			return b.shopName(bz)
 		}
@@ -280,12 +290,22 @@ func (b *Town) gigWhere(id string) string {
 }
 
 // atGig counts a piece of an evening's (playedTogether).
-func (x *Band) atGig(at CellPosition, tick int64) {
-	if g := x.Gig; g != nil && at.FloorID == g.Place && tick >= g.Meet-gigEarly && tick < g.Meet+gigLasts {
+func (x *Band) atGig(b *Town, at CellPosition) {
+	tick := b.now
+	if g := x.Gig; g != nil && b.gigHere(g, at) && tick >= g.Meet-gigEarly && tick < g.Meet+gigLasts {
 		next := *g
 		next.Pieces++
 		x.Gig = &next
 	}
+}
+
+// gigHere is whether somewhere is where they said they'd play.
+func (b *Town) gigHere(g *Gig, at CellPosition) bool {
+	if g.Stand {
+		stand, ok := b.bandstand()
+		return ok && b.soundReaches(stand, at, handsReach)
+	}
+	return at.FloorID == g.Place
 }
 
 // gigErrand is going out to hear a band somebody knows, or anybody who plays.
@@ -295,6 +315,9 @@ func (b *Town) gigErrand(id string, tick int64) string {
 			continue
 		}
 		if b.chance("gig/goes/"+id, uint64(townDay(tick)), 100, int64(b.numberOf(id, gigGoers))) {
+			if x.Gig.Stand {
+				return outingWalk // Along the street, where it's heard.
+			}
 			return x.Gig.Place
 		}
 	}
@@ -310,6 +333,13 @@ func (b *Town) seeksGig(i int, tick int64) {
 		return
 	}
 	song, ok := b.gigSong(lead, x.Members, "")
+	if at, stands := b.bandstand(); ok && stands && b.Entities[lead].PlayDate == nil && b.chance("gig/stand/"+lead, uint64(townDay(tick)), 100, int64(b.numberOf(lead, standsUp))) {
+		if meet := b.nextSunday(tick); meet > 0 {
+			b.changeBand(i, func(x *Band) { x.Gig = &Gig{Place: at.FloorID, Meet: meet, Stand: true} })
+			b.bookGig(i, lead, song, at, meet)
+			return
+		}
+	}
 	var places []*Business
 	for j := range b.Businesses {
 		if bz := &b.Businesses[j]; !bz.Shut && bz.Worker != "" && slices.Contains(tableKinds, bz.Kind) && b.openAt(bz, tick) && b.Bands.Answered[bz.Worker+"/"+lead] <= tick {
@@ -339,6 +369,8 @@ func (b *Town) gigLine(viewer string, event Event) string {
 	}
 	words := map[string]string{"band": event.Payload.Body, "fee": b.amount(event.Payload.Delta)}
 	switch {
+	case event.Payload.Value > 0 && event.Payload.Stream == bandStand:
+		return b.fillPhrase("stand-over", "That's your Sunday at the bandstand. A few more people know {band} now.", words)
 	case event.Payload.Value == 0:
 		return b.fillPhrase("gig-missed", "Nobody played tonight. They won't be asking {band} back for a while.", words)
 	case event.Payload.Delta == 0:

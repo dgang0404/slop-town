@@ -378,6 +378,7 @@ func (b *Town) playDates(tick int64) {
 				set(func(d *PlayDate) { d.Told = true })
 				if hostHere {
 					b.trustLess(d.Host, id, 1)
+					b.missedBand(id, d.Host) // band_leaving.go
 					b.note(id, noShowToPlay, EventPayload{Target: d.Host})
 				}
 			}
@@ -390,6 +391,7 @@ func (b *Town) playDates(tick int64) {
 				case tick >= d.Meet+waitsForHost:
 					set(func(d *PlayDate) { d.Told = true })
 					b.trustLess(id, d.Host, 1) // They came for nothing.
+					b.missedBand(d.Host, id)
 				}
 			}
 		}

@@ -239,6 +239,12 @@ func bandCommand(a simulation.ActionArgs) string {
 		return "ask " + a.Target + " to join the band"
 	case "out":
 		return "tell " + a.Target + " to leave the band"
+	case "stand":
+		return "take the bandstand"
+	case "accept":
+		return "play the dance"
+	case "decline":
+		return "turn down the dance"
 	case "gig":
 		return "ask " + a.Target + " for a gig"
 	case "rename":
@@ -283,6 +289,16 @@ func bandsMenu(scene simulation.Scene, options []simulation.ActionOption) (items
 		if o.Action == simulation.ActionBand && o.Args.Target != "" && !slices.Contains(asked, o.Args.Target) {
 			asked = append(asked, o.Args.Target)
 			items = append(items, bandMenu(scene, options, o.Args.Target)...)
+		}
+		if o.Action == simulation.ActionBand {
+			switch o.Args.Stream {
+			case "stand":
+				items = append(items, explained("Take the bandstand", "take the bandstand", "the next free Sunday afternoon; no fee, but a lot of people hear you"))
+			case "accept":
+				items = append(items, explained("Play the hall's dance", "play the dance", "they've asked your band, for a fee and tips"))
+			case "decline":
+				items = append(items, explained("Turn down the hall's dance", "turn down the dance", "they'll ask somebody else another week"))
+			}
 		}
 		if o.Action == simulation.ActionBand && o.Args.Stream == "leave" {
 			items = append(items, menuChoice{label: "A new name for the band…" + noteMark + "you type it", value: "name the band ", ask: "The band's name"},

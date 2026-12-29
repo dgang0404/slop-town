@@ -152,7 +152,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"animations off",
 		"tips on",
 		"tips off",
-		"sound", "sound on", "sound off", "play song winter", "play piece winter", "ask Ana to play winter", "join in with Ana", "let them in", "start a band with Ana called The Night Herons", "ask Ana to join the band", "ask Ana for a gig", "tell Ana to leave the band", "name the band The Night Herons", "leave the band", "leave the door", "meet Ana to play winter tonight at home", "stop the music",
+		"sound", "sound on", "sound off", "play song winter", "play piece winter", "ask Ana to play winter", "join in with Ana", "let them in", "start a band with Ana called The Night Herons", "ask Ana to join the band", "ask Ana for a gig", "take the bandstand", "play the dance", "turn down the dance", "tell Ana to leave the band", "name the band The Night Herons", "leave the band", "leave the door", "meet Ana to play winter tonight at home", "stop the music",
 		"colours",
 		"colours on",
 		"colours off",

@@ -426,6 +426,13 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	mine := b.bandOf(actorID)
 	if mine >= 0 { // bands.go
 		offer(ActionBand, ActionArgs{Stream: bandLeave})
+		if b.canTakeStand(actorID) {
+			offer(ActionBand, ActionArgs{Stream: bandStand}) // bandstand.go
+		}
+		if b.Bands.List[mine].Offer != nil {
+			offer(ActionBand, ActionArgs{Stream: bandAccept})
+			offer(ActionBand, ActionArgs{Stream: bandDecline})
+		}
 	}
 	for _, t := range view.Targets {
 		if b.canAskGig(actorID, t.Ref) {
