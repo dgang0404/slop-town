@@ -22,7 +22,7 @@ const (
 
 var standsUp = seededNumber{"a band takes the bandstand", 15, 35} // Out of a hundred, for a band of townsfolk looking for somewhere.
 
-var bandstandPhraseIDs = []string{"stand-booked", "stand-over", "dance-offer", "dance-accept", "dance-decline", "fail-stand-near", "fail-stand-taken", "fail-dance-offer"}
+var bandstandPhraseIDs = []string{"bandstand-detail", "stand-booked", "stand-over", "dance-offer", "dance-accept", "dance-decline", "fail-stand-near", "fail-stand-taken", "fail-dance-offer"}
 
 func (b *Town) bandstandID() string { return url.PathEscape(b.WorldID) + "/" + bandstandKey }
 
