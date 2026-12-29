@@ -431,6 +431,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			near = append(near, t.Ref)
 		}
 	}
+	b.shiftOffers(actorID, near, func(kind ActionKind, args ActionArgs) { offer(kind, args) }) // shift_trade.go
 	b.musicOffers(actorID, near, func(kind ActionKind, args ActionArgs) { offer(kind, args) }) // music_passed.go
 	mine := b.bandOf(actorID)
 	if mine >= 0 { // bands.go

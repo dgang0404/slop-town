@@ -1165,6 +1165,8 @@ func actionCommand(option simulation.ActionOption) string {
 		return bandCommand(option.Args) // songs.go
 	case simulation.ActionMusic:
 		return musicCommand(option.Args) // songs.go
+	case simulation.ActionShiftTrade:
+		return tradeCommand(option.Args) // shift_trade.go
 	case simulation.ActionTimeOff:
 		if option.Args.Stream != "" {
 			return "cancel time off " + option.Args.Body
@@ -1433,6 +1435,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	}
 	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
 		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if trade, ok := simulation.ShiftTradeWords(strings.Join(words, " ")); ok {
+		if trade.Target != "" {
+			trade.Target = noun(strings.Fields(trade.Target))
+		}
+		return simulation.ActionShiftTrade, trade, nil // simulation/shift_trade.go
 	}
 	if off, ok := simulation.TimeOffWords(strings.Join(words, " ")); ok {
 		return simulation.ActionTimeOff, off, nil // simulation/time_off.go

@@ -167,12 +167,13 @@ func TestJobsTwoEmployers(t *testing.T) {
 		e.Contract = &first
 		e.SecondJob = &other
 		b.Entities[id] = e
+		turn := 0
 		for day := int64(1); day <= weekLength; day++ {
 			if b.offWork(id, day) {
 				continue
 			}
-			j := first
-			if day%2 == 0 {
+			j := first // A day for each in turn.
+			if turn++; turn%2 == 0 {
 				j = other
 			}
 			b.now = (day-1)*minutesPerDay + 1
@@ -215,5 +216,91 @@ func TestJobsDeliveryRoster(t *testing.T) {
 	b.Dispatch = nil
 	if b.firstCarrier(to, []string{a, carrier}, 2) != old {
 		t.Fatal("yesterday changed today")
+	}
+}
+
+// The player keeps the jobs they have as they take more, up to three, each with days of its
+// own every week, and leaves whichever they like.
+func TestThreeJobs(t *testing.T) {
+	t.Parallel()
+	c := villageAt(t, Easy, 42)
+	b := c.town
+	id := b.playerID()
+	b.now = tickAt(1, 12*60)
+	e := b.Entities[id]
+	e.setJobs(nil)
+	var taken []string
+	for _, j := range b.Postings {
+		if e.worksOn(j.Floor) || len(taken) == mostJobs {
+			continue
+		}
+		b.appoint(id, &e, j)
+		taken = append(taken, j.Floor)
+	}
+	b.Entities[id] = e
+	if len(taken) < mostJobs || len(e.jobs()) != mostJobs || e.Contract.Floor != taken[2] || e.ThirdJob.Floor != taken[0] {
+		t.Fatal("jobs", taken, e.jobs())
+	}
+	for week := range int64(3) {
+		days := map[string]int{}
+		for d := int64(1); d <= weekLength; d++ {
+			if day := week*weekLength + d; !b.offWork(id, day) {
+				days[b.contractOn(id, day).Floor]++
+			}
+		}
+		if len(days) != mostJobs {
+			t.Fatal("a job with no days", days)
+		}
+	}
+	scene := Scene{Observation: Observation{ObserverID: id}, tick: b.now}
+	if lines := b.JobDays(scene); len(lines) != mostJobs {
+		t.Fatal(lines)
+	} else {
+		t.Log(lines)
+	}
+	if _, no := b.askEmployer(id, b.now, b.businessOn(taken[0]), true); no == nil || no.code != "action_unavailable" {
+		t.Fatal("a fourth job")
+	}
+	if !restores(t, b, c) {
+		t.Fatal("three jobs lost")
+	}
+	if leaves := b.leaveChoices(id); len(leaves) != mostJobs {
+		t.Fatal(leaves)
+	}
+	endJob(&e, 1)
+	if len(e.jobs()) != 2 || e.Contract.Floor != taken[2] || e.SecondJob.Floor != taken[0] {
+		t.Fatal("left the wrong one")
+	}
+}
+
+// Some townsfolk keep a job beside a new one, and some don't.
+func TestTownsfolkWithTwoJobs(t *testing.T) {
+	t.Parallel()
+	c := townForTimeOff(t, RealSeason, 7)
+	b := c.town
+	b.now = tickAt(3, 12*60)
+	kept, left := 0, 0
+	for i := 1; i <= b.townsfolkCount(); i++ {
+		id := b.TownsfolkID(i)
+		old, works := b.ownPost(id)
+		if !works || old.Duty.Action == "" || b.isChild(id) {
+			continue
+		}
+		for _, j := range b.Postings {
+			if j.Floor == old.Floor {
+				continue
+			}
+			e := b.Entities[id]
+			b.appoint(id, &e, j)
+			if len(e.jobs()) == 2 {
+				kept++
+			} else {
+				left++
+			}
+			break
+		}
+	}
+	if t.Log("kept", kept, "left", left); kept == 0 || left == 0 {
+		t.Fatal("all the same")
 	}
 }

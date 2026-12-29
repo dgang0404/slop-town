@@ -85,7 +85,7 @@ func (b *Town) startJob(n int) error {
 			b.PlayerJob, b.PlayerWork = j.Role, &j.Duty
 		}
 	} else {
-		e.Contract, e.SecondJob = nil, nil
+		e.setJobs(nil)
 	}
 	b.Entities[id] = e
 	return nil

@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/dgang0404/slop-town/internal/simulation/catalog"
@@ -47,7 +48,7 @@ func (b *Town) notices(id string) []jobNotice {
 	var out []jobNotice
 	for i := range b.Businesses {
 		z := &b.Businesses[i]
-		if b.barred(id, z, b.now) || e.Contract != nil && e.Contract.Floor == z.FloorID || e.SecondJob != nil && e.SecondJob.Floor == z.FloorID {
+		if b.barred(id, z, b.now) || e.worksOn(z.FloorID) {
 			continue
 		}
 		if j, ok := b.vacancy(z, id); ok {
@@ -62,10 +63,8 @@ func (b *Town) leaveChoices(id string) []string {
 		return nil
 	}
 	var out []string
-	for _, post := range []*Contract{e.Contract, e.SecondJob} {
-		if post != nil {
-			out = append(out, "leave "+b.jobTitle(*post))
-		}
+	for _, post := range e.jobs() {
+		out = append(out, "leave "+b.jobTitle(*post))
 	}
 	if e.Contract == nil && !b.isStaffMember(id) && !b.isOfficer(id) {
 		z := b.workplaceOf(id)
@@ -102,18 +101,13 @@ func (b *Town) jobsAction(id, cmd string) (spatialEffect, *actionFailure) {
 		for i, leave := range b.leaveChoices(id) {
 			if strings.EqualFold(cmd, leave) {
 				e.AppliedDay = townDay(b.now)
-				second := i != 0
 				if floor, _, start, end, ok := b.workShiftOf(id); ok && !b.offWork(id, townDay(b.now)) && b.ClockMinute(b.now) >= start && b.ClockMinute(b.now) < end {
-					chosen := e.Contract
-					if second {
-						chosen = e.SecondJob
-					}
-					if chosen == nil || chosen.Floor == floor {
-						e.Leaving = &JobNotice{End: tickAt(townDay(b.now), end), Second: second}
+					if jobs := e.jobs(); len(jobs) == 0 || jobs[i].Floor == floor {
+						e.Leaving = &JobNotice{End: tickAt(townDay(b.now), end), Second: i == 1, Third: i == 2}
 						return spatialEffect{kind: "job_notice", entityID: id, entity: e, message: b.phrase("board-notice", "You will leave at the end of the shift.")}, nil
 					}
 				}
-				endJob(&e, second)
+				endJob(&e, i)
 				return spatialEffect{kind: "job_left", entityID: id, entity: e, message: b.phrase("board-left", "You give up the post.")}, nil
 			}
 		}
@@ -152,13 +146,13 @@ func (b *Town) exchangeTurn(id string, tick int64) (spatialEffect, bool) {
 type JobNotice struct {
 	End    int64
 	Second bool
+	Third  bool `json:",omitempty"`
 }
 
-func endJob(e *SpatialEntity, second bool) {
-	if !second {
-		e.Contract = e.SecondJob
+func endJob(e *SpatialEntity, which int) {
+	if jobs := e.jobs(); which < len(jobs) {
+		e.setJobs(slices.Delete(jobs, which, which+1))
 	}
-	e.SecondJob = nil
 	e.WorkTask = ""
 	e.Attendance = Attendance{}
 	e.Record.Repute = 0
@@ -169,7 +163,14 @@ func (b *Town) finishNotice(id string) {
 	if e.Leaving == nil {
 		return
 	}
-	endJob(&e, e.Leaving.Second)
+	which := 0
+	switch {
+	case e.Leaving.Second:
+		which = 1
+	case e.Leaving.Third:
+		which = 2
+	}
+	endJob(&e, which)
 	b.releasePost(id, e)
 	b.Entities[id] = e
 	b.note(id, "notice_finished", EventPayload{})

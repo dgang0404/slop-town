@@ -23,7 +23,12 @@ func shiftList(town *simulation.Town, scene simulation.Scene) string {
 	if len(lines) > 1 {
 		lines = append(lines, "Pick any with “shift 1” and so on, or none. It's all right to leave some.")
 	}
-	return strings.Join(lines, "\n")
+	if tips := town.TipsToday(scene); tips != "" {
+		lines = append(lines, tips) // simulation/job_tips.go
+	}
+	lines = append(lines, town.JobDays(scene)...)
+	agreed, _ := town.ShiftsAgreed(scene)
+	return strings.Join(append(lines, agreed...), "\n")
 }
 
 // shiftPick is the command behind a number on that list, or what to say.

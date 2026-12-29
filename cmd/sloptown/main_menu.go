@@ -318,6 +318,9 @@ func workMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 			items = append(items, opens("Time off", "paid days off: how many you have left, and when", off))
 		}
 	}
+	if trade := tradesMenu(scene, town, options); len(trade) > 0 {
+		items = append(items, opens("Trade shifts", "have somebody work yours, or work theirs", trade)) // shift_trade.go
+	}
 	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what there is to do on it"),
 		explained("How my work plays", "job", "what your job's work is, and its game"))
 }

@@ -162,6 +162,7 @@ type SpatialEntity struct {
 	MoodFade            int         `json:",omitempty"` // Minutes on town time, or turns, until the mood drifts a step toward even.
 	AppliedDay          int64       `json:",omitempty"`
 	SecondJob           *Contract   `json:",omitempty"`
+	ThirdJob            *Contract   `json:",omitempty"` // The most there can be (week.go).
 	Contract            *Contract   `json:",omitempty"`
 	Teaching            Teaching
 	Choice              TaskChoice
@@ -422,6 +423,10 @@ type SpatialEntity struct {
 	PlayDate             *PlayDate           `json:",omitempty"` // A time they've agreed to play with somebody (meet_to_play.go).
 	NoBuildTalk          bool                `json:",omitempty"` // The player's setting: nobody brings building up with them (building_talk.go).
 	TimeOff              *TimeOff            `json:",omitempty"` // The days off they've asked for (time_off.go).
+	TippedDay            int64               `json:",omitempty"` // The day they last thought of a tip for somebody's work (job_tips.go),
+	Tips                 *TipsTaken          `json:",omitempty"` // and what they've had at their own.
+	Covered              map[string]int      `json:",omitempty"` // How they've done covering other people's shifts, by place (shift_trade.go),
+	CoverTried           int64               `json:",omitempty"` // and the day they last thought of having one covered.
 	Singing              *Singing            `json:",omitempty"` // What they're singing, or last sang (singing.go).
 	Playing              *Performance        `json:",omitempty"` // What they're playing on an instrument, or last did.
 	Songs                *SongPlayer         `json:",omitempty"` // What's by a gramophone or the like, and what's on it (songs.go).
@@ -635,6 +640,7 @@ type Town struct {
 	PlayerGrewUp         string                      `json:",omitempty"` // The region the player grew up in; none is the town's (region.go).
 	MusicNoticed         map[string]int64            `json:",omitempty"` // The day each last remarked on it (music_noticed.go).
 	AtDoor               *DoorKnock                  `json:",omitempty"` // Whoever's knocked at the player's door (door_knock.go).
+	Shifts               ShiftTrades                 `json:",omitzero"`  // Shifts people have traded (shift_trade.go).
 	Music                MusicTown                   `json:",omitzero"`  // What music is lent, and to whom (music_passed.go).
 	Bands                BandsTown                   `json:",omitzero"`  // Who plays with whom, and under what name (bands.go).
 	Scores               []Song                      `json:",omitempty"` // The music the shop sells to play (music_shop.go),

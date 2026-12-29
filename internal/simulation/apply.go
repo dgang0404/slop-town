@@ -29,7 +29,7 @@ func (b *Town) vacancy(z *Business, id string) (Contract, bool) {
 		return Contract{}, false
 	}
 	for _, e := range b.Entities {
-		if !e.Dead && (e.Contract != nil && e.Contract.Floor == z.FloorID || e.SecondJob != nil && e.SecondJob.Floor == z.FloorID) {
+		if !e.Dead && (e.worksOn(z.FloorID)) {
 			slots--
 		}
 	}
@@ -52,6 +52,9 @@ func (b *Town) askEmployer(id string, tick int64, z *Business, posted bool) (spa
 	if b.barred(id, z, tick) {
 		return spatialEffect{}, b.turnedAway(id)
 	}
+	if len(e.jobs()) >= mostJobs && id == b.playerID() {
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-jobs-three", "You have three jobs already. Leave one at the job centre first.")
+	}
 	boss := b.Entities[z.Worker]
 	if posted && boss.Dead || !posted && (!boss.aware() || boss.away(tick) || boss.Placement.Cell.FloorID != z.FloorID) {
 		return unavailable("apply-away")
@@ -66,7 +69,7 @@ func (b *Town) askEmployer(id string, tick int64, z *Business, posted bool) (spa
 			level, _, _ := e.statPractice(j.Duty.Practice[0])
 			stat = *level
 		}
-		if b.check("hiring/"+z.FloorID+"/"+id, uint64(today), b.rangeFor("standards/"+z.Worker, 8, 15), modifier(stat), modifier(boss.Warm), modifier(e.Charm), b.BodyModifier(id, tick)) {
+		if b.check("hiring/"+z.FloorID+"/"+id, uint64(today), b.rangeFor("standards/"+z.Worker, 8, 15), modifier(stat), modifier(boss.Warm), modifier(e.Charm), b.BodyModifier(id, tick), max(-coverRecordTo, min(coverRecordTo, e.Covered[z.FloorID]))) {
 			key = "accept"
 			b.appoint(id, &e, j)
 			e.WorkTask = ""
@@ -106,8 +109,10 @@ func (b *Town) changePost(id string, e SpatialEntity) {
 func (b *Town) releasePost(id string, e SpatialEntity) {
 	if id == b.playerID() {
 		b.PlayerJob, b.PlayerWork = "", nil
-		if j := e.Contract; j != nil && j.Floor == b.InteriorID {
-			b.PlayerJob, b.PlayerWork = j.Role, &j.Duty
+		for _, j := range e.jobs() {
+			if j.Floor == b.InteriorID {
+				b.PlayerJob, b.PlayerWork = j.Role, &j.Duty
+			}
 		}
 		return
 	}

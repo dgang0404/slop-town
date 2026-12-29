@@ -4,5 +4,6 @@
   "id": "burlesque",
   "version": 1,
   "dependencies": ["grown-up"],
-  "adult": true
+  "adult": true,
+  "goes_with": ["clubs"]
 }

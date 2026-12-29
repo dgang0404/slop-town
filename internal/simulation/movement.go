@@ -409,6 +409,13 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planCollect(view.ObserverID, actor)
 		}
 		return b.planLaunder(view.ObserverID, actor, args.Body) // laundry.go
+	case ActionShiftTrade:
+		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream, Place: args.Place}) || len(args.Body) > 60 || len(args.Place) > 80 || (args.Target == "") != slices.Contains([]string{coverYes, coverNo, coverOff}, args.Stream) || args.Target != "" && !validID(args.Target) {
+			return spatialEffect{}, b.invalidRequest("fail-cover-args", "Say who, and which day: ask them to take my shift Thursday for 5, or take their shift Thursday.")
+		}
+		if args.Target == "" {
+			return b.planShiftTrade(view, actor, args) // shift_trade.go
+		}
 	case ActionTimeOff:
 		if args != (ActionArgs{Body: args.Body, Stream: args.Stream}) || len(args.Body) > 60 || args.Stream != "" && args.Stream != timeOffCancel {
 			return spatialEffect{}, b.invalidRequest("fail-time-off-when", "Say which day: time off tomorrow, time off Thursday, or time off 3 days from 14 July.")
@@ -812,6 +819,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionPlayPiece {
 		return b.planJoinIn(view, actor, args.Target) // playing_together.go
+	}
+	if action == ActionShiftTrade {
+		return b.planShiftTrade(view, actor, args) // shift_trade.go
 	}
 	if action == ActionMusic {
 		return b.planMusic(view, actor, args) // music_passed.go

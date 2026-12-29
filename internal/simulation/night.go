@@ -66,13 +66,16 @@ func (b *Town) bedTick(id string, day int64) int64 {
 // wakeTick is when this person wakes after a day's evening.
 func (b *Town) wakeTick(id string, day int64) int64 {
 	morning := day + 1
+	saved := b.now
+	b.now = tickAt(morning, 12*60) // The morning's own shift, not this evening's.
+	defer func() { b.now = saved }()
 	minute := 6*60 + int64(seededSample(b.Seed, "wake/"+id, uint64(morning))%120)
 	if !b.skipsBreakfast(id) {
 		minute = b.breakfastMinute(id, morning) - 10 - int64(seededSample(b.Seed, "wake/"+id, uint64(morning))%20)
 	}
 	if b.worksShifts(id) {
 		_, start, _ := b.outingPlan(id, morning)
-		minute = min(minute, start-15)
+		minute = min(max(minute, b.lieIn(id, morning)), start-15) // long_day.go
 	}
 	if leave, ok := b.setsOffForWork(id); ok {
 		minute = min(minute, leave-15) // The workplace's staff (cast_homes.go).

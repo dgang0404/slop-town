@@ -606,6 +606,8 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	if b.exhausted(actor) {
 		lines = append(lines, b.perceptionDescription(Exhausted)) // sleep_length.go
+	} else if line := b.longDayLine(actorID, actor, now); line != "" {
+		lines = append(lines, line) // long_day.go
 	}
 	var nearby []string // Anything on another floor that nobody holds is out of sight: no need to sort it.
 	for id, e := range b.Entities {

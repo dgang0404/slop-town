@@ -78,6 +78,23 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 - **Anyone can cover, but skill shows** (by the question tool, the same day): a beginner makes more mistakes and gets less for it. Police and doctors still have to be trained.
 - **Covering is a way in:** somebody who has covered well at a place is likelier to be taken on there.
 
+**Trading shifts is built, 28 December 2026** (`shift_trade.go`):
+
+- **What to type:** `ask NAME to take my shift Thursday for 5` (or `for a favour`, `for your shift Friday`, `for` a thing you're carrying, or nothing), `take NAME's shift Thursday`, and `call off the shift Thursday`. `shift` lists what's agreed and who owes whom a favour. It's in the talk menu, and under Work as *Trade shifts*.
+- **Their answer** is one roll for each shift, so asking again only helps with a better offer. If money would change their mind, they name the sum. Taking a shift of theirs, they say what they'd give you, unless you name it first.
+- **A favour** is owed until it's called in for another shift.
+- **What was agreed** changes hands when the two next meet after the shift, or is left at the door two days on. Somebody who hasn't got it any more is trusted less.
+- **One shift a day.** A shift can be taken on a free day, or two people can swap theirs on the same day, an early for a late. A week ahead is the furthest (ours).
+- **A few townsfolk in a hundred don't turn up,** the careless more than the careful. Whoever they let down likes and trusts them less, and the place remembers it when they ask for work there. Each shift covered helps by as much, up to a point.
+- **A beginner** gets part of the wage until they've some skill at the work.
+- **Townsfolk ask each other and the player,** mostly for days off they couldn't get because nobody could cover. The workplace's own staff can have shifts covered, but don't take others', since their posts there are fixed (ours).
+
+**Up to three jobs is built, 29 December 2026** (`week.go`):
+
+- **A day for each in turn,** over the working days of the week, so every job has its own days and no two shifts overlap. `shift` lists which days are which.
+- **The player** keeps the jobs they have when they take another, and leaves any of them at the job centre. A fourth has to wait until one's left.
+- **Townsfolk** keep an old job beside a new one by their nature, and more often when they're short of money.
+
 ## How much people work is up to them (owner, 28 December 2026)
 
 "Townsfolk can do more, and if they can take other shifts they can get gifts, and there should be tips for a lot of jobs … So townsfolk can be homeless, eat free food and play the arcade all day, or only work 30 days, or work 10 days and stop showing up, or work more and get more money."
@@ -88,6 +105,15 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 - **Things worth earning for.** With food and a bed free, money goes on extras: better ways to get about, music, clothes, home and building things, and potions.
 - **Potions cost a lot,** since carrying ten into the Underslop makes a big difference. They're sold where they'd naturally be, at the apothecary, or a café that does a tonic. They come with the packs that use them ([mods](mods.md)), and the carrying limit there stands.
 - **Night work, and sleep.** Some shifts are at night, such as the pub's. Somebody up since half past five who works from ten at night to three in the morning is far more tired than somebody who got up at eleven. So tiredness goes by the hours since they woke and slept, people on late shifts sleep in to suit, and somebody trading an early shift for a late one the same day feels it.
+
+**Tips at work are built, 29 December 2026** (`job_tips.go`): in the pub, café, tea room, restaurant, cookhouse, manor dining room, park pavilion, inn, barber's and ice-cream parlour, and for a delivery. Each customer decides once a day, by how good whoever's serving is, how their last task went, how much they like them, and their own warmth and purse. The player's told of each one, and `shift` gives the day's total. The player can `tip NAME` anybody serving, as well as performers.
+
+**Night work and sleep is built, 29 December 2026** (`long_day.go`):
+
+- **By the hours since they woke.** After about sixteen hours up, by the person, they're worse at everything they try, and worse still three hours on. A whole day awake exhausts them, as before. A nap puts it off. The player's told: "You've been up since half past five, and it's starting to tell."
+- **Townsfolk sleep in** for a shift that starts after noon.
+- **Early for late** needs no rule of its own: whoever got up for the early shift has been up longer.
+- **No place in town has a shift past ten at night yet,** so the owner's ten till three waits until one does.
 
 ## A town that goes on for years (owner question, 14 December 2026)
 

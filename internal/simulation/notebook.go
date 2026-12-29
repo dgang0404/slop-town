@@ -427,6 +427,7 @@ func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline)
 	b.agreedToPlay(*event)    // meet_to_play.go
 	b.bandChanged(*event)     // bands.go
 	b.musicMoved(*event)      // music_passed.go
+	b.shiftsAgreed(*event)    // shift_trade.go
 	b.orderMade(*event)       // music_orders.go
 	b.sang(*event)            // singing.go
 	b.doorKnocked(*event)     // door_knock.go

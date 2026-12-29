@@ -111,8 +111,9 @@ var helpSubjects = []helpSubject{
 		"pack the goods; put the goods out: your part of a delivery, when it's your turn",
 		"work: do the job, beside where it's done",
 		"job: what your work is, and how it plays",
-		"apply for work: in a place that's hiring",
+		"apply for work: in a place that's hiring; you can have up to three jobs, each with its own days",
 		"job arcade: play any job's game as practice; it takes no time and changes nothing",
+		"ask NAME to take my shift DAY for OFFER, take NAME's shift DAY, call off the shift DAY: trade shifts for money, a thing, a favour or a shift in return",
 		"time off, time off DAY, time off 3 days from DAY, cancel time off DAY: six weeks a year on your usual pay, five working days in a row at most",
 	}},
 	{"games", "cards, boards, music and sport", []string{
