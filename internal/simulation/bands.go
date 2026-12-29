@@ -33,6 +33,7 @@ const (
 	bandNameLong     = 40
 	bandNamesOffered = 3
 	bandmateBonus    = 4       // For somebody in the same band, asked to play.
+	practiceDue      = 6       // More likely, for each day since they last played, out of a hundred.
 	practiceAsked    = 12 * 60 // When a day's practice is settled.
 )
 
@@ -42,7 +43,7 @@ var (
 	bandPieces   = seededNumber{"pieces for a band to get tighter", 3, 6}
 	bandWants    = seededNumber{"wants to start a band", 20, 50} // Out of a hundred, each time they could.
 	bandOldPlays = seededNumber{"pieces a band has played before the game", 6, 24}
-	practises    = seededNumber{"band practices", 25, 55} // Out of a hundred, each day.
+	practises    = seededNumber{"band practices", 5, 20} // Out of a hundred, each day.
 	bandMindDays = seededNumber{"days before they're asked about a band again", 3, 7}
 )
 
@@ -443,7 +444,7 @@ func (b *Town) bandPractices(tick int64) {
 		}
 		b.seeksGig(i, tick) // gigs.go
 		x = b.Bands.List[i]
-		if x.Gig != nil && townDay(x.Gig.Meet) == townDay(tick) || !b.chance("band/practice/"+x.Members[0], uint64(townDay(tick)), 100, int64(b.numberOf(x.Members[0], practises))) {
+		if x.Gig != nil && townDay(x.Gig.Meet) == townDay(tick) || !b.chance("band/practice/"+x.Members[0], uint64(townDay(tick)), 100, int64(b.numberOf(x.Members[0], practises))+practiceDue*(townDay(tick)-townDay(max(x.Last, x.Since)))) {
 			continue
 		}
 		members := slices.DeleteFunc(slices.Clone(x.Members), func(id string) bool { return !free(id) })

@@ -143,21 +143,26 @@ func (b *Town) addInstruments(all []Song) {
 }
 
 // instrumentFor is the instrument somebody would play a piece on: one they're
-// carrying, or one in the same place, anywhere in a home, that isn't in
-// anybody's hands.
-func (b *Town) instrumentFor(id string, song Song) (ref string, ok bool) {
-	at, held := b.Entities[id].Placement.Cell, false
+// carrying, their own, or any in the same place, anywhere in a home, that isn't in
+// anybody's hands or taken for another part.
+func (b *Town) instrumentFor(id string, song Song, taken ...string) (ref string, ok bool) {
+	at, best := b.Entities[id].Placement.Cell, 0
 	home := b.homeAt(at)
 	for other, e := range b.Entities {
-		if e.Kind == Actor || e.Gone || !song.playable(e.Name) || !slices.Contains(Instruments, e.Name) {
+		if e.Kind == Actor || e.Gone || !song.playable(e.Name) || !slices.Contains(Instruments, e.Name) || slices.Contains(taken, other) {
 			continue
 		}
-		mine := e.Placement.HolderID == id
-		if !mine && (held || e.Placement.HolderID != "" || e.Placement.Cell.FloorID != at.FloorID && (home == nil || b.homeAt(e.Placement.Cell) != home)) {
+		rank := 1
+		switch {
+		case e.Placement.HolderID == id:
+			rank = 3
+		case e.Placement.HolderID != "" || e.Placement.Cell.FloorID != at.FloorID && (home == nil || b.homeAt(e.Placement.Cell) != home):
 			continue
+		case other == instrumentID(id):
+			rank = 2
 		}
-		if ref == "" || mine && !held || other < ref {
-			ref, held = other, mine
+		if rank > best || rank == best && other < ref {
+			ref, best = other, rank
 		}
 	}
 	return ref, ref != ""

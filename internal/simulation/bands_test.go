@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -150,4 +151,27 @@ func TestATownsOwnBands(t *testing.T) {
 	if !practised {
 		t.Fatal("they never practise")
 	}
+}
+
+// A band of townsfolk meets of an evening and plays, minute by minute, even when they
+// live together and both their instruments are in the one house.
+func TestABandPractises(t *testing.T) {
+	t.Parallel()
+	c, err := fullTown(TownSetup{Songs: duets(), Self: &Self{Instrument: "violin"}}).NewCoordinator(Scope{"town", "main"}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.town.Bands.List) == 0 {
+		t.Fatal("no band in town")
+	}
+	before := c.town.Bands.List[0].Plays
+	for i := range 3 * minutesPerDay {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait", i), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(r)
+		}
+		if c.town.Bands.List[0].Plays > before {
+			return
+		}
+	}
+	t.Fatal("three days, and never a note")
 }
