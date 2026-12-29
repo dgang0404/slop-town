@@ -106,6 +106,8 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 - **Potions cost a lot,** since carrying ten into the Underslop makes a big difference. They're sold where they'd naturally be, at the apothecary, or a café that does a tonic. They come with the packs that use them ([mods](mods.md)), and the carrying limit there stands.
 - **Night work, and sleep.** Some shifts are at night, such as the pub's. Somebody up since half past five who works from ten at night to three in the morning is far more tired than somebody who got up at eleven. So tiredness goes by the hours since they woke and slept, people on late shifts sleep in to suit, and somebody trading an early shift for a late one the same day feels it.
 
+**Tips at work are built, 29 December 2026** (`job_tips.go`): in the pub, café, tea room, restaurant, cookhouse, manor dining room, park pavilion, inn, barber's and ice-cream parlour, and for a delivery. Each customer decides once a day, by how good whoever's serving is, how their last task went, how much they like them, and their own warmth and purse. The player's told of each one, and `shift` gives the day's total. The player can `tip NAME` anybody serving, as well as performers.
+
 ## A town that goes on for years (owner question, 14 December 2026)
 
 "How long can the town last? Can we go years? What if a server loves the town and wants it to keep on going?"

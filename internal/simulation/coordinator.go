@@ -733,6 +733,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					stopped(StoppedByCall, line)
 				}
 			}
+			if line := nextTown.tipWorkLine(actorID, e); line != "" {
+				result.Message += "\n" + line // job_tips.go
+			}
 			if line, asks := nextTown.shiftTradeLine(actorID, e); line != "" {
 				result.Message += "\n" + line // shift_trade.go
 				if asks {

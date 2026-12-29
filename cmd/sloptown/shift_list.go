@@ -23,6 +23,9 @@ func shiftList(town *simulation.Town, scene simulation.Scene) string {
 	if len(lines) > 1 {
 		lines = append(lines, "Pick any with “shift 1” and so on, or none. It's all right to leave some.")
 	}
+	if tips := town.TipsToday(scene); tips != "" {
+		lines = append(lines, tips) // simulation/job_tips.go
+	}
 	lines = append(lines, town.JobDays(scene)...)
 	agreed, _ := town.ShiftsAgreed(scene)
 	return strings.Join(append(lines, agreed...), "\n")

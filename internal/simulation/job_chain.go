@@ -29,6 +29,7 @@ func (b *Town) broughtIn(taker, carrier string) {
 	if taker == "" || carrier == "" || taker == carrier || b.Entities[taker].Kind != Actor {
 		return
 	}
+	b.tipFor(taker, carrier, "delivery") // job_tips.go
 	n := 0
 	b.changeBond(taker, carrier, func(r *Bond) {
 		r.Brought++

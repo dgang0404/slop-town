@@ -90,6 +90,14 @@ func (b *Town) showPaidLine(id string, event Event) string {
 
 // canTip reports whether someone's just performed where this person is.
 func (b *Town) canTip(id, whom string) bool {
+	if bz := b.servesForTips(whom); bz != nil && id != whom && !b.employedAt(bz, id) && b.Entities[id].Placement.Cell.FloorID == bz.FloorID && b.Entities[id].TippedDay != townDay(b.now) {
+		return true // For their work (job_tips.go).
+	}
+	return b.canTipShow(id, whom)
+}
+
+// canTipShow is the same, for a performance.
+func (b *Town) canTipShow(id, whom string) bool {
 	s := b.Shown
 	return s != nil && id != whom && id != s.Lead && id != s.Rival && (whom == s.Lead || whom == s.Rival) && b.now-s.Tick <= int64(b.number(tipsWithin)) &&
 		b.Entities[whom].aware() && b.Entities[id].Placement.Cell.FloorID == b.Entities[whom].Placement.Cell.FloorID
@@ -100,10 +108,14 @@ func (b *Town) planTip(id string, actor SpatialEntity, whom, typed string) (spat
 	no := func(line, fallback string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.fillPhrase(line, fallback, vars)}
 	}
+	show := b.canTipShow(id, whom)
+	if !show && b.servesForTips(whom) != nil && actor.TippedDay == townDay(b.now) {
+		return no("fail-tip-again", "You've tipped already.")
+	}
 	if !b.canTip(id, whom) {
 		return no("fail-tip-none", "{Name} hasn't just done anything to tip them for.")
 	}
-	if slices.Contains(b.Shown.Tipped, id) {
+	if show && slices.Contains(b.Shown.Tipped, id) {
 		return no("fail-tip-again", "You've tipped already.")
 	}
 	sum, ok := b.coins(1), true
@@ -117,18 +129,33 @@ func (b *Town) planTip(id string, actor SpatialEntity, whom, typed string) (spat
 		return no("fail-tip-poor", "You haven't that much on you.")
 	}
 	vars["amount"] = b.amount(sum)
-	return spatialEffect{kind: "performer_tipped", payload: EventPayload{Target: whom, Value: uint64(sum)}, entityID: id, entity: actor,
+	verdict := ""
+	if !show {
+		verdict = tipForWork
+	}
+	return spatialEffect{kind: "performer_tipped", payload: EventPayload{Target: whom, Value: uint64(sum), Verdict: verdict}, entityID: id, entity: actor,
 		message: b.fillPhrase("tip-given", "You give {name} {amount}.", vars)}, nil
 }
 
 // tipped moves the money, and is thought well of.
 func (b *Town) tipped(event Event) {
-	if event.Kind != "performer_tipped" || b.Shown == nil {
+	work := event.Payload.Verdict == tipForWork
+	if event.Kind != "performer_tipped" || b.Shown == nil && !work {
 		return
 	}
 	e := b.Entities[event.ActorID]
 	sum := min(int64(event.Payload.Value), max(0, e.Money))
 	e.Money -= sum
+	if work {
+		e.TippedDay = townDay(event.Tick)
+		b.Entities[event.ActorID] = e
+		saved := b.now
+		b.now = event.Tick
+		b.tipTaken(event.Payload.Target, sum) // job_tips.go
+		b.now = saved
+		b.warmTo(event.Payload.Target, event.ActorID)
+		return
+	}
 	b.Entities[event.ActorID] = e
 	b.pay(event.Payload.Target, &sum, sum)
 	s := *b.Shown

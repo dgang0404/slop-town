@@ -423,6 +423,8 @@ type SpatialEntity struct {
 	PlayDate             *PlayDate           `json:",omitempty"` // A time they've agreed to play with somebody (meet_to_play.go).
 	NoBuildTalk          bool                `json:",omitempty"` // The player's setting: nobody brings building up with them (building_talk.go).
 	TimeOff              *TimeOff            `json:",omitempty"` // The days off they've asked for (time_off.go).
+	TippedDay            int64               `json:",omitempty"` // The day they last thought of a tip for somebody's work (job_tips.go),
+	Tips                 *TipsTaken          `json:",omitempty"` // and what they've had at their own.
 	Covered              map[string]int      `json:",omitempty"` // How they've done covering other people's shifts, by place (shift_trade.go),
 	CoverTried           int64               `json:",omitempty"` // and the day they last thought of having one covered.
 	Singing              *Singing            `json:",omitempty"` // What they're singing, or last sang (singing.go).
