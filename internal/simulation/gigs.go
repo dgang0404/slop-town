@@ -180,8 +180,8 @@ func (b *Town) bookGig(i int, lead string, song Song, at CellPosition, meet int6
 		if e.PlayDate != nil && id != lead {
 			continue // Promised elsewhere.
 		}
-		if id != lead && !slices.ContainsFunc(b.instrumentsOf(id), func(name string) bool { return instrumentWeights[name] > 0 && song.partFor(name) }) {
-			continue // Nothing they could bring.
+		if id != lead && len(b.instrumentsOf(id)) > 0 && !slices.ContainsFunc(b.instrumentsOf(id), func(name string) bool { return instrumentWeights[name] > 0 && song.partFor(name) }) {
+			continue // Nothing they could bring. Somebody with none at all sings (singing.go).
 		}
 		coming := b.chance("gig/comes/"+id, uint64(meet), 100, int64(b.numberOf(id, comesToPlay)+2*e.Careful+bandKnownBonus))
 		e.PlayDate = &PlayDate{Host: lead, Song: song.ID, Title: song.Title, Place: meetGig, At: at, Meet: meet, Coming: coming || id == lead}

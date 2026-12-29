@@ -117,6 +117,11 @@ func (p *Piece) PlayedTogether(hands []Hand) ([]byte, error) {
 	parts := slices.Clone(p.Parts)
 	var all []Note
 	for _, h := range hands {
+		if h.On == Sung { // singing.go
+			parts = append(parts, Part{Name: Sung, On: sungOn(h.Seed)})
+			all = append(all, tune(notes, h, int32(len(parts)-1))...)
+			continue
+		}
 		if h.Part < 0 || h.Part >= len(parts) {
 			return nil, fmt.Errorf("%s has no part %d", p.ID, h.Part)
 		}

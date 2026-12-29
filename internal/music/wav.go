@@ -23,6 +23,9 @@ func (p *Piece) Played(own string, slips int, seed uint64) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if own == Sung { // singing.go
+		return mixed(tune(notes, Hand{Slips: slips, Seed: seed}, 0), []Part{{Name: Sung, On: sungOn(seed)}}, long), nil
+	}
 	notes = Slips(notes, slips, seed)
 	parts := slices.Clone(p.Parts)
 	for _, o := range OwnInstruments {

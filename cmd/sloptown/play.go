@@ -1153,6 +1153,16 @@ func actionCommand(option simulation.ActionOption) string {
 		return bandCommand(option.Args) // songs.go
 	case simulation.ActionMusic:
 		return musicCommand(option.Args) // songs.go
+	case simulation.ActionSing:
+		switch a := option.Args; {
+		case a.Stream != "":
+			return "stop singing"
+		case a.Target != "":
+			return "sing along with " + a.Target
+		case a.Body != "":
+			return "sing " + a.Body
+		}
+		return "sing"
 	case simulation.ActionLetIn:
 		return "let them in"
 	case simulation.ActionLeaveDoor:
@@ -1406,6 +1416,12 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	}
 	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
 		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if sing, ok := simulation.SingWords(strings.Join(words, " ")); ok {
+		if sing.Target != "" {
+			sing.Target = noun(strings.Fields(sing.Target))
+		}
+		return simulation.ActionSing, sing, nil // simulation/singing.go
 	}
 	if music, ok := simulation.MusicPassedWords(strings.Join(words, " ")); ok {
 		if music.Target != "" {
@@ -2197,10 +2213,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return "", args, errUnknownCommand
 		}
 		return simulation.ActionUse, simulation.ActionArgs{Target: noun(rest[1:])}, nil
-	case "sing": // By the inn's fire (fireside.go).
-		if len(rest) > 0 && strings.Join(rest, " ") != "a song" {
-			return "", args, errors.New("Use sing a song, at the inn of an evening.")
-		}
+	case "sing": // By the inn's fire (fireside.go). Anything else is read above, as singing.
 		return simulation.ActionSong, args, nil
 	case "tell":
 		if words := strings.Join(rest, " "); words == "a story" || words == "story" {

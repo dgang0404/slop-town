@@ -401,14 +401,16 @@ func (p *Performance) hands() string {
 	if len(p.With) == 0 {
 		return ""
 	}
-	one := func(h PlayedPart) string {
-		return fmt.Sprintf("%d.%s.%d.%d", h.Part, h.On, h.Slips, p.From+int64(h.Part))
-	}
+	one := p.oneHand
 	out := []string{one(PlayedPart{On: p.On, Part: p.Part, Slips: p.Slips})}
 	for _, h := range p.With {
 		out = append(out, one(h))
 	}
 	return strings.Join(out, "~")
+}
+
+func (p *Performance) oneHand(h PlayedPart) string {
+	return fmt.Sprintf("%d.%s.%d.%d", h.Part, h.On, h.Slips, p.From+int64(h.Part))
 }
 
 // freePart is a part of what somebody's leading that nobody has, for an instrument.
@@ -558,6 +560,26 @@ func (b *Town) withOthers(p *Performance, viewer string) string {
 		names = append(names, who+" on the "+h.On)
 	}
 	return joinAnd(names)
+}
+
+// andSingers adds whoever's singing: "Ana on the piano, with Bo singing".
+func (b *Town) andSingers(with string, singers []string, viewer string) string {
+	var names []string
+	for _, id := range singers {
+		if id == viewer {
+			names = append(names, "you")
+		} else {
+			names = append(names, b.theName(id))
+		}
+	}
+	if len(names) == 0 {
+		return with
+	}
+	sung := joinAnd(names) + " singing"
+	if with == "" {
+		return sung
+	}
+	return with + ", and " + sung
 }
 
 // pieceAlone is one of somebody's pieces for one player, by the seed.

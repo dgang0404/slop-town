@@ -409,6 +409,13 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planCollect(view.ObserverID, actor)
 		}
 		return b.planLaunder(view.ObserverID, actor, args.Body) // laundry.go
+	case ActionSing:
+		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream}) || args.Target != "" && !validID(args.Target) || args.Stream != "" && args.Stream != singStop {
+			return spatialEffect{}, b.invalidRequest("fail-sing-unknown", "You don't know how that one goes.")
+		}
+		if args.Target == "" {
+			return b.planSing(view.ObserverID, actor, args) // singing.go
+		}
 	case ActionLetIn, ActionLeaveDoor:
 		if p.ByName || args != (ActionArgs{}) {
 			return spatialEffect{}, b.actionFail("target_unavailable", "fail-door-nobody", "There's nobody at the door.")
@@ -794,6 +801,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionLesson || action == ActionCoach {
 		return b.planCoaching(view.ObserverID, actor, action, args.Target, args.Body) // coaching.go
+	}
+	if action == ActionSing {
+		return b.planSing(view.ObserverID, actor, args) // singing.go
 	}
 	if action == ActionPlayPiece {
 		return b.planJoinIn(view, actor, args.Target) // playing_together.go

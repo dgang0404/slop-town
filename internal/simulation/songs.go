@@ -309,6 +309,7 @@ func (b *Town) musicNear(id string, tick int64) (heard []HeardSong) {
 	}
 	heard = append(heard, b.neighboursMusic(at, outside, mine, tick)...) // neighbours_music.go
 	heard = append(heard, b.playersNear(id, at, outside, mine, tick)...) // playing_music.go
+	heard = append(heard, b.singersNear(id, at, mine, tick)...)          // singing.go
 	heard = append(heard, b.carriedNear(id, at, mine, tick)...)          // carried_music.go
 	for i := range b.Homes {
 		listen(&b.Homes[i])
