@@ -251,6 +251,6 @@ func (b *Town) buskTurn(scope Scope, id string, tick int64, planned spatialEffec
 // takesItAbout is whether a townsperson keeps a light instrument by them, out and about.
 func (b *Town) takesItAbout(id, instrument string) bool {
 	heavy := instrumentWeights[instrument]
-	return id != b.playerID() && heavy > 0 && heavy <= instrumentWeights["guitar"] &&
+	return id != b.playerID() && b.brings(id, instrument) && heavy <= instrumentWeights["guitar"] &&
 		b.chance("busk/carries/"+id, 0, 100, int64(b.numberOf(id, buskCarries)+4*modifier(b.Entities[id].Outgoing)))
 }

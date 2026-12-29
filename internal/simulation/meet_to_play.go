@@ -123,13 +123,13 @@ func (b *Town) planMeetPlay(view Observation, actor SpatialEntity, args ActionAr
 		return no("fail-together-answer", "You've had your answer from {name}.")
 	}
 	var theirs, mine string
-	heavy := false
+	heavy := ""
 	for _, name := range b.instrumentsOf(who) {
 		if !song.partFor(name) {
 			continue
 		}
-		if instrumentWeights[name] == 0 && b.homeOf(who) != b.homeAt(at) {
-			heavy = true
+		if !b.brings(who, name) && b.homeOf(who) != b.homeAt(at) {
+			heavy = name
 			continue
 		}
 		theirs = name
@@ -142,8 +142,9 @@ func (b *Town) planMeetPlay(view Observation, actor SpatialEntity, args ActionAr
 	switch {
 	case mine == "":
 		return spatialEffect{}, b.noInstrument(id, song)
-	case theirs == "" && heavy:
-		return no("fail-meet-play-piano", "“I can't bring a piano with me,” says {name}.")
+	case theirs == "" && heavy != "":
+		words["thing"] = heavy
+		return no("fail-meet-play-piano", "“I can't bring a {thing} with me,” says {name}.")
 	case theirs == "":
 		return no("fail-meet-play-none", "“I've nothing to play that on,” says {name}.")
 	case song.share([]string{mine, theirs}) == nil:
@@ -298,11 +299,21 @@ func (b *Town) fetchesInstrument(id string, e *SpatialEntity, piece string) bool
 		return t.Portable && !t.Gone && song.partFor(t.Name) && t.Placement.HolderID == "" && b.homeAt(t.Placement.Cell) == home
 	}) {
 		thing := b.Entities[ref]
+		if b.canCarryThing(id, ref, thing, false) != nil {
+			continue // Too heavy, or too much with what they have.
+		}
 		thing.Placement = Placement{HolderID: id}
 		b.Entities[ref] = thing
 		return true
 	}
 	return true // Lent, sold or lost: they come all the same, and say so.
+}
+
+// brings reports whether somebody could take an instrument out with them: not a piano,
+// nor a cello if they can't lift one.
+func (b *Town) brings(id, instrument string) bool {
+	weight, strength := instrumentWeights[instrument], b.Entities[id].Strength
+	return weight > 0 && (strength == 0 || weight <= strength)
 }
 
 func (b *Town) sortedRefs(is func(SpatialEntity) bool) (refs []string) {

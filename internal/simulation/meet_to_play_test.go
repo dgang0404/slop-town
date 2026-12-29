@@ -49,7 +49,7 @@ func TestMeetingToPlay(t *testing.T) {
 	}
 	home := b.homeOf(friend)
 	withTraits(b, friend, func(e *SpatialEntity) {
-		e.Careful = 10
+		e.Careful, e.Strength = 10, 6
 	})
 	b.Entities[instrumentID(friend)] = SpatialEntity{Name: "cello", Kind: Item, Portable: true, Weight: 4, Placement: Placement{Cell: home.Entry}}
 	was := b.Entities[friend]
@@ -61,6 +61,18 @@ func TestMeetingToPlay(t *testing.T) {
 	if b.meetAt("tonight", now) == 0 || b.ClockMinute(b.meetAt("tonight", now)) != eveningPlay {
 		t.Fatal("tonight is", b.meetAt("tonight", now), now)
 	}
+	strong := b.Entities[friend]
+	withTraits(b, friend, func(e *SpatialEntity) { e.Strength = 3 })
+	if _, failure := b.planMeetPlay(view, b.Entities[player], ask); failure == nil || !strings.Contains(failure.message, "bring a cello") {
+		t.Fatal("a cello they can't lift:", failure)
+	}
+	weak := b.Entities[friend]
+	weak.PlayDate = &PlayDate{Host: player, Song: duet.ID, At: b.Home.Entry}
+	weak.Placement = Placement{Cell: home.Entry}
+	if !b.fetchesInstrument(friend, &weak, duet.ID) || b.Entities[instrumentID(friend)].Placement.HolderID != "" {
+		t.Fatal("picked up a cello they can't lift")
+	}
+	b.Entities[friend] = strong
 	yes, no := 0, 0
 	for i := range int64(200) {
 		b.now = now + i%50

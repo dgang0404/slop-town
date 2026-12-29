@@ -12,7 +12,7 @@ INSERT INTO pattern VALUES
  ('fail-meet-play-when','That''s too soon, or gone by. It can be this afternoon at three, tonight at seven, or the same times tomorrow.'),
  ('fail-meet-play-have','One of you has another time to play agreed already.'),
  ('fail-meet-play-none','“I''ve nothing to play that on,” says {name}.'),
- ('fail-meet-play-piano','“I can''t bring a piano with me,” says {name}.');
+ ('fail-meet-play-piano','“I can''t bring a {thing} with me,” says {name}.');
 INSERT INTO slot_word VALUES
  ('phrase','meet-play-yes','I’ll be there,','{}'),
  ('phrase','meet-play-yes','Lovely. I’ll bring my things,','{}'),

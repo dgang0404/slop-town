@@ -198,7 +198,7 @@ func TestATownsBandsCanMeet(t *testing.T) {
 				if b.worksEvenings(id) {
 					t.Errorf("seed %d: %s of %s works evenings", seed, id, x.Name)
 				}
-				if instrumentWeights[b.Entities[instrumentID(id)].Name] > 0 {
+				if b.brings(id, b.Entities[instrumentID(id)].Name) {
 					carried++
 				}
 			}
