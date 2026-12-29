@@ -121,13 +121,19 @@ func TestStartingABand(t *testing.T) {
 // A new town has a band or two already, with a part for each of them.
 func TestATownsOwnBands(t *testing.T) {
 	t.Parallel()
-	c := townWithDuets(t)
-	b := c.town
-	if err := b.validBands(); err != nil {
-		t.Fatal(err)
+	var b *Town
+	for seed := int64(1); seed <= 12 && (b == nil || len(b.Bands.List) == 0); seed++ {
+		c, err := fullTown(TownSetup{Town: TownCustom, Population: 80, Songs: duets()}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b = c.town
 	}
 	if len(b.Bands.List) == 0 {
-		t.Fatal("no band in town")
+		t.Fatal("no band in a dozen towns")
+	}
+	if err := b.validBands(); err != nil {
+		t.Fatal(err)
 	}
 	names := []string{}
 	for _, x := range b.Bands.List {
@@ -174,4 +180,34 @@ func TestABandPractises(t *testing.T) {
 		}
 	}
 	t.Fatal("three days, and never a note")
+}
+
+// The bands a town starts with can all meet of an evening, and any with two things to
+// carry has a piece to play out.
+func TestATownsBandsCanMeet(t *testing.T) {
+	t.Parallel()
+	for seed := int64(1); seed <= 12; seed++ {
+		c, err := fullTown(TownSetup{Town: TownCustom, Population: 80, Songs: duets()}).NewCoordinator(Scope{"town", "main"}, seed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := c.town
+		for _, x := range b.Bands.List {
+			carried := 0
+			for _, id := range x.Members {
+				if b.worksEvenings(id) {
+					t.Errorf("seed %d: %s of %s works evenings", seed, id, x.Name)
+				}
+				if instrumentWeights[b.Entities[instrumentID(id)].Name] > 0 {
+					carried++
+				}
+			}
+			if host, _ := b.bandHost(x.Members); host == "" {
+				t.Errorf("seed %d: %s have nowhere to practise", seed, x.Name)
+			}
+			if _, ok := b.gigSong(x.Members[0], x.Members, ""); carried > 1 && !ok {
+				t.Errorf("seed %d: %s have nothing to play out", seed, x.Name)
+			}
+		}
+	}
 }

@@ -28,7 +28,7 @@ var (
 	gigAsks   = seededNumber{"gives a band an evening", 11, 15} // To beat.
 	gigPieces = seededNumber{"pieces for an evening", 2, 4}
 	gigGoers  = seededNumber{"goes to hear a band", 20, 50}         // Out of a hundred, for whoever knows them or plays.
-	gigSeeks  = seededNumber{"a band looks for an evening", 10, 30} // Out of a hundred, each day.
+	gigSeeks  = seededNumber{"a band looks for an evening", 20, 45} // Out of a hundred, each day.
 	gigGrudge = seededNumber{"days before a band that didn't come is asked back", 14, 28}
 )
 
@@ -80,6 +80,9 @@ func (b *Town) gigTime(bz *Business, now int64) int64 {
 // play with them away from home, where there's no piano.
 func (b *Town) gigSong(lead string, members []string, after string) (song Song, ok bool) {
 	carried := func(id string) string {
+		if own := b.Entities[instrumentID(id)]; !own.Gone && instrumentWeights[own.Name] > 0 && slices.Contains(b.instrumentsOf(id), own.Name) {
+			return own.Name
+		}
 		for _, name := range b.instrumentsOf(id) {
 			if instrumentWeights[name] > 0 {
 				return name

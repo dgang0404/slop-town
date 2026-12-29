@@ -983,7 +983,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.seedMoodThresholds()
 		b.seedHobbies()
 		b.addInstruments(setup.Songs) // playing_music.go
-		b.addBands()
+		b.addBands(setup.Songs)
 		b.addBandstand() // bandstand.go
 		b.seedTeachers() // teaching_places.go
 		b.seedTrades()

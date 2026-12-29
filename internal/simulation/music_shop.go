@@ -162,6 +162,7 @@ func (b *Town) instrumentsOf(id string) (names []string) {
 			names = append(names, e.Name)
 		}
 	}
+	slices.Sort(names) // A map's order changes from run to run.
 	return names
 }
 

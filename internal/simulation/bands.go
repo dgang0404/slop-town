@@ -485,11 +485,11 @@ func (b *Town) bandHost(members []string) (host string, song Song) {
 }
 
 // addBands is the bands a new town has already: neighbours who play, with a piece
-// they can play together.
-func (b *Town) addBands() {
+// they can play together, whose evenings aren't all taken by work.
+func (b *Town) addBands(songs []Song) {
 	var players []string
 	for _, id := range b.sortedActors() {
-		if b.isTownsfolk(id) && !b.isChild(id) && len(b.Entities[id].Sheets) > 0 {
+		if b.isTownsfolk(id) && !b.isChild(id) && len(b.Entities[id].Sheets) > 0 && !b.worksEvenings(id) {
 			players = append(players, id)
 		}
 	}
@@ -514,6 +514,7 @@ func (b *Town) addBands() {
 				members, on = append(members, who), append(on, name)
 			}
 		}
+		b.bandReady(members, songs)
 		names := b.BandNames(id, 1)
 		if len(members) < 2 || len(names) == 0 {
 			continue
@@ -528,6 +529,40 @@ func (b *Town) addBands() {
 				b.Bands.Together[pairOf(a, z)] = plays
 			}
 		}
+	}
+}
+
+// worksEvenings is whether somebody's hours take the time bands practise at.
+func (b *Town) worksEvenings(id string) bool {
+	_, _, start, end, ok := b.workShiftOf(id)
+	return ok && start-workWithin < eveningPlay+stayToPlay && end > eveningPlay
+}
+
+// bandReady puts first whoever has something to carry to an evening out, with a piece
+// that two of the band can play there.
+func (b *Town) bandReady(members []string, songs []Song) {
+	i := slices.IndexFunc(members, func(id string) bool { return instrumentWeights[b.Entities[instrumentID(id)].Name] > 0 })
+	if len(members) < 2 || i < 0 {
+		return
+	}
+	members[0], members[i] = members[i], members[0]
+	lead := members[0]
+	if _, ok := b.gigSong(lead, members, ""); ok {
+		return
+	}
+	var fit []Song
+	for _, s := range songs {
+		if s.Parts != "" && slices.ContainsFunc(members[1:], func(id string) bool {
+			theirs := b.Entities[instrumentID(id)].Name
+			return instrumentWeights[theirs] > 0 && s.share([]string{b.Entities[instrumentID(lead)].Name, theirs}) != nil
+		}) {
+			fit = append(fit, s)
+		}
+	}
+	if len(fit) > 0 {
+		e := b.Entities[lead]
+		e.Sheets = append(slices.Clone(e.Sheets), Sheet{Song: fit[seededSample(b.Seed, "band/piece/"+lead, 0)%uint64(len(fit))]})
+		b.Entities[lead] = e
 	}
 }
 
