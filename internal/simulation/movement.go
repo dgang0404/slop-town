@@ -409,6 +409,11 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planCollect(view.ObserverID, actor)
 		}
 		return b.planLaunder(view.ObserverID, actor, args.Body) // laundry.go
+	case ActionTimeOff:
+		if args != (ActionArgs{Body: args.Body, Stream: args.Stream}) || len(args.Body) > 60 || args.Stream != "" && args.Stream != timeOffCancel {
+			return spatialEffect{}, b.invalidRequest("fail-time-off-when", "Say which day: time off tomorrow, time off Thursday, or time off 3 days from 14 July.")
+		}
+		return b.planTimeOff(view.ObserverID, actor, args) // time_off.go
 	case ActionSing:
 		if args != (ActionArgs{Target: args.Target, Body: args.Body, Stream: args.Stream}) || args.Target != "" && !validID(args.Target) || args.Stream != "" && args.Stream != singStop {
 			return spatialEffect{}, b.invalidRequest("fail-sing-unknown", "You don't know how that one goes.")

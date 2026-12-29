@@ -58,6 +58,14 @@ Suggested: the calendar right after workplaces, because shop hours by day and ma
 - **Townsfolk choose their own days** by nature: a few long breaks or many single days, near birthdays, festivals and good weather. They spend them as free days are spent now, and talk about them before and after.
 - **The player** asks for theirs at work, and can take a day off from the day's plan.
 
+**Built, 28 December 2026** (`time_off.go`):
+
+- **Townsfolk's days** come from the seed and their nature, spread over the year: the curious go off for longer, others take a day here and there, and one break falls round their birthday. In a large town (seed 7) people got 18 of their 30 days on average, and 18 of 81 workers had nobody to cover for them all year. Festivals and the weather aren't part of the choice yet.
+- **The player** types `time off` for what's left, and `time off Thursday`, `time off 3 days from 14 July` or `cancel time off Thursday`; it's under Work in the menu too. It can be asked from anywhere, not only at work, to make it easy (ours). Next year's days can't be asked for yet.
+- **Cover** is anybody else on the place's own staff working that day. Trading shifts will add to it.
+- **Pay** comes at the hour the shift would have ended.
+- **Talk:** people mention time off that's coming in the next week, and that's just been.
+
 ## Trading shifts, and up to three careers (owner, 28 December 2026)
 
 **When:** with the longer year and paid time off, right after the music and what's left of the building pack, before step 14 (owner, by the question tool, 28 December 2026).

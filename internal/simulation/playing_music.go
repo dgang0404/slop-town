@@ -389,6 +389,9 @@ func (b *Town) validInstrument(id string, e SpatialEntity) bool {
 }
 
 func (b *Town) validMusician(id string, e SpatialEntity) error {
+	if err := b.validTimeOff(id, e); err != nil {
+		return err
+	}
 	if err := b.validSinging(id, e); err != nil {
 		return err // singing.go
 	}

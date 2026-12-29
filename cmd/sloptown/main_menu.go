@@ -313,6 +313,11 @@ func workMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if c, ok := toWork(scene, town, options); ok {
 		items = append(items, c)
 	}
+	if town != nil {
+		if off := timeOffMenu(town, scene); len(off) > 0 {
+			items = append(items, opens("Time off", "paid days off: how many you have left, and when", off))
+		}
+	}
 	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what there is to do on it"),
 		explained("How my work plays", "job", "what your job's work is, and its game"))
 }

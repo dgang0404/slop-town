@@ -58,7 +58,7 @@ func threadLists() []string {
 	for _, when := range []string{"morning", "midday", "afternoon", "evening"} {
 		ids = append(ids, "words-thread_food_open_"+when)
 	}
-	return append(append(ids, buildingThreadLists()...), musicThreadLists()...) // building_talk.go, music_orders.go
+	return append(append(append(ids, buildingThreadLists()...), musicThreadLists()...), timeOffThreadLists()...) // building_talk.go, music_orders.go, time_off.go
 }
 
 // ThreadOnLine is the player's line that asks more, offered first after
@@ -138,6 +138,9 @@ func (b *Town) threadOpener(id, other string) (string, string, map[string]string
 	}
 	if kind, keep := b.musicThread(id, key); kind != "" {
 		return kind, b.threadLine(kind, "open", key, keep), keep // music_orders.go
+	}
+	if kind, keep := b.timeOffThread(id, key); kind != "" {
+		return kind, b.threadLine(kind, "open", key, keep), keep // time_off.go
 	}
 	at := int(seededSample(b.Seed, "thread/kind/"+key, 0) % uint64(len(kinds)))
 	kind := kinds[at]

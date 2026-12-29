@@ -477,6 +477,15 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				fmt.Fprintln(out, myJobExplanation(town, scene)) // job_work.go
 			}
 			continue
+		case "time off", "days off", "my time off":
+			scene, err := s.observe()
+			if err != nil {
+				return err
+			}
+			if town := sessionTown(s); town != nil {
+				fmt.Fprintln(out, timeOffSays(town, scene)) // time_off.go
+			}
+			continue
 		case "shift":
 			scene, err := s.observe()
 			if err != nil {
@@ -1156,6 +1165,11 @@ func actionCommand(option simulation.ActionOption) string {
 		return bandCommand(option.Args) // songs.go
 	case simulation.ActionMusic:
 		return musicCommand(option.Args) // songs.go
+	case simulation.ActionTimeOff:
+		if option.Args.Stream != "" {
+			return "cancel time off " + option.Args.Body
+		}
+		return "time off " + option.Args.Body
 	case simulation.ActionSing:
 		switch a := option.Args; {
 		case a.Stream != "":
@@ -1419,6 +1433,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	}
 	if len(words) > 2 && (words[0] == "play" || words[0] == "live") && words[1] == "as" { // play as NAME: somebody else in town, from here on (carry_on.go).
 		return simulation.ActionCarryOn, simulation.ActionArgs{Target: strings.Join(words[2:], " ")}, nil
+	}
+	if off, ok := simulation.TimeOffWords(strings.Join(words, " ")); ok {
+		return simulation.ActionTimeOff, off, nil // simulation/time_off.go
 	}
 	if sing, ok := simulation.SingWords(strings.Join(words, " ")); ok {
 		if sing.Target != "" {

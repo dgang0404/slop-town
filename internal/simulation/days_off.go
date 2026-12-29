@@ -50,10 +50,10 @@ func (b *Town) offWork(id string, day int64) bool {
 		return true // Closed for a while (trouble.go).
 	}
 	if b.Entities[id].Contract != nil {
-		return b.dayOff(id, day)
+		return b.dayOff(id, day) || b.onTimeOff(id, day) // time_off.go
 	}
 	if !b.dayOff(id, day) {
-		return false
+		return b.onTimeOff(id, day)
 	}
 	var staff []string
 	if bz := b.workplaceOf(id); bz != nil {

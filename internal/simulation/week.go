@@ -48,11 +48,12 @@ func (b *Town) shiftPay(id string, j Contract, tick int64) {
 		return
 	}
 	start, end := b.contractedHours(id, j, z)
-	if end != b.ClockMinute(tick) || b.offWork(id, townDay(tick)) {
+	paidOff := b.onTimeOff(id, townDay(tick)) // time_off.go
+	if end != b.ClockMinute(tick) || b.offWork(id, townDay(tick)) && !paidOff {
 		return
 	}
 	e := b.Entities[id]
-	if e.Attendance.Worked != townDay(tick) {
+	if !paidOff && e.Attendance.Worked != townDay(tick) {
 		return
 	}
 	fund := b.wageFund(z) // public_pay.go

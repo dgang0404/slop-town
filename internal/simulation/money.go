@@ -273,7 +273,7 @@ func (b *Town) payWages(tick int64) {
 			continue
 		}
 		place, _, _, end, ok := b.workShiftOf(id)
-		if !ok || end != minute || b.offWork(id, day) {
+		if !ok || end != minute || b.offWork(id, day) && !b.onTimeOff(id, day) { // Paid days off are paid (time_off.go).
 			continue
 		}
 		fund, wage := &b.WorkplaceMoney, b.wageOf(place, id)
@@ -285,7 +285,7 @@ func (b *Town) payWages(tick int64) {
 	if minute == closingMinute {
 		prefix := url.PathEscape(b.WorldID) + "/"
 		for _, post := range b.staffPosts() { // The workplace's own staff, at closing.
-			if id := prefix + post.LocalID(); b.Entities[id].Kind == Actor && !b.Entities[id].Dead && !b.offWork(id, day) {
+			if id := prefix + post.LocalID(); b.Entities[id].Kind == Actor && !b.Entities[id].Dead && (!b.offWork(id, day) || b.onTimeOff(id, day)) {
 				b.pay(id, &b.WorkplaceMoney, b.wageOf(b.InteriorID, id))
 			}
 		}

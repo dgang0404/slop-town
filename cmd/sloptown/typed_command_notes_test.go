@@ -167,6 +167,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"font",
 		"scenes",
 		"building talk",
+		"time off", "time off tomorrow", "cancel time off tomorrow",
 		"building talk on",
 		"building talk off",
 		"scenes cut",

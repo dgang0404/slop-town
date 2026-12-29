@@ -113,6 +113,7 @@ var helpSubjects = []helpSubject{
 		"job: what your work is, and how it plays",
 		"apply for work: in a place that's hiring",
 		"job arcade: play any job's game as practice; it takes no time and changes nothing",
+		"time off, time off DAY, time off 3 days from DAY, cancel time off DAY: six weeks a year on your usual pay, five working days in a row at most",
 	}},
 	{"games", "cards, boards, music and sport", []string{
 		"play piece NAME: on an instrument of yours, or one that's there; you get better at it by playing",
