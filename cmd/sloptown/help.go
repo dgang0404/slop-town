@@ -117,6 +117,7 @@ var helpSubjects = []helpSubject{
 	{"games", "cards, boards, music and sport", []string{
 		"play piece NAME: on an instrument of yours, or one that's there; you get better at it by playing",
 		"play song NAME: one of yours, on what you have at home; stop the music",
+		"music: your songs and pieces to play here, and what to type for each",
 		"sound on, sound off: whether the page in the browser plays the music aloud",
 		"euchre, bridge: at a table, with three people free nearby",
 		"poker: at a table; each bet is a set amount, and you always keep some money back",

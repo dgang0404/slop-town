@@ -414,6 +414,42 @@ func hardness(hard int) string {
 	return "very hard"
 }
 
+// musicSays answers "music": what there is to play here, and what to type for it.
+func (s townSession) musicSays() string {
+	town := sessionTown(s)
+	scene, err := s.observe()
+	if town == nil || err != nil {
+		return "There's no music to play here."
+	}
+	var says []string
+	player, _, songs, on := town.SongsHere(scene)
+	if on != nil {
+		says = append(says, on.Title+" is on. Type stop the music to turn it off.")
+	}
+	if len(songs) > 0 {
+		says = append(says, "Your songs, for the "+player+":")
+		for _, song := range songs {
+			says = append(says, fmt.Sprintf("  play song %s // %s, by %s", song.ID, song.Title, song.Composer))
+		}
+	}
+	if pieces := town.PiecesHere(scene); len(pieces) > 0 {
+		says = append(says, "To play yourself:")
+		for _, p := range pieces {
+			says = append(says, fmt.Sprintf("  play piece %s // %s, by %s, on the %s", p.ID, p.Title, p.Composer, p.On))
+		}
+	}
+	if own, away := town.OwnSongPlayer(scene); away {
+		says = append(says, "Your songs are at home, by the "+own+". The shop that sells music has something to play them on that you can carry.")
+	}
+	if len(says) == 0 {
+		return "There's no music to play here."
+	}
+	if s.web != nil && !s.aloud() {
+		says = append(says, "The sound is off, so the page stays quiet. Type sound on to hear it.")
+	}
+	return strings.Join(says, "\n")
+}
+
 // setSound answers "sound", "sound on" and "sound off": whether the page plays the
 // town and its music aloud. It's on until it's turned off.
 func (s townSession) setSound(line string) string {

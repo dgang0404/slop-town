@@ -560,6 +560,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		case "sound", "sound on", "sound off":
 			fmt.Fprintln(out, s.setSound(line)) // songs.go
 			continue
+		case "music", "songs":
+			fmt.Fprintln(out, s.musicSays()) // songs.go
+			continue
 		case "tips", "tips on", "tips off":
 			fmt.Fprintln(out, s.setTips(line))
 			continue

@@ -15,6 +15,18 @@ export function setSound(wanted) {
   hearMusic(last);
 }
 
+// whenTouched waits for a click or a key: a page may make no sound before one.
+function whenTouched(then) {
+  const go = () => {
+    if (navigator.userActivation?.hasBeenActive === false) return; // Shift by itself doesn't count.
+    removeEventListener("pointerup", go);
+    removeEventListener("keydown", go);
+    then();
+  };
+  addEventListener("pointerup", go);
+  addEventListener("keydown", go);
+}
+
 // address is where a piece is, played by whoever's playing it.
 function address(h) {
   const own = h.ref.startsWith("playing/") ? `?on=${encodeURIComponent(h.player)}&slips=${h.slips || 0}&seed=${h.from || 0}${h.hands ? "&hands=" + encodeURIComponent(h.hands) : ""}` : "";
@@ -43,7 +55,7 @@ export function hearMusic(heard) {
       if (h.in && !h.yours) one.audio.currentTime = h.in * 60; // Your own playing is heard from the first note.
       playing.set(h.ref, one);
       // A page may not play until it's been clicked or typed in.
-      one.audio.play().catch(() => addEventListener("pointerdown", () => playing.get(h.ref) === one && one.audio.play().catch(() => {}), {once: true}));
+      one.audio.play().catch(() => whenTouched(() => playing.get(h.ref) === one && one.audio.play().catch(() => {})));
     }
     near.add(h.ref);
     one.over = !!h.over; // Over in the town: what's left of it still plays.
@@ -87,7 +99,7 @@ export function hearSounds(heard, says) {
       one.audio.loop = !!h.loops;
       one.audio.volume = h.loops ? 0 : loud;
       around.set(h.kind, one);
-      one.audio.play().catch(() => h.loops && addEventListener("pointerdown", () => around.get(h.kind) === one && one.audio.play().catch(() => {}), {once: true}));
+      one.audio.play().catch(() => h.loops && whenTouched(() => around.get(h.kind) === one && one.audio.play().catch(() => {})));
     }
     if (h.loops) fade(one, loud);
   }

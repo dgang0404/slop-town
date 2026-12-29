@@ -31,3 +31,6 @@ INSERT INTO slot_word VALUES
  ('phrase','carried-mind','It was so nice and quiet,','{}'),
  ('phrase','carried-mind-late','People are asleep!','{}'),
  ('phrase','carried-mind-late','Turn it off, it’s the middle of the night!','{}');
+INSERT INTO command_hint(prefix,hint) VALUES
+ ('music','your songs, and what to type to play each'),
+ ('songs','your songs, and what to type to play each');
