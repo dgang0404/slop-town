@@ -721,6 +721,10 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			if line := nextTown.buskLine(actorID, e, e.Payload.Target == actorID || scene.hasTarget(e.ActorID)); line != "" {
 				result.Message += "\n" + line // busking.go
 			}
+			if line := nextTown.playDateLine(actorID, e); line != "" {
+				interrupted = true // Worth stopping for (meet_to_play.go).
+				result.Message += "\n" + line
+			}
 			if line := nextTown.cameInLine(actorID, e, scene.hasTarget(e.ActorID)); line != "" {
 				result.Message += "\n" + line // playing_together.go
 			}

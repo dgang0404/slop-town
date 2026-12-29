@@ -657,6 +657,10 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			return b.planGiveIn(view.ObserverID, actor)
 		}
 		return b.planEnterRing(view.ObserverID, actor)
+	case ActionMeetPlay:
+		if !validID(args.Target) || args.Body == "" || args.Place != meetHere && args.Place != meetHome || args != (ActionArgs{Target: args.Target, Body: args.Body, Until: args.Until, Place: args.Place}) {
+			return spatialEffect{}, b.invalidRequest("fail-meet-play-args", "Say meet, their name, to play, the piece, when, and at home or here.")
+		}
 	case ActionBet, ActionTip, ActionLesson, ActionCoach, ActionAskPlay:
 		if !validID(args.Target) || args != (ActionArgs{Target: args.Target, Body: args.Body}) {
 			return spatialEffect{}, b.invalidRequest("fail-one-target", "Choose one target.")
@@ -773,6 +777,9 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 	}
 	if action == ActionPlayPiece {
 		return b.planJoinIn(view, actor, args.Target) // playing_together.go
+	}
+	if action == ActionMeetPlay {
+		return b.planMeetPlay(view, actor, args) // meet_to_play.go
 	}
 	if action == ActionAskPlay {
 		return b.planAskPlay(view, actor, args.Target, args.Body) // playing_together.go

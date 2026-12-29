@@ -139,7 +139,7 @@ func songCommand(line string) (simulation.ActionKind, string, bool) {
 
 // songMenu is the songs there are to put on here, or stopping the one that's on, or
 // that can still be heard.
-func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []menuChoice {
+func songMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption, sounding bool) []menuChoice {
 	if town == nil {
 		return nil
 	}
@@ -187,10 +187,46 @@ func songMenu(scene simulation.Scene, town *simulation.Town, sounding bool) []me
 			about = "play the " + p.On
 		}
 	}
+	var asked []string
+	for _, o := range options {
+		if o.Action == simulation.ActionMeetPlay && !slices.Contains(asked, o.Args.Target) {
+			asked = append(asked, o.Args.Target)
+			items = append(items, meetMenu(scene, options, o.Args.Target)...)
+		}
+	}
 	if len(items) == 0 {
 		return nil
 	}
+	if about == "a  of yours on the " {
+		about = "play with somebody"
+	}
 	return []menuChoice{opens("Music", about, items)}
+}
+
+// meetMenu is agreeing a time to play with somebody, by the piece, when and where
+// (simulation/meet_to_play.go): with the one named, or whoever the options are for.
+func meetMenu(scene simulation.Scene, options []simulation.ActionOption, name string) []menuChoice {
+	var times []menuChoice
+	who := name
+	for _, o := range options {
+		if o.Action != simulation.ActionMeetPlay || name != "" && o.Args.Target != name {
+			continue
+		}
+		who = o.Args.Target
+		title := o.Args.Body
+		if i := slices.IndexFunc(townSongs, func(s simulation.Song) bool { return s.ID == title }); i >= 0 {
+			title = townSongs[i].Title
+		}
+		where := "where you are now"
+		if o.Args.Place == "home" {
+			where = "at your home"
+		}
+		times = append(times, explained(title+", "+o.Args.Until, sceneCommand(o, scene), where))
+	}
+	if len(times) == 0 {
+		return nil
+	}
+	return []menuChoice{opens("Agree a time to play with "+who, "they bring their instrument", times)}
 }
 
 // hardness is how hard a piece is to play, in a word.

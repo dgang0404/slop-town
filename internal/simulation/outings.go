@@ -507,12 +507,16 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect, handled = b.toiletTurn(id, clock.Tick()) // toilet.go
 		}
 		if !handled {
+			effect, handled = b.playDateTurn(primary.Scope, id, clock.Tick()) // meet_to_play.go
+		}
+		if !handled {
 			effect = b.townsfolkTurn(primary.Scope, id, clock.Tick())
 		}
 		if !handled && b.Entities[id].WalkWith == nil {
 			effect = b.pupilTurn(id, clock.Tick(), effect)
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
-			effect = b.buskTurn(primary.Scope, id, clock.Tick(), effect) // busking.go
+			effect = b.buskTurn(primary.Scope, id, clock.Tick(), effect)       // busking.go
+			effect = b.arrangesToPlay(primary.Scope, id, clock.Tick(), effect) // meet_to_play.go
 			if effect.kind == "" {
 				effect = b.hobbyShareTurn(id, clock.Tick()) // A hobby meeting kept first (hobby_share.go).
 			}
@@ -579,10 +583,14 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 				continue
 			}
 		}
-		effect := b.castTurn(primary.Scope, id, clock.Tick())
-		if b.Entities[id].WalkWith == nil {
+		effect, handled := b.playDateTurn(primary.Scope, id, clock.Tick()) // meet_to_play.go
+		if !handled {
+			effect = b.castTurn(primary.Scope, id, clock.Tick())
+		}
+		if !handled && b.Entities[id].WalkWith == nil {
 			effect = b.eveningPractice(primary.Scope, id, clock.Tick(), effect)
-			effect = b.buskTurn(primary.Scope, id, clock.Tick(), effect) // busking.go
+			effect = b.buskTurn(primary.Scope, id, clock.Tick(), effect)       // busking.go
+			effect = b.arrangesToPlay(primary.Scope, id, clock.Tick(), effect) // meet_to_play.go
 			if effect.kind == "" {
 				effect = b.hobbyShareTurn(id, clock.Tick())
 			}

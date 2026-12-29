@@ -224,7 +224,10 @@ After hearing the listening page: "I love the sound. We need tons of music and a
   - **The music:** a musician's first sheets have one in parts where there's one they could play, and the shop has three to six more. 222 pieces are open to two players or more, 118 of them with two parts. How hard one is goes by its hardest part.
   - **Townsfolk ask each other,** at home of an evening and in the street, by the same rules. They don't ask the player yet.
   - **Joining in:** a townsperson near with something to play a missing part on can come in by themselves, and is heard from then on. They make up their mind once a piece: harder for somebody they don't know, or who's playing badly. **`join in with NAME`** does the same for you, with anybody playing a piece that has a part for you.
-- **Not yet:** agreeing a time to meet, bands, lending and giving music, more pieces arriving at the shop, singing.
+  - **A time to meet** (`internal/simulation/meet_to_play.go`): `meet NAME to play PIECE tonight at home`. It can be three this afternoon or seven tonight, or the same times tomorrow, at home or where you are. In the menu it's under the person and under Music, for anybody you've reason to know plays. Whoever agrees fetches their instrument from home and comes to the door. About four in five come or better, more if they're careful; some are late; a few don't come, and you're told once you've waited long enough. You're reminded half an hour before. Coming when you said earns trust, and not being there loses it, for you as well. Nobody can bring a piano, or agree to a time they're working.
+  - **Townsfolk arrange evenings with each other,** at whoever asked's home, when they're beside somebody they know plays.
+  - Found on the way: the player's front door is never answered to a townsperson who knocks, so somebody who comes to see the player at home goes away again. Only whoever's asked round to play is let in for now. How it should go is the owner's to pick.
+- **Not yet:** bands, lending and giving music, more pieces arriving at the shop, singing.
 
 ### Steps
 

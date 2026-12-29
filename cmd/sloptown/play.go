@@ -1228,6 +1228,12 @@ func actionCommand(option simulation.ActionOption) string {
 			return "join in with " + option.Args.Target
 		}
 		return "play piece " + option.Args.Body
+	case simulation.ActionMeetPlay:
+		where := " here"
+		if option.Args.Place == "home" {
+			where = " at home"
+		}
+		return "meet " + option.Args.Target + " to play " + option.Args.Body + " " + option.Args.Until + where
 	case simulation.ActionAskPlay:
 		return "ask " + option.Args.Target + " to play " + option.Args.Body
 	case simulation.ActionPlaySong:
@@ -2178,6 +2184,13 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			return simulation.ActionSpeak, simulation.ActionArgs{Target: who, Speech: simulation.SpeechLine{Intent: simulation.TellAboutIntent, Topic: simulation.ByName + topic}}, nil
 		}
 		return "", args, errors.New("Use tell NAME about SOMEONE.")
+	case "meet":
+		if at := slices.Index(rest, "play"); at > 1 && rest[at-1] == "to" && noun(rest[:at-1]) != "" { // simulation/meet_to_play.go
+			if piece, when, place, ok := simulation.MeetWords(strings.Join(rest[at+1:], " ")); ok {
+				return simulation.ActionMeetPlay, simulation.ActionArgs{Target: noun(rest[:at-1]), Body: piece, Until: when, Place: place}, nil
+			}
+		}
+		return "", args, errors.New("Use meet NAME to play PIECE tonight at home. It can be this afternoon, tonight, tomorrow afternoon or tomorrow evening, at home or here.")
 	case "ask":
 		if at := slices.Index(rest, "play"); at > 1 && rest[at-1] == "to" && at+1 < len(rest) && noun(rest[:at-1]) != "" { // simulation/playing_together.go
 			return simulation.ActionAskPlay, simulation.ActionArgs{Target: noun(rest[:at-1]), Body: strings.Join(rest[at+1:], " ")}, nil

@@ -412,6 +412,13 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 			if sheet.Parts != "" && b.canAskToPlay(actorID, t.Ref, sheet.Song) {
 				offer(ActionAskPlay, ActionArgs{Target: t.Ref, Body: sheet.ID}) // playing_together.go
 			}
+			if sheet.Parts != "" && b.Entities[t.Ref].Kind == Actor && b.knowsTheyPlay(actorID, t.Ref) {
+				for _, when := range meetTimes { // meet_to_play.go
+					for _, place := range []string{meetHere, meetHome} {
+						offer(ActionMeetPlay, ActionArgs{Target: t.Ref, Body: sheet.ID, Until: when, Place: place})
+					}
+				}
+			}
 		}
 	}
 	for _, t := range view.Targets {
