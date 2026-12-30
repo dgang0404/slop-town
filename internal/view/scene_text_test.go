@@ -94,3 +94,19 @@ func TestACrowdInOnePlaceIsCounted(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestMovedDescriptionsKeepNames(t *testing.T) {
+	ada := simulation.VisibleDetail{Label: "Ada Moss", State: "standing", Location: "to the north", Expression: "Ada Moss is frowning."}
+	ben := simulation.VisibleDetail{Label: "Ben Reed", State: "standing", Location: "to the west"}
+	cy := simulation.VisibleDetail{Label: "Cy Vale", State: "standing", Location: "to the east"}
+	for _, s := range []simulation.Scene{street(ada, ben), street(ada, ben, cy)} {
+		s.NamedText = s.Text
+		s.Text = strings.Replace(s.Text, ada.Expression, "She is frowning.", 1)
+		for _, grouped := range []bool{true, false} {
+			got := ShortText(s, grouped)
+			if strings.Contains(got, "She is frowning.") != (grouped && len(s.Targets) < crowdFrom) || !strings.Contains(got, "is frowning.") {
+				t.Fatal(got)
+			}
+		}
+	}
+}

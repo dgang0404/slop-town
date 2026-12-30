@@ -37,6 +37,11 @@ func ShortText(scene simulation.Scene, grouped bool) string {
 			people = append(people, t)
 		}
 	}
+	// Both crowd summaries and the tidy terminal move people away
+	// from their details. Restore names before reordering those lines.
+	if scene.NamedText != "" && (!grouped || len(people) >= crowdFrom) {
+		lines = FoldEggs(strings.Split(scene.NamedText, "\n"))
+	}
 	if len(people) < crowdFrom {
 		return strings.Join(lines, "\n")
 	}

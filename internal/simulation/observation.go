@@ -17,7 +17,8 @@ func (c *Coordinator) Observe(actorID string) (Observation, error) {
 
 // Scene carries live presentation details separately from the versioned observation in a receipt.
 type Scene struct {
-	Hobbies []string // The observing character’s own interests, without skill levels.
+	NamedText string   `json:"-"` // Keep names if the sentences will be read out of order.
+	Hobbies   []string // The observing character’s own interests, without skill levels.
 	Observation
 	MailBook      ContactBook
 	PhoneBook     ContactBook
@@ -617,6 +618,15 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	slices.Sort(nearby)
 	var people []seenPerson
+	type continuation struct {
+		at int
+		id string
+	}
+	var following []continuation
+	addDetail := func(id, text string) {
+		following = append(following, continuation{len(lines), id})
+		lines = append(lines, text)
+	}
 	doingAt, doingWho := map[string]int{}, map[string][]string{} // Who's doing what, said once for all (busy.go).
 	for _, id := range nearby {
 		if id == actorID {
@@ -699,7 +709,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 						map[string]string{"name": name, "role": role})
 				}
 			}
-			lines = append(lines, b.AfterName(id, detail.Recognition))
+			addDetail(id, detail.Recognition)
 		}
 		if id != actorID {
 			if detail.Doing = b.doing(id, e); detail.Doing != "" {
@@ -744,9 +754,10 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 			// A shared activity may put several names just before this
 			// expression. Wait until we know whether it was a group.
 			if detail.Doing == "" || doingAt[detail.Doing] != len(lines)-1 {
-				look = b.AfterName(id, look)
+				addDetail(id, look)
+			} else {
+				lines = append(lines, look)
 			}
-			lines = append(lines, look)
 		}
 		if scene != nil {
 			scene.Details[id] = detail
@@ -768,9 +779,10 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 		if len(who) == 1 {
 			id := who[0]
 			name := capitalFirst(b.calledName(id))
-			lines[i] = b.AfterName(id, b.fillPhrase("scene-doing", name+" is "+what+".", map[string]string{"name": name, "doing": what}))
+			lines[i] = b.fillPhrase("scene-doing", name+" is "+what+".", map[string]string{"name": name, "doing": what})
+			following = append(following, continuation{i, id})
 			if i+1 < len(lines) {
-				lines[i+1] = b.AfterName(id, lines[i+1])
+				following = append(following, continuation{i + 1, id})
 			}
 		} else {
 			for j, id := range who {
@@ -799,6 +811,12 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 				scene.UnreadLetters++
 			}
 		}
+	}
+	if scene != nil && len(following) > 0 {
+		scene.NamedText = strings.Join(lines, "\n")
+	}
+	for _, next := range following {
+		lines[next.at] = b.AfterName(next.id, lines[next.at])
 	}
 	view.Text = strings.Join(lines, "\n")
 	view.Grid = renderTiles(tiles)

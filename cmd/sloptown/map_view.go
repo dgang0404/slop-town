@@ -126,7 +126,7 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 	if m.web != nil && m.web.music != nil {
 		music = m.web.music()
 	}
-	return simulation.Scene{Observation: obs, Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay, Game: game,
+	return simulation.Scene{Observation: obs, NamedText: m.clock.words(m.scene.NamedText), Details: m.scene.Details, Clock: m.clock.words(m.scene.Clock), TimeOfDay: m.scene.TimeOfDay, Game: game,
 		Self: simulation.ObserverDetail{Weather: m.scene.Self.Weather}, You: m.scene.You, // The top line of the page.
 		Things: b.Collection(m.player), Music: music}, err
 }

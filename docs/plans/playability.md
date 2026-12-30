@@ -273,3 +273,11 @@ A look and a closer examination now check whether the person is awake
 and able to act before describing a task. Build, vet and focused tests
 passed. TestExamineSomeoneDown covers both the player and a resident
 with work still on their schedule.
+
+### Keep descriptions clear when people are grouped
+
+Crowd summaries and the tidy terminal move the sentence about a person
+away from their name. Keep the named wording for these layouts, including
+a shared task. A consecutive description can still use pronouns. Build,
+vet and focused tests passed for simulation, terminal and view, including
+TestMovedDescriptionsKeepNames and TestThePageSharesTheTerminalsLook.
