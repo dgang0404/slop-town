@@ -60,3 +60,9 @@ Choose a work block and “Play the daily game here”, or type `plan game 1` th
 Replayed Tuesday from the village morning copy. The teaching assistant got the pigeonholes, handed over to the character and resumed coaching automatically. A colleague asked for help. The shift ended at 14:37. The first replay mentioned coin boxes at school, so a board borrowed from another job now opens with its own instructions. Replayed with the new wording and verified the instructions, coaching and 14:37 finish. Build, vet and focused menu, shuffle, save, delegation, shift and game tests passed.
 
 Still to do: test the page, revisit interruptions and resumption after talk, automate supply errands, check fatigue in combat and measure real play without other tests running. The multiplayer clock is future work. The old work-game descriptions in the economy plan describe the earlier job-specific version. This decision supersedes the earlier two-game limit and serving exception for the optional board. Serving customers still uses ordinary conversation.
+
+## Package checks
+
+Both terminal short runs passed (638.8 seconds after the block change and 570.4 after the game change). The simulation runs for the earlier save fix and the first block change each timed out after 60 minutes during overlapping runs. Neither printed an individual test failure. Different groups of tests were still running, including supply chains. These are incomplete checks. The final daily-game run has a 90-minute limit. Run future simulation checks one at a time.
+
+**Final result on f9f0959e:** both complete package short runs passed. The terminal took 570.426 seconds and the simulation 4,842.476 seconds (80 minutes 42 seconds). The final simulation check included the save fix, four blocks and daily game. No individual failure remained. Use at least a 90-minute timeout here. No overnight checks or printout replays ran.
