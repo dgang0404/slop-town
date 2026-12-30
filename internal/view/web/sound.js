@@ -73,9 +73,14 @@ export function hearMusic(heard) {
 // it's out of hearing, fading in and out, and a bark is heard once. They're under any
 // music, and what's heard is said in words too.
 const around = new Map();
+// A bark can outlast its turn and rain can fade after leaving earshot.
+// Keep them within reach of mute until playback actually stops.
+const audible = new Set();
 const under = [0, .15, .35, .7];
 
 function fade(one, to, then) {
+  if (one.target === to) return; // Rapid map updates must not restart the fade.
+  one.target = to;
   clearInterval(one.fading);
   one.fading = setInterval(() => {
     const by = to - one.audio.volume;
@@ -97,6 +102,7 @@ function occasional(h) {
 }
 
 function stopAmbient(one) {
+  audible.delete(one);
   clearTimeout(one.stop);
   clearInterval(one.fading);
   one.audio.pause();
@@ -122,13 +128,19 @@ export function hearSounds(heard, says) {
         one.stop = setTimeout(() => {
           if (around.get(h.kind) !== one) return;
           around.delete(h.kind);
-          fade(one, 0, () => one.audio.pause());
+          fade(one, 0, () => stopAmbient(one));
         }, burst.duration);
       }
       one.audio.loop = !!h.loops && !burst;
       one.audio.volume = h.loops ? 0 : loud;
       around.set(h.kind, one);
-      one.audio.play().catch(() => h.loops && whenTouched(() => around.get(h.kind) === one && one.audio.play().catch(() => {})));
+      audible.add(one);
+      const finished = () => audible.delete(one);
+      one.audio.onended = one.audio.onerror = finished;
+      one.audio.play().catch(() => {
+        if (!h.loops) return finished();
+        whenTouched(() => around.get(h.kind) === one && one.audio.play().catch(finished));
+      });
     }
     if (h.loops) fade(one, loud);
   }
@@ -136,12 +148,12 @@ export function hearSounds(heard, says) {
     if (now.has(kind)) continue;
     around.delete(kind);
     if (one.stop !== undefined || !on) stopAmbient(one);
-    else if (one.audio.loop) fade(one, 0, () => one.audio.pause());
+    else if (one.audio.loop) fade(one, 0, () => stopAmbient(one));
   }
 }
 
 export function silence() {
-  for (const one of around.values()) stopAmbient(one);
+  for (const one of audible) stopAmbient(one);
   nextBurst.clear();
   around.clear();
   for (const one of playing.values()) one.audio.pause();

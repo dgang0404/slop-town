@@ -338,3 +338,27 @@ Build, vet and focused music checks passed, including both kinds of
 portable player. The previous gossip package run was terminated without
 a result. The gossip and follow-up tests passed on rerun. The names
 and sound simulation short runs and terminal short run are in progress.
+
+### Quiet gaps and mute (30 December 2026)
+
+The page now keeps track of sounds still fading and short sounds that
+outlast a turn, so mute reaches them too. Repeated map updates at the
+same volume no longer keep restarting a fade. Keep the existing gaps
+between footsteps and bird calls. Speech sounds and choosing a voice
+remain deferred while we repair existing play.
+
+Build, vet, view short tests and the new browser sound regression check
+(`node internal/view/sound.test.mjs`) passed. In a separate Chromium
+profile with a copy of the shop save, tried `sound on`, `sing`, `music`,
+`stop the music` and `sound off`. The rain dropped to half volume during
+singing, returned when singing stopped, then went silent on mute. The
+shop hint named the pocket music player and portable speaker.
+
+In a controlled Chromium check with the game's real sound files, 100
+rapid updates started just one set of footsteps and one dawn chorus.
+Both ended. Changing to grass and daytime birds during the gap started
+neither. Footsteps resumed first, then mute stopped them. Checked
+playback and levels, not by ear. A listening pass on a busy street and
+buying a portable player through the page are still outstanding. The
+longer short runs are still pending in /tmp/tmp.FzqeeRMtP2 under
+names-sim.log, sound-sim.log and sound-cmd.log.
