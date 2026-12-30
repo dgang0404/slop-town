@@ -16,3 +16,8 @@ The owner has paused new features. This is the current work on main. Leave the U
 ## Handover
 
 The four blocks and rotating game are on main. See [work blocks](work-blocks.md). The first panel pass is 3056be08. Sample panel checks passed, but live gift, focus and responsive checks remain open. Keep evidence here. Run package short checks sequentially because overlapping runs timed out.
+
+### Music-room command
+
+The terminal split task verbs after the first word. It now checks whole catalog verbs and preserves the complete instruction for the simulation to validate against the worker's station. TestMultiwordWorkCommands passed for the reported music-room line and all current multiword task verbs. A made-up object was rejected. Still check the music stand in live map play.
+Build, vet and the terminal package short run passed (136.7 seconds).

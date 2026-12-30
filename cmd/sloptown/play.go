@@ -1487,9 +1487,14 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 	if action, body, ok := washCommand(words); ok {
 		return action, simulation.ActionArgs{Body: body}, nil // washing.go. Before work: a bare “wash” is hands, and “work” does a job that has washing in it.
 	}
-	if things, ok := taskVerbs[words[0]]; ok { // A workplace task's own verb; the simulation says which (work.go).
-		if rest := strings.Join(words[1:], " "); rest == "" || slices.Contains(things, rest) || slices.Contains(things, "the "+rest) {
-			return simulation.ActionWork, simulation.ActionArgs{Body: strings.Join(words, " ")}, nil
+	// A task verb can span several words, as in "copy out". Keep
+	// the complete command for the simulation to check at the station.
+	for n := 1; n <= len(words); n++ {
+		if things, ok := taskVerbs[strings.Join(words[:n], " ")]; ok {
+			rest := strings.Join(words[n:], " ")
+			if rest == "" || slices.Contains(things, rest) || slices.Contains(things, "the "+rest) {
+				return simulation.ActionWork, simulation.ActionArgs{Body: strings.Join(words, " ")}, nil
+			}
 		}
 	}
 	verb, rest := words[0], words[1:]
