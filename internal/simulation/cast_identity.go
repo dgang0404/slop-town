@@ -53,6 +53,12 @@ func (setup TownSetup) seedCastIdentity(b *Town) error {
 				return fmt.Errorf("that body does not fit %q", identity.Label)
 			}
 		}
+		// Only a new cast takes these defaults. A chosen set wins,
+		// and restoring an existing town never passes through here.
+		if actor.PronounSubject == "" || (id == b.playerID() && b.asked().Pronouns == "") {
+			set := identityPronouns(identity.Label)
+			actor.PronounSubject, actor.PronounObject, actor.PronounPossessive = set[0], set[1], set[2]
+		}
 		actor.Identity = identity.Label
 		actor.IdentityPhrase = identity.Phrase
 		actor.Attraction = identity.Attraction

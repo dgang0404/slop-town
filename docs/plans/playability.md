@@ -281,3 +281,17 @@ away from their name. Keep the named wording for these layouts, including
 a shared task. A consecutive description can still use pronouns. Build,
 vet and focused tests passed for simulation, terminal and view, including
 TestMovedDescriptionsKeepNames and TestThePageSharesTheTerminalsLook.
+
+### Pronouns in new towns (owner, 30 December 2026)
+
+Match seeded pronouns to identity when creating the town. Women and trans
+women get she/her, men and trans men he/him. Nonbinary, trans nonbinary,
+gender fluid and unknown identities get they/them by default. A person's
+name has no part in this. Honour explicit choices, including supplied
+residents. Leave existing saves as they are. This replaces the separate
+random pronoun draw described in depth.md for newly seeded people.
+
+Build, vet and focused tests passed. TestCastIdentityIsItsOwnDraw checked
+all seven identities across 60 villages and restored a saved set different
+from the default. TestChosenPronounsOverrideIdentity checked an explicit
+choice in a large town. The given resident checks passed too.

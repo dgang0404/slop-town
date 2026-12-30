@@ -10,7 +10,6 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 	t.Parallel()
 	labels := map[string]bool{}
 	attractions := map[string]bool{}
-	var transPronouns, theyNotNonbinary bool
 	c := townWith(t, 42, TownVillage, 0, -1, nil)
 	b := c.town
 	if b.ContentVersion != latestContentVersion {
@@ -31,11 +30,15 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 			}
 			labels[e.Identity] = true
 			attractions[e.Attraction] = true
-			if strings.HasPrefix(e.Identity, "trans ") && (e.PronounSubject == "she" || e.PronounSubject == "he") {
-				transPronouns = true
+			want := "they"
+			switch e.Identity {
+			case "woman", "trans woman":
+				want = "she"
+			case "man", "trans man":
+				want = "he"
 			}
-			if e.PronounSubject == "they" && e.Identity != "nonbinary person" {
-				theyNotNonbinary = true
+			if got := [3]string{e.PronounSubject, e.PronounObject, e.PronounPossessive}; got != givenPronouns[want] {
+				t.Fatal(id, e.Identity, got, want)
 			}
 		}
 		player := town.Entities[town.playerID()]
@@ -71,9 +74,15 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 			t.Fatal("a village run never saved attraction to", attraction)
 		}
 	}
-	if !transPronouns || !theyNotNonbinary {
-		t.Fatal("pronouns followed identity", transPronouns, theyNotNonbinary)
+	// A previously saved set may differ from a new town's default.
+	id := b.playerID()
+	person := b.Entities[id]
+	set := givenPronouns["he"]
+	if person.PronounSubject == "he" {
+		set = givenPronouns["they"]
 	}
+	person.PronounSubject, person.PronounObject, person.PronounPossessive = set[0], set[1], set[2]
+	b.Entities[id] = person
 	data, err := b.Snapshot()
 	if err != nil {
 		t.Fatal(err)
@@ -82,7 +91,10 @@ func TestCastIdentityIsItsOwnDraw(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	id := b.playerID()
+	restored := again.Entities[id]
+	if [3]string{restored.PronounSubject, restored.PronounObject, restored.PronounPossessive} != set {
+		t.Fatal("restore replaced saved pronouns")
+	}
 	if again.Entities[id].Identity != b.Entities[id].Identity || again.Entities[id].Attraction != b.Entities[id].Attraction {
 		t.Fatal("identity did not survive the save", again.Entities[id].Identity, b.Entities[id].Identity)
 	}

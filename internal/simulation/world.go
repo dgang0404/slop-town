@@ -915,10 +915,10 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		if err := setup.addPlayerIdentity(b); err != nil {
 			return nil, err
 		}
-		if err := setup.seedCastPronouns(b); err != nil {
+		if err := setup.seedCastIdentity(b); err != nil {
 			return nil, err
 		}
-		if err := setup.seedCastIdentity(b); err != nil {
+		if err := setup.seedCastPronouns(b); err != nil {
 			return nil, err
 		}
 		b.addValues()                          // After the families, whose households pass values on.

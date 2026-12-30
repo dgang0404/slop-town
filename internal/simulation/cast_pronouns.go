@@ -3,6 +3,18 @@ package simulation
 
 import "fmt"
 
+func identityPronouns(identity string) [3]string {
+	switch identity {
+	case "woman", "trans woman":
+		return givenPronouns["she"]
+	case "man", "trans man":
+		return givenPronouns["he"]
+	default:
+		return givenPronouns["they"]
+	}
+}
+
+// A host may supply a pronoun list without supplying identities.
 func (setup TownSetup) seedCastPronouns(b *Town) error {
 	if setup.Pronouns == nil {
 		return nil

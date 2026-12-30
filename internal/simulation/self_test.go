@@ -157,3 +157,16 @@ func TestASaveWithoutTheLaterWordingOpens(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestChosenPronounsOverrideIdentity(t *testing.T) {
+	setup := fullTown(TownSetup{Town: TownLarge, Difficulty: Easy, Self: &Self{Identity: "woman", Pronouns: "they"}})
+	setup.Identities = lexicon.Identities
+	c, err := setup.NewCoordinator(Scope{"town", "main"}, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := c.town.Entities[c.town.playerID()]
+	if e.Identity != "woman" || e.PronounSubject != "they" || e.PronounObject != "them" || e.PronounPossessive != "their" {
+		t.Fatal(e.Identity, e.PronounSubject, e.PronounObject, e.PronounPossessive)
+	}
+}
