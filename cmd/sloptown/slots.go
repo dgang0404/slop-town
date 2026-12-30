@@ -3,7 +3,6 @@ package main
 
 import (
 	"cmp"
-	"encoding/json"
 	"fmt"
 	"io"
 	"regexp"
@@ -298,11 +297,10 @@ func findPiece(text string, p filledPiece) []int {
 
 func wordRune(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
 
-// slotsWanted is the developer's saved choice: off, unless turned on.
+// Only the town where someone switched on the braces should show them.
+// Ignore the old global preference when starting a fresh game.
 func slotsWanted() bool {
-	var saved struct{ Slots string }
-	json.Unmarshal(settingsData(), &saved) // The save's own, over the last used (save_settings.go).
-	return saved.Slots == "on"
+	return savedSettings["slots"] == "on"
 }
 
 // setSlots answers "slots", "slots on" and "slots off".
@@ -316,7 +314,7 @@ func (s townSession) setSlots(line string) string {
 		if s.refreshMap != nil {
 			s.refreshMap()
 		}
-		if err := saveSettings(map[string]any{"slots": value}); err != nil {
+		if err := keepInSave(map[string]any{"slots": value}); err != nil {
 			return fmt.Sprintf("Slotted words are %s. It couldn't be saved for next time: %v.", value, err)
 		}
 	}

@@ -295,3 +295,14 @@ Build, vet and focused tests passed. TestCastIdentityIsItsOwnDraw checked
 all seven identities across 60 villages and restored a saved set different
 from the default. TestChosenPronounsOverrideIdentity checked an explicit
 choice in a large town. The given resident checks passed too.
+
+### Braces belong to the town that asked for them (owner, 30 December 2026)
+
+Start new games with plain descriptions. The owner had deliberately
+turned the marks on in the shop save. Keep that choice when reopening
+that town, without copying it into another town. Under Settings, How
+turns are told, choose Show filled-in words in braces or Hide braces
+around filled-in words. The typed commands are still `slots on` and
+`slots off`. Keep the marked developer printouts as they are. No
+printouts were recorded. Build, vet, the slot and save settings checks,
+and the marked text tests passed.

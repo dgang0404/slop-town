@@ -45,6 +45,7 @@ func useSaveSettings(path string) {
 		}
 	}
 	own := fileSettings()
+	delete(own, "slots") // Wording marks are opt-in for each town.
 	for key := range wholeGameSettings {
 		delete(own, key)
 	}

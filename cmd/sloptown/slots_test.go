@@ -38,8 +38,7 @@ func TestBracesGoRoundSlottedWords(t *testing.T) {
 }
 
 // Turned on in a game, the words said from then on have braces; taken out,
-// the text is what it would have been. It's kept for next time, and off again
-// the game pays nothing for it.
+// the text is what it would have been. A fresh game starts plain.
 func TestSlotsOnAndOff(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
@@ -65,10 +64,7 @@ func TestSlotsOnAndOff(t *testing.T) {
 	if bare := strings.NewReplacer("{", "", "}", "").Replace(after); !strings.HasSuffix(strings.TrimSpace(want), strings.TrimSpace(bare)) && !strings.Contains(strings.TrimSpace(want), strings.TrimSpace(bare)) {
 		t.Fatalf("the words changed:\n%s\nwithout:\n%s", bare, want)
 	}
-	if !slotsWanted() {
-		t.Fatal("not kept for next time")
-	}
-	if again := play("begin", "look", "slots off", "look", "quit"); !strings.Contains(again, "{") || slotsWanted() {
-		t.Fatalf("not on from the start, or not turned off:\n%s", again)
+	if again := play("begin", "look", "quit"); strings.ContainsAny(again, "{}") {
+		t.Fatalf("a new town inherited the brackets:\n%s", again)
 	}
 }

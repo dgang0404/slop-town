@@ -52,3 +52,40 @@ func TestSettingsGoWithTheSave(t *testing.T) {
 		t.Fatal("opens in isn't kept for the whole game")
 	}
 }
+
+func TestBracesStayWithTheirTown(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Cleanup(func() { useSaveSettings("") })
+	useSaveSettings("")
+	// An old global choice should not switch on braces in a fresh town.
+	if err := saveSettings(map[string]any{"slots": "on"}); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a.sqlite"), filepath.Join(dir, "b.sqlite")
+	for _, path := range []string{a, b} {
+		if err := storage.SetViewSetting(path, "figure", "1"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := townSession{braces: &slotBraces{}}
+	defer s.braces.set(false)
+	useSaveSettings(a)
+	if slotsWanted() {
+		t.Fatal("inherited global braces")
+	}
+	s.setSlots("slots on")
+	useSaveSettings(b)
+	if slotsWanted() {
+		t.Fatal("copied braces into a different game")
+	}
+	useSaveSettings(a)
+	if !slotsWanted() {
+		t.Fatal("lost this town's choice")
+	}
+	s.setSlots("slots off")
+	useSaveSettings(a)
+	if slotsWanted() {
+		t.Fatal("braces came back after switching off")
+	}
+}

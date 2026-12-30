@@ -96,9 +96,9 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 	}
 	if s.braces != nil {
-		c := explained("Show slotted words in {}", "slots on", "for developers: which words the game filled in")
+		c := explained("Show filled-in words in braces", "slots on", "see how the game builds sentences, like {this}")
 		if s.braces.showing() {
-			c = menuChoice{label: "Stop showing slotted words in {}", value: "slots off"}
+			c = menuChoice{label: "Hide braces around filled-in words", value: "slots off"}
 		}
 		told = append(told, c)
 	}
