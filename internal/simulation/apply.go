@@ -73,7 +73,7 @@ func (b *Town) askEmployer(id string, tick int64, z *Business, posted bool) (spa
 			key = "accept"
 			b.appoint(id, &e, j)
 			e.WorkTask = ""
-			e.Attendance = Attendance{}
+			e.Attendance = e.Attendance.newJob()
 			e.Record.Repute = 0
 		}
 	}

@@ -110,7 +110,7 @@ func TestThePlayersPartOfAChain(t *testing.T) {
 	}
 }
 
-// A shift offers a few things to pick from, two games at the most.
+// A shift offers a few things to pick from, one game across all jobs.
 func TestAShiftToPickFrom(t *testing.T) {
 	t.Parallel()
 	c := townWith(t, 42, TownLarge, 0, -1, nil)
@@ -156,7 +156,7 @@ func TestAShiftToPickFrom(t *testing.T) {
 		if len(remaining) == 0 || remaining[0] != part {
 			t.Fatal("wrong part", part, remaining)
 		}
-		step := b.blockWork(player, b.Entities[player], effort, func(action ActionKind, args ActionArgs) (BlockStep, bool) {
+		step := b.blockWork(player, b.Entities[player], BlockSoFar{Effort: effort}, func(action ActionKind, args ActionArgs) (BlockStep, bool) {
 			return BlockStep{Action: action, Args: args}, true
 		})
 		if step.Action != ActionWork || step.Args.Stream != "hard" {
@@ -187,9 +187,24 @@ func TestAShiftToPickFrom(t *testing.T) {
 	if games != 1 || !strings.Contains(says, "work until something happens") {
 		t.Fatal("not much of a shift")
 	}
-	withTraits(b, player, func(e *SpatialEntity) { b.playedAtWork(e); b.playedAtWork(e) })
+	view := Observation{ObserverID: player}
+	first, fail := b.doWork(b.Entities[player], view, ActionArgs{Stream: "game"})
+	if fail != nil || first.entity.Choice.Game == nil {
+		t.Fatal("no daily board", fail)
+	}
+	if first.entity.Choice.Task != j.Duty.Action {
+		t.Fatal("game changed the job")
+	}
+	handed, fail := b.doWork(first.entity, view, ActionArgs{Stream: "auto"})
+	if fail != nil || handed.entity.Choice.Game != nil || handed.entity.WorkTask != j.Duty.Action {
+		t.Fatal("delegation lost the duty", fail)
+	}
+	if _, fail = b.doWork(handed.entity, view, ActionArgs{Stream: "game"}); fail == nil {
+		t.Fatal("typed command offered another game")
+	}
+	b.Entities[player] = handed.entity
 	if _, games := list(); games != 0 {
-		t.Fatal("a third game")
+		t.Fatal("a second game")
 	}
 }
 

@@ -32,6 +32,12 @@ func (d *dayPlan) workMenu(parts []simulation.ShiftPart) menuChoice {
 			}
 			choices = append(choices, explained(o.label, fmt.Sprintf("plan effort %d %s", p.Number, o.mode), o.note))
 		}
+		if p.Number == d.gameBlock {
+			label += " — daily game"
+			choices = append(choices, explained("Skip the game", "plan game off", "let my character work"))
+		} else {
+			choices = append(choices, explained("Play the daily game here", fmt.Sprintf("plan game %d", p.Number), "one game across all jobs"))
+		}
 		items = append(items, menuChoice{label: label, items: choices})
 	}
 	return menuChoice{label: "Plan my shift", items: items}
@@ -56,4 +62,21 @@ func (d *dayPlan) setEffort(out io.Writer, line string, parts []simulation.Shift
 		}
 	}
 	fmt.Fprintln(out, "Choose a remaining work block with “plan effort 2 hard”, using easy, normal or hard.")
+}
+
+func (d *dayPlan) setGame(out io.Writer, line string, parts []simulation.ShiftPart) {
+	if line == "plan game off" {
+		d.gameBlock, d.so.GameBlock = 0, 0
+		fmt.Fprintln(out, "Automatic work in every block.")
+		return
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "plan game ")))
+	for _, p := range parts {
+		if err == nil && n > 0 && p.Number == n {
+			d.gameBlock, d.so.GameBlock = n, n
+			fmt.Fprintf(out, "Daily game in block %d. Type “plan work” to start.\n", n)
+			return
+		}
+	}
+	fmt.Fprintln(out, "Choose a remaining work block with “plan game 2”, or use “plan game off”.")
 }

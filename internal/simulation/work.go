@@ -230,7 +230,22 @@ func (b *Town) doWork(actor SpatialEntity, view Observation, args ActionArgs) (s
 	if effect, ok := b.mendTurn(actorID, actor); ok {
 		return effect, nil // condition.go
 	}
-	gameDie, prompt, said, playing := b.jobGameTurn(actorID, &actor, duty, m, args.Stream) // job_games.go
+	// The board can vary independently of the task that earns practice.
+	board := duty
+	if g := actor.Choice.Game; g != nil && actor.Choice.Task == duty.Action && actor.Choice.Cell == actor.Placement.Cell {
+		board.Kind = g.Kind
+	} else if args.Stream == "game" {
+		if actor.Attendance.playedToday(b.now) {
+			return spatialEffect{}, b.namedActionFail("action_unavailable", "job-game-none", "There’s no more work game today.", nil)
+		}
+		board.Kind = b.dailyWorkGame(actorID, actor.Attendance)
+	}
+	gameDie, prompt, said, playing := b.jobGameTurn(actorID, &actor, board, m, args.Stream) // job_games.go
+	if board.Kind != duty.Kind && args.Stream == "game" && actor.Choice.Game != nil {
+		// A different board uses its own instructions, without inventing a duty here.
+		intro := b.lineAt("job-game-how-"+board.Kind, jobGameHows[board.Kind], nil, wordMoment{person: actorID, key: "how"})
+		prompt = intro + " " + b.jobGameAsk(actorID, actor.Choice, m) + " " + b.jobLine(actorID, "auto", nil)
+	}
 	decision := 0
 	if !playing {
 		decision, prompt, said = b.taskChoice(actorID, &actor, duty, m, args.Stream)

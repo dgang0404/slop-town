@@ -154,7 +154,7 @@ func endJob(e *SpatialEntity, which int) {
 		e.setJobs(slices.Delete(jobs, which, which+1))
 	}
 	e.WorkTask = ""
-	e.Attendance = Attendance{}
+	e.Attendance = e.Attendance.newJob()
 	e.Record.Repute = 0
 	e.Leaving = nil
 }

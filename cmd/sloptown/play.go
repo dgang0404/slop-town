@@ -813,6 +813,15 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		if result.Status == "accepted" {
 			s.showGameWindow(out, cmd.Args.Body == "auto") // game_window.go
+			if s.day.playingGame {
+				town := sessionTown(s)
+				if cmd.Action != simulation.ActionWork || town == nil || result.TalkWith != "" || s.day.stopped(s) {
+					s.day.playingGame = false
+				} else if town.Entities[s.player].Choice.Game == nil {
+					s.day.playingGame = false
+					s.day.on = true
+				}
+			}
 		}
 		if result.Status == "accepted" && cmd.Action == simulation.ActionCabinet && !strings.HasPrefix(cmd.Args.Body, "score") { // A go on the job cabinet (job_arcade.go).
 			if town := sessionTown(s); town != nil {

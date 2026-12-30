@@ -20,19 +20,21 @@ import (
 // needs the player, and for anything they type or press; “carry on” goes back
 // to it.
 type dayPlan struct {
-	effort     simulation.ShiftEffort
-	blocks     []string // What's left, the first of them now.
-	so         simulation.BlockSoFar
-	begun      bool // The first has its end, and has been told.
-	on         bool
-	whole      bool        // The rest of the day was planned, not only this part.
-	lately     string      // The last command, not told again when it follows itself.
-	times      int         // How often it has.
-	asked      func() bool // Whether the player wants the day back, looked at between minutes.
-	speed      daySpeed
-	minuteFrom time.Time  // When the minute now passing began.
-	unpaced    bool       // Nothing to watch: a night, or lines piped in.
-	told       *blockTold // What the narrator has told of it.
+	gameBlock   int
+	playingGame bool
+	effort      simulation.ShiftEffort
+	blocks      []string // What's left, the first of them now.
+	so          simulation.BlockSoFar
+	begun       bool // The first has its end, and has been told.
+	on          bool
+	whole       bool        // The rest of the day was planned, not only this part.
+	lately      string      // The last command, not told again when it follows itself.
+	times       int         // How often it has.
+	asked       func() bool // Whether the player wants the day back, looked at between minutes.
+	speed       daySpeed
+	minuteFrom  time.Time  // When the minute now passing began.
+	unpaced     bool       // Nothing to watch: a night, or lines piped in.
+	told        *blockTold // What the narrator has told of it.
 }
 
 const planWord = "plan"
@@ -73,7 +75,7 @@ func (s townSession) planCommand(out io.Writer, line string) (bool, error) {
 	}
 	switch {
 	case line == "stop" && s.day.paused():
-		*s.day = dayPlan{effort: s.day.effort, asked: s.day.asked, speed: s.day.speed}
+		*s.day = dayPlan{gameBlock: s.day.gameBlock, effort: s.day.effort, asked: s.day.asked, speed: s.day.speed}
 		fmt.Fprintln(out, "The rest of the day's yours.")
 		return true, nil
 	case line == "carry on with the day" || line == "carry on" && s.day.paused() && (s.waits == nil || s.waits.task == "" && !s.waits.ok):
@@ -89,6 +91,10 @@ func (s townSession) planCommand(out io.Writer, line string) (bool, error) {
 	town, scene, err := s.planScene()
 	if err != nil || town == nil {
 		return true, err
+	}
+	if strings.HasPrefix(line, "plan game ") {
+		s.day.setGame(out, line, town.WorkParts(scene))
+		return true, nil
 	}
 	if strings.HasPrefix(line, "plan effort ") {
 		s.day.setEffort(out, line, town.WorkParts(scene))
@@ -113,7 +119,7 @@ func (s townSession) planCommand(out io.Writer, line string) (bool, error) {
 		fmt.Fprintf(out, "There's only room today for %d: morning, afternoon and evening, then sleep.\n", max(ends, 1))
 		return true, nil
 	}
-	*s.day = dayPlan{effort: s.day.effort, blocks: picked, on: true, whole: len(picked) > 1, asked: s.day.asked, speed: s.day.speed, minuteFrom: time.Now()}
+	*s.day = dayPlan{gameBlock: s.day.gameBlock, effort: s.day.effort, blocks: picked, on: true, whole: len(picked) > 1, asked: s.day.asked, speed: s.day.speed, minuteFrom: time.Now()}
 	return true, nil
 }
 
@@ -179,7 +185,7 @@ func (s townSession) playDay(out io.Writer, last string) (townCommand, error) {
 		if s.narrator != nil {
 			s.narrator.block = blockTold{quiet: overhearAgain}
 		}
-		d.so = simulation.BlockSoFar{Effort: d.effort, Hurt: town.Entities[s.player].Hurt}
+		d.so = simulation.BlockSoFar{GameBlock: d.gameBlock, Effort: d.effort, Hurt: town.Entities[s.player].Hurt}
 		if ends := town.PartEnds(scene); len(ends) > 0 {
 			if d.whole || d.blocks[0] != simulation.BlockSleep {
 				d.so.Until = ends[d.part(len(ends))]
@@ -238,6 +244,11 @@ func (s townSession) playDay(out io.Writer, last string) (townCommand, error) {
 		return townCommand{}, nil
 	case r.Status != "accepted":
 		d.failed(step.Key())
+		return townCommand{}, nil
+	case step.Action == simulation.ActionWork && step.Args.Stream == "game":
+		d.on = false
+		d.playingGame = true
+		s.showGameWindow(out, false)
 		return townCommand{}, nil
 	case step.Action == simulation.ActionSleep && !r.ContinueWalk && !d.stopped(s):
 		d.next(out)

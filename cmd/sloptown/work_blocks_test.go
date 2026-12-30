@@ -21,3 +21,19 @@ func TestShiftMenuEffort(t *testing.T) {
 		t.Fatal(d.effort)
 	}
 }
+
+func TestPickOneWorkGame(t *testing.T) {
+	d := dayPlan{}
+	parts := []simulation.ShiftPart{{Number: 1}, {Number: 2}}
+	for _, n := range []int{1, 2} {
+		choices := d.workMenu(parts).items[n].items
+		d.setGame(io.Discard, choices[len(choices)-1].value, parts)
+		if d.gameBlock != n || d.so.GameBlock != n {
+			t.Fatal(d.gameBlock)
+		}
+	}
+	d.setGame(io.Discard, "plan game off", parts)
+	if d.gameBlock != 0 || d.so.GameBlock != 0 {
+		t.Fatal("still selected")
+	}
+}

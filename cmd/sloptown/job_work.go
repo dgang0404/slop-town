@@ -24,7 +24,7 @@ func jobExplanation(w simulation.JobWork) string {
 	}
 	switch {
 	case w.Serving:
-		says = append(says, "This work is talk: the people who come to you are townsfolk, each on their own day, and you look after them by talking with them. There's no game to it.")
+		says = append(says, "This work is talk: the people who come to you are townsfolk, each on their own day, and you look after them by talking with them.")
 	default:
 		says = append(says, "On shift, type “work” and your character gets on with it.")
 		if w.Moment != "" {
@@ -35,10 +35,8 @@ func jobExplanation(w simulation.JobWork) string {
 		if w.Sorts {
 			says = append(says, "Or type “work sort” for a sorting game: each ticket goes in the left tray or the right one by its number.")
 		}
-		if game := jobGameHelp[w.Kind]; game != "" {
-			says = append(says, "Or type “work game” for its mini-game in the game window: "+game+" Each move is a minute of town time.")
-		}
 	}
+	says = append(says, "Choose one optional game in Plan my shift or type “work game” at your station. Games rotate across jobs. Each move takes one town minute.")
 	var trains []string
 	for _, s := range w.Practice {
 		if word := statWords[s]; word != "" {
@@ -79,13 +77,4 @@ func joinAnd(items []string) string {
 		return strings.Join(items, "")
 	}
 	return strings.Join(items[:len(items)-1], ", ") + " and " + items[len(items)-1]
-}
-
-// jobGameHelp says what each kind of work's mini-game is (job_games.go).
-var jobGameHelp = map[string]string{
-	"keeping":  "put each numbered thing in the right pigeonhole.",
-	"carrying": "pick the order of the stops, and the shortest way round does best.",
-	"making":   "add a bit at a time up to the line, and stop before you go past it.",
-	"tending":  "it drifts on its own; nudge it up, down or hold, to keep it where it should be.",
-	"watching": "something stirs, and you work out where to look from what you hear and see.",
 }

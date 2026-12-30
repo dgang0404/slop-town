@@ -49,11 +49,12 @@ type BlockStep struct {
 
 // BlockSoFar is what a block has to remember between commands.
 type BlockSoFar struct {
-	Effort ShiftEffort
-	Until  int64           // When this part of the day ends.
-	Failed map[string]bool // Commands refused, which it doesn't try again.
-	Hungry bool            // They've been told there's nothing to eat.
-	Hurt   int
+	GameBlock int
+	Effort    ShiftEffort
+	Until     int64           // When this part of the day ends.
+	Failed    map[string]bool // Commands refused, which it doesn't try again.
+	Hungry    bool            // They've been told there's nothing to eat.
+	Hurt      int
 }
 
 // Key names a step, for Failed.
@@ -162,7 +163,7 @@ func (b Town) NextInBlock(scene Scene, block string, so BlockSoFar) BlockStep {
 	}
 	switch block {
 	case BlockWork:
-		return b.blockWork(id, e, so.Effort, can)
+		return b.blockWork(id, e, so, can)
 	case BlockBuilding:
 		return b.blockBuilding(id, e, can)
 	case BlockFriends:
@@ -317,7 +318,7 @@ func (b *Town) sortedNear(id string, home bool) []string {
 	return out
 }
 
-func (b *Town) blockWork(id string, e SpatialEntity, effort ShiftEffort, can blockCan) BlockStep {
+func (b *Town) blockWork(id string, e SpatialEntity, so BlockSoFar, can blockCan) BlockStep {
 	start, end, ok := b.blockShift(id)
 	minute := b.ClockMinute(b.now)
 	switch {
@@ -361,7 +362,12 @@ func (b *Town) blockWork(id string, e SpatialEntity, effort ShiftEffort, can blo
 			}
 			return b.blockWait(b.now + part.End - minute)
 		}
-		mode = effort.mode(part.Number)
+		if part.Number == so.GameBlock && !e.Attendance.playedToday(b.now) && e.Choice.Game == nil {
+			if s, ok := can(ActionWork, ActionArgs{Stream: "game"}); ok {
+				return s
+			}
+		}
+		mode = so.Effort.mode(part.Number)
 		break
 	}
 	if s, ok := can(ActionWork, ActionArgs{Stream: mode, Until: "shift"}); ok {

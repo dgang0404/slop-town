@@ -78,7 +78,7 @@ Parts of a supply chain (chain_parts.go):
 - `partsMost` (3) is the most parts anybody has in a shift, the owner's number.
 
 What a shift offers (shift_list.go), the owner's numbers:
-- `shiftGamesMost` (2) is the most mini-games it offers.
+- One optional work game per working day across all jobs, by the owner's work-block decision.
 - `shiftTalksMost` (3) is the most people it offers to talk to at once.
 
 Breaking and mending buildings (building_parts.go). These are the same for everyone; the people bring the rest:

@@ -6,16 +6,8 @@ import (
 	"strings"
 )
 
-// What there is to do on a shift, to pick from (owner, 27 December 2026: "im
-// tying to lplay 2 times tops and talk to a few ppl and do 1-3 suplly chani";
-// the shape by the question tool: "I pick from a few"). It offers more than
-// anybody needs, and leaving some undone is fine. The rest of the shift runs
-// by itself. Each thing is an ordinary command, so nothing here is a rule.
-
-const (
-	shiftGamesMost = 2 // The most mini-games offered in a shift (owner: "2 times tops").
-	shiftTalksMost = 3 // The most people offered to talk to at once ("a few").
-)
+// The shift lists opportunities. Only starting the daily game uses it.
+const shiftTalksMost = 3
 
 var shiftListIDs = []string{"shift-game", "shift-game-again", "shift-talk", "shift-rest", "shift-packed", "shift-carried", "shift-put", "shift-later", "shift-away", "shift-left"}
 
@@ -86,19 +78,10 @@ func (b Town) ShiftItems(scene Scene) (items []ShiftItem) {
 	if !here {
 		return items
 	}
-	if duties := b.tasksInReach(id); len(duties) > 0 && slices.Contains(jobGameKinds, duties[0].Kind) {
-		played := 0
-		if e.Attendance.GameDay == day {
-			played = e.Attendance.Games
-		}
+	if duties := b.tasksInReach(id); len(duties) > 0 && !e.Attendance.playedToday(b.now) {
 		words := b.wordsFor(id, duties[0].Action)
-		if vars := map[string]string{"work": strings.TrimSpace(words.Doing + " " + words.Thing)}; played < shiftGamesMost {
-			line, fallback := "shift-game", "Play {work} as a game"
-			if played > 0 {
-				line, fallback = "shift-game-again", "Another game of {work}"
-			}
-			items = append(items, ShiftItem{Say: b.fillPhrase(line, fallback, vars), Command: "work game"})
-		}
+		vars := map[string]string{"work": strings.TrimSpace(words.Doing + " " + words.Thing)}
+		items = append(items, ShiftItem{Say: b.fillPhrase("shift-game", "Play {work} as a game", vars), Command: "work game"})
 	}
 	talks := 0
 	for _, who := range b.peopleOn(place) {
@@ -122,4 +105,5 @@ func (b *Town) playedAtWork(e *SpatialEntity) {
 		e.Attendance.GameDay, e.Attendance.Games = day, 0
 	}
 	e.Attendance.Games++
+	e.Attendance.GamesStarted++
 }

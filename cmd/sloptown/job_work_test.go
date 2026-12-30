@@ -21,7 +21,7 @@ func TestAJobExplainsItsWork(t *testing.T) {
 		{simulation.JobWork{Doing: "kneading", Thing: "the dough", Kind: "making", Moment: "The dough's sticky.", Practice: []string{"coordination"}},
 			[]string{"like “The dough's sticky.” Each time", "“Deft hands”"}, []string{"work sort"}},
 		{simulation.JobWork{Doing: "serving", Thing: "a customer", Kind: "serving", Serving: true},
-			[]string{"This work is talk", "no game"}, []string{"work choices", "work sort"}},
+			[]string{"This work is talk", "one optional game"}, []string{"work choices", "work sort"}},
 	} {
 		got := jobExplanation(tc.work)
 		for _, w := range tc.want {

@@ -12,8 +12,9 @@ type Attendance struct {
 	NextLunch, OfferedMeal int64
 	Worked, Day, MealDay   int64
 	Minutes, Notices       int
-	GameDay                int64 `json:",omitempty"` // The day of the last work game, and how many that day (shift_list.go).
-	Games                  int   `json:",omitempty"`
+	GameDay                int64  `json:",omitempty"` // The day of the last work game, and how many that day (shift_list.go).
+	Games                  int    `json:",omitempty"`
+	GamesStarted           uint64 `json:",omitempty"`
 }
 
 func (b *Town) shiftHere(id string, tick int64) (*Business, int64, int64, bool) {
