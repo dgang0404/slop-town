@@ -1,0 +1,18 @@
+# Make the existing town play well
+
+The owner has paused new features. This is the current work on main. Leave the Underslop alone. Keep the working day already built. Defer new activities, further work-block features, voice selection and multiplayer development until the owner has tried the repairs.
+
+## Repair order
+
+1. **Crashes and broken commands.** The owner confirmed the destroyed-stock save repair. Reproduce the separate walking crash with a copy and capture the last move and error. Compare clicking the music stand, walking to it and using the same action from the buttons. Check every listed job command against the parser, starting with `copy out a tune for a beginner`. Keep pay, possessions and time intact on rejected commands.
+2. **One Play panel.** See [terminal](terminal.md#play-panel-cleanup). Keep the map visible, with narration, nearby actions and current choices first. Use inline lists, Back and Escape. Arrow keys should move through the current question first. Never transfer a flute by selecting a person and pressing Enter by accident. Confirm the recipient and item, with Cancel first. Keep Terminal for history and typing. Check keyboard, phone, map and screen reader in live play.
+3. **Six everyday groups.** People covers social actions and gifts. Go somewhere includes home, shops and Work. Look around covers senses and objects. Free time includes waiting, planning, music, hobbies and games. Look after yourself includes meals, rest and hygiene. My things holds belongings, money and commitments. Keep Settings in the header. Show a hint for the selected choice. Keep help and saving reachable.
+4. **Context.** Put Carry on first when interrupted. At work put the current shift and daily game in reach. Hide applying where already employed and explain why if typed. Remove finished and impossible choices. Check duplicate job games in the town's cabinet. Never hide an action's only route. Opening menus and looking must stay free.
+5. **Conversation and text.** Put relevant replies first, collapse used questions, group other topics and keep leaving easy. Check mismatched replies, names, pronouns and raw braces in descriptions, including the door, telephone and cabinet. Avoid making every overheard remark a prompt.
+6. **Sound.** Reduce repeated footsteps and bird calls. Leave silence between bursts even as the clock advances quickly. Keep music clear and other ambience subtle. Check music on the move, stopping it away from home and mute. Portable players already exist. Check what the player can discover and operate.
+7. **Combat already in town.** Reproduce the reported sequence of attacking until someone goes down, examining twice and trying to hit them again. Examine currently can say standing while attack says down. Align posture, map, narration and choices. Compare the base game with Brawler enabled, including when the fight panel appears, available defence and exits, and fatigue after a shift. No new attacks or combat systems.
+8. **Play before resuming features.** Play ordinary days in a village and a large town through the map and buttons, then the keyboard. Include work, lunch, conversation, shopping, evening, sleep, saving and reopening. Record dead ends, time spent waiting and whether an ordinary day approaches 10–15 minutes. Repeat each reported failure in the real interface before calling it resolved.
+
+## Handover
+
+The four blocks and rotating game are on main. See [work blocks](work-blocks.md). The first panel pass is 3056be08. Sample panel checks passed, but live gift, focus and responsive checks remain open. Keep evidence here. Run package short checks sequentially because overlapping runs timed out.

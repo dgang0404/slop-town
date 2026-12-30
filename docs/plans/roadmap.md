@@ -4,9 +4,16 @@ Written 14 December 2026, from every plan and the owner's decisions to date. It 
 
 [Where this is going](end-goal.md) is the purpose. Each item's own plan has the detail. This page is only the order and the prompts. [The master design, checked against the plans](master-design-coverage.md) lists every section of the design, where it stands, and the gaps still to decide.
 
-## Work shifts in blocks
+## Current priority — playability repairs
 
-In progress. [A working day in Slop Town](work-blocks.md) sets the order for making blocks standard for every shift, with one optional daily game and time for conversations. Begin with the shift itself.
+**New features are paused by the owner.** Follow [Make the existing town play well](playability.md) before the numbered steps below. This takes priority over older sequencing notes.
+
+1. Fix crashes, save failures and commands that do nothing.
+2. Check the inline Play panel, its six groups, safe gifts and choices that fit the situation.
+3. Repair conversation flow and wording, sound repetition and existing town combat.
+4. Play complete days using the map, buttons and keyboard. Review with the owner before resuming features.
+
+[Work blocks](work-blocks.md) and the daily game are already in the game. Repair what is there and defer additions.
 
 ## Working rules (every prompt starts from these)
 
