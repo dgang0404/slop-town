@@ -522,3 +522,8 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 #talk-reply:not(:empty) { margin-top: 10px }
 
 #hearing { margin: 4px 0; font-size: .9em; opacity: .85 }
+
+/* Play stays in its column or phone tab, including map selections. */
+#play #act-dialog { position: static; width: 100%; margin: 0; box-sizing: border-box; max-height: none; box-shadow: none }
+#play:has(#act-dialog[open]) #do { display: none }
+:is(#act-list, #actions) button:not(:focus):not(:hover) small { display: none }

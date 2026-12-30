@@ -10,18 +10,18 @@
 <body>
 <header>
   <div class="now"><p id="clock" hidden></p><p id="about-you" aria-label="You" hidden></p></div>
-  <span class="corner"><button id="settings" aria-haspopup="dialog" hidden title="How the game looks, reads and plays">Settings</button><button id="show-credits">Credits</button><button id="leave" aria-haspopup="dialog" hidden>Save and quit</button></span>
+  <span class="corner"><button id="settings" aria-controls="act-dialog" hidden title="How the game looks, reads and plays">Settings</button><button id="show-credits">Credits</button><button id="leave" aria-haspopup="dialog" hidden>Save and quit</button></span>
 </header>
 <nav class="sections" aria-label="Game panels">
   <button aria-controls="maps" aria-pressed="true">Maps</button>
-  <button aria-controls="play" aria-pressed="false">Actions</button>
+  <button aria-controls="play" aria-pressed="false">Play</button>
   <button aria-controls="terminal" aria-pressed="false" hidden>Terminal</button>
 </nav>
 <section id="start" aria-labelledby="start-title" hidden></section>
 <main data-panel="maps">
   <div id="maps">
   <section class="panel tiles" aria-label="Town map">
-    <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span class="zoom"><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="big-map" aria-pressed="false" title="Give the map most of the page">Big map</button><button id="all-commands" aria-haspopup="dialog" hidden title="Every command in the game, the same as the terminal's, each with a note on what it does">Commands</button><span id="beside" role="group" aria-label="Beside the big map" hidden><button id="beside-terminal" aria-pressed="true" title="The terminal beside the map">Terminal</button><button id="beside-menu" aria-pressed="false" title="The menu beside the map, instead of the terminal">Menu</button><button id="beside-commands" aria-pressed="false" title="Every command beside the map, each with a note on what it does">Commands</button></span></span><span aria-hidden="true">↑ N</span></div>
+    <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span class="zoom"><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="big-map" aria-pressed="false" title="Give the map most of the page">Big map</button><button id="all-commands" aria-controls="act-dialog" hidden title="Every command in the game, the same as the terminal's, each with a note on what it does">Play</button><span id="beside" role="group" aria-label="Beside the big map" hidden><button id="beside-commands" aria-pressed="true">Play</button><button id="beside-terminal" aria-pressed="false">Terminal</button></span></span><span aria-hidden="true">↑ N</span></div>
     <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys or W, A, S and D to walk, and Space to wait. E opens what you can do here.">
       <div id="map" role="table" aria-label="Observed squares"></div>
       <div id="walk-bar"></div>
@@ -57,7 +57,7 @@
         <button data-key="east" aria-label="Walk east" title="Walk one step east (right arrow)">→</button>
         <button data-key="south" aria-label="Walk south" title="Walk one step south (down arrow)">↓</button>
       </div>
-      <button id="act" aria-keyshortcuts="E" aria-haspopup="dialog" hidden title="Everything you can do with the people and things near you. Press E.">What's near me <kbd>E</kbd></button>
+      <button id="act" aria-keyshortcuts="E" aria-controls="act-dialog" hidden title="Everything you can do with the people and things near you. Press E.">What's near me <kbd>E</kbd></button>
       <button id="things" aria-keyshortcuts="I" aria-controls="game" title="Look at the things you have: a bug you caught, a book you carry. Press I.">Your things <kbd>I</kbd></button>
       <p>Arrow keys or W A S D to walk, held down to keep going · Space to wait · Click anyone or anything on the map</p>
       <p id="status" role="status"></p>

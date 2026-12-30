@@ -862,6 +862,29 @@ function reopen(items, path, show, title = "", back, gone = []) {
   reopen(item.items, path.slice(1), show, item.sure || titleOf(item), () => show(title, items, back, gone), [...gone, path[0]]);
 }
 
+function playChoices(tree) {
+  if (!tree.some(item => item.quick)) return tree;
+  const named = name => tree.find(item => titleOf(item) === name);
+  const work = named("Work"), wait = named("Pass the time");
+  const extra = tree.filter(item => !item.act && !item.quick && titleOf(item) !== "Settings");
+  const result = [];
+  for (const item of tree) {
+    if (!item.quick || item === work || item === wait) continue;
+    switch (titleOf(item)) {
+      case "Talk to": result.push({...item, label:"People…"}); break;
+      case "Use your senses": result.push({...item, label:"Look around…"}); break;
+      case "Go somewhere": result.push({...item, items:[...(work ? [work] : []), ...item.items]}); break;
+      case "Free time": result.push({...item, items:[...(wait?.items || []), ...item.items]}); break;
+      case "My things": result.push({...item, items:[...item.items, ...extra]}); break;
+      default: result.push(item);
+    }
+  }
+  const nearby = tree.find(item => item.act);
+  if (nearby) result.unshift(nearby);
+  if (!named("My things")) result.push(...extra);
+  return result;
+}
+
 function drawMenu(tree, path = []) {
   const ends = tree.find(item => item.ends);
   const asked = ends && !tree.some(item => item.act);
@@ -889,8 +912,7 @@ function drawMenu(tree, path = []) {
     for (const item of lists) el("actions").append(noteButton(item.label, () => panelLevel(plain(item.label).replace(/…$/, ""), item.items, () => drawMenu(tree))));
     return;
   }
-  const more = tree.filter(item => !item.quick && !item.act);
-  reopen([...tree.filter(item => item.quick), {label: "Everything else… // settings, saved games, notes and help", items: more}], path, panelLevel);
+  reopen(playChoices(tree), path, panelLevel);
 }
 
 // One level of the menu as buttons, each with a few words on what it does.
@@ -900,7 +922,7 @@ function panelLevel(title, items, back, path = []) {
     if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back, path), [...path, titleOf(item)]);
     else { showMenu(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
-  }) : noteButton(item.label, () => choose(item.value, item.stay && path)));
+  }) : noteButton(item.label, () => choose(item.value, item.stay && path), item.value));
   if (back && !items.some(item => item.value === "back")) {
     const button = noteButton("← Back", () => { back(); el("actions").firstElementChild?.focus({preventScroll: true}); });
     button.className = "back";
@@ -911,11 +933,17 @@ function panelLevel(title, items, back, path = []) {
   el("do-title").scrollIntoView({block: "nearest"});
 }
 
-function noteButton(label, press) {
+function noteButton(label, press, value) {
   const button = document.createElement("button"), note = label.split(" // ")[1];
   button.textContent = plain(label);
   if (note) button.append(Object.assign(document.createElement("small"), {textContent: note}));
-  button.onclick = press;
+  button.onclick = /^give .+ to /i.test(value || plain(label)) ? () => {
+    const cancel = noteButton("Cancel", () => { group.replaceWith(button); button.focus(); });
+    const group = document.createElement("div");
+    group.append(cancel, noteButton("Confirm — " + plain(label), press));
+    button.replaceWith(group);
+    cancel.focus();
+  } : press;
   return button;
 }
 
@@ -1118,7 +1146,7 @@ function likely(choice) {
 const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
 let fills = 0; // Of clicks close together, only the last fills the box.
 async function fillCommand(look, first = []) {
-  if (!el("command").offsetParent && besideMap !== "terminal") {
+  if (!el("command").offsetParent || besideMap !== "terminal") {
     openAct(undefined, {...look, first}); // The command box is away, so what can be done is listed instead.
     return;
   }
@@ -1148,6 +1176,11 @@ async function fillCommand(look, first = []) {
   while (/^talk to /.test(choices[at]?.value || "")) at++;
   choices.splice(at, 0, ...first);
   if (look.things.includes("you")) add(aboutThings(tree, ["you"]).flatMap(a => a.items));
+  // Never prefill a gift under a walking key, even with the terminal visible.
+  if (choices.some(c => /^give .+ to /i.test(c.value || ""))) {
+    openAct(undefined, {...look, first});
+    return;
+  }
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   chosen = null;
   if (!choices.length) {
@@ -1265,36 +1298,20 @@ el("act").onclick = () => openAct();
 const titleOf = item => plain(item.label).replace(/…$/, ""); // Without its hint.
 const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
 el("act-close").onclick = () => closeMenu();
-// A click on the map, or anywhere outside the menu, closes it (owner, 22 December 2026).
-actDialog.addEventListener("click", event => {
-  if (docked || event.target !== actDialog) return;
-  const r = actDialog.getBoundingClientRect();
-  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeMenu();
-});
-actDialog.onclose = () => {
-  if (!actDialog.open) ++actRevision;
-  document.querySelector("main").classList.remove("menu-in-terminal"); // The terminal comes back.
-  actDialog.removeAttribute("style");
-};
-// On a wide screen the menu takes the terminal's place, in its box, rather
-// than over it with the terminal showing behind (owner, 23 December 2026).
+// On smaller layouts the same controls live inside Play, in document flow.
+actDialog.onclose = () => { if (!actDialog.open) ++actRevision; };
 function showMenu() {
-  if (!actDialog.open) actDialog.showModal();
-  const terminal = el("terminal");
-  el("act-close").textContent = "Close";
-  el("act-close").title = "Close the menu (Esc)";
-  if (!matchMedia("(min-width: 901px)").matches || terminal.hidden || !terminal.offsetWidth) return;
-  // In the terminal's box, the way back says where it goes (owner, 26
-  // December 2026: no way to flip back was plain). Commands or E bring the
-  // menu again.
-  el("act-close").textContent = "Back to the terminal";
-  el("act-close").title = "Back to the terminal (Esc). Commands or E opens the menu again.";
-  const r = terminal.getBoundingClientRect();
-  Object.assign(actDialog.style, {position: "fixed", margin: "0", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", maxWidth: "none", maxHeight: r.height + "px", boxSizing: "border-box"});
-  document.querySelector("main").classList.add("menu-in-terminal");
+  if (hasTerminal && main.classList.contains("big-map") && matchMedia("(min-width: 901px)").matches && !main.classList.contains("no-menu")) {
+    setBeside("commands", false);
+    return;
+  }
+  el("play").prepend(actDialog);
+  if (!actDialog.open) actDialog.show();
+  if (matchMedia("(max-width: 900px)").matches) document.querySelector('.sections [aria-controls="play"]').click();
+  actDialog.scrollIntoView({block:"nearest"});
 }
 actDialog.onkeydown = event => {
-  if (docked && event.key === "Escape") { // A dialog in the page doesn't do this by itself.
+  if (event.key === "Escape") { // A dialog in the page doesn't do this by itself.
     event.preventDefault();
     if (el("act-back").hidden) closeMenu();
     else el("act-back").click();
@@ -1302,7 +1319,7 @@ actDialog.onkeydown = event => {
   }
   if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;
   event.preventDefault();
-  const buttons = [...actDialog.querySelectorAll("button:enabled")];
+  const buttons = [...actDialog.querySelectorAll("button:enabled")].filter(b => b.offsetWidth);
   const at = buttons.indexOf(document.activeElement);
   const delta = event.key === "ArrowDown" ? 1 : -1;
   buttons[(at + delta + buttons.length) % buttons.length].focus();
@@ -1311,7 +1328,7 @@ actDialog.onkeydown = event => {
 function actLevel(title, choices, back, path = [], quiet = false) {
   el("act-title").textContent = title;
   actList.replaceChildren();
-  const add = (label, select) => actList.append(noteButton(label, select));
+  const add = (label, select, value) => actList.append(noteButton(label, select, value));
   const here = () => actLevel(title, choices, back, path);
   el("act-ask").hidden = true;
   for (const item of choices) {
@@ -1321,9 +1338,10 @@ function actLevel(title, choices, back, path = [], quiet = false) {
       else if (item.value === "back" && back) back();
       else if (walkFor(item.value)) { closeMenu(); choose(item.value); } // To be watched on the map.
       else openAct(item.value, actLook, "", item.stay ? path : []);
-    });
+    }, item.value);
   }
-  actBack(back);
+  actBack(back || (docked && actLook ? closeMenu : null));
+  if (docked) el("commands").scrollTop = 0;
   actDialog.scrollTop = 0;
   if (!quiet) actList.firstElementChild?.focus({preventScroll:true}); // Quietly, the keys stay with the map.
 }
@@ -1421,7 +1439,10 @@ function showAct(tree, unasked, path = []) {
     }
     return;
   }
-  if (docked && !path.length) { actLevel("Commands", tree.filter(item => !item.act)); return; }
+  if (docked && path[0] !== "Settings") {
+    reopen(playChoices(tree), path, actLevel, "Play");
+    return;
+  }
   const choices = local ? [...local.items, {label: "All commands…", items: tree.filter(item => !item.act)}] : tree;
   reopen(choices, path, actLevel, local ? "What's near me" : "Choose");
 }
@@ -1483,15 +1504,15 @@ function setBigMap(on) {
 // Beside the big map there's room for one of three: the terminal, the menu or
 // every command. These buttons say which (owner, 26 December 2026: "it needs
 // to switch between all 3").
-const besides = ["terminal", "menu", "commands"];
-let besideMap = besides.includes(localStorage.getItem("slop-beside")) ? localStorage.getItem("slop-beside") : localStorage.getItem("slop-beside-menu") === "1" ? "menu" : "terminal";
-function setBeside(which) {
+const besides = ["commands", "terminal"];
+let besideMap = localStorage.getItem("slop-beside") === "terminal" ? "terminal" : "commands";
+function setBeside(which, refresh = true) {
   besideMap = which;
   localStorage.setItem("slop-beside", which);
-  applyBeside();
+  applyBeside(refresh);
   if (which === "terminal") el("scrollback").scrollTop = el("scrollback").scrollHeight;
 }
-function applyBeside() {
+function applyBeside(refresh = true) {
   const main = document.querySelector("main");
   for (const which of besides) {
     main.classList.toggle("beside-" + which, besideMap === which);
@@ -1506,8 +1527,10 @@ function applyBeside() {
   if (dock) {
     el("commands").append(actDialog);
     actDialog.show();
-    showCommands(true);
+    if (refresh) showCommands(true);
   } else {
+    actList.replaceChildren();
+    actLook = null;
     document.body.append(actDialog);
   }
 }
@@ -1522,8 +1545,14 @@ el("all-commands").onclick = () => { if (!blocked()) showCommands(); };
 // Settings, in one press from the top of the page (owner, 28 December 2026).
 el("settings").onclick = async () => {
   if (blocked()) return;
-  await showCommands();
-  [...actList.children].find(button => button.firstChild?.textContent.trim() === "Settings…")?.click();
+  const tree = await (await request("/menu")).json();
+  const settings = tree.find(item => titleOf(item) === "Settings");
+  if (!settings?.items) return;
+  if (!actDialog.open) showMenu();
+  ++actRevision;
+  actLook = null;
+  actReply.textContent = "";
+  actLevel("Settings", settings.items, closeMenu, ["Settings"]);
 };
 async function showCommands(quiet = false) {
   const revision = ++actRevision;
@@ -1532,7 +1561,7 @@ async function showCommands(quiet = false) {
     actList.replaceChildren();
     actBack(null);
     el("act-ask").hidden = true;
-    el("act-title").textContent = "Commands";
+    el("act-title").textContent = "Play";
     actReply.textContent = "One moment…";
   }
   if (!actDialog.open) showMenu();
@@ -1541,7 +1570,7 @@ async function showCommands(quiet = false) {
     if (revision !== actRevision) return;
     actReply.textContent = "";
     if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
-    actLevel("Commands", tree.filter(item => !item.act), undefined, [], quiet);
+    actLevel("Play", playChoices(tree), undefined, [], quiet);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
