@@ -306,3 +306,19 @@ around filled-in words. The typed commands are still `slots on` and
 `slots off`. Keep the marked developer printouts as they are. No
 printouts were recorded. Build, vet, the slot and save settings checks,
 and the marked text tests passed.
+
+### Keeping Settings within reach (30 December 2026)
+
+A hint could disappear as the mouse went down, moving the button before
+the click finished. Keep hints visible on hover and keyboard focus.
+Opening Settings also brings the Play tab forward on a phone, even if
+the menu was already open on another tab.
+
+On a copy of the shop save in Chromium at 1280 and 390 pixels wide,
+clicked through Settings to hide and show braces at both widths. The
+telephone, cabinet and door stayed in the description each time. No
+screen reader was tried. Build, vet, JavaScript syntax and the terminal
+and page short tests passed. The earlier simulation short run passed
+in 2661.644 seconds. The gossip run is still running and the names run
+is queued behind it. Their logs are gossip-sim.log and names-sim.log
+in /tmp/tmp.FzqeeRMtP2 while this session lasts.

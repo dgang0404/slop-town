@@ -1567,7 +1567,7 @@ el("settings").onclick = async () => {
   const tree = await (await request("/menu")).json();
   const settings = tree.find(item => titleOf(item) === "Settings");
   if (!settings?.items) return;
-  if (!actDialog.open) showMenu();
+  showMenu();
   ++actRevision;
   actLook = null;
   actReply.textContent = "";

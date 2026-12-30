@@ -526,4 +526,4 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 /* Play stays in its column or phone tab, including map selections. */
 #play #act-dialog { position: static; width: 100%; margin: 0; box-sizing: border-box; max-height: none; box-shadow: none }
 #play:has(#act-dialog[open]) #do { display: none }
-:is(#act-list, #actions) button:not(:focus):not(:hover) small { display: none }
+:is(#act-list, #actions) button:not(:focus-visible):not(:hover) small { display: none }
