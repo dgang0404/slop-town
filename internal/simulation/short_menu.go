@@ -145,7 +145,7 @@ func (b *Town) ConversationChoices(speaker, listener string, choices []DialogueC
 	used := map[SpeechLine]bool{}
 	for _, line := range said {
 		key := questionKey(line)
-		if b.actOf(key).key == "ask" || toneTopic(key) != "" || key.Intent == likeIntent {
+		if b.actOf(key).key == "ask" || toneTopic(key) != "" || key.Intent == likeIntent || (key.Intent == "personal" && key.Topic == "review") {
 			used[key] = true
 		}
 	}
@@ -159,6 +159,14 @@ func (b *Town) ConversationChoices(speaker, listener string, choices []DialogueC
 			c.Group = ""
 			direct = append(direct, c)
 		default:
+			if c.Group == "" {
+				switch {
+				case bornAskLine(line):
+					c.Group = "Age and birthday…"
+				case opinionAskLine(line):
+					c.Group = "Life in town…"
+				}
+			}
 			fresh = append(fresh, c)
 		}
 	}
@@ -174,6 +182,15 @@ func (b *Town) ConversationChoices(speaker, listener string, choices []DialogueC
 			chat++
 			if len(said) > 0 || len(direct) > 0 || chat > shortMenuSize {
 				c.Group = b.actLabel(b.actOf(c.Line))
+			}
+		}
+		// Once talking, leave the current exchange and the way out in
+		// reach. Keep less immediate acts in their usual order together.
+		if len(said) > 0 || len(direct) > 0 {
+			switch b.actOf(c.Line).key {
+			case "ask", "tell", "chat", "end", "change":
+			default:
+				c.Group = "More topics…" + GroupStep + c.Group
 			}
 		}
 		other = append(other, c)

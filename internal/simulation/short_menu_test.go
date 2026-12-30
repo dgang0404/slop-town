@@ -77,3 +77,30 @@ func TestConversationChoices(t *testing.T) {
 		t.Fatal("another conversation inherited questions")
 	}
 }
+
+func TestConversationTopics(t *testing.T) {
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	review := SpeechLine{Intent: "personal", Topic: "review", Tone: "plain"}
+	options := []DialogueChoice{
+		{Line: greetingLine}, {Line: review}, {Line: WalkNoLine},
+		{Line: SpeechLine{Topic: bornAskTopic + "age"}},
+		{Line: SpeechLine{Topic: opinionAskTopic + "town"}},
+		{Line: SpeechLine{Topic: endTalkTopic}},
+	}
+	direct, rest, asked := b.ConversationChoices(player, "", options, []SpeechLine{review})
+	if len(asked) != 1 || asked[0].Line != review || len(direct) != 1 || direct[0].Line != WalkNoLine {
+		t.Fatal(direct, asked)
+	}
+	var groups []string
+	for _, c := range rest {
+		groups = append(groups, c.Group)
+	}
+	if !slices.Equal(groups, []string{
+		"More topics…" + GroupStep + "Greet…",
+		"Ask…" + GroupStep + "Age and birthday…",
+		"Ask…" + GroupStep + "Life in town…",
+		"End the talk…",
+	}) {
+		t.Fatal(groups)
+	}
+}

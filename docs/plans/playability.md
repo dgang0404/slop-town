@@ -159,3 +159,16 @@ playtest comes from a separate pack and is unchanged.
 Rebuilt the catalogue and checked it against the SQL. Build, vet, lexicon
 short tests and focused simulation tests passed. TestFlirtRepliesMatch
 checks every paired row and the fallback for older saves.
+
+### Shorter follow-up menus
+
+After a check-in the shop menu now has ten entries instead of fourteen.
+In Chromium I repeated the exchange at 1280 and 390 pixels, including
+Already asked and leaving the conversation. The page also has its separate
+button for changing whom to ask. More topics holds greetings, offers,
+promises, jokes and lies during a conversation. Ask groups age and birthday
+together and puts opinions about town together. Asking the boss how work is
+going now counts as a question even though it starts out as casual chat.
+
+Build, vet and focused simulation and terminal checks passed, including
+numbered choices, nested groups and choosing words carefully.
