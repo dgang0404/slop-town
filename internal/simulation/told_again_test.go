@@ -113,3 +113,40 @@ func TestAnErrandAskedCoolly(t *testing.T) {
 		t.Fatal("asked warmly by someone who barely likes you:", cool)
 	}
 }
+
+func TestNewsFollowUpUsesTheUntoldStory(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	var others []string
+	for _, id := range b.Residents() {
+		if id != player {
+			others = append(others, id)
+		}
+	}
+	teller, seen := others[0], others[1]
+	old := NotebookEntry{Tick: b.now, SourceSequence: 900001, Subject: seen, Action: SightBugCatch}
+	fresh := old
+	fresh.SourceSequence++
+	fresh.Action = SightFall
+	b.Notebooks = map[string][]NotebookEntry{
+		teller: {old, fresh},
+		player: {{Subject: teller, Action: ActionSpeak, Reported: old.SourceSequence}},
+	}
+	ask := DialogueChoice{Line: MoreNewsLine}
+	view := Observation{ObserverID: teller}
+	if got := b.answer(player, view, ask); got.ReplySource != fresh.SourceSequence {
+		t.Fatal("skipped the new story", got.Reply)
+	}
+	b.Notebooks[player] = append(b.Notebooks[player], NotebookEntry{Subject: teller, Action: ActionSpeak, Reported: fresh.SourceSequence})
+	if got := b.answer(player, view, ask); got.ReplySource != 0 || got.Reply != b.noMemoryReply(moreNewsTopic) {
+		t.Fatal("repeated old news", got.Reply)
+	}
+	choices := []DialogueChoice{{Line: HelpLine}, ask}
+	direct, _, _ := b.ConversationChoices(player, teller, choices, []SpeechLine{NewsLine})
+	if len(direct) != 1 || direct[0].Line != MoreNewsLine {
+		t.Fatal(direct)
+	}
+	_, _, asked := b.ConversationChoices(player, teller, choices, []SpeechLine{NewsLine, MoreNewsLine})
+	if len(asked) != 1 || asked[0].Line != MoreNewsLine {
+		t.Fatal(asked)
+	}
+}

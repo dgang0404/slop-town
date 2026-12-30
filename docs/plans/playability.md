@@ -204,3 +204,13 @@ Rebuilt the catalogue and checked it against the SQL. Build, vet and
 focused checks passed, including TestGossipIsTrue, TestGossipQuestionGetsOneStory
 and both ways of settling a promise. The new test covers all four subjects
 with a player and a townsperson asking.
+
+### What else have you heard?
+
+When the speaker already has this follow-up, put it in reach just after
+asking for news, including a change of tone. It used to skip the first
+story regardless of whether anyone had told it. Now it passes over stories
+this listener already told the asker. With nothing else to tell they say
+so. Asking the ordinary news question again can still get “As I said”.
+Build, vet and focused tests passed including TestNewsFollowUpUsesTheUntoldStory,
+TestNewsToldAgainSaysSo and TestFollowUps.

@@ -155,6 +155,9 @@ func (b *Town) ConversationChoices(speaker, listener string, choices []DialogueC
 		switch {
 		case used[questionKey(line)]:
 			asked = append(asked, c)
+		case line == MoreNewsLine && len(said) > 0 && questionKey(said[len(said)-1]) == NewsLine:
+			c.Group = ""
+			direct = append(direct, c)
 		case b.directReply(line):
 			c.Group = ""
 			direct = append(direct, c)

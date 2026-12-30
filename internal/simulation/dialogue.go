@@ -775,10 +775,6 @@ func (b *Town) answerNow(speaker string, view Observation, choice DialogueChoice
 		nothing := x.Reply
 		var again *NotebookEntry // Told this asker already: said again only if there's nothing else.
 		entries := b.Notebooks[listener]
-		skip := 0
-		if line.Topic == moreNewsTopic {
-			skip = 1 // Drawn out, they go past what they'd tell first.
-		}
 		worthy := (line.Topic == "news" || line.Topic == moreNewsTopic) && b.hasNewsWorthTelling(listener, speaker)
 		for i := len(entries) - 1; i >= 0; i-- {
 			fact := entries[i]
@@ -873,11 +869,10 @@ func (b *Town) answerNow(speaker string, view Observation, choice DialogueChoice
 			if (line.Topic == "sounds" && fact.Action == ActionListen) ||
 				((line.Topic == "news" || line.Topic == moreNewsTopic) && newsSighting(fact)) || (line.Topic == "conversation" && fact.Condition != "" && !fact.Heard && !fact.Answered) ||
 				(fact.Action == ActionIntroduce && fact.Subject == line.Topic) {
-				if skip > 0 {
-					skip--
-					continue
-				}
 				if b.toldAlready(listener, speaker, fact.SourceSequence) {
+					if line.Topic == moreNewsTopic {
+						continue // “What else?” asks for something the asker hasn't heard.
+					}
 					if again == nil {
 						again = &fact
 					}
