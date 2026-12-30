@@ -39,9 +39,27 @@ func TestTheActsComeBackAfterALine(t *testing.T) {
 		t.Fatal("nothing said:\n", text)
 	}
 	menu, _, _ := strings.Cut(after, "\n> ")
-	for _, want := range []string{"Ask…", "Lie…", "End the talk…"} { // A stranger: only the acts that can be done now.
+	for _, want := range []string{"Ask…", "More topics…", "End the talk…"} { // A stranger: only the acts that can be done now.
 		if !strings.Contains(menu, want) {
 			t.Fatalf("no %q after a line:\n%s", want, menu)
 		}
 	}
+	// Use the displayed number, without fixing a position for More topics.
+	for _, entry := range menuEntry.FindAllStringSubmatch(menu, -1) {
+		if entry[2] != "More topics…" {
+			continue
+		}
+		scene := talkScenes[0]
+		scene.steps = []string{"talk", "say ~greet/", entry[1], "bye"}
+		text, err := playTalkScene(scene, 42, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, opened, ok := strings.Cut(text, "\n> "+entry[1]+"\nMore topics…")
+		if !ok || !strings.Contains(opened, "Lie…") {
+			t.Fatalf("could not reach Lie through More topics after greeting:\n%s", text)
+		}
+		return
+	}
+	t.Fatal("More topics had no number")
 }

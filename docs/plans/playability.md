@@ -182,3 +182,10 @@ question still works as before. TestWhatsPromisedIsFollowedUp now checks
 both routes. Build, vet, the catalogue rebuild and check, lexicon short
 tests and focused conversation tests passed. The package short runs for
 the terminal and simulation are running again, including the employer fix.
+
+The first terminal run after grouping failed TestTheActsComeBackAfterALine.
+It expected Lie on the first screen. The test now opens More topics using
+the number printed after the greeting and checks that Lie is inside it.
+Build, vet, the focused test and the terminal short run passed (162 seconds).
+No printouts were recorded. The latest simulation short run is still in
+progress, with output in /tmp/tmp.FzqeeRMtP2/conversation-sim.log.
