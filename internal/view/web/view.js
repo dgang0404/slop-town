@@ -904,13 +904,19 @@ function drawMenu(tree, path = []) {
 // One level of the menu as buttons, each with a few words on what it does.
 // Opening an entry shows what's in it, with the way back first.
 function panelLevel(title, items, back, path = []) {
-  const buttons = items.map(item => item.value === "back" && back ? noteButton(item.label, back) : item.items || item.ask ? noteButton(item.label, () => {
+  const goBack = () => {
+    back();
+    el("actions").firstElementChild?.focus({preventScroll: true});
+  };
+  const buttons = items.map(item => item.value === "back" && back ? noteButton(item.label, goBack) : item.items || item.ask ? noteButton(item.label, () => {
     if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back, path), [...path, titleOf(item)]);
     else { showMenu(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
   }) : noteButton(item.label, () => choose(item.value, item.stay && path)));
-  if (back && !items.some(item => item.value === "back")) {
-    const button = noteButton("← Back", () => { back(); el("actions").firstElementChild?.focus({preventScroll: true}); });
+  const cancel = items.findIndex(item => item.value === "back");
+  if (back && cancel >= 0) buttons[cancel].dataset.back = "";
+  if (back && cancel < 0) {
+    const button = noteButton("← Back", goBack);
     button.className = "back";
     buttons.unshift(button);
   }
@@ -1309,13 +1315,34 @@ actDialog.onkeydown = event => {
     else el("act-back").click();
     return;
   }
-  if (!["ArrowUp","ArrowDown"].includes(event.key) || event.target.closest("textarea")) return;
-  event.preventDefault();
-  const buttons = [...actDialog.querySelectorAll("button:enabled")].filter(b => b.offsetWidth);
-  const at = buttons.indexOf(document.activeElement);
-  const delta = event.key === "ArrowDown" ? 1 : -1;
-  buttons[(at + delta + buttons.length) % buttons.length].focus();
+  browseButtons(event, actDialog);
 };
+
+// The small Play panel and the big map use the same keys. Once a menu has
+// focus, an arrow must never send a walking command to the town.
+el("do").onkeydown = event => {
+  if (event.key === "Escape") {
+    const back = el("actions").querySelector(".back") || el("actions").querySelector("button[data-back]");
+    if (back) {
+      event.preventDefault();
+      back.click();
+    }
+    return;
+  }
+  browseButtons(event, el("do"));
+};
+
+function browseButtons(event, panel) {
+  if (!["ArrowUp","ArrowDown"].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.closest("textarea,input,select")) return;
+  event.preventDefault();
+  const buttons = [...panel.querySelectorAll("button:enabled,summary")].filter(b => b.offsetWidth && b.getClientRects().length);
+  if (!buttons.length) return;
+  const at = buttons.indexOf(document.activeElement);
+  const down = event.key === "ArrowDown";
+  const next = at < 0 ? (down ? 0 : buttons.length - 1) : (at + (down ? 1 : -1) + buttons.length) % buttons.length;
+  buttons[next].focus();
+}
 
 function actLevel(title, choices, back, path = [], quiet = false) {
   el("act-title").textContent = title;
@@ -1456,7 +1483,7 @@ function aboutThings(tree, things) {
 }
 
 document.addEventListener("keydown", event => {
-  if (menuUpFront() || event.target.closest?.("#act-dialog")) return;
+  if (event.defaultPrevented || menuUpFront() || event.target.closest?.("#act-dialog, #do")) return;
   if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key.toLowerCase() === "e" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
   if (event.key.toLowerCase() === "i" && !event.repeat) { event.preventDefault(); openThings(); return; }

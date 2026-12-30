@@ -92,3 +92,13 @@ Wait or plan and Help, saves and notes and backed out on the normal and
 big map. No turns elapsed. No gift was available on that copy. The Work
 list still offered applying at the current employer. Fix that at the source
 of available actions and check the typed reply too.
+
+### Keys in Play
+
+The smaller panel previously let the map handle arrows while a command
+button had focus. Up and Down now browse visible choices and Escape uses
+the current Back or Cancel. The map still has its movement keys when focused.
+Build, vet, JavaScript syntax and the view short tests passed (10.834 seconds).
+Checked in Chromium at widths 1280 and 390 and with the big map at 1440.
+Started on People, used Down and Enter to reach Work, then Escape twice.
+Across all three runs the page sent zero commands or turns.
