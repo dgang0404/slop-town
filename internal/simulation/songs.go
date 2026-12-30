@@ -215,6 +215,13 @@ func (b *Town) songPlayerFor(id string) (string, SpatialEntity, bool) {
 // planSong puts a song on, or turns off the one that's playing: over to it first.
 func (b *Town) planSong(id string, actor SpatialEntity, song string) (spatialEffect, *actionFailure) {
 	ref, machine, ok := b.songPlayerFor(id)
+	// The general stop command also works while singing on the move.
+	// A record takes priority. Stop singing always targets the voice.
+	if song == "" && (!ok || machine.Songs.On == "") {
+		if singing, _ := b.singingNow(id, b.now); singing != nil {
+			return b.planSing(id, actor, ActionArgs{Stream: singStop})
+		}
+	}
 	if h := b.homeAt(actor.Placement.Cell); !ok && h != nil {
 		if on := b.householdSong(h, b.now); on != nil && !on.Over {
 			return spatialEffect{}, b.actionFail("target_unavailable", "fail-song-theirs", "It's their music, in their home.")
@@ -326,6 +333,16 @@ func (b *Town) MusicAbout() bool {
 		return e.Songs != nil && e.Songs.On != ""
 	}
 	return b.Home != nil && on(b.Home) || len(b.Airs) > 0 || len(b.Music.Players) > 0 || slices.ContainsFunc(b.Homes, func(h Home) bool { return on(&h) })
+}
+
+// SongSource returns the machine the listener can turn off, even if
+// the town clock has already passed the end of the recording.
+func (b *Town) SongSource(scene Scene) string {
+	ref, e, ok := b.songPlayerFor(scene.ObserverID)
+	if !ok || e.Songs.On == "" {
+		return ""
+	}
+	return ref
 }
 
 // SongsHere are the songs by the machine where somebody is, what it's called, and

@@ -56,6 +56,13 @@ func TestSinging(t *testing.T) {
 	if heard := b.Entities[me].Singing.Heard; !slices.Contains(heard, other) {
 		t.Fatal("nobody noticed:", heard)
 	}
+	if ref := b.SongSource(Scene{Observation: Observation{ObserverID: me}}); ref != "" {
+		t.Fatal("singing outside offered a machine", ref)
+	}
+	stopped, why := b.planSong(me, b.Entities[me], "")
+	if why != nil || stopped.kind != sangKind || stopped.entity.Singing != nil || hears(me) == 0 {
+		t.Fatal("stop the music did not plan to stop singing", why)
+	}
 	effect, failure := b.planSing(me, b.Entities[me], ActionArgs{Stream: singStop})
 	if failure != nil {
 		t.Fatal(failure.message)

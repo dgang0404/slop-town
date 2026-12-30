@@ -63,6 +63,13 @@ func TestCarryingMusic(t *testing.T) {
 		if !hears(me) || hears(other) == p.Small {
 			t.Errorf("%s: I hear it %v, they do %v", p.Name, hears(me), hears(other))
 		}
+		if got := b.SongSource(Scene{Observation: Observation{ObserverID: me}}); got != ref {
+			t.Fatal("wrong player to stop", got)
+		}
+		stop, err := b.planSong(me, b.Entities[me], "")
+		if err != nil || stop.entityID != ref || stop.entity.Songs.On != "" || !hears(me) {
+			t.Fatal("could not plan stopping on the move", err)
+		}
 		b.carriedRounds(tick + 1)
 		if slices.Contains(b.Entities[ref].Songs.Heard, other) == p.Small {
 			t.Errorf("%s: noticed by %v", p.Name, b.Entities[ref].Songs.Heard)

@@ -322,3 +322,19 @@ and page short tests passed. The earlier simulation short run passed
 in 2661.644 seconds. The gossip run is still running and the names run
 is queued behind it. Their logs are gossip-sim.log and names-sim.log
 in /tmp/tmp.FzqeeRMtP2 while this session lasts.
+
+### Stopping music away from home (30 December 2026)
+
+The owner's transcript shows “stop the music” looking for a machine
+at work, then “stop singing” succeeding. The general command now stops
+your singing if there is no recording switched on at hand. A recording
+takes priority when both are going. “Stop singing” still targets only
+your voice. A nearby performance finishing on the page no longer offers
+a stop button for an unrelated machine. Away from home the Music menu
+and `music` name the portable players sold in this setting and explain
+which ones others can hear.
+
+Build, vet and focused music checks passed, including both kinds of
+portable player. The previous gossip package run was terminated without
+a result. The gossip and follow-up tests passed on rerun. The names
+and sound simulation short runs and terminal short run are in progress.

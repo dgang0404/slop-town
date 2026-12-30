@@ -83,7 +83,8 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}) // There once is enough.
 	waits := take(is("wait"))
 	free := []menuChoice{opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))}
-	songs := songMenu(scene, town, options, s.stillSounding()) // songs.go
+	sounding := town != nil && s.songs != nil && s.aloud() && s.songs.stillSounding(town.SongSource(scene))
+	songs := songMenu(scene, town, options, sounding) // songs.go
 	if len(songs) > 0 && s.web != nil && !s.aloud() {
 		on := explained("Turn the sound on", "sound on", "it's off, so you'd only read about the music; the page plays it")
 		on.of = songs[0].items[0].of // Clicked on the map, what plays it offers it too.

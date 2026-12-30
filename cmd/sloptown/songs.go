@@ -123,9 +123,9 @@ func (s townSession) aloud() bool { return s.web != nil && readStyle().Sound == 
 
 // stillSounding is whether a piece in this home that's over in the town could still
 // be playing on the page.
-func (s townSession) stillSounding() bool {
-	return s.songs != nil && s.aloud() && slices.ContainsFunc(s.songs.heard, func(h simulation.HeardSong) bool {
-		return h.Over && h.Near > simulation.MusicFaint && s.songs.now().Sub(s.songs.since[h.Ref]) < time.Duration(h.Minutes)*time.Minute
+func (s *songsHeard) stillSounding(source string) bool {
+	return source != "" && slices.ContainsFunc(s.heard, func(h simulation.HeardSong) bool {
+		return h.Ref == source && h.Over && h.Near > simulation.MusicFaint && s.now().Sub(s.since[h.Ref]) < time.Duration(h.Minutes)*time.Minute
 	})
 }
 
@@ -145,6 +145,23 @@ func songCommand(line string) (simulation.ActionKind, string, bool) {
 		return simulation.ActionPlayPiece, piece, true
 	}
 	return "", "", false
+}
+
+func portableHint(town *simulation.Town) string {
+	var names []string
+	for _, device := range town.Music.Carried {
+		name := "the " + device.Name
+		if device.Small {
+			name += " (only you hear it)"
+		} else {
+			name += " (others can hear it)"
+		}
+		names = append(names, name)
+	}
+	if len(names) == 0 {
+		return ""
+	}
+	return " For music on the move, look for " + strings.Join(names, " or ") + " at the shop that sells music."
 }
 
 // songMenu is the songs there are to put on here, or stopping the one that's on, or
@@ -209,7 +226,7 @@ func songMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	items = append(items, passesMenu(scene, options)...)
 	items = append(items, ordersMenu(scene, town)...)
 	if own, away := town.OwnSongPlayer(scene); away { // Listed wherever you are, so it's found.
-		items = append(items, explained("Go home to your music", "go home", "your songs are by the "+own+" there"))
+		items = append(items, explained("Go home to your music", "go home", "your songs are by the "+own+" there."+portableHint(town)))
 		if len(items) == 1 {
 			about = "yours is at home, on the " + own
 		}
@@ -489,6 +506,9 @@ func (s townSession) musicSays() string {
 			says = append(says, fmt.Sprintf("  play song %s // %s, by %s", song.ID, song.Title, song.Composer))
 		}
 	}
+	if _, _, singing := town.TunesToSing(scene); singing != "" {
+		says = append(says, "Type stop singing to leave off singing "+singing+".")
+	}
 	if pieces := town.PiecesHere(scene); len(pieces) > 0 {
 		says = append(says, "To play yourself:")
 		for _, p := range pieces {
@@ -496,7 +516,7 @@ func (s townSession) musicSays() string {
 		}
 	}
 	if own, away := town.OwnSongPlayer(scene); away {
-		says = append(says, "Your songs are at home, by the "+own+". The shop that sells music has something to play them on that you can carry.")
+		says = append(says, "Your songs are at home, by the "+own+"."+portableHint(town))
 	}
 	if len(says) == 0 {
 		return "There's no music to play here."

@@ -103,3 +103,24 @@ func TestPickingSongs(t *testing.T) {
 		t.Fatal("took a piece there isn't")
 	}
 }
+
+func TestOnlyOfferToStopTheMachineInReach(t *testing.T) {
+	s := newSongsHeard()
+	s.since["nearby"] = s.now()
+	s.heard = []simulation.HeardSong{{Song: simulation.Song{Minutes: 3}, Ref: "nearby", Near: simulation.MusicHere, Over: true}}
+	if s.stillSounding("") || s.stillSounding("other") || !s.stillSounding("nearby") {
+		t.Fatal("offered to turn off the wrong source")
+	}
+}
+
+func TestPortableMusicHintUsesTheTownsPlayers(t *testing.T) {
+	town := new(simulation.Town)
+	if portableHint(town) != "" {
+		t.Fatal("offered unavailable players")
+	}
+	town.Music.Carried = []simulation.CarriedPlayer{{Name: "pocket player", Small: true}, {Name: "suitcase player"}}
+	got := portableHint(town)
+	if !strings.Contains(got, "pocket player (only you hear it)") || !strings.Contains(got, "suitcase player (others can hear it)") {
+		t.Fatal(got)
+	}
+}
