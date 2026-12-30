@@ -21,3 +21,9 @@ The four blocks and rotating game are on main. See [work blocks](work-blocks.md)
 
 The terminal split task verbs after the first word. It now checks whole catalog verbs and preserves the complete instruction for the simulation to validate against the worker's station. TestMultiwordWorkCommands passed for the reported music-room line and all current multiword task verbs. A made-up object was rejected. Still check the music stand in live map play.
 Build, vet and the terminal package short run passed (136.7 seconds).
+
+### Footsteps and birds
+
+The page previously looped both sounds. It now plays brief bursts with seeded quiet gaps measured in real time. All surfaces share a gap and the dawn chorus shares one with daytime birds. The words remain available for what is in earshot. Music and weather keep their own timing. Mute stops playback.
+
+Build, vet, JavaScript syntax and the view package short tests passed. A controlled playback check with a simulated clock and audio objects covered 1,000 rapid updates, changing surfaces, dawn to daytime, uninterrupted rain and mute. Still needs an actual listening pass with music and a busy street.

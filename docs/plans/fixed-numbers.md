@@ -439,3 +439,7 @@ Public hiring leaves at least one resident available if there is one left, so a 
 ## Four work blocks
 
 The owner's example divides a long shift at one fifth, two fifths, one half and three quarters. The middle interval is lunch. Four equal parts cover a shorter shift without that scheduled break. These fractions preserve the shape of the example across different working hours. The existing long-shift rule still decides who gets a scheduled meal.
+
+## Ambient playback gaps
+
+The page uses real milliseconds so turns processed in a hurry cannot pile up sounds. Seeded footsteps last 1.2–2.2 seconds with 8–16 seconds before the next burst. Seeded birdsong lasts 3–6 seconds with 20–40 seconds of quiet. The shorter steps leave room for nearby conversation. The longer bird gaps leave room for music. These are initial listening values.

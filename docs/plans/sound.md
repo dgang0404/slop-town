@@ -1,6 +1,6 @@
 # Sound
 
-Owner requests, 14 December 2026. The ambience steps are below; music is worked out in "Music in detail". Not built. The game is played in words today; sound is an addition that must never be needed to play, and must work offline with no paid dependency.
+Owner requests, 14 December 2026. The ambience steps are below; music is worked out in "Music in detail". Playback exists. See [playability repairs](playability.md) for the current sound pass. The game is played in words today; sound is an addition that must never be needed to play, and must work offline with no paid dependency.
 
 ## Ambient sound from the seed
 

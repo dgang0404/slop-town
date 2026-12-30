@@ -12,6 +12,7 @@ let last = [];
 export function setSound(wanted) {
   if (on === wanted) return;
   on = wanted;
+  if (!on) silence();
   hearMusic(last);
 }
 
@@ -83,6 +84,24 @@ function fade(one, to, then) {
   }, 50);
 }
 
+// A change of surface or a rush of town turns must not start another
+// burst. Time these gaps by the listener's clock, just like music.
+const nextBurst = new Map();
+function occasional(h) {
+  const feet = h.kind.startsWith("steps-");
+  if (!feet && h.kind !== "dawn" && h.kind !== "birds") return null;
+  const seed = h.seed >>> 0;
+  return feet
+    ? {group:"steps", duration:1200 + seed % 1001, gap:8000 + (seed >>> 10) % 8001}
+    : {group:"birds", duration:3000 + seed % 3001, gap:20000 + (seed >>> 12) % 20001};
+}
+
+function stopAmbient(one) {
+  clearTimeout(one.stop);
+  clearInterval(one.fading);
+  one.audio.pause();
+}
+
 export function hearSounds(heard, says) {
   const sounds = on ? heard || [] : [];
   says.hidden = !sounds.length;
@@ -91,12 +110,22 @@ export function hearSounds(heard, says) {
   const now = new Set();
   for (const h of sounds) {
     const address = `/sound/${encodeURIComponent(h.kind)}?seed=${h.seed}`, loud = (under[h.near] || under[1]) * music;
-    now.add(h.kind);
+    const burst = occasional(h);
     let one = around.get(h.kind);
+    if (burst && one?.address !== address && performance.now() < nextBurst.get(burst.group)) continue;
+    now.add(h.kind);
     if (one?.address !== address) {
-      one?.audio.pause();
+      if (one) stopAmbient(one);
       one = {address, audio: new Audio(address)};
-      one.audio.loop = !!h.loops;
+      if (burst) {
+        nextBurst.set(burst.group, performance.now() + burst.duration + burst.gap);
+        one.stop = setTimeout(() => {
+          if (around.get(h.kind) !== one) return;
+          around.delete(h.kind);
+          fade(one, 0, () => one.audio.pause());
+        }, burst.duration);
+      }
+      one.audio.loop = !!h.loops && !burst;
       one.audio.volume = h.loops ? 0 : loud;
       around.set(h.kind, one);
       one.audio.play().catch(() => h.loops && whenTouched(() => around.get(h.kind) === one && one.audio.play().catch(() => {})));
@@ -106,12 +135,14 @@ export function hearSounds(heard, says) {
   for (const [kind, one] of around) {
     if (now.has(kind)) continue;
     around.delete(kind);
-    if (one.audio.loop) fade(one, 0, () => one.audio.pause());
+    if (one.stop !== undefined || !on) stopAmbient(one);
+    else if (one.audio.loop) fade(one, 0, () => one.audio.pause());
   }
 }
 
 export function silence() {
-  for (const one of around.values()) { clearInterval(one.fading); one.audio.pause(); }
+  for (const one of around.values()) stopAmbient(one);
+  nextBurst.clear();
   around.clear();
   for (const one of playing.values()) one.audio.pause();
   playing.clear();
