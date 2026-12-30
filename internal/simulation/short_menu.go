@@ -4,6 +4,7 @@ package simulation
 import (
 	"cmp"
 	"slices"
+	"strings"
 )
 
 // Everyday exchanges, step three: a short menu after small talk (owner
@@ -104,4 +105,78 @@ func (b *Town) sameAct(choices []DialogueChoice, said []SpeechLine) []DialogueCh
 		}
 	}
 	return same
+}
+
+// questionKey keeps the evidence, subject and addressee. Delivery and words
+// chosen carefully don't turn a question into a new one. Other speech can
+// use tone to mean yes or no, so only normalise the editable questions.
+func questionKey(line SpeechLine) SpeechLine {
+	if slices.Contains(deliveries, line.Tone) {
+		line.Words = ""
+		for _, base := range []SpeechLine{checkInQuestion, NewsLine, HelpLine, MindLine, WorkLine} {
+			if line.Intent == base.Intent && line.Topic == base.Topic {
+				line.Tone = base.Tone
+				break
+			}
+		}
+	}
+	return line
+}
+
+// A live invitation needs both answers in reach. Keep all the ways of
+// continuing a story together, even when the same move now has new words.
+func (b *Town) directReply(line SpeechLine) bool {
+	switch b.actOf(line).key {
+	case "answer", "refuse":
+		return true
+	}
+	if threadTalkLine(line) {
+		return !strings.HasPrefix(line.Topic, threadTopic) && !strings.HasPrefix(line.Topic, threadBackTopic)
+	}
+	return loopLine(line) && !strings.HasSuffix(line.Topic, "/open") && !owedLine(line) && line.Topic != loopTopic+"sorry"
+}
+
+// ConversationChoices separates direct replies, other subjects and questions
+// asked during this exchange. It never creates a line the town didn't offer.
+func (b *Town) ConversationChoices(speaker, listener string, choices []DialogueChoice, said []SpeechLine) (direct, other, asked []DialogueChoice) {
+	if b == nil {
+		return nil, choices, nil
+	}
+	used := map[SpeechLine]bool{}
+	for _, line := range said {
+		key := questionKey(line)
+		if b.actOf(key).key == "ask" || toneTopic(key) != "" || key.Intent == likeIntent {
+			used[key] = true
+		}
+	}
+	var fresh []DialogueChoice
+	for _, c := range choices {
+		line := c.Line
+		switch {
+		case used[questionKey(line)]:
+			asked = append(asked, c)
+		case b.directReply(line):
+			c.Group = ""
+			direct = append(direct, c)
+		default:
+			fresh = append(fresh, c)
+		}
+	}
+	if len(said) > 0 && len(direct) == 0 {
+		best := b.ShortChoices(speaker, listener, fresh, said)
+		slices.SortStableFunc(best, func(a, b DialogueChoice) int { return cmp.Compare(shortRank(a.Line), shortRank(b.Line)) })
+		direct = best[:min(len(best), shortMenuSize)]
+		fresh = slices.DeleteFunc(fresh, func(c DialogueChoice) bool { return slices.Contains(direct, c) })
+	}
+	chat := 0
+	for _, c := range b.OpeningChoices(fresh) {
+		if c.Group == "" {
+			chat++
+			if len(said) > 0 || len(direct) > 0 || chat > shortMenuSize {
+				c.Group = b.actLabel(b.actOf(c.Line))
+			}
+		}
+		other = append(other, c)
+	}
+	return direct, other, asked
 }

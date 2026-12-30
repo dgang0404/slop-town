@@ -52,3 +52,28 @@ func TestShortMenuAfterSmallTalk(t *testing.T) {
 	}
 
 }
+
+func TestConversationChoices(t *testing.T) {
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	gentle, blunt := NewsLine, NewsLine
+	gentle.Tone, gentle.Words = "gently", "A choice of words"
+	blunt.Tone = "bluntly"
+	otherSource := NewsLine
+	otherSource.Source = 55
+	options := []DialogueChoice{
+		{Line: NewsLine}, {Line: blunt, Group: "Ask bluntly…"},
+		{Line: otherSource}, {Line: WalkYesLine}, {Line: WalkNoLine},
+		{Line: ThreadOnLine}, {Line: checkInQuestion},
+	}
+	before := slices.Clone(options)
+	direct, rest, asked := b.ConversationChoices(player, "", options, []SpeechLine{gentle})
+	if len(asked) != 2 || asked[0].Line != NewsLine || asked[1].Line != blunt || len(direct) != 3 || direct[0].Line != WalkYesLine || direct[1].Line != WalkNoLine || direct[2].Line != ThreadOnLine || len(rest) != 2 || rest[0].Line != otherSource {
+		t.Fatal(direct, rest, asked)
+	}
+	if !slices.Equal(options, before) {
+		t.Fatal("changed the available lines")
+	}
+	if _, _, asked = b.ConversationChoices(player, "", options, nil); len(asked) != 0 {
+		t.Fatal("another conversation inherited questions")
+	}
+}

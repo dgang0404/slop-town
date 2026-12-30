@@ -119,3 +119,21 @@ short tests passed (15.977 seconds). TestCurrentEmployerNotOffered checked
 both the player and another worker. It passed alongside TestJobsSameApplication,
 TestExchangeJobs and TestJobsTwoEmployers. The package short run is queued
 behind the previous simulation check to avoid running both at once.
+
+### Conversation cleanup in progress
+
+In the shop copy, Ask opened with 19 entries. After speaking, the short
+list could put a question aside only for the long list to put it back.
+Changing tone or choosing individual words made the same question look
+new. Keep previous questions available in Already asked for this
+conversation only. Keep new evidence, different people, answers and
+refusals separate. Give the current story and replies priority over
+unrelated chat. Keep the existing numbers usable from every submenu.
+
+Build, vet and focused terminal and simulation tests passed, including
+TestConversationChoices, TestTheActMenu, TestShortMenuAfterSmallTalk,
+TestAHeartToHeart and TestChoosingWordsInTalk. On the shop copy I asked
+Fern “How are you keeping?” by number. The plain, gentle, blunt and
+editable versions moved together to Already asked. The plain question was
+gone from Ask and came back in a fresh conversation. This first pass left
+14 entries after a check-in. Further grouping and the browser check follow.

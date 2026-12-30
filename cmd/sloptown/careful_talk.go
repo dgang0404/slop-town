@@ -34,7 +34,11 @@ func (s townSession) addCareful(cmd *townCommand) {
 		line := o.line
 		line.Words = o.label
 		if c, ok := town.Careful(s.player, cmd.target.ref, line); ok {
-			careful = append(careful, promptOption{label: o.label, line: c.Line, group: carefulGroup, careful: true})
+			group := carefulGroup
+			if within(o.group, alreadyAsked) {
+				group = alreadyAsked + simulation.GroupStep + carefulGroup
+			}
+			careful = append(careful, promptOption{label: o.label, line: c.Line, group: group, careful: true})
 		}
 	}
 	cmd.speech.options = append(cmd.speech.options, careful...)

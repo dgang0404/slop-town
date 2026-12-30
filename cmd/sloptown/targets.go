@@ -292,18 +292,6 @@ func (s townSession) execute(cmd townCommand) (result simulation.Result, err err
 	}
 }
 
-func (s townSession) loadLines(cmd *townCommand) error {
-	choices, err := s.dialogue(cmd.target.ref)
-	if err != nil {
-		return err
-	}
-	cmd.speech = promptChoice{phrase: "what to say"}
-	for _, choice := range choices {
-		cmd.speech.options = append(cmd.speech.options, talkOption(choice))
-	}
-	return nil
-}
-
 // talkOption is a line to say as the menu offers it.
 func talkOption(c simulation.DialogueChoice) promptOption {
 	o := promptOption{label: c.Words, words: c.Words, line: c.Line, group: c.Group}
@@ -311,15 +299,6 @@ func talkOption(c simulation.DialogueChoice) promptOption {
 		o.label = c.Label
 	}
 	return o
-}
-
-// asChoice is an option back as the line it came from.
-func (o promptOption) asChoice() simulation.DialogueChoice {
-	c := simulation.DialogueChoice{Line: o.line, Words: o.label, Group: o.group}
-	if o.words != "" && o.words != o.label {
-		c.Words, c.Label = o.words, o.label
-	}
-	return c
 }
 
 func (s townSession) loadTableLines(cmd *townCommand) error {
@@ -334,19 +313,40 @@ func (s townSession) loadTableLines(cmd *townCommand) error {
 	return nil
 }
 
-// openTalk loads what can be said to someone and folds a long list, for the
-// start of a conversation.
+const alreadyAsked = "Already asked…"
+
+// Rebuild from currently available lines, including after leaving the word
+// picker. Keep the same history until this conversation ends.
 func (s townSession) openTalk(cmd *townCommand) error {
-	if err := s.loadLines(cmd); err != nil {
+	choices, err := s.dialogue(cmd.target.ref)
+	if err != nil {
 		return err
 	}
-	options := cmd.speech.options
-	choices := make([]simulation.DialogueChoice, len(options))
-	for i, o := range options {
-		choices[i] = o.asChoice()
+	cmd.speech = promptChoice{phrase: "what to say", told: cmd.speech.told}
+	direct, other, asked := sessionTown(s).ConversationChoices(s.player, cmd.target.ref, choices, cmd.said)
+	for _, c := range direct {
+		cmd.speech.options = append(cmd.speech.options, talkOption(c))
 	}
-	cmd.speech.options = cmd.speech.options[:0]
-	for _, c := range sessionTown(s).OpeningChoices(choices) { // Under their acts, in the acts' order (opening_menu.go).
+	for _, c := range other {
+		if c.Group != "" && !strings.Contains(c.Group, simulation.GroupStep) {
+			switch c.Line.Intent {
+			case "ask_number", "ask_address":
+				c.Group += simulation.GroupStep + "Contact details…"
+			case "ask":
+				switch c.Line.Topic {
+				case "conversation", "sounds", "hearsay":
+					c.Group += simulation.GroupStep + "Conversations and sounds…"
+				}
+			}
+		}
+		cmd.speech.options = append(cmd.speech.options, talkOption(c))
+	}
+	for _, c := range asked {
+		if c.Group == "" {
+			c.Group = alreadyAsked
+		} else {
+			c.Group = alreadyAsked + simulation.GroupStep + c.Group
+		}
 		cmd.speech.options = append(cmd.speech.options, talkOption(c))
 	}
 	s.addCareful(cmd)
@@ -375,49 +375,16 @@ func (s townSession) nextExchange(last townCommand) (townCommand, error) {
 	}
 	next := townCommand{Proposal: simulation.Proposal{Action: simulation.ActionSpeak, Args: args},
 		target: promptChoice{phrase: last.target.phrase, ref: last.target.ref}}
-	if err := s.loadLines(&next); err != nil {
+	next.said = append(slices.Clone(last.said), last.Args.Speech)
+	next.speech.told = last.speech.told
+	if err := s.openTalk(&next); err != nil {
 		return townCommand{}, err
 	}
 	if len(next.speech.options) == 0 {
 		return townCommand{}, nil
 	}
-	// After something is said, the few lines that fit best (short_menu.go).
-	next.said = append(slices.Clone(last.said), last.Args.Speech)
-	next.speech.told = last.speech.told // The same conversation: its how-to was given.
-	if town := sessionTown(s); town != nil {
-		choices := make([]simulation.DialogueChoice, len(next.speech.options))
-		for i, o := range next.speech.options {
-			choices[i] = o.asChoice()
-		}
-		if short := town.ShortChoices(s.player, last.target.ref, choices, next.said); len(short) < len(choices) {
-			next.speech.options = next.speech.options[:0]
-			for _, c := range short {
-				next.speech.options = append(next.speech.options, talkOption(c))
-			}
-			// Under the follow-ups, the acts again, Ask…, Promise…, Joke or
-			// tease…, each opening as at the start, and the other chat in
-			// one more: the way back up, in the menu and by number (owner,
-			// 26 December 2026).
-			var rest []simulation.DialogueChoice
-			for _, c := range choices {
-				if !slices.ContainsFunc(short, func(k simulation.DialogueChoice) bool { return k.Line == c.Line && k.Words == c.Words }) {
-					rest = append(rest, c)
-				}
-			}
-			for _, c := range town.OpeningChoices(rest) {
-				if c.Group == "" {
-					c.Group = moreChat
-				}
-				next.speech.options = append(next.speech.options, talkOption(c))
-			}
-		}
-	}
-	s.addCareful(&next)
 	return next, nil
 }
-
-// moreChat holds the chat lines a follow-up leaves out.
-const moreChat = "Something else to chat about…"
 
 // usesWhatYouCarry reports whether an action works on something in hand.
 func usesWhatYouCarry(action simulation.ActionKind) bool {
