@@ -407,3 +407,13 @@ Rebuilt the catalogue and checked it against SQL. Build, vet, lexicon
 and focused terminal tests passed. Two simulation test compilations
 were killed before running. Retrying with fewer workers and a memory
 limit while earlier short runs finish.
+
+### A miss leaves earlier injuries alone (30 December 2026)
+
+Brawler sometimes called someone fine on a missed heavy blow, even
+after an injury. The line now describes only the miss. Played a new
+Brawler village on seed 42 from the terminal. After an injury the next
+swing missed without contradicting it. Continued until the opponent
+went down, examined twice, tried another attack and saved. Both looks
+said down and the attack was refused. Existing saves can retain the
+earlier pack wording.

@@ -367,7 +367,7 @@
     "words-brawl_you_heavy_clean": "You put your weight behind it, and {name} feels it.|Your heavy blow lands, and {name} goes back two steps.|You swing from the hip and catch {name} full on.",
     "words-brawl_you_heavy_double": "Your heavy blow lifts {name} off their feet.|You swing with all you have, and {name} folds round it.",
     "words-brawl_you_heavy_glance": "Your heavy blow only clips {name}.|{Name} rolls with it, and takes the edge of a heavy blow.",
-    "words-brawl_you_heavy_miss": "You put your weight into it, and {name} isn't there.|You wind up, {name} sees it coming, and you hit the air.|Your big swing carries you halfway round. {Name} is fine.",
+    "words-brawl_you_heavy_miss": "You put your weight into it, and {name} isn't there.|You wind up, {name} sees it coming, and you hit the air.|Your big swing carries you halfway round without touching {name}.",
     "words-brawl_you_miss": "You swing at {name} and miss.|{Name} ducks, and you hit nothing.|You go for {name}, who leans back out of it.|Your fist goes past {name}'s ear.",
     "words-spell_at_you_electric": "{Name} points, and lightning jumps at you.|A crack of light comes from {name} at you.",
     "words-spell_at_you_fire": "{Name} throws a rope of fire at you.|Fire leaves {name}'s hand and comes for you.|{Name} opens a hand, and flame comes at you.",
