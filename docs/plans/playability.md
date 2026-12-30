@@ -214,3 +214,18 @@ this listener already told the asker. With nothing else to tell they say
 so. Asking the ordinary news question again can still get “As I said”.
 Build, vet and focused tests passed including TestNewsFollowUpUsesTheUntoldStory,
 TestNewsToldAgainSaysSo and TestFollowUps.
+
+### Questions at the club and in company
+
+The club guest list is in adult/clubs/lists.json, tracked on main. The
+keeper knows whom they recognise, but can't tell whether the asker knows
+them. Ask who is there and let the keeper name people they recognise
+without guessing a seat, an arrival time or a place by the band. The
+music and crowd lines should also fit what is actually known. Checked
+all 80 guest question and reply combinations for missing names or stray
+slots and all 96 crowd combinations for stray slots. For example,
+“Who's in tonight?” can get “I can see Pascal Rosen from here.”
+
+Build and vet passed. All 14 bundled packs started in TestEveryPackStartsAGame.
+The keeper and night out checks passed. The longer test that waits for
+evening in large towns is still running.
