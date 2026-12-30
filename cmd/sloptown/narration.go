@@ -565,7 +565,7 @@ func (n *turnNarrator) knownAndLooks(ref string, scene simulation.Scene) []strin
 	var lines []string
 	for _, line := range []string{d.Recognition, cmp.Or(d.Expression, d.MoodLook)} {
 		if line != "" {
-			lines = append(lines, n.mark(line))
+			lines = append(lines, n.mark(n.town.AfterName(ref, line)))
 		}
 	}
 	if n.known == nil {

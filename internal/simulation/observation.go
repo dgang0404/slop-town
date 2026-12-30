@@ -699,7 +699,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 						map[string]string{"name": name, "role": role})
 				}
 			}
-			lines = append(lines, detail.Recognition)
+			lines = append(lines, b.AfterName(id, detail.Recognition))
 		}
 		if id != actorID {
 			if detail.Doing = b.doing(id, e); detail.Doing != "" {
@@ -708,7 +708,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 					lines = append(lines, "")
 				}
 				// The name alone: the label may already say "sitting at the table".
-				doingWho[detail.Doing] = append(doingWho[detail.Doing], capitalFirst(e.Name))
+				doingWho[detail.Doing] = append(doingWho[detail.Doing], id)
 			}
 		}
 		if e.ReliefTurns == b.reliefLength() {
@@ -736,10 +736,17 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 				detail.Calm = detail.Mood == GoodSpirits
 			}
 		}
-		if detail.Expression != "" {
-			lines = append(lines, detail.Expression)
-		} else if detail.MoodLook != "" {
-			lines = append(lines, detail.MoodLook)
+		look := detail.Expression
+		if look == "" {
+			look = detail.MoodLook
+		}
+		if look != "" {
+			// A shared activity may put several names just before this
+			// expression. Wait until we know whether it was a group.
+			if detail.Doing == "" || doingAt[detail.Doing] != len(lines)-1 {
+				look = b.AfterName(id, look)
+			}
+			lines = append(lines, look)
 		}
 		if scene != nil {
 			scene.Details[id] = detail
@@ -758,8 +765,17 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	}
 	for what, i := range doingAt {
 		who := doingWho[what]
-		lines[i] = b.fillPhrase("scene-doing", who[0]+" is "+what+".", map[string]string{"name": who[0], "doing": what})
-		if len(who) > 1 {
+		if len(who) == 1 {
+			id := who[0]
+			name := capitalFirst(b.calledName(id))
+			lines[i] = b.AfterName(id, b.fillPhrase("scene-doing", name+" is "+what+".", map[string]string{"name": name, "doing": what}))
+			if i+1 < len(lines) {
+				lines[i+1] = b.AfterName(id, lines[i+1])
+			}
+		} else {
+			for j, id := range who {
+				who[j] = capitalFirst(b.calledName(id))
+			}
 			names := strings.Join(who[:len(who)-1], ", ") + " and " + who[len(who)-1]
 			lines[i] = b.fillPhrase("scene-doing-many", names+" are "+what+".", map[string]string{"names": names, "doing": what})
 		}

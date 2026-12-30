@@ -245,3 +245,23 @@ TestTalkInAPrivateEvening checks both the response and stopping, then
 checks the other speaker's menu for repeated questions. The new simulation
 package short run is queued behind the previous one. Its output will be
 in /tmp/tmp.FzqeeRMtP2/gossip-sim.log. No printouts recorded.
+
+### Names in a room and on a closer look
+
+The two longer checks including the evening wait passed (517 and 571
+seconds). The earlier simulation package short run passed in 2,662
+seconds. The gossip package run has started.
+
+A plain look names each person first. Details that follow use the person's
+saved pronouns, with they/them when missing. A group still gets names,
+and standalone map details keep the name so they make sense when read
+alone. On a copy of the shop save, examining Fern Leung used the full
+name once instead of four times. The spouse still had their own name.
+No names or pronouns in the save were rewritten. Build, vet and focused
+terminal and simulation tests passed, including TestDescriptionAfterName,
+the saved pronoun checks and the examination tests.
+
+The nested braces on the cabinet, telephone and door were reproduced
+with the shop save's own developer setting enabled. With slots off the
+same descriptions read cleanly. The echo option always hides this
+setting, so check in ordinary play when investigating.

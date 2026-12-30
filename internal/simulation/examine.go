@@ -102,34 +102,34 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	if target.Kind == Actor && !target.Dead && b.knewBefore(view.ObserverID, ref) {
 		if tie := b.tieRole(ref); tie != "" {
 			name := capitalized(b.theName(ref))
-			finding += " " + b.fillPhrase("examine-known-tie", "{Name} is {tie}.", map[string]string{"Name": name, "tie": tie})
+			finding += " " + b.AfterName(ref, b.fillPhrase("examine-known-tie", "{Name} is {tie}.", map[string]string{"Name": name, "tie": tie}))
 		}
 	}
 	if inReach(observer, at) && !b.dimAt(at) {
 		if target.Kind == Actor {
 			if line := b.appearanceToday(ref); line != "" {
-				finding += " " + line
+				finding += " " + b.AfterName(ref, line)
 			}
 			if line := b.glassesLook(ref); line != "" {
-				finding += " " + line // spectacles.go
+				finding += " " + b.AfterName(ref, line) // spectacles.go
 			}
 			if line := b.clothesLook(ref); line != "" {
-				finding += " " + line // laundry.go
+				finding += " " + b.AfterName(ref, line) // laundry.go
 			}
 			if line := b.toothLook(ref); line != "" {
-				finding += " " + line // teeth.go
+				finding += " " + b.AfterName(ref, line) // teeth.go
 			}
 			if line := b.armsLook(ref); line != "" {
-				finding += " " + strings.TrimSpace(line) // brawl_arms.go
+				finding += " " + b.AfterName(ref, strings.TrimSpace(line)) // brawl_arms.go
 			}
 			if line := b.ringLook(ref); line != "" {
-				finding += " " + line // brawl_ring.go
+				finding += " " + b.AfterName(ref, line) // brawl_ring.go
 			}
 			if line := b.gangLook(ref); line != "" {
-				finding += " " + line // brawl_gangs.go
+				finding += " " + b.AfterName(ref, line) // brawl_gangs.go
 			}
 			if line := b.fidgetLine(view.ObserverID, ref); line != "" {
-				finding += " " + line // toilet.go
+				finding += " " + b.AfterName(ref, line) // toilet.go
 			}
 		}
 		if line := b.materialLook(ref); line != "" {
