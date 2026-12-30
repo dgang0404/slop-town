@@ -67,7 +67,10 @@ func TestReliefDuringResidentsBreaks(t *testing.T) {
 				}
 			}
 			for _, worker := range staff {
-				if rested[worker] == tick && strings.Contains(r.Observation.Text, c.town.Entities[worker].Name+"'s shoulders look relaxed.") {
+				name := c.town.Entities[worker].Name
+				relaxed := name + "'s shoulders look relaxed."
+				text := r.Observation.Text
+				if rested[worker] == tick && strings.Contains(text, name) && (strings.Contains(text, relaxed) || strings.Contains(text, c.town.AfterName(worker, relaxed))) {
 					sawRelaxed = true
 				}
 			}

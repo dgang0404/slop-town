@@ -221,7 +221,7 @@ func TestOthersShowTheirMoods(t *testing.T) {
 		}
 		moveTo(b, player, e.Placement)
 		scene, err := c.Scene(player)
-		if err != nil || scene.Details[id].MoodLook != b.moodLookOf(id, b.now) || scene.Details[id].Mood != FeelingLow || !strings.Contains(scene.Text, scene.Details[id].MoodLook) {
+		if err != nil || scene.Details[id].MoodLook != b.moodLookOf(id, b.now) || scene.Details[id].Mood != FeelingLow || (!strings.Contains(scene.Text, scene.Details[id].MoodLook) && !strings.Contains(scene.Text, b.AfterName(id, scene.Details[id].MoodLook))) {
 			t.Fatal(id, scene.Details[id], err)
 		}
 		withTraits(b, id, func(e *SpatialEntity) { e.Embarrassed = 1 })

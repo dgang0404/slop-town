@@ -439,3 +439,14 @@ At handover the earlier names and sound simulation runs are still in
 progress. The combat simulation short run is queued behind both to
 avoid more memory pressure. Check names-sim.log, sound-sim.log and
 combat-sim.log in /tmp/tmp.FzqeeRMtP2. No full checks or printouts.
+
+### Checking the previous runs before day play (30 December 2026)
+
+The names, sound and combat short runs all failed the relief check.
+The names run also failed mood and rumour checks. Each failure repeated
+twice alone. The observations now use pronouns after names. Check for
+the worker and the relaxed shoulders, and for the exact mood detail in
+its named or shortened form. Expect the speaker's actual object pronoun
+in the witness question. Also fixed an article before the player's name
+when their identity name differs from the actor label. Build and vet
+passed and the three checks passed twice together.
