@@ -49,6 +49,7 @@ type BlockStep struct {
 
 // BlockSoFar is what a block has to remember between commands.
 type BlockSoFar struct {
+	Effort ShiftEffort
 	Until  int64           // When this part of the day ends.
 	Failed map[string]bool // Commands refused, which it doesn't try again.
 	Hungry bool            // They've been told there's nothing to eat.
@@ -147,12 +148,21 @@ func (b Town) NextInBlock(scene Scene, block string, so BlockSoFar) BlockStep {
 		_, failure := b.planSpatial(scene.Observation, Proposal{Action: action, Args: args})
 		return s, failure == nil
 	}
+	if block == BlockWork {
+		// The last task ends a minute before payroll. Run that minute too.
+		if _, end, ok := b.blockShift(id); ok && b.ClockMinute(b.now) >= end {
+			if b.ClockMinute(b.now) == end {
+				return BlockStep{Action: ActionWait}
+			}
+			return BlockStep{Over: true, Say: b.phrase("block-work-done", "That's work over for the day.")}
+		}
+	}
 	if s, ok := b.blockNeed(id, e, block, so, can); ok {
 		return s
 	}
 	switch block {
 	case BlockWork:
-		return b.blockWork(id, e, can)
+		return b.blockWork(id, e, so.Effort, can)
 	case BlockBuilding:
 		return b.blockBuilding(id, e, can)
 	case BlockFriends:
@@ -307,7 +317,7 @@ func (b *Town) sortedNear(id string, home bool) []string {
 	return out
 }
 
-func (b *Town) blockWork(id string, e SpatialEntity, can blockCan) BlockStep {
+func (b *Town) blockWork(id string, e SpatialEntity, effort ShiftEffort, can blockCan) BlockStep {
 	start, end, ok := b.blockShift(id)
 	minute := b.ClockMinute(b.now)
 	switch {
@@ -336,13 +346,32 @@ func (b *Town) blockWork(id string, e SpatialEntity, can blockCan) BlockStep {
 	if minute < start {
 		return b.blockWait(b.now + start - minute)
 	}
-	if s, ok := can(ActionWork, ActionArgs{Stream: "auto", Until: "shift"}); ok {
+	mode := "auto"
+	for _, part := range b.shiftPartsFor(id, start, end) {
+		if minute >= part.End {
+			continue
+		}
+		if part.Number == 0 {
+			if e.Attendance.MealDay != townDay(b.now) {
+				if food := b.carriedFood(id); food != "" {
+					if s, ok := can(ActionEat, ActionArgs{Target: food}); ok {
+						return s
+					}
+				}
+			}
+			return b.blockWait(b.now + part.End - minute)
+		}
+		mode = effort.mode(part.Number)
+		break
+	}
+	if s, ok := can(ActionWork, ActionArgs{Stream: mode, Until: "shift"}); ok {
 		return s
 	}
 	if s, ok := can(ActionGoSpot, ActionArgs{Body: spotPost}); ok {
 		return s
 	}
-	return b.blockWait(b.now + end - minute) // Nothing to be done there but be there.
+	// A missing station must not turn a whole shift into an unpaid wait.
+	return BlockStep{Asks: true}
 }
 
 func (b *Town) blockBuilding(id string, e SpatialEntity, can blockCan) BlockStep {

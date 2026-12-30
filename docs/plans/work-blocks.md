@@ -42,3 +42,13 @@ Commit 30a0e029 introduced optional day plans. On ui-nitpicks at 0d179fa1, inter
 Local main now includes the planner through 0d179fa1. A copied town failed to load after a gang smashed a bookshop. Two novels and a book of poems were gone but still listed for sale. Removing stock now clears the listing. Restore checks the original bytes first, then clears stale listings on gone items with no placement before validating the town. It leaves live stock subject to the existing checks.
 
 The rebuilt terminal read all four copied saves. Both Town 2 files reached age confirmation, where testing stopped. Both Town 3 files showed their rooms. The originals were unchanged. Build and vet passed. TestLeaningOnAShop, TestRestoreDestroyedShopStock and TestTownSnapshotRoundTrip passed, including saving and reopening the repair and rejecting misplaced live stock. Package-wide short tests started. The next gameplay change is still step 1 above.
+
+## First pass on main
+
+The owner confirmed Town 2 opens. The save repair and planner through 098f8d16 were pushed to main. The earlier package short run is still in progress.
+
+The roster supplies the actual start and end. Long shifts follow the example's proportions, with lunch from 40% to 50% of the shift. Short shifts use four equal parts without a scheduled lunch. Both still use ordinary need breaks. The existing seeded long-shift threshold decides which applies. These timings are a first pass for play.
+
+Work → Plan my shift lists remaining blocks. Select an effort, then Start my shift, or type `plan effort 2 hard` and `plan work`. The ordinary `work`, `work until something happens`, `work hard` and `work easy` commands use the planner when a shift remains. Individual named tasks still exist. The plan remembers effort for this session. A boundary gives control back to the planner without a prompt. Automatic work and waiting through lunch omit the display delay. Each minute still runs and accepts input. Lunch tries carried food. There is no automatic purchase on the player's behalf.
+
+Played seed 42 with 15 residents, job 5, on easy. On Tuesday the teaching assistant was due from 09:39 to 14:37. Set block 2 hard and block 4 easy. The shift paused when a colleague asked for help and resumed with `carry on`. It originally ended at 14:36, a minute short of the payroll check. Fixed by running the final minute as a wait and verified 14:37 after reopening that local test save. Build, vet and focused tests for menu choices, roster coverage, rejoining, end time, a shift from bed and a planned day passed. Both package short runs started. Page play and automatic resumption after a conversation remain unchecked.

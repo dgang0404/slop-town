@@ -75,8 +75,11 @@ func (b *Town) serves(bz *Business, id string, tick int64) bool {
 	}
 	return true
 }
+func (b *Town) longShift(id string, start, end int64) bool {
+	return end-start >= int64(b.rangeFor("long-shift/"+id, 4*60, 6*60))
+}
 func (b *Town) lunchDue(id string, e SpatialEntity, start, end, tick int64) bool {
-	if end-start < int64(b.rangeFor("long-shift/"+id, 4*60, 6*60)) || e.Attendance.MealDay == townDay(tick) {
+	if !b.longShift(id, start, end) || e.Attendance.MealDay == townDay(tick) {
 		return false
 	}
 	span := int(end - start)

@@ -137,6 +137,41 @@ func TestAShiftToPickFrom(t *testing.T) {
 			withTraits(b, player, func(e *SpatialEntity) { e.Placement = Placement{Cell: spot} })
 		}
 	}
+	// Planning never spends a minute. Rejoining picks up the current effort.
+	scene := Scene{Observation: Observation{ObserverID: player}, tick: b.now - 1}
+	parts := b.WorkParts(scene)
+	if len(parts) == 0 {
+		t.Fatal("missing shift")
+	}
+	saved := b.now
+	for _, part := range parts {
+		if part.Number == 0 {
+			continue
+		}
+		var effort ShiftEffort
+		effort[part.Number-1] = "hard"
+		scene.tick = tickAt(townDay(saved), part.Start) - 1
+		b.now = scene.tick + 1
+		remaining := b.WorkParts(scene)
+		if len(remaining) == 0 || remaining[0] != part {
+			t.Fatal("wrong part", part, remaining)
+		}
+		step := b.blockWork(player, b.Entities[player], effort, func(action ActionKind, args ActionArgs) (BlockStep, bool) {
+			return BlockStep{Action: action, Args: args}, true
+		})
+		if step.Action != ActionWork || step.Args.Stream != "hard" {
+			t.Fatal(part, step)
+		}
+	}
+	b.now = saved
+	scene.tick = tickAt(townDay(saved), parts[len(parts)-1].End) - 1
+	if step := b.NextInBlock(scene, BlockWork, BlockSoFar{Hurt: b.Entities[player].Hurt}); step.Action != ActionWait {
+		t.Fatal("left before payroll", step)
+	}
+	scene.tick++
+	if step := b.NextInBlock(scene, BlockWork, BlockSoFar{Hurt: b.Entities[player].Hurt}); !step.Over {
+		t.Fatal("worked past payroll", step)
+	}
 	list := func() (says string, games int) {
 		scene := Scene{Observation: Observation{ObserverID: player}, tick: b.now}
 		for _, item := range b.ShiftItems(scene) {

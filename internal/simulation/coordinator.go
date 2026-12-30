@@ -1127,7 +1127,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 			result.Message += stop
 		}
 		if p.Action == ActionWork && p.Args.Until == "shift" && !interrupted {
-			nextTown.continueShift(town, scope, actorID, next.Tick(), events, scene, p.Args.Stream == "auto", &result)
+			nextTown.continueShift(town, scope, actorID, next.Tick(), events, scene, p.Args.Stream == "auto" || p.Args.Stream == "easy" || p.Args.Stream == "hard", &result)
 		}
 		if d := p.Args.Direction; p.Action == ActionMove && (d == Up || d == Down) && !interrupted {
 			if _, climbed := town.stepFrom(town.Entities[actorID].Placement.Cell, d); !climbed {

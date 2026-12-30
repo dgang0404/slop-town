@@ -97,6 +97,7 @@ var helpSubjects = []helpSubject{
 		"about me: who you are",
 	}},
 	{"time", "waiting and the calendar", []string{
+		"plan effort 2 hard: set a work block to easy, normal or hard, then plan work to start the shift",
 		"plan: what you could spend today on; plan work, or plan work, building, friends, sleep for a whole day; it plays by itself and stops when something needs you",
 		"pace: how fast a planned day goes by; pace easy, pace steady, pace quick or pace flat out",
 		"carry on: back to your plan after a stop; carry on with the day, if something else is under way too; stop: drop the plan",

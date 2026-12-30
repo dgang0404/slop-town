@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+var effortOptions = []struct{ mode, label, note string }{
+	{"normal", "Work normally", "balance energy and results"},
+	{"easy", "Take it easy", "save energy with more risk of poor work"},
+	{"hard", "Work hard", "better chance of excellent work, more tiring"},
+}
+
+func (d *dayPlan) workMenu(parts []simulation.ShiftPart) menuChoice {
+	items := []menuChoice{explained("Start my shift", "plan work", "carry on through quiet blocks")}
+	for _, p := range parts {
+		times := clockText(p.Start) + "–" + clockText(p.End)
+		if p.Number == 0 {
+			items = append(items, explained(times+" Lunch", "shift", "automatic break, show my hours"))
+			continue
+		}
+		label := fmt.Sprintf("Block %d, %s", p.Number, times)
+		var choices []menuChoice
+		for _, o := range effortOptions {
+			if o.mode == d.effort[p.Number-1] || d.effort[p.Number-1] == "" && o.mode == "normal" {
+				label += " — " + o.label
+			}
+			choices = append(choices, explained(o.label, fmt.Sprintf("plan effort %d %s", p.Number, o.mode), o.note))
+		}
+		items = append(items, menuChoice{label: label, items: choices})
+	}
+	return menuChoice{label: "Plan my shift", items: items}
+}
+
+func (d *dayPlan) setEffort(out io.Writer, line string, parts []simulation.ShiftPart) {
+	fields := strings.Fields(line)
+	if len(fields) == 4 {
+		n, err := strconv.Atoi(fields[2])
+		for _, p := range parts {
+			if err != nil || n < 1 || p.Number != n {
+				continue
+			}
+			for _, o := range effortOptions {
+				if fields[3] == o.mode {
+					d.effort[n-1] = o.mode
+					d.so.Effort = d.effort
+					fmt.Fprintf(out, "Block %d — %s. Type “plan work” to start.\n", n, o.label)
+					return
+				}
+			}
+		}
+	}
+	fmt.Fprintln(out, "Choose a remaining work block with “plan effort 2 hard”, using easy, normal or hard.")
+}

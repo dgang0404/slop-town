@@ -61,8 +61,14 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if scene.TownMap != nil {
 		places = append(places, townMapMenu())
 	}
+	work := workMenu(scene, town, options, kinds["work"])
+	if town != nil && s.day != nil {
+		if parts := town.WorkParts(scene); len(parts) > 0 {
+			work = append([]menuChoice{s.day.workMenu(parts)}, work...)
+		}
+	}
 	out = append(out, quick(opens("Go somewhere", "places you know, home, outside, or one step at a time", places)),
-		quick(opens("Work", "get to your job, do it, or see your hours", workMenu(scene, town, options, kinds["work"]))))
+		quick(opens("Work", "get to your job, do it, or see your hours", work)))
 	self := selfMenu(scene, town, options)
 	self.items = append(self.items, take(is("wash my clothes"))...)
 	take(func(c menuChoice) bool {
@@ -350,8 +356,8 @@ To talk to a group, find two or more people sitting together. Try the table out 
 Choose End the conversation, or type bye, to stop. Walking away stops it too.
 Listen tells you what's in earshot.`},
 	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Work, then My hours today, to see when and where you're due.
-Go to work walks you there. Once you're inside, walk up to where the work is done, such as a counter or a bench: the task then comes first under Work.
-Each go at it takes a little time. Keep going until your shift ends.
+Choose Plan my shift to set the pace of each block. Start my shift takes you there and works through the blocks. Type “plan effort 2 hard” to work harder in the second block, then “plan work” to start.
+Take it easy saves energy. Work hard improves your chances of good work and tires you sooner. Press a key to step in, then use “carry on” to resume.
 No job? Go into a place of work and choose Apply for work.`},
 	{"looking after yourself", "Where do I eat, sleep and find a toilet?", "food, rest, sleep and the toilet", `Choose Look after yourself. It's always there, and says when you need the toilet.
 The toilet: there's one at home and one at work, and one for customers in places where you can sit down to eat or drink, such as a pub, a café or a tea room. Big towns have public conveniences on the main street too. Go inside first, then choose it.

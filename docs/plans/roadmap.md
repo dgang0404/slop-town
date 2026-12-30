@@ -6,7 +6,7 @@ Written 14 December 2026, from every plan and the owner's decisions to date. It 
 
 ## Work shifts in blocks
 
-Pending. [A working day in Slop Town](work-blocks.md) sets the order for making blocks standard for every shift, with one optional daily game and time for conversations. Begin with the shift itself.
+In progress. [A working day in Slop Town](work-blocks.md) sets the order for making blocks standard for every shift, with one optional daily game and time for conversations. Begin with the shift itself.
 
 ## Working rules (every prompt starts from these)
 

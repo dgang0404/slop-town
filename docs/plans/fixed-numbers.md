@@ -435,3 +435,7 @@ ActionJobs identifies a turn at the employment board. The two exchange posts cov
 ActionFuneral names one request about the arrangements, from certifying a death to leading the burial. It uses the funeral's existing dates and duration.
 
 Public hiring leaves at least one resident available if there is one left, so a village can have an applicant. People supplied at setup also need an unassigned place each.
+
+## Four work blocks
+
+The owner's example divides a long shift at one fifth, two fifths, one half and three quarters. The middle interval is lunch. Four equal parts cover a shorter shift without that scheduled break. These fractions preserve the shape of the example across different working hours. The existing long-shift rule still decides who gets a scheduled meal.

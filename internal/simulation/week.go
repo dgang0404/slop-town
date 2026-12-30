@@ -174,6 +174,15 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 		r.Message += "\n" + b.notOnShift(id) // Work done early, before the shift, isn't the end of it.
 		return
 	}
+	if serves {
+		// Give the planner the next minute at a boundary, without asking the player.
+		for _, part := range b.shiftPartsFor(id, start, end) {
+			if part.End == b.ClockMinute(tick)+1 {
+				r.ContinueWalk = false
+				return
+			}
+		}
+	}
 	if noticed, _ := b.waitNoticed(before, scope, id, events, scene, tick); noticed {
 		r.ContinueWalk = false
 		return

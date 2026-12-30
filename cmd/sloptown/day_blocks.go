@@ -20,6 +20,7 @@ import (
 // needs the player, and for anything they type or press; “carry on” goes back
 // to it.
 type dayPlan struct {
+	effort     simulation.ShiftEffort
 	blocks     []string // What's left, the first of them now.
 	so         simulation.BlockSoFar
 	begun      bool // The first has its end, and has been told.
@@ -52,9 +53,27 @@ func (s townSession) planCommand(out io.Writer, line string) (bool, error) {
 	if s.day == nil {
 		return false, nil
 	}
+	switch line {
+	case "work", "work easy", "work hard", "work until something happens":
+		town, scene, err := s.planScene()
+		if err != nil {
+			return true, err
+		}
+		if town == nil || len(town.WorkParts(scene)) == 0 || town.Entities[scene.ObserverID].Choice.Task != "" {
+			return false, nil
+		}
+		if line == "work easy" || line == "work hard" {
+			for _, p := range town.WorkParts(scene) {
+				if p.Number > 0 {
+					s.day.effort[p.Number-1] = strings.TrimPrefix(line, "work ")
+				}
+			}
+		}
+		line = "plan work"
+	}
 	switch {
 	case line == "stop" && s.day.paused():
-		*s.day = dayPlan{asked: s.day.asked, speed: s.day.speed}
+		*s.day = dayPlan{effort: s.day.effort, asked: s.day.asked, speed: s.day.speed}
 		fmt.Fprintln(out, "The rest of the day's yours.")
 		return true, nil
 	case line == "carry on with the day" || line == "carry on" && s.day.paused() && (s.waits == nil || s.waits.task == "" && !s.waits.ok):
@@ -70,6 +89,10 @@ func (s townSession) planCommand(out io.Writer, line string) (bool, error) {
 	town, scene, err := s.planScene()
 	if err != nil || town == nil {
 		return true, err
+	}
+	if strings.HasPrefix(line, "plan effort ") {
+		s.day.setEffort(out, line, town.WorkParts(scene))
+		return true, nil
 	}
 	can := town.DayBlocks(scene)
 	picked, err := simulation.ParseBlocks(strings.TrimPrefix(line, planWord))
@@ -90,7 +113,7 @@ func (s townSession) planCommand(out io.Writer, line string) (bool, error) {
 		fmt.Fprintf(out, "There's only room today for %d: morning, afternoon and evening, then sleep.\n", max(ends, 1))
 		return true, nil
 	}
-	*s.day = dayPlan{blocks: picked, on: true, whole: len(picked) > 1, asked: s.day.asked, speed: s.day.speed, minuteFrom: time.Now()}
+	*s.day = dayPlan{effort: s.day.effort, blocks: picked, on: true, whole: len(picked) > 1, asked: s.day.asked, speed: s.day.speed, minuteFrom: time.Now()}
 	return true, nil
 }
 
@@ -114,6 +137,10 @@ func (s townSession) planMenu(scene simulation.Scene) (out []menuChoice) {
 		out = append(out, explained("Carry on with the day", "carry on with the day", "back to "+simulation.BlockWords(s.day.blocks[0])))
 	}
 	for _, block := range town.DayBlocks(scene) {
+		if block == simulation.BlockWork && s.day != nil {
+			out = append(out, s.day.workMenu(town.WorkParts(scene)))
+			continue
+		}
 		out = append(out, explained(capitalized(simulation.BlockWords(block)), planWord+" "+block, blockNotes[block]))
 	}
 	return append(out, menuChoice{label: "The whole day…" + noteMark + "you type a few, such as work, friends, sleep", value: planWord + " ", ask: "What for, in order"})
@@ -152,7 +179,7 @@ func (s townSession) playDay(out io.Writer, last string) (townCommand, error) {
 		if s.narrator != nil {
 			s.narrator.block = blockTold{quiet: overhearAgain}
 		}
-		d.so = simulation.BlockSoFar{Hurt: town.Entities[s.player].Hurt}
+		d.so = simulation.BlockSoFar{Effort: d.effort, Hurt: town.Entities[s.player].Hurt}
 		if ends := town.PartEnds(scene); len(ends) > 0 {
 			if d.whole || d.blocks[0] != simulation.BlockSleep {
 				d.so.Until = ends[d.part(len(ends))]
@@ -183,7 +210,8 @@ func (s townSession) playDay(out io.Writer, last string) (townCommand, error) {
 	if s.narrator != nil {
 		d.told = &s.narrator.block
 	}
-	d.unpaced = s.piped || step.Action == simulation.ActionSleep
+	// Quiet work and lunch still run every minute and check for input.
+	d.unpaced = s.piped || step.Action == simulation.ActionSleep || d.blocks[0] == simulation.BlockWork && (step.Action == simulation.ActionWork || step.Action == simulation.ActionWait)
 	again := step.Key() == d.lately
 	if d.times++; !again {
 		d.times = 0
