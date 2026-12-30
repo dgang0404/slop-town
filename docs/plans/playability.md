@@ -27,3 +27,7 @@ Build, vet and the terminal package short run passed (136.7 seconds).
 The page previously looped both sounds. It now plays brief bursts with seeded quiet gaps measured in real time. All surfaces share a gap and the dawn chorus shares one with daytime birds. The words remain available for what is in earshot. Music and weather keep their own timing. Mute stops playback.
 
 Build, vet, JavaScript syntax and the view package short tests passed. A controlled playback check with a simulated clock and audio objects covered 1,000 rapid updates, changing surfaces, dawn to daytime, uninterrupted rain and mute. Still needs an actual listening pass with music and a busy street.
+
+### Examining someone after a fight
+
+The shared appearance code now checks the same down state as combat before choosing an ordinary posture. Death and laying out retain priority. Build and vet passed. TestFight, TestExamineSamplesBeforeThePorterMoves and TestExamineSomeoneDown passed, including repeated examinations with the player and a resident switching roles. The package short run started separately. Still check the full sequence from the player's buttons and review the available responses in combat.

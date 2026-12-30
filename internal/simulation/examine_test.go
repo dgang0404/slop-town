@@ -138,3 +138,24 @@ func TestExamineKeepsTheChosenSpoon(t *testing.T) {
 		t.Fatal("the remaining spoon lost its own mark", r)
 	}
 }
+
+func TestExamineSomeoneDown(t *testing.T) {
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	other := b.TownsfolkID(1)
+	moveTo(b, player, b.Entities[other].Placement)
+	for _, pair := range [][2]string{{player, other}, {other, player}} {
+		observer, target := pair[0], pair[1]
+		original := b.Entities[target]
+		e := original
+		e.Hurt = downAt
+		b.Entities[target] = e
+		for range 2 {
+			line, _ := b.examination(Observation{ObserverID: observer}, target)
+			if !strings.Contains(line, " down") || strings.Contains(line, " standing") {
+				t.Fatal(line)
+			}
+		}
+		b.Entities[target] = original
+	}
+}

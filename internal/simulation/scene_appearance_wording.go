@@ -45,6 +45,10 @@ func (b *Town) catalogEntityAppearance(id string, e SpatialEntity, regrowth bool
 			label = b.fillPhrase("visible-label-lying-still", name+" lying still", map[string]string{"name": name})
 			return label, "a", b.phrase("visible-state-lying-still", "lying still")
 		}
+		if e.down() {
+			state = woundWord(e.Hurt)
+			return name + " " + state, "a", state
+		}
 		if e.HiddenBehind != "" {
 			label = b.fillPhrase("visible-label-crouching", name+" crouching", map[string]string{"name": name})
 			return label, "a", b.phrase("visible-state-crouching", "crouching")
