@@ -907,3 +907,38 @@ func TestFlirtRepliesMatch(t *testing.T) {
 		t.Fatal("changed a saved town with independent answers")
 	}
 }
+
+func TestGossipQuestionGetsOneStory(t *testing.T) {
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	folk := b.townsfolkIDs()
+	for _, id := range []string{b.playerID(), folk[0]} {
+		other := folk[1]
+		for _, fact := range gossipFacts {
+			found := false
+			for n := range 200 {
+				l := &TalkLoop{With: other, Kind: "gossip", Key: fmt.Sprint("ask/", n), Keep: map[string]string{
+					gossipFactKey: fact, "gossip_who": "Kai", "gossip_with": "Sam",
+				}}
+				if !b.goesWell(l, id, other, "ask") || b.saysLater(other, l, "ask") {
+					continue
+				}
+				q, a, _ := b.loopRound(id, other, l, "ask")
+				if !strings.Contains(q, "Kai") || !strings.Contains(a, "Kai") || strings.Contains(a, "{") ||
+					(strings.Contains(a, "Sam") != (fact == "row" || fact == "fond")) {
+					t.Fatal(fact, q, a)
+				}
+				if moveOffered(l, "ask") || moveOffered(l, "dish") || !moveOffered(l, "end") {
+					t.Fatal("same story offered twice", fact)
+				}
+				if move := b.loopMove(id, l, 1); move == "ask" || move == "dish" {
+					t.Fatal("townsperson repeated the subject", move)
+				}
+				found = true
+				break
+			}
+			if !found {
+				t.Fatal("no immediate answer", fact)
+			}
+		}
+	}
+}

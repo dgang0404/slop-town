@@ -92,8 +92,16 @@ const (
 )
 
 // moveOffered reports whether a move may be made in this talk: a memory of
-// the dead only from someone who knew them.
+// the dead only from someone who knew them. A gossip loop has one subject
+// and one story. Don't ask twice, repeat it, or press after a refusal.
 func moveOffered(l *TalkLoop, move string) bool {
+	if l.Kind == "gossip" && (move == "ask" || move == "dish") {
+		for key := range l.Keep {
+			if strings.HasPrefix(key, "!gossip_ask/") || strings.HasPrefix(key, "!gossip_dish_") {
+				return false
+			}
+		}
+	}
 	return !(l.Kind == "comfort" && move == "remember" && l.Keep[knewKey] == "")
 }
 
@@ -567,6 +575,9 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 			b.owe(id, other, owedVisit, l.Key, l.Keep) // A visit promised, and welcomed.
 		}
 		reply = b.loopAnswer(words, b.lowList(answer, other), l.Key, l.Turn, l.Keep)
+		if answer == "gossip_ask_lean" && l.Keep[gossipFactKey] != "" {
+			reply += " " + b.loopWords(moveList(l, "dish"), l.Key, l.Turn, l.Keep)
+		}
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
 			done = true
@@ -793,12 +804,15 @@ func (b *Town) loopMove(id string, l *TalkLoop, i int) string {
 			move = "listen"
 		}
 	case "gossip":
+		if !moveOffered(l, "dish") {
+			if i == 1 && pick == 2 && b.fond(id, l.Keep["!who"]) {
+				return "defend"
+			}
+			return "end"
+		}
 		move = "dish"
-		switch {
-		case pick == 0 && i < 2:
+		if pick == 0 {
 			move = "ask"
-		case i > 0 && pick == 2 && b.fond(id, l.Keep["!who"]):
-			move = "defend" // Only for someone they like, and after something's been said.
 		}
 	default:
 		move = loopKinds[l.Kind].moves[(int(pick)+i)%3]

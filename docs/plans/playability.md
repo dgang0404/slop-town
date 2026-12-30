@@ -189,3 +189,18 @@ the number printed after the greeting and checks that Lie is inside it.
 Build, vet, the focused test and the terminal short run passed (162 seconds).
 No printouts were recorded. The latest simulation short run is still in
 progress, with output in /tmp/tmp.FzqeeRMtP2/conversation-sim.log.
+
+### Gossip that finishes the thought
+
+An immediate willing answer could stop at “Where do I start?” Now the
+listener gives the story about the named person, using the same fact as
+a delayed answer. Once asked or told, that story no longer comes round
+again in the exchange, including after a refusal or a promise to tell
+later. Both sides can still change the subject or leave. New towns ask
+broader questions and avoid inventing specific outings, jobs or meetings
+from someone's nature. Existing saves keep their own wording.
+
+Rebuilt the catalogue and checked it against the SQL. Build, vet and
+focused checks passed, including TestGossipIsTrue, TestGossipQuestionGetsOneStory
+and both ways of settling a promise. The new test covers all four subjects
+with a player and a townsperson asking.
