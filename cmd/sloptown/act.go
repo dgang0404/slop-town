@@ -268,6 +268,7 @@ func (s townSession) openAct(line string, out io.Writer) (actPicker, error) {
 	if len(scene.Townsfolk) > 0 {
 		nameMenu(items, personNames(scene.Townsfolk))
 	}
+	confirmTransfers(items)
 	picker := actPicker{&scene, [][]menuChoice{items}}
 	picker.show(out)
 	return picker, nil
@@ -302,4 +303,22 @@ func sightingChoices(scene simulation.Scene, options []simulation.ActionOption) 
 		out = append(out, menuChoice{label: name + "…", items: []menuChoice{{label: noted(line, scene.WorkBench), value: line, of: name}}, of: name})
 	}
 	return out
+}
+
+// Every route to a transfer asks the same question, including the numbered
+// Act menu and the menu for a carried object. Typing the command still works.
+func confirmTransfers(items []menuChoice) {
+	for i, c := range items {
+		if c.items != nil {
+			confirmTransfers(c.items)
+			continue
+		}
+		if !(strings.HasPrefix(c.value, "give ") || strings.HasPrefix(c.value, "gift ")) || !strings.Contains(c.value, " to ") {
+			continue
+		}
+		items[i] = menuChoice{label: c.label, of: c.of, sure: capitalized(c.value) + "?", items: []menuChoice{
+			{label: "Cancel", value: menuBack},
+			{label: "Confirm — " + c.value, value: c.value},
+		}}
+	}
 }

@@ -139,9 +139,6 @@ func (s townSession) planMenu(scene simulation.Scene) (out []menuChoice) {
 	if town == nil || scene.ObserverID == "" {
 		return nil
 	}
-	if s.day.paused() {
-		out = append(out, explained("Carry on with the day", "carry on with the day", "back to "+simulation.BlockWords(s.day.blocks[0])))
-	}
 	for _, block := range town.DayBlocks(scene) {
 		if block == simulation.BlockWork && s.day != nil {
 			out = append(out, s.day.workMenu(town.WorkParts(scene)))

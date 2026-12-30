@@ -867,25 +867,8 @@ function reopen(items, path, show, title = "", back, gone = []) {
 
 function playChoices(tree) {
   if (!tree.some(item => item.quick)) return tree;
-  const named = name => tree.find(item => titleOf(item) === name);
-  const work = named("Work"), wait = named("Pass the time");
-  const extra = tree.filter(item => !item.act && !item.quick && titleOf(item) !== "Settings");
-  const result = [];
-  for (const item of tree) {
-    if (!item.quick || item === work || item === wait) continue;
-    switch (titleOf(item)) {
-      case "Talk to": result.push({...item, label:"People…"}); break;
-      case "Use your senses": result.push({...item, label:"Look around…"}); break;
-      case "Go somewhere": result.push({...item, items:[...(work ? [work] : []), ...item.items]}); break;
-      case "Free time": result.push({...item, items:[...(wait?.items || []), ...item.items]}); break;
-      case "My things": result.push({...item, items:[...item.items, ...extra]}); break;
-      default: result.push(item);
-    }
-  }
-  const nearby = tree.find(item => item.act);
-  if (nearby) result.unshift(nearby);
-  if (!named("My things")) result.push(...extra);
-  return result;
+  // The terminal owns the order. The page already has Settings in its header.
+  return tree.filter(item => titleOf(item) !== "Settings");
 }
 
 function drawMenu(tree, path = []) {
@@ -925,7 +908,7 @@ function panelLevel(title, items, back, path = []) {
     if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back, path), [...path, titleOf(item)]);
     else { showMenu(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
-  }) : noteButton(item.label, () => choose(item.value, item.stay && path), item.value));
+  }) : noteButton(item.label, () => choose(item.value, item.stay && path)));
   if (back && !items.some(item => item.value === "back")) {
     const button = noteButton("← Back", () => { back(); el("actions").firstElementChild?.focus({preventScroll: true}); });
     button.className = "back";
@@ -936,17 +919,11 @@ function panelLevel(title, items, back, path = []) {
   el("do-title").scrollIntoView({block: "nearest"});
 }
 
-function noteButton(label, press, value) {
+function noteButton(label, press) {
   const button = document.createElement("button"), note = label.split(" // ")[1];
   button.textContent = plain(label);
   if (note) button.append(Object.assign(document.createElement("small"), {textContent: note}));
-  button.onclick = /^give .+ to /i.test(value || plain(label)) ? () => {
-    const cancel = noteButton("Cancel", () => { group.replaceWith(button); button.focus(); });
-    const group = document.createElement("div");
-    group.append(cancel, noteButton("Confirm — " + plain(label), press));
-    button.replaceWith(group);
-    cancel.focus();
-  } : press;
+  button.onclick = press;
   return button;
 }
 
@@ -1189,7 +1166,7 @@ async function fillCommand(look, first = []) {
   choices.splice(at, 0, ...first);
   if (look.things.includes("you")) add(aboutThings(tree, ["you"]).flatMap(a => a.items));
   // Never prefill a gift under a walking key, even with the terminal visible.
-  if (choices.some(c => /^give .+ to /i.test(c.value || ""))) {
+  if (choices.some(c => /^(give|gift) .+ to /i.test(c.sure || ""))) {
     openAct(undefined, {...look, first});
     return;
   }
@@ -1343,7 +1320,7 @@ actDialog.onkeydown = event => {
 function actLevel(title, choices, back, path = [], quiet = false) {
   el("act-title").textContent = title;
   actList.replaceChildren();
-  const add = (label, select, value) => actList.append(noteButton(label, select, value));
+  const add = (label, select) => actList.append(noteButton(label, select));
   const here = () => actLevel(title, choices, back, path);
   el("act-ask").hidden = true;
   for (const item of choices) {
@@ -1353,7 +1330,7 @@ function actLevel(title, choices, back, path = [], quiet = false) {
       else if (item.value === "back" && back) back();
       else if (walkFor(item.value)) { closeMenu(); choose(item.value); } // To be watched on the map.
       else openAct(item.value, actLook, "", item.stay ? path : []);
-    }, item.value);
+    });
   }
   actBack(back || (docked && actLook ? closeMenu : null));
   if (docked) el("commands").scrollTop = 0;

@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+func TestEverydayMenu(t *testing.T) {
+	var scene simulation.Scene
+	scene.Clock = "9:00"
+	scene.Targets = []simulation.ObservedTarget{{Ref: "f", Name: "flute"}, {Ref: "a", Name: "Ana"}}
+	options := []simulation.ActionOption{
+		{Action: simulation.ActionSpeak, Args: simulation.ActionArgs{Target: "Ana"}},
+		{Action: simulation.ActionListen}, {Action: simulation.ActionWait}, {Action: simulation.ActionRest},
+		{Action: simulation.ActionGive, Args: simulation.ActionArgs{Target: "flute", Container: "Ana"}},
+		{Action: simulation.ActionGift, Args: simulation.ActionArgs{Target: "flute", Container: "Ana"}},
+	}
+	s := townSession{waits: &waitLeft{task: "work"}}
+	menu := s.mainMenu(scene, options, []menuChoice{{label: "help", value: "help"}})
+	if menu[0].value != "carry on" || s.waits.task != "work" {
+		t.Fatal("missing or consumed interruption")
+	}
+	var groups []string
+	paths := map[string]string{}
+	var visit func([]menuChoice, string)
+	visit = func(items []menuChoice, path string) {
+		for _, item := range items {
+			if item.act {
+				continue
+			}
+			name := strings.TrimSuffix(withoutTip(item.label), "…")
+			if path == "" && item.quick && item.items != nil {
+				groups = append(groups, name)
+			}
+			if item.sure != "" && strings.Contains(item.sure, "flute") {
+				if len(item.items) != 2 || item.items[0].value != menuBack || !strings.Contains(item.items[1].label, "Ana") {
+					t.Fatal(item)
+				}
+			}
+			if len(item.items) > 0 {
+				visit(item.items, path+name+"/")
+			} else {
+				paths[item.value] = path
+			}
+		}
+	}
+	visit(menu, "")
+	if !slices.Equal(groups, []string{"People", "Go somewhere", "Look around", "Free time", "Look after yourself", "My things"}) {
+		t.Fatal(groups)
+	}
+	for cmd, want := range map[string]string{"talk to the Ana": "People/", "give the flute to the Ana": "People/Give something/", "gift the flute to the Ana": "People/Give something/", "shift": "Go somewhere/Work/", "listen": "Look around/", "wait 10": "Free time/Wait or plan/", "rest": "Look after yourself/", "help": "My things/Help, saves and notes/", "key": "Settings/"} {
+		if !strings.HasPrefix(paths[cmd], want) {
+			t.Errorf("%q under %q, want %q", cmd, paths[cmd], want)
+		}
+	}
+}

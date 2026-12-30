@@ -56,10 +56,17 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}
 	talk := talkMenu(options)
 	talk[0].items = append(slices.Clone(talk[0].items), take(is("shout for help"))...)
-	out = append(out, talk[0], quick(opens("Use your senses", "look, listen and search", s.sensesMenu(scene, options, talk[1:], take))))
+	gifts, other := parted(kinds["other"], func(c menuChoice) bool {
+		return strings.HasPrefix(c.value, "give ") || strings.HasPrefix(c.value, "gift ")
+	})
+	if len(gifts) > 0 {
+		talk[0].label = "People…" + noteMark + "talk or give someone something"
+		talk[0].items = append(talk[0].items, opens("Give something", "choose what to give and to whom", gifts))
+	}
+	look := opens("Look around", "look, listen, search or examine something", s.sensesMenu(scene, options, talk[1:], take))
 	places := goMenu(scene, town, options, kinds["going"])
 	if scene.TownMap != nil {
-		places = append(places, townMapMenu())
+		places = append([]menuChoice{townMapMenu()}, places...)
 	}
 	work := workMenu(scene, town, options, kinds["work"])
 	if town != nil && s.day != nil {
@@ -67,8 +74,8 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 			work = append([]menuChoice{s.day.workMenu(parts)}, work...)
 		}
 	}
-	out = append(out, quick(opens("Go somewhere", "places you know, home, outside, or one step at a time", places)),
-		quick(opens("Work", "get to your job, do it, or see your hours", work)))
+	places = append([]menuChoice{opens("Work", "your shift, tasks and hours", work)}, places...)
+	out = append(out, talk[0], quick(opens("Go somewhere", "work, home, the map and places you know", places)), quick(look))
 	self := selfMenu(scene, town, options)
 	self.items = append(self.items, take(is("wash my clothes"))...)
 	take(func(c menuChoice) bool {
@@ -89,16 +96,28 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if sow := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "garden sow ") }); len(sow) > 0 {
 		free = append(free, opens("Sow something", "start a crop in your own soil", sow))
 	}
-	out = append(out, quick(opens("Free time", "hobbies, reading, music, games and sport", append(pass, free...))), quick(self))
+	// Keep a way back to an interruption in front of the everyday groups.
+	var resume []menuChoice
+	for _, c := range s.waitMenu(scene, options) {
+		switch c.value {
+		case "carry on", "keep waiting":
+			resume = append(resume, quick(c))
+		default:
+			waits = append(waits, c)
+		}
+	}
+	if s.day.paused() {
+		resume = append(resume, quick(explained("Carry on with the day", "carry on with the day", "back to "+simulation.BlockWords(s.day.blocks[0]))))
+	}
+	out = append(resume, out...)
+	if len(waits) > 0 {
+		free = append([]menuChoice{opens("Wait or plan", "wait a while or plan the day", waits)}, free...)
+	}
+	out = append(out, quick(opens("Free time", "waiting, planning, hobbies, music and games", append(free, pass...))), quick(self))
 	mine := s.personalMenu(scene, options)
-	if len(kinds["other"]) > 0 {
-		mine[0].items = append(mine[0].items, opens("Phone, post and hand over", "ring or write to someone, or move something you're holding", kinds["other"]))
+	if len(other) > 0 {
+		mine[0].items = append(mine[0].items, opens("Phone, post and other actions", "calls, letters and other things you can do", other))
 	}
-	if waits = append(waits, s.waitMenu(scene, options)...); len(waits) > 0 {
-		out = append(out, quick(opens("Pass the time", "wait, or plan the day and let it play", waits)))
-	}
-	out = append(out, quick(mine[0]))
-	out = append(out, mine[1:]...)
 	kept := []menuChoice{opens("How to play", "new here? start with this", howToMenu())}
 	if saves := s.slotMenu(scene); len(saves) > 0 {
 		kept = append(kept, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
@@ -108,7 +127,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 			kept = append(kept, opens("Play as somebody else", "be another person in this town; the one you were lives on", who))
 		}
 	}
-	return append(out, opens("Help, saves and notes", "how to play, saved games, what you've noted, and leaving", append(kept, more...)))
+	mine[0].items = append(mine[0].items, opens("Help, saves and notes", "how to play, saved games, notes and leaving", append(kept, more...)))
+	out = append(out, quick(mine[0]))
+	out = append(out, mine[1:]...)
+	confirmTransfers(out)
+	return out
 }
 
 // parted takes the wanted choices out of a list, and gives the rest too.
@@ -343,7 +366,7 @@ func gamesMenu(options []simulation.ActionOption, games []menuChoice) []menuChoi
 var howToSubjects = []struct{ key, ask, note, answer string }{
 	{"starting", "What should I do first?", "a first morning, step by step", `There is no right way to play, and nobody is waiting for you to finish anything. A good first morning:
   1. Choose Go somewhere, then Go outside.
-  2. Choose Work, then My hours today, to see when you're due. Go to work walks you there.
+  2. Choose Go somewhere, then Work, then My hours today, to see when you're due. Go to work walks you there.
   3. Until then, talk to people you pass, or go into a shop or a café and look around.
   4. If you get lost, Go home always walks you back.
 Time passes when you do something. Reading this, the map or your hours uses none.`},
@@ -351,11 +374,11 @@ Time passes when you do something. Reading this, the map or your hours uses none
 You can't go into a place you haven't found yet. Walk along a street and its shops join the list as you see them.
 The arrow keys, or north, south, east and west, take one step. On the map, so do W, A, S and D: hold one down to keep walking. Click anyone or anything there for what you can do with it.
 From inside a building, go outside first.`},
-	{"talking", "How do I talk to people, or a group?", "one person, a table, or just listening", `To talk to one person, stand beside them, choose Talk to, then their name. Further off, walk up to them first: What's near me, Further off.
-To talk to a group, find two or more people sitting together. Try the table out on the street, where people sit for much of the day, and stand beside it. Inside a café, a tea room or a pub, being in the room is enough. "Everyone at the table" then comes first under Talk to.
+	{"talking", "How do I talk to people, or a group?", "one person, a table, or just listening", `To talk to one person, stand beside them, choose People, then their name. Further off, walk up to them first: What's near me, Further off.
+To talk to a group, find two or more people sitting together. Try the table out on the street, where people sit for much of the day, and stand beside it. Inside a café, a tea room or a pub, being in the room is enough. "Everyone at the table" then comes first under People.
 Choose End the conversation, or type bye, to stop. Walking away stops it too.
 Listen tells you what's in earshot.`},
-	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Work, then My hours today, to see when and where you're due.
+	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Go somewhere, then Work, then My hours today, to see when and where you're due.
 Choose Plan my shift to set the pace of each block. Start my shift takes you there and works through the blocks. Type “plan effort 2 hard” to work harder in the second block, then “plan work” to start.
 Take it easy saves energy. Work hard improves your chances of good work and tires you sooner. Press a key to step in, then use “carry on” to resume.
 No job? Go into a place of work and choose Apply for work.`},
@@ -373,7 +396,7 @@ Football, cricket and other ball games: the sports field, with people there who 
 Try in the daytime for cards and boards: most people have gone home by evening. Three people free at one table is a lucky find, so poker is the easiest to start. Bingo is in the evening.`},
 	{"going back", "How do I save, load, or undo something?", "saved copies, mornings to go back to, and opening your game again", `Your game saves itself as you play. You can leave at any time and lose nothing.
 To open it again: start the game and pick it under Your games. "Go on with" carries on where you left off.
-To undo something, on easy and medium, choose Help, saves and notes, then Saved games:
+To undo something, on easy and medium, choose My things, then Help, saves and notes, then Saved games:
   1. The game keeps a copy each morning once you're up, and holds on to the last three. Choose "Go back to this morning", or type "go back to this morning" or "go back to yesterday morning".
   2. To choose the moment yourself, save a copy before you try something: "Save a new copy", or type "save as before-the-fight". Later choose "Continue before-the-fight", or type "load slot before-the-fight".
 Going back to a morning never loses what you were playing: it's kept as a saved copy first, called before-going-back-1 and so on, and the last three of those stay.

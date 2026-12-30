@@ -71,3 +71,24 @@ With a temporary Chromium profile on a copy, Play switched from the block to
 the sink and back on desktop, then to the sink and block at 390 by 820. The
 phone-width walk button reached the block. These were mouse checks at two
 sizes. A physical touchscreen and a screen reader still need a pass.
+
+### Shared command menu
+
+The walking fix passed the terminal short tests in 466.632 seconds. The
+simulation check started after the combat repair is still running.
+
+The terminal builds the six everyday groups once for both views. Work and
+the town map are at the top of Go somewhere. Wait or plan leads Free time
+when waiting is possible. My things includes Help, saves and notes. The
+terminal keeps Settings and the page has it in the header. Returning to
+interrupted work, a wait or a day plan comes before the everyday groups.
+The current question or game still takes precedence. Both handovers and
+presents ask for confirmation with Cancel first, including from People,
+an object, or Act. The command itself is unchanged.
+
+Build, vet, JavaScript syntax, TestEverydayMenu and the view short tests
+passed. In a temporary Chromium profile on a copy of town 3, opened Work,
+Wait or plan and Help, saves and notes and backed out on the normal and
+big map. No turns elapsed. No gift was available on that copy. The Work
+list still offered applying at the current employer. Fix that at the source
+of available actions and check the typed reply too.
