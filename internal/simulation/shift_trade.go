@@ -57,7 +57,7 @@ var (
 	coverWishes = seededNumber{"wanting a shift covered", 3, 10} // In a hundred, on a day somebody could ask.
 	coverNewPay = seededNumber{"a beginner's pay", 60, 85}       // Percent of the wage.
 	coverOffers = seededNumber{"offered for a shift", 15, 50}    // Percent of its wage.
-	shiftIDs    = []string{"job-days", "fail-jobs-three", "cover-ask-yes", "cover-ask-even", "cover-ask-more", "cover-ask-no", "cover-take-yes", "cover-take-no", "cover-said-yes", "cover-said-no", "cover-off", "cover-asked",
+	shiftIDs    = []string{"job-days", "fail-jobs-three", "fail-job-here", "cover-ask-yes", "cover-ask-even", "cover-ask-more", "cover-ask-no", "cover-take-yes", "cover-take-no", "cover-said-yes", "cover-said-no", "cover-off", "cover-asked",
 		"cover-for-money", "cover-for-thing", "cover-for-favour", "cover-for-owed", "cover-for-shift", "cover-for-nothing",
 		"cover-worked", "cover-missed", "cover-missed-you", "cover-settled-money", "cover-settled-thing", "cover-paid-money", "cover-paid-thing", "cover-short", "cover-yours", "cover-theirs", "cover-owes-you", "cover-you-owe",
 		"fail-cover-args", "fail-cover-stranger", "fail-cover-child", "fail-cover-asleep", "fail-cover-not-yours", "fail-cover-not-theirs", "fail-cover-you-busy", "fail-cover-they-busy", "fail-cover-they-off", "fail-cover-they-barred", "fail-cover-they-fixed", "cover-could", "fail-cover-trained", "fail-cover-they-trained",

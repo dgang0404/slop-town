@@ -86,12 +86,14 @@ The current question or game still takes precedence. Both handovers and
 presents ask for confirmation with Cancel first, including from People,
 an object, or Act. The command itself is unchanged.
 
-Build, vet, JavaScript syntax, TestEverydayMenu and the view short tests
+Build, vet, JavaScript syntax, TestEverydayMenu and the terminal (487.766 seconds) and view short tests
 passed. In a temporary Chromium profile on a copy of town 3, opened Work,
 Wait or plan and Help, saves and notes and backed out on the normal and
-big map. No turns elapsed. No gift was available on that copy. The Work
-list still offered applying at the current employer. Fix that at the source
-of available actions and check the typed reply too.
+big map. No turns elapsed. No ordinary held item was available to give on that copy. Under What's near
+me, chose a colleague, then Give them some music and a record. The question
+named both the record and the recipient. In both layouts Cancel had focus.
+Enter cancelled, with zero commands sent. The Work list still offered
+applying at the current employer on this pass.
 
 ### Keys in Play
 
@@ -102,3 +104,18 @@ Build, vet, JavaScript syntax and the view short tests passed (10.834 seconds).
 Checked in Chromium at widths 1280 and 390 and with the big map at 1440.
 Started on People, used Down and Enter to reach Work, then Escape twice.
 Across all three runs the page sent zero commands or turns.
+
+### Applying at your own workplace
+
+The application check now recognises existing staff and all of a person's
+contracts, including another job on a different day. The same check decides
+whether to list the action and what to say if it is typed. On the shop save
+copy, Work opened with Plan my shift. Applying was gone. Typing “apply for
+work” returned “You already work here.” The copy used the fallback for an
+older save. New towns have two wordings.
+
+Build, vet, the catalog rebuild and its consistency check passed. The lexicon
+short tests passed (15.977 seconds). TestCurrentEmployerNotOffered checked
+both the player and another worker. It passed alongside TestJobsSameApplication,
+TestExchangeJobs and TestJobsTwoEmployers. The package short run is queued
+behind the previous simulation check to avoid running both at once.

@@ -45,6 +45,10 @@ INSERT INTO slot_word VALUES
  ('phrase','job-back','You’re back.','{}'),
  ('phrase','job-back','You’re ready to pick up where you left off.','{}'),
  ('phrase','job-back','You return to your post.','{"place":"shop"}');
+INSERT INTO pattern VALUES ('fail-job-here','{phrase:fail-job-here}');
+INSERT INTO slot_word VALUES
+ ('phrase','fail-job-here','You already work here.','{}'),
+ ('phrase','fail-job-here','You already have a job here.','{}');
 INSERT INTO pattern VALUES ('job-apply-where','{phrase:job-apply-where}');
 INSERT INTO slot_word VALUES
  ('phrase','job-apply-where','Go to the place where you want to work and ask there.','{}'),

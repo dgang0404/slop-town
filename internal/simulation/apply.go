@@ -52,6 +52,11 @@ func (b *Town) askEmployer(id string, tick int64, z *Business, posted bool) (spa
 	if b.barred(id, z, tick) {
 		return spatialEffect{}, b.turnedAway(id)
 	}
+	// A second shift elsewhere doesn't make this employer a new one.
+	// The menu tries this same action before it offers an application.
+	if e.worksOn(z.FloorID) || b.employedAt(z, id) {
+		return spatialEffect{}, b.actionFail("action_unavailable", "fail-job-here", "You already work here.")
+	}
 	if len(e.jobs()) >= mostJobs && id == b.playerID() {
 		return spatialEffect{}, b.actionFail("action_unavailable", "fail-jobs-three", "You have three jobs already. Leave one at the job centre first.")
 	}

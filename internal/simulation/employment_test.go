@@ -304,3 +304,30 @@ func TestTownsfolkWithTwoJobs(t *testing.T) {
 		t.Fatal("all the same")
 	}
 }
+
+func TestCurrentEmployerNotOffered(t *testing.T) {
+	c := townWith(t, 7, TownLarge, 0, -1, nil)
+	b := c.town
+	if err := b.startJob(1); err != nil {
+		t.Fatal(err)
+	}
+	z := b.businessOn(b.Postings[0].Floor)
+	for _, id := range []string{b.playerID(), z.Worker} {
+		e := b.Entities[id]
+		e.Asleep, e.WakeAt, e.Placement.Cell = false, 0, z.Entry
+		b.Entities[id] = e
+		opts, err := c.AvailableActions(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range opts {
+			if o.Action == ActionApply {
+				t.Fatal("application offered at own job", id)
+			}
+		}
+		_, fail := b.applyFor(id, 1)
+		if fail == nil || fail.message != b.phrase("fail-job-here", "You already work here.") {
+			t.Fatal("expected explanation for current employee", id, fail)
+		}
+	}
+}
