@@ -36,3 +36,9 @@ Aim for 10–15 minutes of real play on an ordinary day. Allow about 2–3 minut
 ## Starting point
 
 Commit 30a0e029 introduced optional day plans. On ui-nitpicks at 0d179fa1, internal/simulation/day_blocks.go sends a single automatic work action until shift end. cmd/sloptown/day_blocks.go runs the plan. Keep other day plans optional. Work checks already use effort and focused tasks add active minutes in work_check.go. Trace how those minutes affect tiredness before changing the cost. The four-block workday is pending.
+
+## Save blocker before changing shifts
+
+Local main now includes the planner through 0d179fa1. A copied town failed to load after a gang smashed a bookshop. Two novels and a book of poems were gone but still listed for sale. Removing stock now clears the listing. Restore checks the original bytes first, then clears stale listings on gone items with no placement before validating the town. It leaves live stock subject to the existing checks.
+
+The rebuilt terminal read all four copied saves. Both Town 2 files reached age confirmation, where testing stopped. Both Town 3 files showed their rooms. The originals were unchanged. Build and vet passed. TestLeaningOnAShop, TestRestoreDestroyedShopStock and TestTownSnapshotRoundTrip passed, including saving and reopening the repair and rejecting misplaced live stock. Package-wide short tests started. The next gameplay change is still step 1 above.

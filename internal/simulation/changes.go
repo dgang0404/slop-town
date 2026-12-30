@@ -126,6 +126,7 @@ func (b *Town) townChanges(tick int64) {
 // makeGone takes something out of the world for good.
 func (b *Town) makeGone(id string) {
 	e := b.Entities[id]
+	e.ForSale = ""
 	e.Gone, e.Placement, e.Measures = true, Placement{}, 0
 	b.Entities[id] = e
 }

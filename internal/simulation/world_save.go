@@ -39,6 +39,18 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 			return nil, fmt.Errorf("game starts in the future")
 		}
 	}
+	// Unmarshal alone accepts duplicate keys and pads or truncates fixed arrays.
+	canonical, err := b.Snapshot()
+	if err != nil || !bytes.Equal(data, canonical) {
+		return nil, fmt.Errorf("invalid canonical workplace snapshot")
+	}
+	// Earlier shop attacks left destroyed stock listed for sale. Keep it gone.
+	for id, item := range b.Entities {
+		if item.Kind == Item && item.Gone && item.ForSale != "" && item.Placement == (Placement{}) {
+			item.ForSale = ""
+			b.Entities[id] = item
+		}
+	}
 	if err := b.readWorkforce(); err != nil { // The workplace's people, from its entry (workplace_staff.go).
 		return nil, err
 	}
@@ -125,11 +137,6 @@ func RestoreTown(data []byte, world string, clock *Timeline) (*Town, error) {
 		if b.Entities[prefix+name].Kind != kind {
 			return nil, fmt.Errorf("invalid saved workplace entity %q", name)
 		}
-	}
-	// Unmarshal alone accepts duplicate keys and pads or truncates fixed arrays.
-	canonical, err := b.Snapshot()
-	if err != nil || !bytes.Equal(data, canonical) {
-		return nil, fmt.Errorf("invalid canonical workplace snapshot")
 	}
 	b.fillMissingGenitals() // A save from before bodies (body.go). After the canonical check: filling changes the snapshot.
 	b.addScenery()          // So does a game begun before its trees (scenery.go).

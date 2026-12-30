@@ -104,9 +104,15 @@ func TestLeaningOnAShop(t *testing.T) {
 			yes = true
 		} else if !no {
 			no = true
+			broken := b.breakables(b.businessOn(floor))
 			stock := len(b.sortedWares(b.businessOn(floor)))
 			if _, failure := leans(b, id, Proposal{Action: ActionSmash}); failure != nil || len(b.sortedWares(b.businessOn(floor))) >= stock || b.businessOn(floor).Racket.Smashed == 0 {
 				t.Fatal("not smashed", failure)
+			}
+			for _, key := range broken {
+				if item := b.Entities[key]; !item.Gone || item.ForSale != "" {
+					t.Fatal("destroyed stock still for sale", key)
+				}
 			}
 			if b.canSmash(id) {
 				t.Fatal("smashed twice")
@@ -221,4 +227,50 @@ func TestAGangGoesRound(t *testing.T) {
 	if len(asked) == 0 || len(asked) > 2 {
 		t.Fatal(asked)
 	}
+}
+
+func TestRestoreDestroyedShopStock(t *testing.T) {
+	c := townWith(t, 7, TownLarge, 0, -1, brawlPack(t))
+	b := c.town
+	for i := range b.Businesses {
+		shop := &b.Businesses[i]
+		wares := b.waresOf(shop)
+		if len(wares) == 0 {
+			continue
+		}
+		b.putOut(shop, wares[0], 1)
+		id := b.sortedWares(shop)[0]
+		item := b.Entities[id]
+		item.Gone, item.Placement = true, Placement{} // Old attack left ForSale set.
+		b.Entities[id] = item
+		data, err := b.Snapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		back, err := RestoreTown(data, b.WorldID, c.clock)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := back.Entities[id]; !got.Gone || got.ForSale != "" {
+			t.Fatal("destroyed stock returned", id)
+		}
+		clean, err := back.Snapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := RestoreTown(clean, b.WorldID, c.clock); err != nil {
+			t.Fatal("reopen repaired save", err)
+		}
+		item.Gone = false
+		b.Entities[id] = item
+		data, err = b.Snapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = RestoreTown(data, b.WorldID, c.clock); err == nil {
+			t.Fatal("accepted live stock without a location")
+		}
+		return
+	}
+	t.Fatal("no shop")
 }
