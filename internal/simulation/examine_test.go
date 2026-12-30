@@ -149,9 +149,24 @@ func TestExamineSomeoneDown(t *testing.T) {
 		original := b.Entities[target]
 		e := original
 		e.Hurt = downAt
-		e.Asleep = false
+		e.Asleep, e.Seated = false, true
 		e.BusyWith, e.BusyUntil = ActionWork, b.now+1
 		b.Entities[target] = e
+		for _, viewer := range []string{observer, target} {
+			v, err := c.Squares(viewer)
+			if err != nil {
+				t.Fatal(err)
+			}
+			found := false
+			for _, thing := range v.Squares[v.You.Y][v.You.X].Things {
+				if thing.Ref == target {
+					found = thing.State == StateDown
+				}
+			}
+			if !found {
+				t.Fatal("missing down posture", viewer, target)
+			}
+		}
 		if b.doing(target, e) != "" || b.appearanceToday(target) != "" {
 			t.Fatal("still shown doing a task while down", target)
 		}

@@ -424,7 +424,7 @@ func (b *Town) observeInto(scope Scope, actorID string, scene *Scene, seen *Squa
 	view := Observation{Scope: scope, Version: contractVersion, ObserverID: actorID}
 	doorway := b.Entities[b.workplaceDoorID()].Placement.Cell
 	self := ObserverDetail{Cell: at, Place: b.visiblePlace(at, doorway)}
-	if actor.Seated {
+	if actor.Seated && !actor.down() {
 		self.Condition = SittingDown
 	} else if actor.Fatigue == fatigueLimit {
 		self.Condition = TiredLegs

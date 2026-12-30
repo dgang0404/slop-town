@@ -362,3 +362,20 @@ playback and levels, not by ear. A listening pass on a busy street and
 buying a portable player through the page are still outstanding. The
 longer short runs are still pending in /tmp/tmp.FzqeeRMtP2 under
 names-sim.log, sound-sim.log and sound-cmd.log.
+
+### Down on the map (30 December 2026)
+
+The terminal sound short run passed in 213.706 seconds. The names and
+sound simulation runs are still running.
+
+Reopened a copy of the shop save in Chromium. Examine already said Inaya
+was down but the map still drew her standing. Squares now report down
+before sitting, hiding or sleeping, keeping the separate states for the
+dead. The page turns the person's own figure on its side and puts down
+beside their name in the map label. On a fresh copy, examined Inaya
+twice and tried to attack again. Both examinations and the map agreed
+and the game refused the blow. No screen reader was tried.
+
+Build, vet, JavaScript syntax, view short tests and the focused fight,
+examination and square tests passed. The large town check covers both
+a resident and the player looking at themselves and each other.

@@ -62,6 +62,7 @@ const (
 	StateOpen       = "open"
 	StateClosed     = "closed"
 	StateStanding   = "standing"
+	StateDown       = "down"
 	StateSitting    = "sitting"
 	StateAtTable    = "at_table"
 	StateCrouching  = "crouching"
@@ -249,6 +250,8 @@ func (b *Town) seenState(id string, e SpatialEntity) string {
 			return StateLaidOut // laying_out.go
 		case e.Dead:
 			return StateLyingStill
+		case e.down():
+			return StateDown
 		case e.Asleep && b.nightOn():
 			return StateAsleep
 		case e.HiddenBehind != "":

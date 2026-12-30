@@ -73,10 +73,12 @@ el("leave-yes").onclick = async () => {
 };
 
 function sprite(key) {
-  const tile = tileset.tiles[key];
+  const down = key.startsWith("down/");
+  const tile = tileset.tiles[down ? key.slice(5) : key];
   const icon = document.createElement("span");
   if (tile) {
     icon.className = "sprite";
+    if (down) icon.style.transform = "rotate(90deg)";
     icon.style.setProperty("--image", 'url("/' + tileset.directory + tile.image + '")');
     icon.style.setProperty("--tint", tile.color);
   } else {
@@ -211,9 +213,10 @@ function square(observed, ground, at = "") {
   const names = new Set();
   const labels = [];
   for (const thing of things) {
-    const key = tileKey(thing);
+    const down = thing.kind === "actor" && thing.state === "down";
+    const key = (down ? "down/" : "") + tileKey(thing);
     counts.set(key, (counts.get(key) || 0) + 1);
-    names.add(thing.detail === "you" ? "You" : thing.name);
+    names.add((thing.detail === "you" ? "You" : thing.name) + (down ? ", down" : ""));
   }
   if (!observed.in_sight) counts.set("unseen", 1);
   else if (observed.ground === "wall") counts.set("wall", 1);
@@ -241,7 +244,7 @@ function square(observed, ground, at = "") {
       number.textContent = badge;
       chip.append(number);
     }
-    labels.push((tileset.tiles[key]?.label || key) + (count > 1 ? " " + badge : ""));
+    if (!key.startsWith("down/")) labels.push((tileset.tiles[key]?.label || key) + (count > 1 ? " " + badge : ""));
     cell.append(chip);
   }
   if (observed.remembered) cell.classList.add("remembered");
