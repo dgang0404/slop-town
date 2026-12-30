@@ -167,6 +167,10 @@ func TestExamineSomeoneDown(t *testing.T) {
 				t.Fatal("missing down posture", viewer, target)
 			}
 		}
+		rest, failure := b.planSpatial(Observation{ObserverID: target}, Proposal{Action: ActionRest})
+		if failure != nil || rest.entity.Seated || !rest.entity.down() || !strings.Contains(rest.message, "rest") {
+			t.Fatal("resting while down", failure, rest.message)
+		}
 		if b.doing(target, e) != "" || b.appearanceToday(target) != "" {
 			t.Fatal("still shown doing a task while down", target)
 		}

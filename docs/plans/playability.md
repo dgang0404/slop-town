@@ -396,3 +396,14 @@ three-turn window passes, the old blow remains in memory but the next
 attack asks first again. Updated the hints for fighting and resting.
 Build, vet and focused menu, fight and pack tests passed. The terminal
 short run is underway. Still check the wording when resting while down.
+
+### Resting where you fell (30 December 2026)
+
+An older village save reproduced “You sit down on the window ledge to
+rest” while the player was down. Rest now leaves the person lying where
+they fell. Reopened a separate copy and got “You rest where you fell.”
+New towns have a choice of lines. The old save uses the plain fallback.
+Rebuilt the catalogue and checked it against SQL. Build, vet, lexicon
+and focused terminal tests passed. Two simulation test compilations
+were killed before running. Retrying with fewer workers and a memory
+limit while earlier short runs finish.

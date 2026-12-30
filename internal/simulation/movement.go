@@ -310,9 +310,14 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 			ReliefStarted:     actor.Fatigue == fatigueLimit,
 			EndurancePractice: b.restLegs(&actor),
 		}
-		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, true, false
+		actor.Fatigue, actor.Strides, actor.Seated, actor.SeekingRestSpot = 0, 0, !actor.down(), false
 		actor.HiddenBehind = ""
-		message := b.restMessage(view.ObserverID) + b.washOffer(view.ObserverID, actor)
+		var message string
+		if actor.down() {
+			message = b.phrase("rest-down", "You rest where you fell.")
+		} else {
+			message = b.restMessage(view.ObserverID) + b.washOffer(view.ObserverID, actor)
+		}
 		return spatialEffect{kind: "actor_rested", payload: recovery, message: message, entityID: view.ObserverID, entity: actor}, nil
 	case ActionWork:
 		if p.ByName || !validTaskMode(args.Stream) || args.Until != "" && args.Until != "shift" || args != (ActionArgs{Stream: args.Stream, Task: args.Task, Body: args.Body, Until: args.Until}) {

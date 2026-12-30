@@ -22,6 +22,8 @@ INSERT INTO pattern VALUES
  ('long-keep-watering','You {~l_keep_on} watering.'),
  ('long-finish-watering','You {~l_finish} watering.'),
  ('long-stop-watering','You {~l_stop} watering.'),
+ ('rest-down','You {~rest_down}.'),
+ ('words-rest_down','rest where you fell|lie still and rest|stay down and rest a while'),
  ('rest-turn','You {~rs_rest} for a turn.'),
  ('rest-begin','You {~rs_sit} to rest.'),
  ('water-plant','You water the {plant} using its spout.'),
