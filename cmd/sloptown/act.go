@@ -46,7 +46,7 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 				continue // Together, below.
 			}
 			choice := menuChoice{label: noted(line, scene.WorkBench), value: line}
-			if (o.Action == simulation.ActionAttack || o.Action == simulation.ActionCast) && (town == nil || !town.Fighting(scene.ObserverID, t.Ref)) {
+			if (o.Action == simulation.ActionAttack || o.Action == simulation.ActionCast) && (town == nil || !scene.Fighting(town, t.Ref)) {
 				choice = sureToAttack(choice, t.Name)
 			}
 			actions = append(actions, choice)
@@ -127,9 +127,9 @@ func sureToAttack(c menuChoice, name string) menuChoice {
 	if label += "…"; noted {
 		label += noteMark + note
 	}
-	return menuChoice{label: label, sure: "Are you sure you want to attack the " + name + "?", items: []menuChoice{
-		{label: "No, don't attack the " + name + noteMark + "nothing happens", value: menuBack},
-		{label: "Yes, attack the " + name + noteMark + "they'll remember it, and so will whoever sees", value: c.value},
+	return menuChoice{label: label, sure: "Are you sure you want to attack " + name + "?", items: []menuChoice{
+		{label: "No, don't attack " + name + noteMark + "nothing happens", value: menuBack},
+		{label: "Yes, attack " + name + noteMark + "they'll remember it, and so will whoever sees", value: c.value},
 	}}
 }
 

@@ -379,3 +379,20 @@ and the game refused the blow. No screen reader was tried.
 Build, vet, JavaScript syntax, view short tests and the focused fight,
 examination and square tests passed. The large town check covers both
 a resident and the player looking at themselves and each other.
+
+### Fight choices (30 December 2026)
+
+Played the same general store fight in two seed 42 villages in Chromium.
+The ordinary town now offers Fight while blows are being exchanged.
+Clicked through attacks until the player went down. While you're down
+offered wait, rest, listen and shout for help. With Brawler the panel
+also offered heavy attack, defend and grab something. Chose defend,
+raised the guard and saw the next blow miss. Both towns offered go home,
+go out and shout for help. Give in belongs here in a ring bout too.
+
+Only current opponents appear as attack targets in Fight. Starting a
+separate fight still goes through the person's menu. Once the existing
+three-turn window passes, the old blow remains in memory but the next
+attack asks first again. Updated the hints for fighting and resting.
+Build, vet and focused menu, fight and pack tests passed. The terminal
+short run is underway. Still check the wording when resting while down.

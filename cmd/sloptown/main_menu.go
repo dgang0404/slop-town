@@ -32,7 +32,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	quick := func(c menuChoice) menuChoice { c.quick = true; return c }
 	var out []menuChoice
 	if fight := fightMenu(scene, town, options); len(fight) > 0 {
-		out = append(out, quick(opens("Fight", "your blows and your guard: one a turn", fight))) // First, while one's on.
+		title, hint := "Fight", "respond, get help or get away"
+		if scene.Down(town) {
+			title, hint = "While you're down", "what you can do until you can get up"
+		}
+		out = append(out, quick(opens(title, hint, fight)))
 	}
 	if offers(options, simulation.ActionLetIn) && town != nil {
 		who := town.AtTheDoor(scene.ObserverID)
@@ -162,34 +166,40 @@ func (s townSession) sensesMenu(scene simulation.Scene, options []simulation.Act
 	return items
 }
 
-// fightMenu is everything that can be done in a fight, in one place, while the
-// player is in one: blows at whoever they're fighting first, then the rest.
+// Keep bystanders in their own menus, where starting a fight asks first.
 func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) []menuChoice {
-	if town == nil || !scene.InABrawl(town) {
+	if town == nil || (!scene.Down(town) && !scene.InAFight(town)) {
 		return nil
 	}
-	var theirs, others, rest []menuChoice
-	for _, o := range options {
+	var blows, defence, help []menuChoice
+	choice := func(o simulation.ActionOption) menuChoice {
 		line := sceneCommand(o, scene)
-		c := menuChoice{label: noted(line, scene.WorkBench), value: line}
+		if o.Action == simulation.ActionAttack && o.Args.Body == "" {
+			return explained(line, line, "try to land a blow")
+		}
+		if o.Action == simulation.ActionRest {
+			return explained(line, line, "catch your breath where you are")
+		}
+		return menuChoice{label: noted(line, scene.WorkBench), value: line}
+	}
+	for _, o := range options {
 		switch o.Action {
 		case simulation.ActionAttack, simulation.ActionCast:
 			targets := scene.MatchingTargets(o.Args.Target)
-			if len(targets) == 0 {
-				continue
-			}
-			if town.Fighting(scene.ObserverID, targets[0].Ref) {
-				theirs = append(theirs, c)
-			} else {
-				others = append(others, sureToAttack(c, targets[0].Name))
+			if len(targets) == 1 && scene.Fighting(town, targets[0].Ref) {
+				blows = append(blows, choice(o))
 			}
 		case simulation.ActionDefend, simulation.ActionReady, simulation.ActionGrab, simulation.ActionPower, simulation.ActionLand, simulation.ActionSwitch:
-			theirs = append(theirs, c)
-		case simulation.ActionShout, simulation.ActionGoOut, simulation.ActionGoHome:
-			rest = append(rest, c)
+			defence = append(defence, choice(o))
+		case simulation.ActionShout, simulation.ActionGoOut, simulation.ActionGoHome, simulation.ActionGiveIn:
+			help = append(help, choice(o))
+		case simulation.ActionWait, simulation.ActionListen, simulation.ActionRest:
+			if scene.Down(town) {
+				help = append(help, choice(o))
+			}
 		}
 	}
-	return slices.Concat(theirs, others, rest)
+	return slices.Concat(blows, defence, help)
 }
 
 // selfMenu is looking after yourself: only what can be done here and now, as

@@ -340,19 +340,30 @@ func (b *Town) planDefend(id string, actor SpatialEntity) (spatialEffect, *actio
 	return spatialEffect{kind: "actor_defended", payload: EventPayload{Body: body}, message: message, entityID: id, entity: actor}, nil
 }
 
-// underAttack reports whether someone has been in a fight in the last few turns.
+// Remembering an old blow is different from still being in the fight.
+func (f Fight) activeAt(tick int64) bool {
+	return f.Tick <= tick && tick-f.Tick <= 3
+}
+
 func (b *Town) underAttack(id string) bool {
+	return b.inFightAt(id, b.now)
+}
+
+func (b *Town) inFightAt(id string, tick int64) bool {
 	return slices.ContainsFunc(b.Fights, func(f Fight) bool {
-		return (f.Victim == id || f.Attacker == id) && f.Tick <= b.now && b.now-f.Tick <= 3
+		return (f.Victim == id || f.Attacker == id) && f.activeAt(tick)
 	})
 }
 
-// InABrawl reports whether whoever sees this scene is in a fight by these
-// rules: the last blow by them or at them was a few turns ago at most.
-func (s Scene) InABrawl(b *Town) bool {
-	return b.inBout(s.ObserverID) || b.brawls() && slices.ContainsFunc(b.Fights, func(f Fight) bool {
-		return (f.Attacker == s.ObserverID || f.Victim == s.ObserverID) && s.tick-f.Tick <= 3
-	})
+// InAFight includes ordinary fights and ring bouts. The available
+// actions still depend on the town's rules.
+func (s Scene) InAFight(b *Town) bool {
+	return b.inBout(s.ObserverID) || b.inFightAt(s.ObserverID, s.tick)
+}
+
+// Down reports whether the observer is still unable to get up.
+func (s Scene) Down(b *Town) bool {
+	return b.Entities[s.ObserverID].down()
 }
 
 // before is how whoever a blow hit stood before it, for telling it after.

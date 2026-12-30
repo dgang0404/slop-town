@@ -101,3 +101,18 @@ func TestFight(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFightEndsBeforeTheMemoryFades(t *testing.T) {
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	other := b.TownsfolkID(1)
+	b.Fights = []Fight{{Attacker: other, Victim: player, Tick: 10}}
+	for _, tick := range []int64{9, 10, 13, 14} {
+		b.now = tick
+		s := Scene{Observation: Observation{ObserverID: player}, tick: tick}
+		want := tick == 10 || tick == 13
+		if s.InAFight(b) != want || s.Fighting(b, other) != want || b.underAttack(player) != want || s.Fighting(b, b.TownsfolkID(2)) {
+			t.Fatal("wrong fight at", tick)
+		}
+	}
+}

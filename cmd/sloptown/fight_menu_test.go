@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
 )
 
 // With the brawler's pack, a fight's commands are there to type, each with
@@ -38,5 +40,25 @@ func TestAMagicBrawlFromTheTerminal(t *testing.T) {
 	}
 	if strings.Contains(out, "don’t understand") {
 		t.Fatal(out[max(0, len(out)-6000):])
+	}
+}
+
+func TestFightChoicesKeepBystandersOut(t *testing.T) {
+	var scene simulation.Scene
+	scene.ObserverID = "me"
+	scene.Targets = []simulation.ObservedTarget{{Ref: "a", Name: "Ana"}, {Ref: "b", Name: "Bea"}}
+	town := &simulation.Town{Fights: []simulation.Fight{{Attacker: "me", Victim: "a"}}}
+	options := []simulation.ActionOption{
+		{Action: simulation.ActionAttack, Args: simulation.ActionArgs{Target: "Bea"}},
+		{Action: simulation.ActionShout}, {Action: simulation.ActionGoOut},
+		{Action: simulation.ActionAttack, Args: simulation.ActionArgs{Target: "Ana"}},
+	}
+	menu := fightMenu(scene, town, options)
+	if len(menu) != 3 || menu[0].value != "attack Ana" || menu[1].value != "shout for help" || menu[2].value != "go out" {
+		t.Fatal(menu)
+	}
+	town.Fights = nil
+	if len(fightMenu(scene, town, options)) != 0 {
+		t.Fatal("fight with nobody")
 	}
 }
