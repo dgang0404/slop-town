@@ -116,3 +116,45 @@ func TestFightEndsBeforeTheMemoryFades(t *testing.T) {
 		}
 	}
 }
+
+func TestCombatFatigue(t *testing.T) {
+	for _, pack := range []*TownContent{nil, brawlPack(t)} {
+		b := townWith(t, 42, TownLarge, 0, -1, pack).town
+		other := b.TownsfolkID(1)
+		moveTo(b, player, b.Entities[other].Placement)
+		for _, ids := range [][2]string{{player, other}, {other, player}} {
+			id, target := ids[0], ids[1]
+			view := Observation{ObserverID: id, Targets: []ObservedTarget{{Ref: target}}}
+			rested := b.Entities[id]
+			rested.Groggy, rested.Exhausted, rested.Asleep, rested.Seated = false, false, false, false
+			rested.Fatigue, rested.ActiveMinutes = 0, 0
+			tired := rested
+			minutes := b.activity(ActionWork).Exertion * fatigueLimit
+			for range minutes {
+				b.exert(&tired, ActionWork)
+			}
+			if tired.Fatigue != fatigueLimit {
+				t.Fatal("work did not tire", id, minutes)
+			}
+			harm := func(actor SpatialEntity) int64 {
+				effect, failure := b.attack(view, actor, target, false)
+				if failure != nil {
+					t.Fatal(failure.message)
+				}
+				return effect.payload.Delta
+			}
+			// Compare exactly the same rolls on both sides of a rest.
+			changed := false
+			for b.now = 1; b.now <= 100; b.now++ {
+				fresh, weary := harm(rested), harm(tired)
+				if weary > fresh {
+					t.Fatal("tiredness improved a blow", id)
+				}
+				changed = changed || fresh > weary
+			}
+			if !changed {
+				t.Fatal("rest made no difference", id, b.brawls())
+			}
+		}
+	}
+}

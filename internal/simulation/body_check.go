@@ -21,14 +21,7 @@ func (b *Town) BodyModifier(id string, tick int64) int {
 	if e.holdingOn(tick) {
 		loss += cost("waiting", 1, 3)
 	}
-	switch {
-	case b.exhausted(e):
-		loss += cost("exhausted", 3, 5)
-	case b.longDay(id, e, tick) == 2:
-		loss += cost("worn", 2, 4) // long_day.go
-	case b.groggy(e) || e.Fatigue >= fatigueLimit || b.longDay(id, e, tick) == 1:
-		loss += cost("weary", 1, 2)
-	}
+	loss += b.tiredPenalty(id, e, tick)
 	for key := range b.Rules.Needs {
 		if s := b.needStage(e, key, tick); s.After > 0 {
 			loss += cost(key, s.Low, s.High)
@@ -36,6 +29,22 @@ func (b *Town) BodyModifier(id string, tick int64) int {
 	}
 	return -loss
 }
+
+// Tiredness alone affects aim. Strength already accounts for hunger
+// and putting off a break when working out the harm of a blow.
+func (b *Town) tiredPenalty(id string, e SpatialEntity, tick int64) int {
+	cost := func(need string, low, high int) int { return b.rangeFor("condition/"+need+"/"+id, low, high) }
+	switch {
+	case b.exhausted(e):
+		return cost("exhausted", 3, 5)
+	case b.longDay(id, e, tick) == 2:
+		return cost("worn", 2, 4) // long_day.go
+	case b.groggy(e) || e.Fatigue >= fatigueLimit || b.longDay(id, e, tick) == 1:
+		return cost("weary", 1, 2)
+	}
+	return 0
+}
+
 func (b *Town) peckish(id string, tick int64) bool {
 	e := b.Entities[id]
 	if !b.hungerOn() || e.Hungry || !e.aware() {

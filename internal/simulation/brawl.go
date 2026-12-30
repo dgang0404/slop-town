@@ -271,7 +271,7 @@ func (b *Town) brawlAttack(id string, actor SpatialEntity, target string, heavy 
 
 // rollBonus is what someone adds to a blow or a spell.
 func (b *Town) rollBonus(id string, e SpatialEntity, skill int) int {
-	bonus := atLeastOne(e.Coordination)/2 + practiceRoll(skill)
+	bonus := atLeastOne(e.Coordination)/2 + practiceRoll(skill) - b.tiredPenalty(id, e, b.now)
 	if b.suffers(id, kindIce) {
 		bonus -= chillHarder
 	}

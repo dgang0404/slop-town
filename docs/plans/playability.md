@@ -417,3 +417,25 @@ swing missed without contradicting it. Continued until the opponent
 went down, examined twice, tried another attack and saved. Both looks
 said down and the attack was refused. Existing saves can retain the
 earlier pack wording.
+
+### Tired after work (30 December 2026)
+
+The same tiredness that affects a job check now affects aim in ordinary
+fights and Brawler, including its spell rolls. Use only the strongest
+current tiredness stage. Hunger and delaying a break already affect the
+strength of a blow, so they do not also cost aim. No new combat rules
+for the arcade and no new attacks.
+
+Build and vet passed. The terminal short run passed in 1063.428 seconds.
+The memory-limited retry passed the focused simulation checks in 10.874
+seconds, including resting while down. TestCombatFatigue used the work
+activity's exertion until the rest threshold, then compared the same
+100 rolls tired and rested in large towns for the player and a resident,
+both with and without Brawler. Tiredness made some blows worse and none
+better. This was a controlled comparison, not an entire shift played
+by hand or a live Slop Wave.
+
+At handover the earlier names and sound simulation runs are still in
+progress. The combat simulation short run is queued behind both to
+avoid more memory pressure. Check names-sim.log, sound-sim.log and
+combat-sim.log in /tmp/tmp.FzqeeRMtP2. No full checks or printouts.

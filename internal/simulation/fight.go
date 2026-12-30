@@ -111,7 +111,8 @@ func (b *Town) attack(view Observation, actor SpatialEntity, target string, heav
 	}
 	damage := 0
 	defence += b.fightingEdge(them) // master.go
-	if roll == 20 || roll > 1 && roll+atLeastOne(actor.Coordination)/2+b.fightingEdge(actor) >= defence {
+	aim := atLeastOne(actor.Coordination)/2 + b.fightingEdge(actor) - b.tiredPenalty(view.ObserverID, actor, b.now)
+	if roll == 20 || roll > 1 && roll+aim >= defence {
 		damage = 1 + atLeastOne(b.strengthNow(actor))/4 + b.fightingWeight(actor)
 		if roll == 20 {
 			damage *= 2
