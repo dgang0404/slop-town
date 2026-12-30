@@ -881,3 +881,29 @@ func TestALowListenerHearsATaleQuietly(t *testing.T) {
 		}
 	}
 }
+
+func TestFlirtRepliesMatch(t *testing.T) {
+	b := townWith(t, 42, TownTown, 0, -1, nil).town
+	for _, list := range []string{"flirt_open_yes", "flirt_open_no", "flirt_ask_warm", "flirt_ask_cool"} {
+		base := list[:strings.LastIndexByte(list, '_')]
+		questions, answers := b.wordList(base), b.wordList(list)
+		if len(questions) != len(answers) || len(answers) < 2 {
+			t.Fatalf("%s has %d answers to %d lines", list, len(answers), len(questions))
+		}
+		keep := map[string]string{}
+		for turn := range questions {
+			cue := b.loopWords(base, "test", turn, keep)
+			got := b.loopAnswer(cue, list, "test", turn, keep)
+			if i := slices.Index(questions, cue); i < 0 || got != answers[i] {
+				t.Fatalf("%s answered %q with %q", list, cue, got)
+			}
+		}
+	}
+	if got := b.loopAnswer("Tea or cocoa?", "flirt_ask_cool", "test", 1, map[string]string{}); got != "Neither for me, thanks." {
+		t.Fatal(got)
+	}
+	delete(b.Phrases, "flirt-reply-sets")
+	if b.loopAnswer("Tea or cocoa?", "flirt_ask_cool", "test", 1, map[string]string{}) != b.loopWords("flirt_ask_cool", "test", 1, map[string]string{}) {
+		t.Fatal("changed a saved town with independent answers")
+	}
+}

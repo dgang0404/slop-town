@@ -137,3 +137,25 @@ Fern “How are you keeping?” by number. The plain, gentle, blunt and
 editable versions moved together to Already asked. The plain question was
 gone from Ask and came back in a fresh conversation. This first pass left
 14 entries after a check-in. Further grouping and the browser check follow.
+
+The earlier simulation short run passed in 2,697 seconds. The queued
+employer run stopped with exit 143 and no result. The terminal short run
+passed in 221 seconds. On a copy of the shop save in Chromium at 1280 and
+390 pixels, I opened People, chose Fern, asked after her, found the question
+only under Already asked and left using the end button.
+
+### Replies that fit the question
+
+A listener could answer “I always hope you'll be about” with “Hello.”
+The speaker and listener drew unrelated lines. In a new town, 30 openings
+and 30 questions each have their own warm and cool replies. How the listener
+takes it still decides which answer to give. They can still put off answering.
+Town news questions no longer specify a street or time the answer can't
+guarantee. Questions about a batch work for plural goods too. A person
+without a conversation to report now says so. Existing saves keep their
+own words and the old independent lists. The club guest list reply in the
+playtest comes from a separate pack and is unchanged.
+
+Rebuilt the catalogue and checked it against the SQL. Build, vet, lexicon
+short tests and focused simulation tests passed. TestFlirtRepliesMatch
+checks every paired row and the fallback for older saves.

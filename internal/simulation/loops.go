@@ -107,7 +107,7 @@ type Haggled struct {
 // loopOrder is the order loops are offered in.
 var loopOrder = []string{"pillow", "comfort", "mean", "fear", "past", "heart", "flirt", "catch", "tease", "tale", "gossip", "haggle", "plan", "debate", "row", "bye"}
 
-var loopIDs = []string{"words-tale_open_yes_low", "words-tale_goon_rapt_low", "words-tale_twist_rapt_low", "words-tale_best_rapt_low", "words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
+var loopIDs = []string{"flirt-reply-sets", "words-tale_open_yes_low", "words-tale_goon_rapt_low", "words-tale_twist_rapt_low", "words-tale_best_rapt_low", "words-h2h_worry", "words-h2h_own_worry", "words-h2h_open", "words-h2h_open_yes", "words-h2h_open_no", "words-h2h_open_no_bright", "words-banter_open_no_bright",
 	"words-h2h_share", "words-h2h_share_open", "words-h2h_share_guarded", "words-h2h_ask", "words-h2h_ask_open", "words-h2h_ask_guarded",
 	"words-h2h_reassure", "words-h2h_reassure_open", "words-h2h_reassure_guarded", "words-h2h_end", "words-h2h_end_back", "words-h2h_closes",
 	"words-row_fault", "words-row_their_fault", "words-row_open", "words-row_open_yes", "words-row_open_no",
@@ -344,6 +344,20 @@ func (b *Town) loopWords(list, key string, turn int, keep map[string]string) str
 	return capitalized(b.fillSlotsKeeping(words[n], fmt.Sprintf("%s/%s/%d", key, list, turn), keep))
 }
 
+// The speaker's seeded line selects a row. How the listener takes it
+// selects the answer in that row. Older towns have independent lists.
+func (b *Town) loopAnswer(cue, list, key string, turn int, keep map[string]string) string {
+	if slices.Contains(strings.Fields(b.Phrases["flirt-reply-sets"]), list) {
+		questions := b.wordList(list[:strings.LastIndexByte(list, '_')])
+		replies := b.wordList(list)
+		if i := slices.Index(questions, cue); i >= 0 && len(questions) == len(replies) {
+			keep[saidMark(list, i)] = ""
+			return capitalized(b.fillSlotsKeeping(replies[i], fmt.Sprintf("%s/%s/%d", key, list, turn), keep))
+		}
+	}
+	return b.loopWords(list, key, turn, keep)
+}
+
 // usedUp reports whether every line of a list has been said in this talk.
 func (b *Town) usedUp(list string, keep map[string]string) bool {
 	list = b.sharedList(list)
@@ -548,7 +562,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		case l.Kind == "bye" && move == "promise":
 			b.owe(id, other, owedVisit, l.Key, l.Keep) // A visit promised, and welcomed.
 		}
-		reply = b.loopWords(b.lowList(answer, other), l.Key, l.Turn, l.Keep)
+		reply = b.loopAnswer(words, b.lowList(answer, other), l.Key, l.Turn, l.Keep)
 		if l.Kind == "row" && l.Good >= loopDeep && move != "end" {
 			reply += " " + b.loopWords("row_made", l.Key, l.Turn, l.Keep) // Made up.
 			done = true
@@ -567,7 +581,7 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		}
 	} else {
 		l.Bad++
-		reply = b.loopWords(moveList(l, move)+"_"+k.bad, l.Key, l.Turn, l.Keep)
+		reply = b.loopAnswer(words, moveList(l, move)+"_"+k.bad, l.Key, l.Turn, l.Keep)
 		if l.Kind == "plan" && move == "agree" {
 			l.Keep[unsureKey] = "yes" // Not sure yet: they'll think it over (owed.go).
 		}
@@ -698,11 +712,11 @@ func (b *Town) loopTalk(id, other string, c DialogueChoice) spatialEffect {
 			if b.Entities[other].Mood > 0 && b.hasWordList(no+"_bright") {
 				no += "_bright" // Turned down in good spirits: not “I'm not up to it.”
 			}
-			effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(no, key, 0, l.Keep)})
+			effect := b.socialEffect(id, other, Exchange{Statement: c.Line, Words: words, Reply: b.loopAnswer(words, no, key, 0, l.Keep)})
 			effect.entity = e
 			return effect
 		}
-		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopWords(b.lowList(k.words+"open_yes", other), key, 0, l.Keep)}
+		x := Exchange{Statement: c.Line, Words: words, Reply: b.loopAnswer(words, b.lowList(k.words+"open_yes", other), key, 0, l.Keep)}
 		if id == b.playerID() {
 			e.Loop = l
 			b.Entities[id] = e
