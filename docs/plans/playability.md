@@ -265,3 +265,11 @@ The nested braces on the cabinet, telephone and door were reproduced
 with the shop save's own developer setting enabled. With slots off the
 same descriptions read cleanly. The echo option always hides this
 setting, so check in ordinary play when investigating.
+
+### Someone down at work
+
+The shop copy showed Inaya down and busy at work in consecutive lines.
+A look and a closer examination now check whether the person is awake
+and able to act before describing a task. Build, vet and focused tests
+passed. TestExamineSomeoneDown covers both the player and a resident
+with work still on their schedule.

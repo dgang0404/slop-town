@@ -149,7 +149,12 @@ func TestExamineSomeoneDown(t *testing.T) {
 		original := b.Entities[target]
 		e := original
 		e.Hurt = downAt
+		e.Asleep = false
+		e.BusyWith, e.BusyUntil = ActionWork, b.now+1
 		b.Entities[target] = e
+		if b.doing(target, e) != "" || b.appearanceToday(target) != "" {
+			t.Fatal("still shown doing a task while down", target)
+		}
 		for range 2 {
 			line, _ := b.examination(Observation{ObserverID: observer}, target)
 			if !strings.Contains(line, " down") || strings.Contains(line, " standing") {

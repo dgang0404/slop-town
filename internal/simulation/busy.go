@@ -23,7 +23,7 @@ var busyPhraseIDs = []string{"scene-doing", "scene-doing-many", "narr-person-doi
 // long action they're at, else working in their own place, sitting, or
 // looking round a place they're visiting.
 func (b *Town) doing(id string, e SpatialEntity) string {
-	if e.Kind != Actor || e.Dead || e.Asleep {
+	if !e.aware() {
 		return ""
 	}
 	if e.BusyWith == "" || e.BusyUntil < b.now {

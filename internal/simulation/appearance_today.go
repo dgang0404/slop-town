@@ -50,7 +50,7 @@ func (b *Town) visibleTask(id string) (string, string) {
 // private opinion is inferred from their appearance.
 func (b *Town) appearanceToday(id string) string {
 	e := b.Entities[id]
-	if e.Kind != Actor || e.Dead || e.Asleep {
+	if !e.aware() {
 		return ""
 	}
 	vars := map[string]string{"name": e.Name}
