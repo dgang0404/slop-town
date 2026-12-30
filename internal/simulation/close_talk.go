@@ -68,8 +68,13 @@ func (b *Town) closeTalkLines(speaker, listener string) []DialogueChoice {
 		}
 		out = append(out, DialogueChoice{Line: SpeechLine{Topic: topic, Intent: closeIntent, Tone: "plain"}, Words: b.closeSpeechWords(speaker, listener, b.pickWord(list, b.closeTalkKey(s, speaker, topic)))})
 	}
-	add(closeLikeAsk, "cl_like_ask")
-	add(closeLikeTell, "cl_tell_"+b.closeLikeOf(speaker))
+	// An answer given freely counts just as much as an answer to a question.
+	if s.closeKnownAt(listener) < 0 {
+		add(closeLikeAsk, "cl_like_ask")
+	}
+	if s.closeKnownAt(speaker) < 0 {
+		add(closeLikeTell, "cl_tell_"+b.closeLikeOf(speaker))
+	}
 	add(closePraise, "cl_praise")
 	if s.Step >= 1 {
 		add(closeLaugh, "cl_laugh")

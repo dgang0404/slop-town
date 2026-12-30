@@ -229,3 +229,19 @@ slots and all 96 crowd combinations for stray slots. For example,
 Build and vet passed. All 14 bundled packs started in TestEveryPackStartsAGame.
 The keeper and night out checks passed. The longer test that waits for
 evening in large towns is still running.
+
+The other reported question asked about one particular preference while
+the listener could be answering about any of eight. Keep the question
+broad. A preference already shared from either direction shouldn't be
+asked for again. After “And you?” keep the answer and the option to stop
+in reach. Checked the three sets of wording for all eight preferences.
+Pack text changes apply to newly created towns. On a copy of the shop
+save the ordinary news question got a report of an introduction and
+moved to Already asked. This character didn't have the extra news
+question. Its place in the menu was verified separately in a test.
+
+Build, vet, lexicon short tests and focused simulation checks passed.
+TestTalkInAPrivateEvening checks both the response and stopping, then
+checks the other speaker's menu for repeated questions. The new simulation
+package short run is queued behind the previous one. Its output will be
+in /tmp/tmp.FzqeeRMtP2/gossip-sim.log. No printouts recorded.

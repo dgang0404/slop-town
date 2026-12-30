@@ -70,11 +70,25 @@ func TestTalkInAPrivateEvening(t *testing.T) {
 			t.Fatal("asked twice")
 		}
 	}
+	direct, _, _ := b.ConversationChoices(a, z, b.closeSceneLines(a, z), []SpeechLine{x.Statement})
+	answer, stop := false, false
+	for _, c := range direct {
+		answer = answer || c.Line.Topic == closeLikeTell
+		stop = stop || c.Line.Topic == "stop"
+	}
+	if !answer || !stop {
+		t.Fatal("answer or stop missing after And you?", direct)
+	}
 	if x := say(a, z, closeLikeTell); x.Words != "My like is "+b.closeLikeOf(a)+"." {
 		t.Fatal("said what they like:", x.Words)
 	}
 	if b.actOf(SpeechLine{Topic: closeLikeAsk, Intent: closeIntent}).key != "ask" || b.actOf(SpeechLine{Topic: "stop", Intent: closeIntent}).key != "refuse" {
 		t.Fatal("the evening's talk is under the wrong acts")
+	}
+	for _, c := range b.closeSceneLines(z, a) {
+		if c.Line.Topic == closeLikeAsk || c.Line.Topic == closeLikeTell {
+			t.Fatal("repeated a preference already shared", c)
+		}
 	}
 	first := b.closeSceneLines(a, z)[0].Line.Topic
 	if like := b.closeLikeOf(a); like == "slow" && first != "slow" || like != "slow" && like != "lead" && first != "stay" {

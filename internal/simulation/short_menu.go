@@ -149,16 +149,19 @@ func (b *Town) ConversationChoices(speaker, listener string, choices []DialogueC
 			used[key] = true
 		}
 	}
+	var last SpeechLine
+	if len(said) > 0 {
+		last = questionKey(said[len(said)-1])
+	}
 	var fresh []DialogueChoice
 	for _, c := range choices {
 		line := c.Line
 		switch {
 		case used[questionKey(line)]:
 			asked = append(asked, c)
-		case line == MoreNewsLine && len(said) > 0 && questionKey(said[len(said)-1]) == NewsLine:
-			c.Group = ""
-			direct = append(direct, c)
-		case b.directReply(line):
+		case b.directReply(line),
+			line == MoreNewsLine && last == NewsLine,
+			line.Intent == closeIntent && line.Topic == closeLikeTell && last.Intent == closeIntent && last.Topic == closeLikeAsk && b.hasWordList("cl_and_you"):
 			c.Group = ""
 			direct = append(direct, c)
 		default:
