@@ -92,6 +92,16 @@ func TestWhatsPromisedIsFollowedUp(t *testing.T) {
 			if o, ok := b.owedTo(who, to); !ok || o.Kind != owedKind {
 				t.Fatal(kind, move, "left nothing owed:", words, "/", reply, b.Entities[who].Owing)
 			}
+			if owedKind == owedFlirt {
+				o, _ := b.owedTo(who, to)
+				want := b.loopAnswer(words, "flirt_ask_warm", o.Key, 0, map[string]string{})
+				for _, part := range []string{"", "_remind_back"} {
+					got := b.owedWords(o, part, 0)
+					if !strings.Contains(got, words) || !strings.Contains(got, want) || strings.Contains(got, "{") {
+						t.Fatalf("promised an answer to %q, got %q, wanted %q", words, got, want)
+					}
+				}
+			}
 			b.settle(who, to, owedKind)
 			b.now = start
 			return

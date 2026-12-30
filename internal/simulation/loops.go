@@ -555,7 +555,11 @@ func (b *Town) loopRound(id, other string, l *TalkLoop, move string) (words, rep
 		switch {
 		case l.Kind == "flirt" && move == "ask" && b.saysLater(other, l, move):
 			answer = "flirt_ask_later" // An answer kept back, owed (owed.go).
-			b.owe(other, id, owedFlirt, l.Key, l.Keep)
+			keep := maps.Clone(l.Keep)
+			if b.hasWordList("flirt_recall") {
+				keep["!question"] = words
+			}
+			b.owe(other, id, owedFlirt, l.Key, keep)
 		case l.Kind == "gossip" && move == "ask" && b.saysLater(other, l, move):
 			answer = "gossip_ask_later" // Not in company: another day.
 			b.owe(other, id, owedGossip, l.Key, l.Keep)

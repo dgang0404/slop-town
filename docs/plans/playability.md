@@ -172,3 +172,13 @@ going now counts as a question even though it starts out as casual chat.
 
 Build, vet and focused simulation and terminal checks passed, including
 numbered choices, nested groups and choosing words carefully.
+
+### When someone promises to answer later
+
+New promises in towns with the paired replies keep the question alongside
+the promise. Whether the listener brings it up or is reminded, they recall
+what was asked and give the matching answer. An older promise without a
+question still works as before. TestWhatsPromisedIsFollowedUp now checks
+both routes. Build, vet, the catalogue rebuild and check, lexicon short
+tests and focused conversation tests passed. The package short runs for
+the terminal and simulation are running again, including the employer fix.

@@ -93,7 +93,7 @@ func (b *Town) saysLater(id string, l *TalkLoop, move string) bool {
 // owedListIDs are the follow-ups' word lists, and the lines that leave one
 // owed, for laterPhraseIDs.
 func owedListIDs() []string {
-	ids := []string{"words-tale_end_later", "words-tale_end_later_back", "words-flirt_ask_later", "words-gossip_ask_later", "words-bye_closes_later", "words-comfort_end_later", "words-plan_closes_later", "words-haggle_end_later"}
+	ids := []string{"words-flirt_recall", "words-tale_end_later", "words-tale_end_later_back", "words-flirt_ask_later", "words-gossip_ask_later", "words-bye_closes_later", "words-comfort_end_later", "words-plan_closes_later", "words-haggle_end_later"}
 	for _, kind := range owedKinds {
 		parts := []string{"", "_back", "_remind", "_remind_back"}
 		if owedYesNo(kind) {
@@ -201,6 +201,10 @@ func (b *Town) owedWords(o Owed, part string, turn int) string {
 	keep := maps.Clone(o.Keep)
 	if keep == nil {
 		keep = map[string]string{}
+	}
+	if cue := keep["!question"]; cue != "" && o.Kind == owedFlirt && (part == "" || part == "_remind_back") && b.hasWordList("flirt_recall") {
+		reply := b.loopAnswer(cue, "flirt_ask_warm", o.Key, turn, keep)
+		return fillVars(b.loopWords("flirt_recall", o.Key, turn, keep), map[string]string{"question": cue, "answer": reply})
 	}
 	words := b.loopWords("owed_"+o.Kind+part, o.Key, turn, keep)
 	if o.Kind == owedGossip && (part == "" || part == "_remind_back") {

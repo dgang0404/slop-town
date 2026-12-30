@@ -322,3 +322,7 @@ INSERT INTO pattern VALUES
  ('words-owed_gossip_back','No!|I knew it!|Well, I never.|That explains a lot.|I''d never have guessed.|You don''t say.|My lips are sealed.|I won''t breathe a word.|Really? Them?|That makes sense, actually.|Ooh.|I''ll keep that to myself.'),
  ('words-owed_gossip_remind','You were going to tell me about {~gossip_who}.|So, {~gossip_who}? You said you''d tell me.|What about {~gossip_who}, then?|You never told me about {~gossip_who}.|Go on, about {~gossip_who}.|We''re on our own now. {~gossip_who}?|You promised me the story on {~gossip_who}.|I''ve been dying to know about {~gossip_who}.|Well? {~gossip_who}?|Now you can tell me about {~gossip_who}.|Is it another day yet? About {~gossip_who}?|Spill it. {~gossip_who}.'),
  ('words-owed_gossip_remind_back','Ah, yes. Between us:|So I was. Well:|Right, yes. Between ourselves:|You remembered! Well:|I did say. Here it is:|Keep it quiet, mind:|All right, since you ask:|You''ve a good memory. Well:|Yes, yes. Between you and me:|I was coming to that.|So I did. Well, listen:|Fine. But you didn''t hear it from me:');
+
+-- When they come back to a question, remind the listener which one.
+INSERT INTO pattern VALUES
+ ('words-flirt_recall','You asked me, “{question}” Here''s what I wanted to say. {answer}|Remember asking me, “{question}” Well, I''ve thought about it. {answer}|I owe you an answer to “{question}” {answer}');
