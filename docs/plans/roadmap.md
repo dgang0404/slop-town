@@ -4,6 +4,10 @@ Written 14 December 2026, from every plan and the owner's decisions to date. It 
 
 [Where this is going](end-goal.md) is the purpose. Each item's own plan has the detail. This page is only the order and the prompts. [The master design, checked against the plans](master-design-coverage.md) lists every section of the design, where it stands, and the gaps still to decide.
 
+## Work shifts in blocks
+
+Pending. [A working day in Slop Town](work-blocks.md) sets the order for making blocks standard for every shift, with one optional daily game and time for conversations. Begin with the shift itself.
+
 ## Working rules (every prompt starts from these)
 
 - Read [AGENTS.md](../../AGENTS.md), [where this is going](end-goal.md), and the plan named in the prompt before coding.

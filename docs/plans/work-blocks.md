@@ -1,0 +1,38 @@
+# A working day in Slop Town
+
+## Owner decisions
+
+Work always uses blocks. The rest of the day stays free. A player can accept the whole shift in one go or change individual blocks before starting. A quiet block flows into the next without asking. Keep the town running every minute, including other people's work and conversations. The player can take control when needed.
+
+| Example day | What happens |
+| --- | --- |
+| 05:00–07:30 | Free morning |
+| 07:30–09:30 | First block |
+| 09:30–11:30 | Second block |
+| 11:30–12:30 | Lunch, automatic unless there's a choice worth making |
+| 12:30–15:00 | Third block |
+| 15:00–17:30 | Fourth block |
+| After 17:30 | Free evening, then one command to sleep |
+
+Fit blocks to the actual roster. Keep pay, travel and break rules. Arriving late or returning from an interruption joins the current block. Nobody repeats a finished block or earns time twice.
+
+- **Take it easy** saves energy at the risk of poorer work. **Work normally** balances the two. **Work hard** improves the chances of excellent work and leaves less energy afterwards. Explain that trade in the menu. Apply the same consequences to townsfolk. Check a whole shift for excessive fatigue and check that needing rest matters in town combat, including a Slop Wave.
+- **One optional work game per working day** across all jobs. Shuffle the common set by seed and exhaust it before repeating. Let the character play instead at any point. The result counts towards the actual duty and trade. Preserve the day's choice and progress across a save, a second job and interruptions.
+- **Routine work continues** through customers, passers-by, nearby chatter, ordinary toilet breaks and mild hunger before lunch. Actually eat, take breaks and carry deliveries through the streets. Give control back if the person cannot safely continue or needs a decision.
+- **Stop for the selected game, a meaningful question, a date invitation, serious trouble including a Slop Wave, or shift end.** Resume after ordinary interruptions if still able and on shift. Never resume over danger or a player's decision to leave.
+- **Aim for one or two worthwhile conversations** on an ordinary shift, including lunch. Let quiet days happen. Draw on real relationships and events, such as a colleague asking for help or a friend suggesting evening plans. Keep independent talk going. Put relevant replies first, fold away questions already asked, group other topics and make leaving easy. Check replies answer the last line. Routine remarks need no acknowledgement.
+- **Multiplayer** uses one clock. Players choose activities up front with seeded defaults. Players on automatic work wait for others to finish their selected activities. If everybody is ready, proceed without another confirmation. Never skip another player's free time or an incident.
+
+## Build order and handover
+
+1. Reuse the day planner. Split the actual shift, support effort and activity choices up front and route ordinary work through the same plan from the map, page, keyboard and typed commands.
+2. Handle routine needs, deliveries, meaningful stops and resuming. Check tiredness through work and into town fights.
+3. Rotate the daily game across occupations. Check saved games, delegation and actual job results.
+4. Improve conversations and lunch, then test ordinary days in a village and a big town. Leave map travel as it is unless play reveals a problem.
+5. Check the shared clock with mixed automatic, selected and off-duty players when multiplayer is available.
+
+Aim for 10–15 minutes of real play on an ordinary day. Allow about 2–3 minutes before work, 10–20 seconds each for travel and planning, 30–60 seconds for the game, 1–2 minutes for conversations, 10–30 seconds for routine work and lunch, 5–8 minutes in the evening and 10 seconds for bed. Check these during play after the changes. No separate measurement phase.
+
+## Starting point
+
+Commit 30a0e029 introduced optional day plans. On ui-nitpicks at 0d179fa1, internal/simulation/day_blocks.go sends a single automatic work action until shift end. cmd/sloptown/day_blocks.go runs the plan. Keep other day plans optional. Work checks already use effort and focused tasks add active minutes in work_check.go. Trace how those minutes affect tiredness before changing the cost. The four-block workday is pending.
