@@ -2088,7 +2088,7 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			case "field", "sports field", "the sports field":
 				return simulation.ActionGoField, args, nil
 			}
-			if place := noun(rest[1:]); place != "" && place != "bed" && place != "sleep" {
+			if place := noun(rest[1:]); verb == "go" && place != "" && place != "bed" && place != "sleep" {
 				return enterPlace(place) // “go to the toy store”: in by its door.
 			}
 		}

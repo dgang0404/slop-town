@@ -52,3 +52,23 @@ func TestAWalkFromThePageIsToldOnce(t *testing.T) {
 		t.Fatal(got, told)
 	}
 }
+
+func TestMapWalkCommands(t *testing.T) {
+	for _, tc := range []struct {
+		line   string
+		kind   simulation.ActionKind
+		target string
+	}{
+		{"walk to the music stand", simulation.ActionApproach, "music stand"},
+		{"walk to the door", simulation.ActionApproach, "door"},
+		{"walk to 3", simulation.ActionApproach, "3"},
+		{"go to the music-room", simulation.ActionGoInto, "town/music-room"},
+		{"walk into the music-room", simulation.ActionGoInto, "town/music-room"},
+		{"walk to work", simulation.ActionGoInto, "town/work"},
+	} {
+		kind, args, err := parsePlayAction(tc.line, tc.line)
+		if err != nil || kind != tc.kind || args.Target != tc.target {
+			t.Errorf("%q gave %v %q (%v)", tc.line, kind, args.Target, err)
+		}
+	}
+}

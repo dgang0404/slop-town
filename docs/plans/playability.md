@@ -4,7 +4,7 @@ The owner has paused new features. This is the current work on main. Leave the U
 
 ## Repair order
 
-1. **Crashes and broken commands.** The owner confirmed the destroyed-stock save repair. Reproduce the separate walking crash with a copy and capture the last move and error. Compare clicking the music stand, walking to it and using the same action from the buttons. Check every listed job command against the parser, starting with `copy out a tune for a beginner`. Keep pay, possessions and time intact on rejected commands.
+1. **Crashes and broken commands.** The owner confirmed the destroyed-stock save repair. The reported walking error matches the destroyed-stock failure. Capture the last move and error if it recurs. Compare clicking the music stand, walking to it and using the same action from the buttons. Check every listed job command against the parser, starting with `copy out a tune for a beginner`. Keep pay, possessions and time intact on rejected commands.
 2. **One Play panel.** See [terminal](terminal.md#play-panel-cleanup). Keep the map visible, with narration, nearby actions and current choices first. Use inline lists, Back and Escape. Arrow keys should move through the current question first. Never transfer a flute by selecting a person and pressing Enter by accident. Confirm the recipient and item, with Cancel first. Keep Terminal for history and typing. Check keyboard, phone, map and screen reader in live play.
 3. **Six everyday groups.** People covers social actions and gifts. Go somewhere includes home, shops and Work. Look around covers senses and objects. Free time includes waiting, planning, music, hobbies and games. Look after yourself includes meals, rest and hygiene. My things holds belongings, money and commitments. Keep Settings in the header. Show a hint for the selected choice. Keep help and saving reachable.
 4. **Context.** Put Carry on first when interrupted. At work put the current shift and daily game in reach. Hide applying where already employed and explain why if typed. Remove finished and impossible choices. Check duplicate job games in the town's cabinet. Never hide an action's only route. Opening menus and looking must stay free.
@@ -31,3 +31,29 @@ Build, vet, JavaScript syntax and the view package short tests passed. A control
 ### Examining someone after a fight
 
 The shared appearance code now checks the same down state as combat before choosing an ordinary posture. Death and laying out retain priority. Build and vet passed. TestFight, TestExamineSamplesBeforeThePorterMoves and TestExamineSomeoneDown passed, including repeated examinations with the player and a resident switching roles. The package short run started separately. Still check the full sequence from the player's buttons and review the available responses in combat.
+
+### Walking and the map
+
+The screenshot next to the walking report in the owner's notes shows the same
+`invalid ware "town/ware-272"` as the save failure. The repair in 098f8d16
+clears the sale listing when stock is destroyed and repairs affected saves on
+load. The owner confirmed loading. On a copy of town 3, walking across the
+shop, saving and reopening worked. No separate crash reproduced. The exact
+move during the original shop attack is unknown. The other copy asked for
+age confirmation and was left there.
+
+The music stand screenshot showed a different failure. Enter from the map's
+Terminal box sent “walk to the music stand” through the building entrance
+parser. The Play button could use a direct walking target. Reproduced the
+same wrong shop directions with “walk to the butcher block” before the fix.
+Afterwards the player reached the block. Keep “go to” for entering places
+and “walk to” for approaching people and objects, with existing shortcuts
+such as “walk to work”. TestMapWalkCommands covers both.
+
+In a temporary Chromium profile with a fresh copy of town 3, clicking the
+block, sink and block again beside Terminal selected walking, washing and
+walking. Enter really reached the block. The first browser check assumed
+the sink's preferred action would contain “sink”. It timed out because the
+actual choice was “Wash your hands”. The repeat checked the actual reply.
+This checks the same path as the music stand, without opening the gated town.
+Build, vet and the focused walking command test passed.
