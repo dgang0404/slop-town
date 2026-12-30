@@ -430,7 +430,9 @@ function drawPlan(plan, location) {
 
 // A stray click can't spend the player's time: it asks before setting off.
 function askTravel(place) {
-  if (busy || menuUpFront()) return;
+  if (blocked() || !mapCanSelect()) return;
+  clearSquare();
+  ++actRevision;
   el("act-ask").hidden = true;
   actReply.textContent = "";
   actLevel(`Travel to ${place.name.replace(/^home: /, "")}?`, [{label: "Travel there", value: "travel to " + place.tag}]);
@@ -590,6 +592,7 @@ function drawGame(game) {
 
 let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
 function draw(view) {
+  if (chosen && chosen.floor !== view.floor) clearSquare();
   hush(); // A piece tried out while picking songs.
   hearMusic(view.music);
   hearSounds(view.sounds, el("hearing"));
@@ -635,7 +638,7 @@ function draw(view) {
       // walks there, so a stray click never moves anyone (owner, 26
       // December 2026, keeping 23 December's click then Enter).
       cell.addEventListener("pointerdown", () => { if (!cell.onclick) pickSquare(x, y); }); // With something on it, the click is for that.
-      if (chosen && chosen.x === x && chosen.y === y && chosen.floor === view.you.FloorID) cell.classList.add("chosen");
+      if (chosen && chosen.x === x && chosen.y === y && chosen.floor === view.floor) cell.classList.add("chosen");
     }
     const stairs = (observed.things || []).find(t => t.kind === "stairs");
     if (stairs && hasTerminal && !here) {
@@ -643,14 +646,14 @@ function draw(view) {
       // over to them (owner, 23 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to walk " + stairs.detail + " or over";
-      cell.onclick = () => { if (!blocked() && !menuUpFront()) stairsChoice(x, y, stairs); };
+      cell.onclick = () => { if (!blocked() && mapCanSelect()) stairsChoice(x, y, stairs); };
       return;
     }
     if (stairs && hasTerminal && (observed.things || []).some(t => t.detail === "you")) {
       // Standing on the stairs, one click takes them: walk there, then click (owner, 22 December 2026).
       cell.classList.add("closer");
       cell.title = stairs.name + ": click to take them";
-      cell.onclick = () => { if (!blocked() && !menuUpFront()) run(stairs.detail); };
+      cell.onclick = () => { if (!blocked() && mapCanSelect()) run(stairs.detail); };
       return;
     }
     if (!hasTerminal) return;
@@ -660,7 +663,7 @@ function draw(view) {
       cell.classList.add("closer");
       cell.title = "Way out: click, then Enter, to go out";
       const look = (view.looks || []).find(l => l.x === x && l.y === y) || {text: "Way out", things: []};
-      cell.onclick = () => { if (!blocked() && !menuUpFront()) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
+      cell.onclick = () => { if (!blocked() && mapCanSelect()) fillCommand(look, [{label: "go out // step outside", value: "go out"}]); };
     } else if (observed.building) buildingClick(view, cell, observed.building);
   }));
   for (const b of view.beyond || []) { // Fronts and roofs past the street's own squares.
@@ -692,7 +695,7 @@ function buildingClick(view, cell, building) {
   }));
   if (!look) return;
   cell.classList.add("closer");
-  cell.onclick = () => { if (!blocked() && !menuUpFront()) fillCommand(look); };
+  cell.onclick = () => { if (!blocked() && mapCanSelect()) fillCommand(look); };
 }
 
 // The mouse: resting on a square says what's plainly there, in one line that's
@@ -715,7 +718,7 @@ function mouseOverMap(rows, looks) {
     cell.onpointerleave = () => { clearTimeout(resting); line.hidden = true; };
     if (hasTerminal && look.things?.length) {
       cell.classList.add("closer");
-      cell.onclick = () => { if (!menuUpFront()) fillCommand(look); };
+      cell.onclick = () => { if (mapCanSelect()) fillCommand(look); };
       continue;
     }
     const closer = look.examine || []; // Without a terminal there's only looking closer.
@@ -1111,10 +1114,17 @@ async function submit(turn) {
 
 // The square picked on the map, to walk to with Enter.
 let chosen = null;
+function clearSquare() {
+  chosen = null;
+  for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
+  mapHint("");
+}
 function pickSquare(x, y) {
+  if (blocked() || !mapCanSelect()) return;
+  if (actDialog.open && (!docked || actLook)) closeMenu();
   fills++;
   clearFill(); // Whatever was clicked before is let go.
-  chosen = {x, y, floor: lastView?.you?.FloorID};
+  chosen = {x, y, floor: lastView?.floor};
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   cellAt(x, y)?.classList.add("chosen");
   mapHint("Square picked. Press Enter to walk to it.");
@@ -1146,6 +1156,8 @@ function likely(choice) {
 const bareWords = words => (words || "").toLowerCase().replace(/\bthe /g, "");
 let fills = 0; // Of clicks close together, only the last fills the box.
 async function fillCommand(look, first = []) {
+  if (blocked()) return;
+  clearSquare();
   if (!el("command").offsetParent || besideMap !== "terminal") {
     openAct(undefined, {...look, first}); // The command box is away, so what can be done is listed instead.
     return;
@@ -1181,8 +1193,6 @@ async function fillCommand(look, first = []) {
     openAct(undefined, {...look, first});
     return;
   }
-  for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
-  chosen = null;
   if (!choices.length) {
     clearFill();
     mapHint("There's nothing to do with that just now.");
@@ -1208,13 +1218,15 @@ function walkToSquare(x, y, label = "walk over there", mark = false) {
   if (mark) {
     // The square walked to stays outlined until they get there (owner, 26
     // December 2026).
-    chosen = {x, y, floor: lastView?.you?.FloorID, walking: true};
+    chosen = {x, y, floor: lastView?.floor, walking: true};
     for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
     cellAt(x, y)?.classList.add("chosen");
   }
   return submit({id: crypto.randomUUID(), key: "approach", target: "square/" + x + "/" + y, label});
 }
 function stairsChoice(x, y, stairs) {
+  clearSquare();
+  ++actRevision;
   actReply.textContent = "";
   actLevel(stairs.name, []);
   const way = stairs.detail === "up" ? "Walk up" : "Walk down";
@@ -1287,6 +1299,9 @@ const actDialog = el("act-dialog");
 // and never in the way of the map, so closing one goes back to the whole list.
 let docked = false;
 const menuUpFront = () => actDialog.open && !docked;
+// Play sits beside or below the map. Another click can change its subject,
+// but never discard words being written or a question awaiting an answer.
+const mapCanSelect = () => !actDialog.open || (el("act-ask").hidden && !actEnds);
 function closeMenu() {
   if (docked) showCommands();
   else actDialog.close();
@@ -1383,7 +1398,7 @@ async function openAct(line, look, said = "", path = []) {
   el("act-ask").hidden = true;
   el("act-title").textContent = look ? look.text : "What's near me";
   actReply.textContent = line === undefined && said ? said : "One moment…"; // Never a blank box while it loads.
-  if (!actDialog.open) showMenu();
+  if (!actDialog.open || !docked) showMenu();
   try {
     let tree;
     if (typeof line === "string") {
@@ -1570,6 +1585,7 @@ async function showCommands(quiet = false) {
     if (revision !== actRevision) return;
     actReply.textContent = "";
     if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
+    actEnds = "";
     actLevel("Play", playChoices(tree), undefined, [], quiet);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;

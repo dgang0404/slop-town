@@ -57,3 +57,17 @@ the sink's preferred action would contain “sink”. It timed out because the
 actual choice was “Wash your hands”. The repeat checked the actual reply.
 This checks the same path as the music stand, without opening the gated town.
 Build, vet and the focused walking command test passed.
+
+### Changing the map selection
+
+Reproduced on the smaller map. Click the block, leave its choices open and
+click the sink. Play still showed the block because the page treated the
+inline choices like a pop-up covering the map. Allow changing the subject
+while protecting a pending answer or words being entered. Selecting a thing
+clears a previously marked square. A floor change clears it too.
+
+Build, vet, JavaScript syntax and the view short tests passed (11.831 seconds).
+With a temporary Chromium profile on a copy, Play switched from the block to
+the sink and back on desktop, then to the sink and block at 390 by 820. The
+phone-width walk button reached the block. These were mouse checks at two
+sizes. A physical touchscreen and a screen reader still need a pass.
