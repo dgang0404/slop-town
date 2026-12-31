@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {replyOnly, returnPath} from "./replies.js";
 import {drawStart, hush, waitStart} from "./start.js";
 import {gameParts, gameSaid} from "./games.js";
 import {hearMusic, hearSounds, setSound, silence} from "./sound.js";
@@ -603,7 +604,7 @@ function drawClock(view) {
   clock.hidden = !clock.textContent;
 }
 
-function draw(view) {
+function draw(view, walking = false) {
   if (chosen && chosen.floor !== view.floor) clearSquare();
   hush(); // A piece tried out while picking songs.
   hearMusic(view.music);
@@ -615,7 +616,7 @@ function draw(view) {
   applyBeside();
   if (docked && view.turns !== listedAt) { // What can be done has changed; a reply just given stays.
     listedAt = view.turns;
-    if (!replied && el("act-ask").hidden) showCommands(true);
+    if (!walking && !replied && el("act-ask").hidden) showCommands(true);
     replied = false;
   }
   const location = view.text.split("\n", 1)[0];
@@ -851,12 +852,11 @@ function drawWalks(view) {
 // whenever the terminal prints something. What can be done is worked out in one
 // place, so the two never offer different things or hold different
 // conversations (the owner's playtest, 19 December 2026).
-async function refreshMenu(turned, path) {
+async function refreshMenu(turned, path, tree) {
   if (!hasTerminal || gameEnded || starting) return;
   const reading = ++menuRead;
-  let tree;
   try {
-    tree = await (await request("/menu")).json();
+    tree ??= await (await request("/menu")).json();
   } catch (err) {
     return; // The main loop says when the game has stopped answering.
   }
@@ -878,12 +878,6 @@ function reopen(items, path, show, title = "", back, gone = []) {
   const item = items.find(i => i.items && titleOf(i) === path[0]);
   if (!item) return show(title, items, back, gone);
   reopen(item.items, path.slice(1), show, item.sure || titleOf(item), () => show(title, items, back, gone), [...gone, path[0]]);
-}
-
-// The block label changes with the choice. Return to the four blocks.
-function returnPath(item, path) {
-  if (!item.stay) return undefined;
-  return /^plan (effort|game) /.test(item.value) ? path.slice(0, -1) : path;
 }
 
 function playChoices(tree) {
@@ -999,20 +993,14 @@ function asButton(item) {
 // command is finished: the loop answers for the menu only then.
 async function command(line) {
   const after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
+  beginPlayReply(after);
   await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
   const tree = await (await request("/menu")).json();
-  const reply = (await (await request("/terminal?after=" + after)).json()).text;
-  return {tree, reply: replyOnly(uncoloured(reply))};
-}
-
-// What was told, without the typed line or the choices the buttons already show.
-function replyOnly(text) {
-  const out = [];
-  for (const line of text.split("\n")) {
-    if (/^\s+\d+\. /.test(line) || line === "What do you say?") break;
-    if (!line.startsWith("> ")) out.push(line);
-  }
-  return out.join("\n").trim();
+  const chunk = await (await request("/terminal?after=" + after)).json();
+  const reply = replyOnly(uncoloured(chunk.text));
+  playEnd = chunk.end;
+  playText = reply;
+  return {tree, reply};
 }
 
 // What came of a command. An answer about how to play stays by the buttons it
@@ -1021,7 +1009,7 @@ function tell(line, reply) {
   if (line.startsWith("how to play")) {
     el("talk-reply").textContent = reply;
     el("talk-reply").scrollIntoView({block: "nearest"});
-  } else if (!el("terminal").offsetParent) el("status").textContent = reply.length <= 300 ? reply : "The terminal has the answer."; // In sight, it needs no second telling.
+  } else if (!el("terminal").offsetParent) el("status").textContent = reply; // In sight, it needs no second telling.
 }
 
 async function run(line, stay) {
@@ -1041,7 +1029,7 @@ async function run(line, stay) {
     gameAnswered = true;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
     const at = el("play").scrollTop;
-    await refreshMenu(true, stay || undefined);
+    await refreshMenu(true, stay || undefined, tree);
     if (stay) el("play").scrollTop = at; // The same place in the same list.
     // Replacing the buttons drops keyboard focus on the map. Keep Escape
     // and the arrows in the list unless the player has moved on.
@@ -1074,6 +1062,7 @@ async function submit(turn) {
   replied = false; // A walk moves on from what a command said.
   if (busy) return;
   busy = true;
+  beginPlayReply(transcriptEnd);
   stopWalking = false;
   let met = "", paused = false;
   const journey = ["approach","go_into","go_home"].includes(turn.key);
@@ -1090,9 +1079,11 @@ async function submit(turn) {
       }
       const view = await response.json();
       turns = view.turns;
-      draw(view);
-      drawActions(view, journey && view.continue && !view.listener && !stopWalking);
+      const walking = journey && view.continue && !view.listener && !stopWalking;
+      draw(view, walking);
+      drawActions(view, walking);
       el("status").textContent = view.message || "";
+      if (docked && view.message && !playText) actReply.textContent = view.message;
       pending = null;
       if (view.listener) {
         letGo = true;
@@ -1436,7 +1427,7 @@ async function openAct(line, look, said = "", path = []) {
       wake();
       lastReply = done.reply; // The panel beside the map keeps up.
       menuShown = "";
-      refreshMenu(true);
+      refreshMenu(true, undefined, done.tree);
       if (revision !== actRevision) return;
       if (line === actEnds && !done.tree.some(item => item.ends)) {
         closeMenu();
@@ -1614,7 +1605,7 @@ async function showCommands(quiet = false) {
   try {
     const tree = await (await request("/menu")).json();
     if (revision !== actRevision) return;
-    actReply.textContent = "";
+    actReply.replaceChildren(withFaces(playText));
     if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
     actEnds = "";
     actLevel("Play", playChoices(tree), undefined, [], quiet);
@@ -1796,6 +1787,31 @@ const lineOf = number => {
   return text;
 };
 
+// Map turns and waits also write to the terminal. Keep their words in
+// Play as they arrive, even while the prompt is busy building choices.
+// The terminal counts bytes. A final command reply can overtake a poll.
+let playText = "", playEnd = 0;
+function beginPlayReply(after) {
+  playText = "";
+  playEnd = after;
+}
+function readPlayReply(chunk, start) {
+  if (!start || !chunk.text || chunk.end <= playEnd) return;
+  let text = chunk.text;
+  if (chunk.reset) playText = "";
+  else if (start < playEnd) text = new TextDecoder().decode(new TextEncoder().encode(text).slice(playEnd - start));
+  playEnd = chunk.end;
+  const words = replyOnly(uncoloured(text));
+  if (!words || !el("act-ask").hidden) return;
+  playText = playText ? playText + "\n" + words : words;
+  if (docked) {
+    actReply.replaceChildren(withFaces(playText));
+    actReply.scrollTop = actReply.scrollHeight;
+  } else if (!el("terminal").offsetParent && !actDialog.open) {
+    el("status").textContent = playText;
+  }
+}
+
 let transcriptEnd = 0;
 async function readTerminal() {
   const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
@@ -1803,6 +1819,7 @@ async function readTerminal() {
   const log = el("scrollback");
   if (chunk.reset) log.replaceChildren();
   if (chunk.text) appendTranscript(log, chunk.text);
+  readPlayReply(chunk, transcriptEnd);
   if (!transcriptEnd) following = true;
   if (chunk.text) followEnd();
   transcriptEnd = chunk.end;

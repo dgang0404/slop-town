@@ -1004,3 +1004,26 @@ had no second Play button and that the {} switch was visible under
 How turns are told. In the big map I chose hard, easy, hard and easy
 in sequence. All four choices returned to Plan my shift. Work was on
 the first level after reaching the tavern.
+
+### Keeping the story beside the map
+
+Play used to stop at the first numbered result and replace a reply
+with an empty panel on refresh. It now keeps the words through a
+refresh, shows messages from map turns as the terminal receives them
+and keeps text after conversation choices. A command reuses the menu
+it received. A walk skips intermediate menu requests until it stops.
+The small desktop map already shows Play, so its spare button is gone.
+
+In Chromium the small map stayed in Plan my shift after choosing
+the existing effort. The same check passed at 390 pixels wide in a
+fresh game. An earlier test tried to find Work under Go somewhere
+with a saved character at work. The new direct route was visible in
+the tavern. Look here showed the room and the map. A wait on the map
+said “You wait and let the time pass.” in both Play and Terminal.
+The two Node tests for planning and numbered replies passed. No real
+screen reader check or measured speed comparison.
+
+The final desktop walk home took four map turns. Both panes ended
+with the same description of the room through the cupboard to the
+southeast. Five menu requests were seen over that check including
+arrival and refresh. Build, vet and page short tests passed.

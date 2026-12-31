@@ -115,7 +115,7 @@ main.big-map.with-terminal { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1
 @media (min-width: 901px) { /* One of three beside the big map, by its buttons. */
   main.big-map.with-terminal:not(.beside-menu) #play,
   main.big-map.with-terminal:not(.beside-terminal) #terminal { display: none }
-  main.big-map.with-terminal #all-commands { display: none } /* It's one of the three there. */
+  main.with-terminal #all-commands { display: none } /* Play is already visible or beside the big map. */
 }
 main:not(.big-map) #beside { display: none }
 #beside { display: flex }
