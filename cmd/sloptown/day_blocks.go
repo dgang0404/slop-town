@@ -197,6 +197,14 @@ func (s townSession) playDay(out io.Writer, last string) (townCommand, error) {
 	}
 	step := town.NextInBlock(scene, d.blocks[0], d.so)
 	if step.Say != "" {
+		// Planned work waits one last minute for payroll. Show the
+		// balance now, without treating tips or purchases as wages.
+		finalWait := simulation.BlockStep{Action: simulation.ActionWait}
+		if step.Over && d.blocks[0] == simulation.BlockWork && d.lately == finalWait.Key() {
+			if balance := town.MoneyWords(s.player); balance != "" {
+				step.Say += " " + balance
+			}
+		}
 		s.tell(step.Say)
 	}
 	switch {

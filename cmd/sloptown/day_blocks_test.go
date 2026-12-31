@@ -70,6 +70,7 @@ func TestCourierShiftFromTheDoor(t *testing.T) {
 	playSave(t, path, "shift\nquit\n", "-seed", "5", "-town", "village", "-difficulty", "medium")
 	out := playSave(t, path, "have a bath\nplan work\npitch in\ncarry on\ncarry on\nquit\n")
 	if !strings.Contains(out, "fetch the flour") || strings.Count(out, "work over for the day") != 1 ||
+		!strings.Contains(out, "work over for the day. You count your money") ||
 		strings.Contains(out, "off shift now") || strings.Contains(out, "all you’d planned") {
 		t.Fatal("expected the courier's task and a single finish", out)
 	}

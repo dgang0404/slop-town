@@ -1215,3 +1215,18 @@ appear a minute before the boundary.
 
 Build, vet, JavaScript syntax and tests, view short tests and focused
 terminal shift, activity and menu checks passed.
+
+The last wait runs payroll. The closing line now includes the current
+balance. The change across the day can include other transactions,
+so the game doesn't label it all as wages. No extra turn or button.
+Checked the courier finish in the terminal test. Played the tavern
+shift again with the page buttons. Block three appeared at 12:29.
+Play and the reopened save both gave 213 thimbles at 16:10.
+Build, vet, view and focused terminal short tests passed again.
+
+Seven Play clicks from Work, including three to open menus. Four
+commands went to the game. Those set the pace, started work, helped
+Simone and resumed. Lunch took no clicks. This run began inside the
+tavern and excluded the commute, optional game and multiplayer.
+
+Both complete short package runs passed (terminal 167 seconds, view cached).
