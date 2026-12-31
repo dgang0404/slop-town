@@ -97,7 +97,7 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 	if !b.chance("smalltalk/start/"+id, uint64(tick), uint64(1000), int64(b.smallTalkChance(id))) {
 		return planned
 	}
-	var near, strangers []string
+	var near, strangers, paused []string
 	// Slot zero is the player, when free. The rest are the usual townsfolk.
 	for k := 0; k <= b.townsfolkCount(); k++ {
 		other := listener
@@ -115,9 +115,19 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 			continue // They owe them, and can't say why (purposes.go).
 		}
 		if last, ok := e.SmallTalked[other]; ok && tick-last < b.smallTalkGap(id, other, tick) && !b.sawTogether(id, other, last, tick) {
+			if other != listener && b.besideSpeaker(id, other) {
+				paused = append(paused, other)
+			}
 			continue
 		}
 		near = append(near, other)
+	}
+	// A private chat may still be resting when another person joins.
+	// Only a public question can take this route.
+	if len(near) == 0 && len(paused) > 0 {
+		if talk := b.openNearbyGroup(scope, id, paused, tick); talk.kind != "" {
+			return talk
+		}
 	}
 	if len(near) == 0 && len(strangers) == 0 {
 		return planned
@@ -214,6 +224,11 @@ func (b *Town) smallTalkGap(id, other string, tick int64) int64 {
 
 // validSmallTalk allows both sides to remember a chat. Only townsfolk set out.
 func (b *Town) validSmallTalk(id string, e SpatialEntity) error {
+	for other, tick := range e.GroupTalked {
+		if other == id || b.Entities[other].Kind != Actor || e.Kind != Actor || tick < 1 {
+			return fmt.Errorf("invalid group conversation for %q", id)
+		}
+	}
 	if len(e.SmallTalked) == 0 && e.SmallTalkWith == "" && e.SmallTalkSince == 0 {
 		return nil
 	}

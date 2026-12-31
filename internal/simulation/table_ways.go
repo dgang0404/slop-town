@@ -2,6 +2,7 @@
 package simulation
 
 import (
+	"maps"
 	"slices"
 	"strings"
 )
@@ -173,6 +174,19 @@ func (b *Town) residentGroup(scope Scope, speaker, listener string, tick int64) 
 	switch line.Intent {
 	case "ask", "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
 		if talk, fail := b.askTable(view, line); fail == nil {
+			if publicQuestion(talk.payload.Dialogue) {
+				if b.groupResting(speaker, members, tick) {
+					return spatialEffect{}
+				}
+				prev := maps.Clone(e.GroupTalked)
+				if prev == nil {
+					prev = make(map[string]int64)
+				}
+				for _, who := range members {
+					prev[who] = tick
+				}
+				talk.entity.GroupTalked = prev
+			}
 			answer := talk.payload.Target
 			if answer == "" || answer != b.playerID() && !b.residentBusy(answer, tick) && !b.famished(answer) {
 				return talk
@@ -180,4 +194,52 @@ func (b *Town) residentGroup(scope Scope, speaker, listener string, tick int64) 
 		}
 	}
 	return spatialEffect{}
+}
+
+// Only a new voice can open up a pair's recent conversation. They must
+// know someone present, and both neighbours must still be free to talk.
+func (b *Town) openNearbyGroup(scope Scope, id string, paused []string, tick int64) spatialEffect {
+	for _, other := range paused {
+		for _, who := range slices.Sorted(maps.Keys(b.Entities[other].SmallTalked)) {
+			last := b.Entities[other].SmallTalked[who]
+			// The pair spoke more recently than either spoke with the newcomer.
+			if who == id || last <= max(b.Entities[id].SmallTalked[other], b.Entities[id].SmallTalked[who]) || tick-last >= b.smallTalkGap(other, who, tick) || !b.besideSpeaker(id, who) ||
+				!b.chatWithinReach(scope, id, who, "", tick) || b.avoids(id, who) {
+				continue
+			}
+			view, err := b.sightOf(scope, id)
+			if err != nil || !view.hasTarget(who) {
+				continue
+			}
+			talk := b.residentGroup(scope, id, other, tick)
+			if publicQuestion(talk.payload.Dialogue) && b.chatWithinReach(scope, id, talk.payload.Target, "", tick) && !b.avoids(id, talk.payload.Target) {
+				return talk
+			}
+			return spatialEffect{}
+		}
+	}
+	return spatialEffect{}
+}
+
+func publicQuestion(x Exchange) bool {
+	if x.Statement.Topic != tableTopic || x.Lost || x.Words == "" {
+		return false
+	}
+	switch x.Statement.Intent {
+	case askTableIntent, drawInIntent, cutInIntent:
+		return true
+	}
+	return false
+}
+
+// Remember who heard a public question separately from private chats.
+// Only the speaker needs to store the pair. Check both directions.
+func (b *Town) groupResting(id string, members []string, tick int64) bool {
+	for _, who := range members {
+		last := max(b.Entities[id].GroupTalked[who], b.Entities[who].GroupTalked[id])
+		if last > 0 && tick-last < b.smallTalkGap(id, who, tick) {
+			return true
+		}
+	}
+	return false
 }

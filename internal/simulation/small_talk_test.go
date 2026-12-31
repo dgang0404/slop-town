@@ -168,3 +168,45 @@ func TestNeighbourAnswersGroupInstead(t *testing.T) {
 	}
 	t.Fatal("no group question reached the third neighbour")
 }
+
+func TestNewVoiceOpensRecentPair(t *testing.T) {
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	a, z, newcomer := b.TownsfolkID(1), b.TownsfolkID(2), b.TownsfolkID(3)
+	at := tableSide(t, b)
+	for _, id := range []string{a, z, newcomer} {
+		moveTo(b, id, at)
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Asleep, e.Seated = false, false
+			e.Careful, e.Outgoing = 10, middleOutgoing
+		})
+	}
+	b.markChat(newcomer, a, 1)
+	b.markChat(newcomer, z, 2)
+	b.markChat(a, z, 3)
+	for tick := int64(4); tick < 100; tick++ {
+		b.now = tick
+		if got := b.openNearbyGroup(c.scope, a, []string{z}, tick); got.kind != "" {
+			t.Fatal("original pair restarted the talk")
+		}
+		talk := b.openNearbyGroup(c.scope, newcomer, []string{a, z}, tick)
+		if talk.kind == "" {
+			continue
+		}
+		if !publicQuestion(talk.payload.Dialogue) || talk.entityID != newcomer {
+			t.Fatal("unexpected opening", talk.kind)
+		}
+		b.Entities[newcomer] = talk.entity
+		if talk.entity.SmallTalked[a] != 1 || talk.entity.SmallTalked[z] != 2 || b.Entities[a].SmallTalked[z] != 3 {
+			t.Fatal("changed private chats")
+		}
+		if !b.groupResting(newcomer, []string{a, z}, tick+1) || !b.groupResting(a, []string{z, newcomer}, tick+1) || b.groupResting(newcomer, []string{a, z}, tick+smallTalkGapMax) {
+			t.Fatal("group pause not respected")
+		}
+		if got := b.openNearbyGroup(c.scope, newcomer, []string{a, z}, tick); got.kind != "" {
+			t.Fatal("same question again")
+		}
+		return
+	}
+	t.Fatal("newcomer never spoke")
+}

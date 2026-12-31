@@ -533,12 +533,7 @@ func (b *Town) recordAnswerFirst(event Event) {
 // turn. No private words, unseen speakers or second-hand facts are copied.
 func (b *Town) hearGroupQuestion(event Event) {
 	x := event.Payload.Dialogue
-	if x.Statement.Topic != tableTopic || x.Lost || x.Words == "" {
-		return
-	}
-	switch x.Statement.Intent {
-	case askTableIntent, drawInIntent, cutInIntent:
-	default:
+	if !publicQuestion(x) {
 		return
 	}
 	speaker := event.ActorID

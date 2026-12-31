@@ -923,3 +923,46 @@ four different replies. No changes to deaths, grief or visit rates.
 The expanded visit and grief checks passed in 241 seconds before the
 newcomer change. The earlier simulation comparison also passed the old
 test, with the extra discovery in seed 9.
+
+### A new voice in a group (31 December)
+
+If the usual chat draw succeeds but nobody is available for a private
+chat, someone who knows a nearby listener can try a public question.
+A pair counts as recent if they spoke to each other more recently than
+either spoke to the newcomer and are still within their chat pause.
+Both must be free and visible to the newcomer. This opening doesn't
+reset their private chats. The speaker remembers the nearby group in
+the save. Another automatic question between those same people waits
+for the usual seeded pause. Listening, private words and questions
+chosen by the player remain available under their existing rules.
+
+Repeated the eight days with the same temporary counters. Gathering
+minutes stayed the same in each town. Counts below combine open
+questions and invitations, excluding the separate table exchanges.
+
+| Town | Seed | Before | After |
+| --- | ---: | ---: | ---: |
+| Village | 3 | 0 | 0 |
+| Village | 5 | 0 | 0 |
+| Village | 11 | 2 | 1 |
+| Village | 42 | 3 | 1 |
+| 25 residents | 4 | 3 | 3 |
+| 25 residents | 7 | 3 | 6 |
+| 25 residents | 9 | 1 | 1 |
+| 25 residents | 19 | 0 | 1 |
+
+Open questions went from six to eight and invitations from six to
+five. Both villages where groups formed had fewer repeat openings.
+The four bigger towns had eleven exchanges between them, up from
+seven. These are short samples. A village can still go a whole day
+without three residents in reach.
+
+Build, vet and focused short tests passed, including a newcomer with
+two recent private chats, the pause in both directions, conversations
+on both sides, listening, family talk and a day of small talk with
+save and restore. The broader simulation run is in group-open-short.log
+under /tmp/tmp.LZL1g2baRe.
+
+Ran seed 7 again into a separate save, reopened it and took another
+turn. It had the same six group exchanges. The first three had little
+news. One of the later replies quoted the exact question back.

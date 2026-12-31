@@ -453,6 +453,7 @@ type SpatialEntity struct {
 	PullFeltDay          int64               `json:",omitempty"` // The day the player last felt the town's story pull (pull.go).
 	VisitWarmed          map[string]int64    `json:",omitempty"` // The tick each visitor last warmed this person, or tried to (visit_warmth.go).
 	ChatWarmed           map[string]int64    `json:",omitempty"` // The day each speaker's friendly talk last reached this person (chat_warmth.go).
+	GroupTalked          map[string]int64    `json:",omitempty"` // Nearby listeners to this person’s last public questions.
 	SmallTalked          map[string]int64    `json:",omitempty"` // The tick of this townsperson's last small talk with each other (small_talk.go).
 	SeenDays             map[string]int      `json:",omitempty"` // Days they've shared a place with each townsperson (regulars.go).
 	SeenLast             map[string]int64    `json:",omitempty"` // The last such day.
