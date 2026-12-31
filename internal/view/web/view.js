@@ -861,7 +861,13 @@ async function refreshMenu(turned, path, tree) {
     return; // The main loop says when the game has stopped answering.
   }
   if (reading !== menuRead) return; // A later look draws its own.
+  const wasWorking = !!gameTree[0]?.shiftTitle;
   gameTree = tree;
+  if (wasWorking && !tree[0]?.shiftTitle && docked && !busy && actDialog.classList.contains("on-shift")) {
+    playText = replyOnly(playText, tree);
+    showStory(playText);
+    showAct(tree, true);
+  }
   if (windowView?.game && windowTab === "game") drawGame(windowView.game);
   // A walk can finish before the map catches up. The buttons already
   // reflect the new position. A late map update must not close their list.
@@ -891,7 +897,7 @@ function drawMenu(tree, path = []) {
   const asked = ends && !tree.some(item => item.act);
   const wasHere = el("conversation").contains(document.activeElement) || el("end-talk") === document.activeElement;
   const talking = !el("end-talk").hidden;
-  el("do-title").textContent = asked ? ends.ends : "Go, talk, do";
+  el("do-title").textContent = tree[0]?.shiftTitle || (asked ? ends.ends : "Go, talk, do");
   el("end-talk").hidden = !asked;
   el("conversation").replaceChildren();
   el("talk-reply").textContent = asked ? lastReply : "";
@@ -945,7 +951,7 @@ function shiftCue(button, item) {
   if (!item.reminder) return;
   button.dataset.shift = item.reminder;
   if (item.quick) {
-    button.append(Object.assign(document.createElement("small"), {textContent: "Shift due"}));
+    button.append(Object.assign(document.createElement("span"), {className: "shift-note", textContent: "Shift due"}));
   }
 }
 
@@ -1006,9 +1012,9 @@ async function command(line) {
   await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
   const tree = await (await request("/menu")).json();
   const chunk = await (await request("/terminal?after=" + after)).json();
-  const reply = replyOnly(uncoloured(chunk.text));
+  playText = replyOnly(chunk.text, tree);
+  const reply = uncoloured(playText);
   playEnd = chunk.end;
-  playText = reply;
   return {tree, reply};
 }
 
@@ -1369,7 +1375,11 @@ function browseButtons(event, panel) {
 }
 
 function actLevel(title, choices, back, path = [], quiet = false) {
-  el("act-title").textContent = title;
+  el("act-title").textContent = choices[0]?.shiftTitle || title;
+  const finishing = actDialog.classList.contains("on-shift") && !choices[0]?.shiftTitle;
+  const readingEnd = actReply.scrollTop + actReply.clientHeight >= actReply.scrollHeight - 2;
+  actDialog.classList.toggle("on-shift", !!choices[0]?.shiftTitle);
+  if (finishing && readingEnd) actReply.scrollTop = actReply.scrollHeight;
   actList.replaceChildren();
   const add = (label, select) => actList.append(noteButton(label, select));
   const here = () => actLevel(title, choices, back, path);
@@ -1445,8 +1455,7 @@ async function openAct(line, look, said = "", path = []) {
         return;
       }
       tree = done.tree;
-      actReply.replaceChildren(withFaces(done.reply));
-      actReply.scrollTop = 0;
+      showStory(playText || (line === "pause shift" ? "Shift paused." : ""), false);
       if (look) await follow(); // What's there now, not before the turn.
     } else {
       tree = await (await request("/menu")).json();
@@ -1615,7 +1624,8 @@ async function showCommands(quiet = false) {
   try {
     const tree = await (await request("/menu")).json();
     if (revision !== actRevision) return;
-    actReply.replaceChildren(withFaces(playText));
+    playText = replyOnly(playText, tree);
+    showStory(playText);
     if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
     actEnds = "";
     actLevel("Play", playChoices(tree), undefined, [], quiet);
@@ -1805,20 +1815,35 @@ function beginPlayReply(after) {
   playText = "";
   playEnd = after;
 }
+// Keep each event together and leave scrollback alone while someone
+// reads earlier lines. A long new event starts at its first line.
+function showStory(text, follow = true) {
+  const old = actReply.scrollTop;
+  const bottom = old + actReply.clientHeight >= actReply.scrollHeight - 2;
+  const lines = text.split("\n").filter(line => line.trim());
+  const rows = lines.map(line => {
+    const row = document.createElement("div");
+    row.append(coloured(line, false));
+    return row;
+  });
+  actReply.replaceChildren(...rows);
+  if (!follow) actReply.scrollTop = 0;
+  else if (bottom) actReply.scrollTop = actReply.scrollHeight - Math.max(actReply.clientHeight, rows.at(-1)?.offsetHeight || 0);
+  else actReply.scrollTop = old;
+}
 function readPlayReply(chunk, start) {
   if (!start || !chunk.text || chunk.end <= playEnd) return;
   let text = chunk.text;
   if (chunk.reset) playText = "";
   else if (start < playEnd) text = new TextDecoder().decode(new TextEncoder().encode(text).slice(playEnd - start));
   playEnd = chunk.end;
-  const words = replyOnly(uncoloured(text));
+  const words = replyOnly(text);
   if (!words || !el("act-ask").hidden) return;
   playText = playText ? playText + "\n" + words : words;
   if (docked) {
-    actReply.replaceChildren(withFaces(playText));
-    actReply.scrollTop = actReply.scrollHeight;
+    showStory(playText);
   } else if (!el("terminal").offsetParent && !actDialog.open) {
-    el("status").textContent = playText;
+    el("status").textContent = uncoloured(playText);
   }
 }
 

@@ -93,7 +93,7 @@ func (d *dayPlan) setGame(out io.Writer, line string, parts []simulation.ShiftPa
 // when motion is disabled. The scheduled time also appears in plain text.
 func (s townSession) shiftMenu(town *simulation.Town, scene simulation.Scene, parts []simulation.ShiftPart) menuChoice {
 	m := s.day.workMenu(parts, town.WorkPaces(scene, simulation.ShiftEffort{}))
-	if start, due := town.ShiftDue(scene); due && !s.day.playing() && !s.day.paused() {
+	if start, due := town.ShiftDue(scene); due && !(s.day.paused() && s.day.blocks[0] == simulation.BlockWork) && !s.day.playing() {
 		m.reminder = "still"
 		if s.narrator != nil && s.narrator.animate {
 			m.reminder = "move"
@@ -107,4 +107,29 @@ func (s townSession) shiftMenu(town *simulation.Town, scene simulation.Scene, pa
 		}
 	}
 	return m
+}
+
+func (d *dayPlan) shiftTitle(town *simulation.Town, scene simulation.Scene) string {
+	parts := town.WorkParts(scene)
+	if len(parts) == 0 {
+		return "Finishing work"
+	}
+	p := parts[0]
+	if _, there := town.WorkPlace(scene); !there {
+		return "Getting to work"
+	}
+	if town.ClockMinute(scene.Tick()+1) < p.Start {
+		return "Shift starts at " + clockText(p.Start)
+	}
+	if p.Number == 0 {
+		return "Lunch until " + clockText(p.End)
+	}
+	// The page can ask before the first minute has copied the plan into d.so.
+	pace := town.WorkPaces(scene, d.effort)[p.Number-1]
+	for _, o := range effortOptions {
+		if o.mode == pace {
+			return fmt.Sprintf("Block %d · %s until %s", p.Number, o.label, clockText(p.End))
+		}
+	}
+	return "At work"
 }

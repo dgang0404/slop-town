@@ -226,6 +226,11 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			cmd, typed, selectedScene = townCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(typed)), " "), ".")
+		// Input has already paused the planner. A late click must not
+		// take the place of an answer to a question that just arrived.
+		if line == "pause shift" {
+			continue
+		}
 		if quits(line, arcade != nil) {
 			s.farewell(out)
 			return nil

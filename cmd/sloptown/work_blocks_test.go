@@ -43,3 +43,20 @@ func TestPickOneWorkGame(t *testing.T) {
 		t.Fatal("still selected")
 	}
 }
+
+func TestShiftInProgressHasOneWayToStepIn(t *testing.T) {
+	c, err := measureSetup(7).NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &dayPlan{on: true, blocks: []string{simulation.BlockWork}, effort: simulation.ShiftEffort{"normal"}}
+	s := townSession{day: d, liveTown: c.Town, observe: func() (simulation.Scene, error) { return c.Scene("town/player") }}
+	menu, _, err := s.menu(townCommand{})
+	if err != nil || len(menu) != 1 || menu[0].value != "pause shift" || asMenuItems(menu)[0].ShiftTitle == "" {
+		t.Fatal(menu, err)
+	}
+	d.next(io.Discard)
+	if d.playing() || d.effort != (simulation.ShiftEffort{}) {
+		t.Fatal("kept a finished shift")
+	}
+}

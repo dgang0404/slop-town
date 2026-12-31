@@ -1167,3 +1167,28 @@ tests and JavaScript syntax passed. In Chromium on a copy of the
 tavern save at 08:47, the 08:48 shift offered hard, normal, easy,
 easy. Choosing normal for the first left three automatic marks.
 Starting exposed the ordinary menu while the shift was running.
+
+### Reading a shift in Play (31 December)
+
+During automatic work the page now shows the current block, its pace
+and end time, or lunch, with Step in. The ordinary choices return at
+a stop. A click arriving just after a question cannot answer it.
+Play keeps the terminal colours, separates events and filters the
+numbered follow-up choices already shown as buttons. Unrelated numbered
+results stay. The first request for the menu could arrive before work
+copied the selected pace. Read the selection directly for the heading.
+
+In Chromium on a disposable seed 7 tavern shift, changed block one
+from automatic hard to normal, started, stepped in and resumed.
+Both headings showed normal until 10:16. Simone asked for help
+with a stuck window and the panel offered Pitch in and Carry on.
+On the street Go to work appeared on the first level. Checked the
+animation with animations on and its absence with reduced motion.
+The shift label remains visible without hovering. No screen reader
+or networked multiplayer run. The browser run stopped at the request.
+
+Build, vet, JavaScript syntax and both JavaScript test files, view
+short tests and focused terminal checks passed, including a day in
+blocks, a courier, a barkeep and saving during a shift. The broader
+terminal and simulation short runs for this change go to
+/tmp/tmp.LZL1g2baRe/work-blocks-short.log.

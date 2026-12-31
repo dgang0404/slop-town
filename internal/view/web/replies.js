@@ -6,14 +6,22 @@ export function returnPath(item, path) {
 }
 
 // What was told, without the typed line or the choices the buttons already show.
-export function replyOnly(text) {
+export function replyOnly(text, tree = []) {
+  // Follow-up questions print only the numbered lines. Compare with the
+  // current buttons so a numbered list in the story survives.
+  const key = s => s.trim().replace(/^\d+\.\s+/, "").replaceAll("’", "'").replaceAll("...", "…");
+  const labels = new Set(tree.map(item => key(item.label.split(" // ")[0])));
   const out = [];
   let choices = false;
-  for (const line of text.split("\n")) {
-    if (line === "What do you say?") { choices = true; continue; }
-    if (choices && /^\s+\d+\. /.test(line)) continue;
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\x1b\[\d+m/g, "");
+    if (line.trim() === "(“carry on” goes back to work.)" && tree.some(i => i.value === "carry on with the day")) continue;
+    if (line.trim() === "Enter a number, or type bye to end the conversation. Any other command ends it too." ||
+        line.trim() === "Enter a number or type cancel.") continue;
+    if (line.trim() === "What do you say?") { choices = true; continue; }
+    if (/^\s*\d+\. /.test(line) && (choices || labels.has(key(line)))) continue;
     if (line.trim()) choices = false;
-    if (!line.startsWith("> ")) out.push(line);
+    if (!line.startsWith("> ")) out.push(tree.some(i => i.value === "pitch in") ? raw.replace(" (Type pitch in to help.)", "") : raw);
   }
   return out.join("\n").trim();
 }

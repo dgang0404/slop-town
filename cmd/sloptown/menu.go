@@ -13,6 +13,7 @@ import (
 
 type menuChoice struct {
 	label, value string
+	shiftTitle   string
 	reminder     string
 	terminalOnly bool         // Keep keyboard commands out of the graphical Play panel.
 	items        []menuChoice // A choice that opens to more (action_groups.go).
@@ -71,6 +72,11 @@ func (s townSession) menuNow(cmd townCommand) ([]menuChoice, *simulation.Scene, 
 	scene, err := s.observe()
 	if err != nil {
 		return nil, nil, err
+	}
+	if s.day.playing() && s.day.blocks[0] == simulation.BlockWork {
+		if town := sessionTown(s); town != nil {
+			return []menuChoice{{label: "Step in", value: "pause shift", shiftTitle: s.clock.words(s.day.shiftTitle(town, scene))}}, &scene, nil
+		}
 	}
 	options, err := s.available()
 	if err != nil {
@@ -211,7 +217,7 @@ func asMenuItems(choices []menuChoice) []view.MenuItem {
 		if c.terminalOnly {
 			continue
 		}
-		item := view.MenuItem{Reminder: c.reminder, Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
+		item := view.MenuItem{ShiftTitle: c.shiftTitle, Reminder: c.reminder, Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
 		if c.items != nil {
 			item.Items = asMenuItems(c.items)
 		}
