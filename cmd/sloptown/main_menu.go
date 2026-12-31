@@ -26,6 +26,10 @@ func offers(options []simulation.ActionOption, action simulation.ActionKind) boo
 	return slices.ContainsFunc(options, func(o simulation.ActionOption) bool { return o.Action == action })
 }
 
+func pitchInChoice() menuChoice {
+	return explained("Pitch in", "pitch in", "help the coworker who just asked")
+}
+
 func (s townSession) mainMenu(scene simulation.Scene, options []simulation.ActionOption, more []menuChoice) []menuChoice {
 	town := sessionTown(s)
 	kinds := actionKinds(options, scene)
@@ -113,6 +117,9 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}
 	if s.day.paused() {
 		resume = append(resume, quick(explained("Carry on with the day", "carry on with the day", "back to "+simulation.BlockWords(s.day.blocks[0]))))
+	}
+	if len(take(is("pitch in"))) > 0 {
+		resume = append(resume, quick(pitchInChoice()))
 	}
 	out = append(resume, out...)
 	if len(waits) > 0 {

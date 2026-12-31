@@ -1476,8 +1476,11 @@ function aboutThings(tree, things) {
   const visit = items => {
     for (const item of items) {
       if (things.includes(item.of)) {
-        if (!found.has(item.of)) found.set(item.of, {label: item.items && !item.sure ? item.label : item.of, items: []});
-        found.get(item.of).items.push(...(item.items && !item.sure ? item.items : [item]));
+        // Only unwrap the target itself. An action such as sharing a song
+        // needs its verb above the titles, even with one person in reach.
+        const group = item.items && !item.sure && (item.of === "you" || item.items.every(child => child.of === item.of));
+        if (!found.has(item.of)) found.set(item.of, {label: group ? item.label : item.of, items: []});
+        found.get(item.of).items.push(...(group ? item.items : [item]));
       } else if (item.items) visit(item.items);
     }
   };

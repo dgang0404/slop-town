@@ -450,3 +450,67 @@ its named or shortened form. Expect the speaker's actual object pronoun
 in the witness question. Also fixed an article before the player's name
 when their identity name differs from the actor label. Build and vet
 passed and the three checks passed twice together.
+
+### Two working days on the page (30 December 2026)
+
+Played medium, seed 2, from 05:00 to the following morning with separate
+test saves. Both shop assistants worked 07:34–12:24. That gave a useful
+comparison but missed the automatic lunch on a long shift. Used Chromium
+with the map, buttons, keyboard and some typed commands. These were guided
+runs with time spent reading, searching menus and checking code. They
+don't establish a human playing time or cover a screen reader or phone.
+
+| Day | Page time to waking | Inputs attempted | Commands sent separately from map travel |
+| --- | --- | --- | --- |
+| Village | about 4m 19s | 62 | 20 |
+| Large town | about 6m 54s | 36 | 15 |
+
+Inputs include opening menus, keys, searches that went nowhere and
+retries. The large town used more shortcuts. Don't infer that it takes
+fewer choices. Both fit inside the 10–15 minute budget in this exercise.
+The large town took roughly a minute and a half to get from planning
+work to the late morning interruption. Waiting in the tea room from
+12:29 to 17:00 took roughly 40 seconds, with the clock still showing
+12:29 while the text changed.
+
+* Village. Had a bath, planned work, helped Arjun with a heavy load,
+  resumed work and asked about the smell afterwards. Ate an apple,
+  tried to buy a bug net, waited and bought it for seven tallies.
+  Went home, practised painting, used the toilet and slept. Reopened
+  at 05:02 with the net still under My things → What I’m carrying.
+* Large town. Used the keyboard for the bath, work plan, helping Anil
+  with a stuck drawer and asking how work was going. The reply asked
+  for more care and the question moved to Already asked. Entered the
+  tea room from the map, bought and ate a scone, waited, walked home,
+  practised painting, used the toilet and slept. Reopened at 05:17
+  and checked the next day's shift.
+
+**Fixed and replayed.** In the village I resorted to typing “pitch in”.
+In the large town I found it under Free time. Put it beside Carry on
+while the offer stands and on the asking coworker's menu. On the map,
+with one person in reach, lists of song titles and days lost the words
+explaining the choice. Keep Give, Lend and Take a shift above their
+lists. Replayed the village to 07:50, saw Carry on and Pitch in together,
+then saved during the request and reopened. Arjun's map menu showed
+the three separate headings. Choosing Pitch in there took a minute,
+Arjun thanked me and the offer cleared.
+
+**Still to check, in order**
+
+1. Work ran past Salma asking whether we were friends. Check who was
+   being addressed and stop for an answer if it was the player. In
+   the village a later stop around 11:30 looked like routine customer
+   chatter, then Arjun gave up waiting. Check for a second request
+   getting buried. On reopening mid-request the offer survived but
+   Carry on with the day did not.
+2. In the large town I could send a typed wait while Go home was
+   underway. The trip finished after the wait. Check the terminal
+   field during travel and make progress clear during long waits.
+3. At 12:39 the parts store showed Malik but said there was nobody to
+   pay. The net offered only Examine on the map. Check duty and break
+   coverage before changing the wording. Buying worked at 13:40.
+4. Repeat with a full shift including lunch and a buttons-only run.
+
+Build, vet, JavaScript syntax, TestEverydayMenu and the view short
+tests passed. Terminal and simulation short runs started separately
+(day-ui.log and day-sim.log in /tmp/tmp.LZL1g2baRe).

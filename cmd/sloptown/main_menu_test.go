@@ -14,6 +14,7 @@ func TestEverydayMenu(t *testing.T) {
 	scene.Clock = "9:00"
 	scene.Targets = []simulation.ObservedTarget{{Ref: "f", Name: "flute"}, {Ref: "a", Name: "Ana"}}
 	options := []simulation.ActionOption{
+		{Action: simulation.ActionPitchIn},
 		{Action: simulation.ActionSpeak, Args: simulation.ActionArgs{Target: "Ana"}},
 		{Action: simulation.ActionListen}, {Action: simulation.ActionWait}, {Action: simulation.ActionRest},
 		{Action: simulation.ActionGive, Args: simulation.ActionArgs{Target: "flute", Container: "Ana"}},
@@ -23,6 +24,9 @@ func TestEverydayMenu(t *testing.T) {
 	menu := s.mainMenu(scene, options, []menuChoice{{label: "help", value: "help"}})
 	if menu[0].value != "carry on" || s.waits.task != "work" {
 		t.Fatal("missing or consumed interruption")
+	}
+	if menu[1].value != "pitch in" || !menu[1].quick {
+		t.Fatal("missing reply beside Carry on")
 	}
 	var groups []string
 	paths := map[string]string{}
@@ -49,6 +53,9 @@ func TestEverydayMenu(t *testing.T) {
 		}
 	}
 	visit(menu, "")
+	if paths["pitch in"] != "" {
+		t.Fatal("reply also buried under", paths["pitch in"])
+	}
 	if !slices.Equal(groups, []string{"People", "Go somewhere", "Look around", "Free time", "Look after yourself", "My things"}) {
 		t.Fatal(groups)
 	}

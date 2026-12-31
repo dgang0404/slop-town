@@ -36,6 +36,9 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 			label += ", " + place
 		}
 		var actions, accusations []menuChoice
+		if town != nil && t.Ref == town.Entities[scene.ObserverID].HandAsk && offers(options, simulation.ActionPitchIn) {
+			actions = append(actions, pitchInChoice())
+		}
 		for _, o := range t.Options {
 			line := sceneCommand(o, scene)
 			if o.Action == simulation.ActionAccuse {
