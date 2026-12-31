@@ -245,3 +245,19 @@ func TestHearBothSidesOfTheCounter(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestGroupQuestionDoesNotEcho(t *testing.T) {
+	c := townWith(t, 7, TownLarge, 0, -1, nil)
+	b := c.town
+	me, speaker, other := b.playerID(), b.TownsfolkID(1), b.TownsfolkID(2)
+	withTraits(b, me, func(e *SpatialEntity) { e.Asleep = false })
+	view := mustObserve(t, b, me)
+	q := tableQuestions[0]
+	note := NotebookEntry{Action: ActionSpeak, Subject: speaker, Target: other, Joined: true, GroupQuestion: tableQuestions[1].Words, Tick: 1, SourceSequence: 1}
+	b.appendSighting(me, note)
+	note.GroupQuestion, note.Tick, note.SourceSequence = q.Words, 2, 2
+	b.appendSighting(me, note)
+	if reply := b.answer(other, view, q).Reply; !strings.Contains(reply, tableQuestions[1].Words) || strings.Contains(reply, q.Words) {
+		t.Fatal(reply)
+	}
+}

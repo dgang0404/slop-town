@@ -808,6 +808,10 @@ func (b *Town) answerNow(speaker string, view Observation, choice DialogueChoice
 				break
 			}
 			if line.Topic == "conversation" && fact.Joined {
+				// A neighbour asking this same question isn't an answer.
+				if fact.GroupQuestion != "" && fact.GroupQuestion == choice.Words {
+					continue
+				}
 				x.Reply = b.tableWords(fact, listener, speaker)
 				break
 			}

@@ -966,3 +966,14 @@ under /tmp/tmp.LZL1g2baRe.
 Ran seed 7 again into a separate save, reopened it and took another
 turn. It had the same six group exchanges. The first three had little
 news. One of the later replies quoted the exact question back.
+
+The listener now skips a memory that would repeat the same question
+and looks for another reply. Replayed seed 7 for a day. At 21:44,
+“Have you had a chance to talk with anyone lately?” got “I heard you
+check in on Odette Barros. They said they felt fine.” The earlier
+three exchanges still had little news.
+
+Build, vet and the focused group tests passed, including the repeat
+question check. The visit, grief and looking checks passed together
+in 300 seconds with the newcomer rule. The broader simulation short
+run started before the reply fix and was still running at handover.
