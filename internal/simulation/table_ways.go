@@ -154,7 +154,7 @@ func (b *Town) listeningToCircle(id string, event Event) bool {
 // specifically meant for one person keeps its intended listener.
 func (b *Town) residentGroup(scope Scope, speaker, listener string, tick int64) spatialEffect {
 	e := b.Entities[speaker]
-	if e.Outgoing == 0 || !b.chance("table/way/"+speaker, uint64(tick), noticeOutOf, int64(e.Careful)) ||
+	if e.Outgoing == 0 || !b.chance("table/way/"+speaker, uint64(tick), noticeOutOf, int64(e.Careful+b.readiness(speaker))) ||
 		b.famished(speaker) || b.famished(listener) || b.recentConversation(speaker, listener, tick) || b.recentConversation(listener, speaker, tick) {
 		return spatialEffect{}
 	}
@@ -171,6 +171,11 @@ func (b *Town) residentGroup(scope Scope, speaker, listener string, tick int64) 
 		return spatialEffect{}
 	}
 	line := ways[seededSample(b.Seed, "table/pick/"+speaker, uint64(tick))%uint64(len(ways))].Line
+	// Start with something the speaker has a reason to ask about.
+	// A direct invitation, private word or interruption keeps its subject.
+	if line.Intent == "ask" || line.Intent == "wait_gap" {
+		line.Topic = b.groupSubject(speaker, listener, line.Topic)
+	}
 	switch line.Intent {
 	case "ask", "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
 		if talk, fail := b.askTable(view, line); fail == nil {
@@ -242,4 +247,21 @@ func (b *Town) groupResting(id string, members []string, tick int64) bool {
 		}
 	}
 	return false
+}
+
+// Pick from the speaker's own experience, without reading anyone else's
+// notebook to discover whether they have an answer.
+func (b *Town) groupSubject(speaker, listener, topic string) string {
+	if topic != "sounds" && topic != "hearsay" {
+		return topic
+	}
+	for _, fact := range b.Notebooks[speaker] {
+		if topic == "sounds" && fact.Action == ActionListen || topic == "hearsay" && fact.Reported != 0 {
+			return topic
+		}
+	}
+	if b.hasNewsWorthTelling(speaker, listener) {
+		return "news"
+	}
+	return "conversation"
 }

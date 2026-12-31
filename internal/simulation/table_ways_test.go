@@ -261,3 +261,16 @@ func TestGroupQuestionDoesNotEcho(t *testing.T) {
 		t.Fatal(reply)
 	}
 }
+
+func TestGroupSubjectUsesSpeakersExperience(t *testing.T) {
+	b := townWith(t, 7, TownLarge, 0, -1, nil).town
+	a, z := b.TownsfolkID(1), b.TownsfolkID(2)
+	b.appendSighting(z, NotebookEntry{Action: ActionListen, Tick: 1, SourceSequence: 1})
+	b.appendSighting(a, NotebookEntry{Action: ActionSpeak, Overheard: true, Tick: 1, SourceSequence: 2})
+	if b.groupSubject(a, z, "hearsay") == "hearsay" {
+		t.Fatal("overhearing a voice alone does not establish a report")
+	}
+	if b.groupSubject(a, z, "sounds") != "conversation" || b.groupSubject(z, a, "sounds") != "sounds" {
+		t.Fatal("the sound should only prompt the person who heard it")
+	}
+}

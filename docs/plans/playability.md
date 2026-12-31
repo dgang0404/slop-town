@@ -1027,3 +1027,38 @@ The final desktop walk home took four map turns. Both panes ended
 with the same description of the room through the cupboard to the
 southeast. Five menu requests were seen over that check including
 arrival and refresh. Build, vet and page short tests passed.
+
+### Group questions with something to say (31 December)
+
+Residents now use readiness to speak alongside carefulness when
+deciding whether to open a chat to the group. Private pauses, the
+newcomer rule, quiet words and the option to stay silent still apply.
+For open questions and waiting for a gap, a speaker needs a report
+of their own to prompt a gossip question, or a sound they listened
+to for a sound question. Otherwise they ask about sights or recent
+talk. A direct invitation keeps its chosen topic. Nobody looks into
+a listener's memories to guarantee an answer.
+
+Ran one day per seed with the previous build and again with the
+change, then checked each kind of exchange in a separate run. Counts
+exclude private remarks and table asides.
+
+| Town | Seeds in order | Before | After |
+| --- | --- | --- | --- |
+| Village | 3, 5, 11, 42 | 0, 0, 1, 1 | 0, 0, 1, 1 |
+| 25 residents | 4, 7, 9, 19 | 3, 6, 1, 1 | 8, 10, 3, 4 |
+
+Open questions rose from 8 to 14 and invitations from 5 to 13.
+Reading the actual replies, 4 of 13 originally and 15 of 27 now
+reported an incident, remark or observation. The rest were blank,
+declined or had no news. Counting any overheard voice as a report
+gave 12 concrete answers in the first trial. Requiring a report
+improved three, including a small smile noticed in village 42.
+The increase in frequency was entirely in the bigger towns. Several
+answers are still brief observations about faces. Eight days are
+a sample, not a promise about any particular shift.
+
+Build, vet and focused short tests passed for groups, small talk,
+reading and older shelves. A new test initially tried to clear an
+uninitialised notebook. Removed that unnecessary setup and reran it.
+The previous broad simulation short run is still running.
