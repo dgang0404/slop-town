@@ -209,7 +209,9 @@ func (b *Town) validChanges(id string, e SpatialEntity) error {
 
 // validErrand checks one of the requests that come and go.
 func (b *Town) validErrand(q Quest) error {
-	if q.Reward != "" || q.Day < 1 || !b.Entities[q.Giver].aware() && !b.Entities[q.Giver].Dead && !b.Entities[q.Giver].Asleep {
+	// An errand outlives the moment it was offered. Its giver can be
+	// asleep, knocked down or dead when the town is reopened.
+	if q.Reward != "" || q.Day < 1 || b.Entities[q.Giver].Kind != Actor {
 		return fmt.Errorf("invalid request %q", q.ID)
 	}
 	if q.Dropped && q.DoneBy != "" {

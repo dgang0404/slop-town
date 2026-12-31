@@ -117,3 +117,22 @@ func TestBrokenChangeIsRejected(t *testing.T) {
 		}
 	}
 }
+
+func TestKnockedDownErrandGiver(t *testing.T) {
+	c := townWith(t, 42, TownVillage, 0, -1, brawlPack(t))
+	b := c.town
+	giver := b.TownsfolkID(1)
+	q := Quest{ID: "errand-2-1", Giver: giver, Day: 2, Want: "street-food", Reason: reasonWork, Dropped: true}
+	b.Quests = append(b.Quests, q)
+	withTraits(b, giver, func(e *SpatialEntity) { e.Hurt = downAt })
+	if err := b.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	if !restores(t, b, c) {
+		t.Fatal("save lost an old errand")
+	}
+	q.Giver = "absent"
+	if b.validErrand(q) == nil {
+		t.Fatal("accepted a missing giver")
+	}
+}

@@ -1389,3 +1389,12 @@ fighting, including closing distance and keeping out of reach.
 Build, vet, focused short checks for combat, the menu and all pack
 starts passed. Chromium on Hard seed 42 with both packs let me change
 from Ice to Fire and use both speeds. No arcade files changed.
+
+### An errand after a fight
+
+On Hard village seed 42 with Brawler and Magic, a fight left Viola
+down. Two copies of the seventh day's save refused to open because
+she'd given an errand on day two. Loading now checks that the giver
+is a person. Their present ability to speak has no bearing on that
+old request. A copy opened, advanced a turn and saved again. The
+previous broad run stopped before reporting a simulation result.
