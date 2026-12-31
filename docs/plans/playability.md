@@ -1335,3 +1335,11 @@ Build, vet and all 12 focused short tests passed, including checking
 that looking leaves the town alone. The broader terminal and simulation
 short runs started in the background. See
 ~/.cache/sloptown-builder-check/builder-short.log.
+
+## Hard pack follow-up
+
+The broader terminal run found that the Building guide check still
+expected “ask for a plot” in the middle of a sentence. It failed twice
+in isolation. Made the opening-hours instruction explicit and kept the
+check. Build, vet, every pack's startup test and the Hard Building menu
+test passed. The earlier simulation run was still going at this point.

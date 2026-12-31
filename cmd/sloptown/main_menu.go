@@ -642,7 +642,7 @@ func townActivities(town *simulation.Town) string {
 	}
 	lines := []string{"Packs in this town: " + packList(ids) + "."}
 	if town.Builds() && town.Council != nil {
-		lines = append(lines, "Building — Choose Free time, then Building for the "+town.Council.Hall+" and its hours. Ask for a plot there. Check Building again for the meeting date or your plans. Once approved, go to your plot in daylight and build with the supplies delivered there.")
+		lines = append(lines, "Building — Choose Free time, then Building for the "+town.Council.Hall+" and its hours. Visit while it’s open to ask for a plot. Check Building again for the meeting date or your plans. Once approved, go to your plot in daylight and build with the supplies delivered there.")
 	}
 	if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
 		lines = append(lines, "Boxing — Listen for word of fight night. Go to the announced venue and choose Free time, then Put my name down to box while places are open. During a bout, choose Fight.")
