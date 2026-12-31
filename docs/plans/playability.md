@@ -1062,3 +1062,14 @@ Build, vet and focused short tests passed for groups, small talk,
 reading and older shelves. A new test initially tried to clear an
 uninitialised notebook. Removed that unnecessary setup and reran it.
 The previous broad simulation short run is still running.
+
+### One walking button for work
+
+The broader terminal run caught TestTheMenuHoldsEveryAction. Removing
+the duplicate shop walk had removed its literal door command too. The
+single Go to work button now uses that command where available.
+Build, vet, menu coverage, the route to work, the everyday menu and
+the shift menu all passed on rerun. In Chromium, from outside in seed
+7, Go to work walked into the tavern and Work appeared at the top
+level. The broader terminal rerun is in door-short.log alongside
+group-open-short.log in /tmp/tmp.LZL1g2baRe. Both still pending.

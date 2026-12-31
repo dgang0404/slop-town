@@ -366,13 +366,18 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 	})
 	if c, ok := toWork(scene, town, options); ok && c.value != "go out" {
 		name, _ := town.WorkPlace(scene)
-		places = slices.DeleteFunc(places, func(item menuChoice) bool {
+		// Keep the door's actual command under the work label. The map
+		// can then follow the walk and stop it at the same places.
+		if i := slices.IndexFunc(places, func(item menuChoice) bool {
 			return item.value == "enter "+name || item.value == "go into "+name
-		})
+		}); i >= 0 {
+			c.value = places[i].value
+			places = slices.Delete(places, i, i+1)
+		}
 		places = append([]menuChoice{c}, places...)
 	}
 	known := knownPlaces(scene, places)
-	if len(places) > 0 && places[0].value == "go to work" {
+	if town != nil && len(places) > 0 && places[0].value == "go to work" {
 		name, _ := town.WorkPlace(scene)
 		known = slices.DeleteFunc(known, func(item menuChoice) bool { return item.value == "go into "+name })
 	}
