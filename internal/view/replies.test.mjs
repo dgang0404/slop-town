@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import test from "node:test";
 import assert from "node:assert/strict";
-import {replyOnly, returnPath} from "./web/replies.js";
+import {replyOnly, returnPath, squareTalk} from "./web/replies.js";
 
 test("a shift choice returns to the plan even if its label stays the same", () => {
   const path = ["Work", "Plan my shift", "Block 1"];
@@ -29,4 +29,17 @@ test("shift replies keep speech colour and omit instructions already on buttons"
   const text = words + " (Type pitch in to help.)\n(“carry on” goes back to work.)";
   assert.equal(replyOnly(text, menu), words);
   assert.equal(replyOnly(text), text);
+});
+
+test("the same group is reachable on your square and beside you, only when offered", () => {
+  const group = {value:"talk to the group"}, listen = {value:"listen"};
+  const menu = [{act:true, items:[group, listen, {value:"go out"}]}];
+  const people = {in_sight:true, things:[{kind:"actor"}]};
+  const view = {you:{X:0,Y:0}, squares:[
+    [{in_sight:true, things:[{detail:"you"}]}, {in_sight:true, things:[{kind:"door"}]}, people],
+    [{...people, in_sight:false}, people],
+  ]};
+  for (const [x,y] of [[0,0],[1,1]]) assert.deepEqual(squareTalk(menu,view,{x,y}), [group,listen]);
+  for (const [x,y] of [[0,1],[1,0],[2,0]]) assert.deepEqual(squareTalk(menu,view,{x,y}), []);
+  assert.deepEqual(squareTalk([{act:true,items:[listen]}],view,{x:0,y:0}), []);
 });

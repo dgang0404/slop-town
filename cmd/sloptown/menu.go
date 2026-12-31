@@ -144,6 +144,14 @@ func endsTalk(line string) bool {
 	return false
 }
 
+func groupTalkChoice() menuChoice {
+	return explained("Talk to the group", "talk to the group", "join in or start a conversation with everyone nearby")
+}
+
+func listenChoice() menuChoice {
+	return explained("Listen", "listen", "footsteps, voices, whatever is in earshot")
+}
+
 // talkMenu is who there is to talk to now, a nearby group among them, and
 // listening. They used to be found only under each person's name and deep in
 // “Your time…” (owner's playtest, 19 December 2026).
@@ -152,14 +160,14 @@ func talkMenu(options []simulation.ActionOption) []menuChoice {
 	for _, o := range options {
 		switch o.Action {
 		case simulation.ActionAskTable:
-			talk = append([]menuChoice{explained("Talk to the group", "talk to the group", "say something to the whole group")}, talk...)
+			talk = append([]menuChoice{groupTalkChoice()}, talk...)
 		case simulation.ActionSpeak:
 			value := "talk to the " + o.Args.Target // The lines themselves come once the talk is open.
 			if !slices.ContainsFunc(talk, func(c menuChoice) bool { return c.value == value }) {
 				talk = append(talk, menuChoice{label: o.Args.Target, value: value})
 			}
 		case simulation.ActionListen:
-			listen = []menuChoice{explained("Listen", "listen", "footsteps, voices, whatever is in earshot")}
+			listen = []menuChoice{listenChoice()}
 			listen[0].quick = true
 		}
 	}

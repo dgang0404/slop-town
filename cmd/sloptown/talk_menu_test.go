@@ -260,3 +260,14 @@ func TestFreeTimeOnHard(t *testing.T) {
 		}
 	}
 }
+
+func TestNearbyGroupChoices(t *testing.T) {
+	options := []simulation.ActionOption{{Action: simulation.ActionListen}, {Action: simulation.ActionAskTable}}
+	choices := actMenu(simulation.Scene{}, nil, options, "")
+	if len(choices) != 2 || choices[0].value != "talk to the group" || choices[1].value != "listen" {
+		t.Fatal(choices)
+	}
+	if got := actMenu(simulation.Scene{}, nil, options[:1], ""); len(got) != 0 {
+		t.Fatal("offered a group without anyone nearby", got)
+	}
+}

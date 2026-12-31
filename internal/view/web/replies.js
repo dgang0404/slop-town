@@ -25,3 +25,15 @@ export function replyOnly(text, tree = []) {
   }
   return out.join("\n").trim();
 }
+
+// The group belongs to the whole neighbourhood. Show its existing choices
+// on your own square and on the people beside you, including diagonals.
+export function squareTalk(tree, view, look) {
+  const local = tree.find(item => item.act)?.items;
+  if (!local?.some(item => item.value === "talk to the group") || !view?.you) return [];
+  const {x, y} = look;
+  if (Math.max(Math.abs(x - view.you.X), Math.abs(y - view.you.Y)) > 1) return [];
+  const square = view.squares[y]?.[x];
+  if (!square?.in_sight || !square.things?.some(t => t.kind === "actor" || t.detail === "you")) return [];
+  return local.filter(item => item.value === "talk to the group" || item.value === "listen");
+}

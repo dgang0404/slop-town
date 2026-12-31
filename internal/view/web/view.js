@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {replyOnly, returnPath} from "./replies.js";
+import {replyOnly, returnPath, squareTalk} from "./replies.js";
 import {drawStart, hush, waitStart} from "./start.js";
 import {gameParts, gameSaid} from "./games.js";
 import {hearMusic, hearSounds, setSound, silence} from "./sound.js";
@@ -1199,6 +1199,7 @@ async function fillCommand(look, first = []) {
     if (!near && !about.some(c => bareWords(c.value) === bareWords("walk to " + name))) about.push({label: "walk to " + name, value: "walk to " + name});
     add(about.map((c, i) => [likely(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(c => c[2]));
   }
+  add(squareTalk(tree, lastView, look));
   // The way out, after a word with whoever is standing in it.
   let at = 0;
   while (/^talk to /.test(choices[at]?.value || "")) at++;
@@ -1485,7 +1486,7 @@ function showAct(tree, unasked, path = []) {
   const whole = tree.some(item => item.quick); // Not a hand of cards or a job's next step.
   if (actLook && whole) {
     const about = aboutThings(tree, actLook.things);
-    const first = actLook.first || []; // The way out, over whatever's in it.
+    const first = [...(actLook.first || []), ...squareTalk(tree, lastView, actLook)]; // The way out, over whatever's in it.
     if (first.length) actLevel(actLook.text, [...first, ...about]);
     else if (about.length === 1) actLevel(titleOf(about[0]), about[0].items);
     else if (about.length) actLevel("Which one?", about);

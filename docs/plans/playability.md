@@ -1230,3 +1230,36 @@ Simone and resumed. Lunch took no clicks. This run began inside the
 tavern and excluded the commute, optional game and multiplayer.
 
 Both complete short package runs passed (terminal 167 seconds, view cached).
+
+### Finding group talk on a crowded square (31 December)
+
+Owner priority: check that existing play is reachable for residents
+and players before adding features. For each activity, check the
+button path, typed command, resident behaviour and real conditions
+on Hard. Record what was actually tried. The wider audit is open.
+
+The clicked square looked up commands under individual names. A
+question for everyone has no named target. What's near me now lists
+Talk to the group and Listen when a group is available. Play shows
+them directly on your square and on neighbouring people, including
+diagonals. People still leads there and the typed command is
+`talk to the group`. No table required. The ordinary Listen action
+takes a turn and can catch speech then. It doesn't replay earlier
+remarks. The group choices can include following the talk, waiting
+for a pause or interrupting a speaker heard last turn. Joining means
+taking a turn in the local group. There isn't a continuing discussion
+you can select by subject.
+
+Checked two disposable saves in Chromium. Sitting with Sven and Caspian
+on the exit square gave both actions beside Go out. Caspian talked
+over the question. On Crumpet Street, waiting for a pause got a reply
+from Gisela. In a separate 140-turn Listen run there, the save recorded
+118 conversation events town-wide, including six public questions
+and five invitations to speak. Three exchanges appeared in earshot.
+One was Suzu drawing Mohan in, reported as one person speaking to
+another. Group activity can still sound like a private chat. Don't
+infer how often any one gathering talks from the town total.
+
+Build, vet, both JavaScript test files, the view and terminal short
+tests and eight focused simulation tests passed. These include public
+voices on both sides of a counter and keeping quiet remarks private.

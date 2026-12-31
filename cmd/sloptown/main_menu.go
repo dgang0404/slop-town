@@ -530,7 +530,8 @@ You can't go into a place you haven't found yet. Walk along a street and its sho
 The arrow keys, or north, south, east and west, take one step. On the map, so do W, A, S and D: hold one down to keep walking. Click anyone or anything there for what you can do with it.
 From inside a building, go outside first.`},
 	{"talking", "How do I talk to people, or a group?", "one person, a group, or just listening", `To talk to one person, stand beside them, choose People, then their name. Further off, walk up to them first: What's near me, Further off.
-When two or more people are on your square or a neighbouring square, choose People, then Talk to the group. You can still choose one person by name.
+When two or more people are on your square or a neighbouring square, choose People or What's near me, then Talk to the group. You can also click the group on the map.
+Listen for voices as people speak. To join in, choose Talk to the group. Depending on how you feel, you may wait for a gap or interrupt someone you just heard. You can still choose one person by name.
 Choose End the conversation, or type bye, to stop. Walking away stops it too.
 Listen tells you what's in earshot.`},
 	{"free time", "Things to try", "dates, activities and packs in this town", `For a date, choose People and talk to someone you like when you're both free after work or on a day off. Look for an invitation in the conversation. Either of you can ask or say no.

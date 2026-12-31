@@ -123,7 +123,15 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 	}
 	further := furtherOff(far, eggs)
 	if near == 1 && tag == "" && len(choices) == 1 {
-		return append(slices.Clone(choices[0].items), further...)
+		choices = slices.Clone(choices[0].items)
+	}
+	// A group has no individual target, so LocalActions cannot list it.
+	if tag == "" && offers(options, simulation.ActionAskTable) {
+		group := []menuChoice{groupTalkChoice()}
+		if offers(options, simulation.ActionListen) {
+			group = append(group, listenChoice())
+		}
+		choices = append(group, choices...)
 	}
 	return append(choices, further...)
 }
