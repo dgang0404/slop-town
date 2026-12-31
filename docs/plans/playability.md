@@ -1073,3 +1073,25 @@ the shift menu all passed on rerun. In Chromium, from outside in seed
 7, Go to work walked into the tavern and Work appeared at the top
 level. The broader terminal rerun is in door-short.log alongside
 group-open-short.log in /tmp/tmp.LZL1g2baRe. Both still pending.
+
+### The copy launched by the desktop icon (31 December)
+
+The terminal rerun passed in 363 seconds. The desktop shortcut runs
+the main checkout’s sloptown executable with play. That file still
+reported d1aaef68 with local changes. The last browser checks used
+separate binaries. In a disposable seed 7 save inside the tavern,
+the desktop binary put Work under Go somewhere and sent the player
+back to Play after changing block 1. For future desktop handovers,
+rebuild the executable the shortcut names and check its revision
+after committing. Test with a separate configuration and save.
+
+The owner wants poems at home. Removed the etiquette passages and
+their word lists. An empty poetry shelf no longer falls back to prose.
+More poems and openly licensed short stories wait for the library.
+
+Rebuild and catalog check, build, vet, lexicon short tests and focused
+reading, older save and menu tests passed. With the replacement build
+in Chromium, the same save offered Work directly and stayed in Plan
+my shift through hard, easy, hard and easy. A second old-build save
+gave a poem about planting an oak at home. The earlier broad simulation
+run had not reported a result at this check.

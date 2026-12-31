@@ -44,4 +44,10 @@ func TestHomePoems(t *testing.T) {
 	if line := b.nextPassage(&reader, volume); !strings.HasPrefix(line, " “") {
 		t.Fatal("missing passage in an older town")
 	}
+	for _, id := range poems {
+		delete(b.Phrases, id)
+	}
+	if line := b.nextPassage(&reader, volume); line != "" {
+		t.Fatal("a shelf with no poems fell back to prose", line)
+	}
 }

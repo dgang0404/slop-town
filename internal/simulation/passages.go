@@ -21,7 +21,6 @@ var books = [][]string{{"book-tree", "book-fruit", "book-crowd", "book-shade"}, 
 	{"book-climb-1", "book-climb-2", "book-climb-3", "book-climb-4"},
 	{"book-ghost-1", "book-ghost-2", "book-ghost-3", "book-ghost-4"},
 	{"book-garden-1", "book-garden-2", "book-garden-3", "book-garden-4"},
-	{"book-manners-1", "book-manners-2", "book-manners-3", "book-manners-4"},
 	{"book-inspector-1", "book-inspector-2", "book-inspector-3", "book-inspector-4"},
 	{"book-stars-1", "book-stars-2", "book-stars-3", "book-stars-4"}}
 var recipes = [][]string{{"book-recipe", "book-recipe-note", "book-recipe-end"},
@@ -81,10 +80,11 @@ func (b *Town) nextPassage(reader *SpatialEntity, volume string) string {
 			pages = b.worded(poems)
 			doorVerse = true
 		}
-		if len(pages) > 0 {
-			start := int(seededSample(b.Seed, "anthology/"+volume, 0) % uint64(len(pages)))
-			shelf = [][]string{slices.Concat(pages[start:], pages[:start])}
+		if len(pages) == 0 {
+			return ""
 		}
+		start := int(seededSample(b.Seed, "anthology/"+volume, 0) % uint64(len(pages)))
+		shelf = [][]string{slices.Concat(pages[start:], pages[:start])}
 	} else if strings.Contains(b.Entities[volume].Name, "recipe") {
 		shelf = recipes
 	}
