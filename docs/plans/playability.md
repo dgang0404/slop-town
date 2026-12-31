@@ -839,3 +839,28 @@ small talk, families, listening, interruptions and complaints.
 The broader simulation short run started in listeners-short.log under
 /tmp/tmp.LZL1g2baRe. It and the earlier shopping simulation run were
 still pending at handover.
+
+### Gatherings and a barkeep shift (31 December 2026)
+
+The shopping short run passed. The later simulation run failed
+TestTownsfolkCallOnTheBereaved. Two towns had a caller where the test
+expected at least three. The first isolated repeat gave the same result.
+
+Played seed 7, 25 residents, Midwest, job 2, from 08:48 to 16:10.
+Opened the optional work game, saved and reopened. The numbered board
+had disappeared and “3” wasn't understood. Typing “work 3” worked.
+Finished the five moves, took a toilet break and washed. “Carry on”
+tried to serve from the washstand and forgot the task. Replanning
+the shift walked back to the counter. At 11:30 helped Simone with a
+stuck window, then resumed, ate lunch and worked until 16:10. At that
+point Simone was one square west and Arturo was several squares away
+to the southeast, so both were visible but only Simone was in reach.
+
+The terminal now shows the work board on reopening, accepts its printed
+move numbers and sends resumed work through the ordinary shift planner
+so the walk back to the station happens.
+
+Build, vet and focused short tests passed. The new barkeep test
+reopened the board, completed it by number, took the break and
+resumed at the post through Simone's request. The broader terminal
+run started in shiftboard-short.log under /tmp/tmp.LZL1g2baRe.

@@ -57,3 +57,17 @@ func TestSavedWaitAndChoices(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestBarkeepBackFromBreak(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "bar.sqlite")
+	out := playSave(t, path, "see the town\njob 2\ngo to work\nwait until 08:48\nshift 1\nquit\n", "-town", "25", "-seed", "7", "-region", "midwest")
+	if !strings.Contains(out, "In hand: 58") {
+		t.Fatal(out)
+	}
+	out = playSave(t, path, "3\n3\n4\n4\n4\ngo to the toilet\nwash\ncarry on\nquit\n")
+	for _, want := range []string{"In hand: 58", "In hand: 89", "You get to your place.", "pitch in"} {
+		if !strings.Contains(out, want) {
+			t.Fatal(want, out)
+		}
+	}
+}

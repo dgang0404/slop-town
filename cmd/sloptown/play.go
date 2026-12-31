@@ -151,6 +151,11 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	restore := func() error {
 		var err error
 		savedActivityJSON, err = s.restoreActivity(out, &cmd)
+		if err == nil {
+			if b := sessionTown(s); b != nil && b.Entities[s.player].Choice.Game != nil {
+				s.showGameWindow(out, false)
+			}
+		}
 		return err
 	}
 	if err := restore(); err != nil {
@@ -471,6 +476,16 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				fmt.Fprintln(out, say)
 				continue
 			}
+			// A break can leave us away from the counter. Take the same
+			// route back as typing work, including the walk to the post.
+			if command == "work" || command == "work until something happens" {
+				if planned, err := s.planCommand(out, command); planned || err != nil {
+					if err != nil {
+						return err
+					}
+					continue
+				}
+			}
 			typed, line = command, command
 		}
 		if n := strings.TrimPrefix(line, figureWord+" "); n != line && n != "seed" {
@@ -707,6 +722,17 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		} else if examined, ok := s.examineNumber(line, selectedScene); ok {
 			cmd = examined
 		} else {
+			// Match the printed number, even when a completed stop is missing.
+			if _, err := strconv.Atoi(line); err == nil {
+				if b := sessionTown(s); b != nil && b.Entities[s.player].Choice.Game != nil {
+					for _, move := range b.TaskOptions(s.player) {
+						if move.Say == "work "+line {
+							typed, line = move.Say, move.Say
+							break
+						}
+					}
+				}
+			}
 			// The numbers printed with a hand follow the available poker moves.
 			if n, err := strconv.Atoi(line); err == nil && n > 0 {
 				choices, err := s.available()

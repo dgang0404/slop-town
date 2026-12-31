@@ -78,7 +78,11 @@ func (s townSession) showGameWindow(out io.Writer, auto bool) {
 	opening := n.gameShown == ""
 	n.gameShown = board
 	if opening {
-		fmt.Fprintln(out, gameWindowName(*scene.Game)+" opens.")
+		if scene.Game.Job != nil {
+			fmt.Fprintln(out, "Work game — "+gameWindowName(*scene.Game))
+		} else {
+			fmt.Fprintln(out, gameWindowName(*scene.Game)+" opens.")
+		}
 	}
 	if !opening || !n.animate {
 		fmt.Fprintln(out, board)
