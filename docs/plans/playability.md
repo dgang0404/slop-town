@@ -534,3 +534,35 @@ reply was “I don’t know you well enough for that.” The relationship rules
 still decide which answers fit. Build, vet and focused block, work and
 menu tests passed. Package short runs started (interrupt.log in the
 same temporary folder). Still check saving at the interruption.
+
+### Carrying on after reopening (30 December 2026)
+
+The town kept the request, but the terminal forgot what had stopped.
+At a decision the active save now keeps the remaining blocks, original
+block end, effort and daily game choices, interrupted task and remaining
+wait. On reopening or changing slots, check the character and timeline
+minute. Leave the plan paused. The player decides whether to answer,
+carry on or stop. A finished or dropped plan clears the saved prompt.
+An older save without these instructions cannot reconstruct a lost plan.
+
+In Chromium, saved the village at Arjun's first request. Reopened at
+07:50 with both Carry on with the day and Pitch in. Helped him, resumed,
+saw his next request at 11:30, helped again and finished the shift. The
+finished save had no remaining plan. Added the original question to the
+reopening message so players can see what they're answering.
+
+Build and vet passed. The focused terminal run passed in 14.763 seconds,
+including repeated requests after reopening, switching between a stopped
+plan and a copy, wait minutes, hobby command, effort and game choice.
+
+Saved at Salma's 08:00 question in the terminal. Reopened in Chromium
+at 08:00, saw her exact question and clicked the refusal. She answered
+“I understand. I’ll leave it there.” Ended the conversation at 08:01
+and Carry on with the day was first again. This restores the pending
+offer, not the entire history of an ordinary conversation.
+
+At handover the older simulation run (day-sim.log), interruption checks
+(terminal then simulation in interrupt.log) and final terminal short
+run (resume-ui.log) are still outstanding in /tmp/tmp.LZL1g2baRe.
+No full checks or printouts. Next check travel while a command is in
+progress, then the shop counter and a long shift with lunch.

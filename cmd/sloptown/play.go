@@ -99,6 +99,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	}
 	fmt.Fprintln(out, "Enter one command per line. Ask “What can I do here?” for choices, type “help” for commands or type “quit” to leave. Your game saves itself as you go.")
 	var cmd townCommand
+	var savedActivityJSON string
 	var last string
 	var picker actPicker
 	var arcade *jobArcade // The job arcade, while it's open (job_arcade.go).
@@ -132,6 +133,11 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			if result.Status == "accepted" && result.TalkWith != "" {
 				cmd = s.cameToTalk(out, result, last)
 			}
+			if result.Status == "accepted" && !result.ContinueWalk {
+				if err := s.keepActivity(&savedActivityJSON, cmd); err != nil {
+					fmt.Fprintln(out, "Could not save the paused activity.", err)
+				}
+			}
 		}
 	}
 	input := s.input
@@ -141,6 +147,14 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	}
 	if s.day == nil {
 		s.day = &dayPlan{speed: paceWanted()}
+	}
+	restore := func() error {
+		var err error
+		savedActivityJSON, err = s.restoreActivity(out, &cmd)
+		return err
+	}
+	if err := restore(); err != nil {
+		return err
 	}
 	s.piped = input.keys == nil && s.web == nil
 	s.day.asked = func() bool { return input.look(menu) || !s.day.on }
@@ -162,6 +176,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			}
 			*turn = turnLeft{}
 			continue
+		}
+		if err := s.keepActivity(&savedActivityJSON, cmd); err != nil {
+			return err
 		}
 		if s.web != nil {
 			if arcade != nil || s.web.arcade != nil {
@@ -377,12 +394,18 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		if strings.HasPrefix(line, "go back to ") {
 			if s.goBack(out, line) {
 				cmd, last = townCommand{}, ""
+				if err := restore(); err != nil {
+					return err
+				}
 			}
 			continue
 		}
 		if line == "load original" || strings.HasPrefix(line, "load slot ") {
 			if s.loadSlot(out, line) {
 				cmd, last = townCommand{}, ""
+				if err := restore(); err != nil {
+					return err
+				}
 			}
 			continue
 		}
