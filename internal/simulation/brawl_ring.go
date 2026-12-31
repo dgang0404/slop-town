@@ -10,7 +10,7 @@ import (
 // Fight nights, with the brawler's pack (docs/plans/mods.md, "Fight clubs and
 // boxing"). One evening a week there are bouts at the
 // boxing gym (brawl_gym.go), or with none at a gang's place, or a corner
-// where there's no gang either: two between townsfolk, and more for anyone who puts
+// where there's no gang either: up to two between townsfolk, and more for anyone who puts
 // their name down, the player included. A bout is agreed, so it's fought with
 // the same blows as any fight and nobody thinks the worse of anyone, and the
 // law isn't called. It stops when one of them is badly hurt, gives in or
@@ -46,9 +46,10 @@ var (
 
 // Ring is this week's fight night.
 type Ring struct {
-	Day   int64
-	Turf  string // The place it's at, or whose door it's outside, as a gang's.
-	Bouts []Bout
+	Day     int64
+	Turf    string // The place it's at, or whose door it's outside, as a gang's.
+	Bouts   []Bout
+	Standby string `json:",omitempty"` // A willing visitor for a walk-in bout in a small town.
 }
 
 // Bout is one fight of the night. Its times are ticks, 0 for not yet.
@@ -159,14 +160,29 @@ func (b *Town) drawUpRing(day, tick int64) {
 			up = append(up, id)
 		}
 	}
-	if len(up) < 4 {
+	if len(up) < 2 {
 		return
 	}
 	slices.SortStableFunc(up, func(x, y string) int { return cmp.Compare(keen[y], keen[x]) })
-	up = up[:4]
+	// With only three or four fighters, leave a willing opponent free
+	// for someone who arrives on the night. Ordinary trip rules still apply.
+	standby := ""
+	if len(up) > 2 && len(up) <= 4 {
+		for _, who := range up {
+			if !b.isFamily(b.playerID(), who) {
+				standby = who
+				break
+			}
+		}
+		up = slices.DeleteFunc(up, func(who string) bool { return who == standby })
+	}
+	up = up[:min(4, len(up)/2*2)]
 	slices.SortStableFunc(up, func(x, y string) int { return cmp.Compare(b.boxer(x), b.boxer(y)) })
 	from := tick - b.ClockMinute(tick) + int64(b.number(ringStarts))
-	b.Ring = &Ring{Day: day, Turf: turf, Bouts: []Bout{{A: up[0], B: up[1], From: from}, {A: up[2], B: up[3], From: from}}}
+	b.Ring = &Ring{Day: day, Turf: turf, Standby: standby}
+	for i := 0; i < len(up); i += 2 {
+		b.Ring.Bouts = append(b.Ring.Bouts, Bout{A: up[i], B: up[i+1], From: from})
+	}
 }
 
 // watchRing is the evening's minute at the ring: two called, begun, stopped.
@@ -444,6 +460,9 @@ func (b *Town) ringed(event Event) {
 	switch event.Kind {
 	case "ring_entered":
 		r := *b.Ring
+		if r.Standby == event.Payload.Target || r.Standby == event.ActorID {
+			r.Standby = ""
+		}
 		r.Bouts = append(slices.Clone(r.Bouts), Bout{A: event.ActorID, B: event.Payload.Target, From: event.Tick})
 		b.Ring = &r
 	case "ring_bet":
@@ -465,7 +484,7 @@ func (b *Town) ringed(event Event) {
 
 // goesToRing is whether someone's there tonight: to fight, or to watch.
 func (b *Town) goesToRing(id string, day int64) bool {
-	if slices.ContainsFunc(b.Ring.Bouts, func(x Bout) bool { return x.has(id) && x.Over == 0 }) {
+	if b.Ring.Standby == id && b.fitToBox(id) || slices.ContainsFunc(b.Ring.Bouts, func(x Bout) bool { return x.has(id) && x.Over == 0 }) {
 		return true
 	}
 	return !b.isOfficer(id) && (b.gangOf(id) >= 0 && b.Gangs[b.gangOf(id)].Turf == b.Ring.Turf || b.gymRegular(id) ||
@@ -623,6 +642,9 @@ func (b *Town) validRing() error {
 	if !b.brawls() || b.Ring.Day < 1 || b.businessOn(b.Ring.Turf) == nil || len(b.Ring.Bouts) == 0 || len(b.Ring.Bouts) > ringMost {
 		return fmt.Errorf("invalid fight night")
 	}
+	if id := b.Ring.Standby; id != "" && (b.Entities[id].Kind != Actor || b.isChild(id)) {
+		return fmt.Errorf("invalid standby boxer")
+	}
 	for _, x := range b.Ring.Bouts {
 		if b.Entities[x.A].Kind != Actor || b.Entities[x.B].Kind != Actor || x.A == x.B || b.isChild(x.A) || b.isChild(x.B) || x.Winner != "" && !x.has(x.Winner) || x.GaveIn != "" && !x.has(x.GaveIn) || x.Purse < 0 {
 			return fmt.Errorf("invalid bout")
@@ -634,4 +656,21 @@ func (b *Town) validRing() error {
 		}
 	}
 	return nil
+}
+
+// FightNight gives the public announcement again while there is still a bout.
+// Being told where to go never reveals who is free to fight.
+func (b Town) FightNight(scene Scene) string {
+	b.now = scene.Tick() + 1
+	if !b.ringPublic() {
+		return ""
+	}
+	if b.onRing(b.Entities[scene.ObserverID].Placement.Cell) {
+		return b.ringNotice(scene.ObserverID)
+	}
+	return b.ringTold(scene.ObserverID, b.now-b.ClockMinute(b.now)+int64(b.number(ringWord)))
+}
+
+func (b *Town) ringPublic() bool {
+	return b.brawls() && b.ringOn(b.now) && b.ClockMinute(b.now) >= int64(b.number(ringWord))
 }

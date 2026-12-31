@@ -289,6 +289,9 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 	if b.footballOffered(actorID) {
 		add(ActionFootball, ActionArgs{}) // football.go. Last, so it does not renumber the others.
 	}
+	if b.ringPublic() {
+		offer(ActionGoSpot, ActionArgs{Body: "boxing"})
+	}
 	offer(ActionGoSpot, ActionArgs{Body: spotPlot}) // day_blocks.go
 	offer(ActionGoSpot, ActionArgs{Body: spotPost})
 	offer(ActionGoSpot, ActionArgs{Body: spotLarder})

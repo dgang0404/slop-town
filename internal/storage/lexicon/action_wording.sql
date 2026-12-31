@@ -1672,6 +1672,7 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('grab something','snatch up whatever is near, and hit harder with it until it breaks'),
  ('join up with','ask to be one of their gang'),
  ('leave the gang','stop being one of them: they will think a good bit less of you'),
+ ('go to fight night','walk to the announced ring'),
  ('put my name down','box somebody here tonight: agreed, so nobody minds'),
  ('lesson in','pay them to teach you'),
  ('coach','teach them for money'),

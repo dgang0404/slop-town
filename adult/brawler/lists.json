@@ -125,6 +125,8 @@
     "brawl-ring-unpaid": "That's your {amount} gone.",
     "brawl-ring-won": "It's yours. Somebody holds your arm up, and {amount} goes into your hand.",
     "brawl-ring-won-bare": "It's yours. Somebody holds your arm up.",
+    "ring-walk": "You head for the fights.",
+    "ring-arrive": "You reach the ring.",
     "brawl-ring-word": "Word's going round: there are fights tonight {where}, from {time}.",
     "brawl-rob": "You go through {name}'s pockets, and take {amount}.",
     "brawl-robbed-seen": "{Name} goes through {whom}'s pockets.",

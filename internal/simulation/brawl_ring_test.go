@@ -188,3 +188,49 @@ func TestTheRingsPot(t *testing.T) {
 		}
 	}
 }
+
+// A Hard village can put on a bout without booking every possible opponent.
+func TestVillageFightNight(t *testing.T) {
+	for seed := int64(1); seed <= 32; seed++ {
+		c := townWith(t, seed, TownVillage, 0, -1, brawlPack(t))
+		b := c.town
+		day := int64(2)
+		for !b.ringDay(day) {
+			day++
+		}
+		b.now = tickAt(day, int64(b.number(ringWord)))
+		b.drawUpRing(day, b.now)
+		if b.Ring == nil || b.Ring.Standby == "" {
+			continue
+		}
+		spare := b.Ring.Standby
+		if len(b.Ring.Bouts) != 1 || !b.goesToRing(spare, day) || b.validRing() != nil {
+			t.Fatal(b.Ring)
+		}
+		scene := Scene{Observation: mustObserve(t, b, player), tick: b.now - 2}
+		if b.FightNight(scene) != "" {
+			t.Fatal("announced early")
+		}
+		scene.tick++
+		if b.FightNight(scene) == "" {
+			t.Fatal("missing announcement")
+		}
+		if _, fail := b.planOwnSpot(player, b.Entities[player], "boxing"); fail != nil {
+			t.Fatal(fail)
+		}
+		z := b.businessOn(b.Ring.Turf)
+		at := z.Outside
+		if b.turfIndoors(z.FloorID) {
+			at = z.Entry
+		}
+		for _, id := range []string{player, spare} {
+			withTraits(b, id, func(e *SpatialEntity) { e.Placement = Placement{Cell: at}; e.Asleep = false; e.WakeAt = 0 })
+		}
+		if !b.canEnterRing(player) || b.willBox(player) != spare {
+			t.Fatal("no walk-in opponent", spare)
+		}
+		t.Log("Hard village", seed, spare, b.Ring.Turf)
+		return
+	}
+	t.Fatal("no small card in 32 villages")
+}

@@ -470,8 +470,11 @@ func (b *Town) planOwnSpot(id string, actor SpatialEntity, which string) (spatia
 	if there(at) {
 		return spatialEffect{}, b.actionFail("already_in_state", "fail-spot-there", "You're there already.")
 	}
-	if bz := b.businessAt(at); which == spotPlot && (b.atHome(at) || bz != nil && bz.FloorID != b.FloorID) {
+	if bz := b.businessAt(at); (which == spotPlot || which == "boxing") && (b.atHome(at) || bz != nil && bz.FloorID != b.FloorID) {
 		return b.goOut(id, actor) // Out to the street first, then along it.
+	}
+	if which == "boxing" && b.turfIndoors(b.Ring.Turf) {
+		return b.goInto(id, actor, b.Ring.Turf)
 	}
 	next, dir, ok := b.routeStep(at, there)
 	if !ok {
@@ -481,6 +484,12 @@ func (b *Town) planOwnSpot(id string, actor SpatialEntity, which string) (spatia
 }
 
 func (b *Town) spotOf(id, which string) (there func(CellPosition) bool, walking, arriving string, failure *actionFailure) {
+	if which == "boxing" {
+		if !b.ringPublic() {
+			return nil, "", "", &actionFailure{"action_unavailable", b.packLine("fail-ring-none", "There are no fights to put your name down for here just now.")}
+		}
+		return b.onRing, b.packLine("ring-walk", "You head for the fights."), b.packLine("ring-arrive", "You reach the ring."), nil
+	}
 	if which == spotPlot {
 		x := b.buildOf(id)
 		if !b.builds() || x == nil || x.Given == 0 {

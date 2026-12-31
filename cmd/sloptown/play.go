@@ -1202,6 +1202,9 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionGoField:
 		return "go to the field"
 	case simulation.ActionGoSpot:
+		if option.Args.Body == "boxing" {
+			return "go to fight night"
+		}
 		return "go to my " + option.Args.Body // day_blocks.go
 	case simulation.ActionHike:
 		return "hike"
@@ -2154,6 +2157,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 			switch noun(rest[1:]) {
 			case "work", "my work", "my job":
 				return simulation.ActionGoInto, simulation.ActionArgs{Target: "town/work"}, nil
+			case "fight night":
+				return simulation.ActionGoSpot, simulation.ActionArgs{Body: "boxing"}, nil
 			case "my plot", "my post", "my larder":
 				return simulation.ActionGoSpot, simulation.ActionArgs{Body: strings.TrimPrefix(strings.Join(rest[1:], " "), "my ")}, nil
 			case "field", "sports field", "the sports field":

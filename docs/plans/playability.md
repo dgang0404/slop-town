@@ -1343,3 +1343,24 @@ expected “ask for a plot” in the middle of a sentence. It failed twice
 in isolation. Made the opening-hours instruction explicit and kept the
 check. Build, vet, every pack's startup test and the Hard Building menu
 test passed. The earlier simulation run was still going at this point.
+
+## Brawler on Hard
+
+A village used to need four eligible fighters to put on a single
+night and would book all four. With two eligible residents there
+can be one bout. With three or four and a possible walk-in opponent,
+one resident can come as a spare. Work, grief, injury and the other
+trip rules still apply. Nobody signs the player up automatically.
+
+After the public announcement, choose Free time → Go to fight night
+or type `go to fight night`. The walk leads inside or to the outdoor
+ring, as announced. At the ring use Free time → Put my name down
+to box. Someone eligible must actually be there and free. The
+agreed bout is for fists. Magic belongs in ordinary fights when
+both packs are on.
+
+Build, vet, the catalog rebuild and check, the Hard village test,
+the whole fight night and purse tests, the shared menu and every
+pack's startup checks passed. The small-card check found a free
+opponent on village seed 3. It put the two people at the ring to
+check eligibility separately from the walk.

@@ -101,6 +101,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}
 	look := opens("Look around", "listen, examine something or look for signs of life", senses)
 	hikes, going := parted(kinds["going"], is("hike"))
+	boxing, going := parted(going, is("go to fight night"))
 	larder, going := parted(going, is("go to my larder"))
 	places := goMenu(scene, town, options, going)
 	if scene.TownMap != nil {
@@ -155,6 +156,9 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}
 	waits := take(is("wait"))
 	free := []menuChoice{howTo("free time")}
+	if len(boxing) > 0 && town != nil {
+		free = append(free, explained("Go to fight night", boxing[0].value, town.FightNight(scene)))
+	}
 	if ring := take(is("put my name down")); len(ring) > 0 {
 		free = append(free, explained("Put my name down to box", ring[0].value, "ask for a bout tonight"))
 	}
@@ -645,7 +649,7 @@ func townActivities(town *simulation.Town) string {
 		lines = append(lines, "Building — Choose Free time, then Building for the "+town.Council.Hall+" and its hours. Visit while it’s open to ask for a plot. Check Building again for the meeting date or your plans. Once approved, go to your plot in daylight and build with the supplies delivered there.")
 	}
 	if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
-		lines = append(lines, "Boxing — Listen for word of fight night. Go to the announced venue and choose Free time, then Put my name down to box while places are open. During a bout, choose Fight.")
+		lines = append(lines, "Boxing — Listen for word of fight night. Choose Free time → Go to fight night after the announcement. At the ring choose Put my name down to box. An opponent must be free. Boxing is fists only. During a bout, choose Fight.")
 	}
 	if slices.Contains(ids, "bug-collector") {
 		lines = append(lines, "Bug collecting — Outdoors, choose Look around, then Look for bugs. Bring a net and a jar if you want to catch one.")

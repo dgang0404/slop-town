@@ -350,7 +350,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		}
 		return b.planHike(view.ObserverID, actor) // hiking.go
 	case ActionGoSpot:
-		if p.ByName || args != (ActionArgs{Body: args.Body}) || args.Body != spotPlot && args.Body != spotPost && args.Body != spotLarder {
+		if p.ByName || args != (ActionArgs{Body: args.Body}) || args.Body != spotPlot && args.Body != spotPost && args.Body != spotLarder && args.Body != "boxing" {
 			return spatialEffect{}, b.invalidRequest("fail-spot-post", "There's nowhere here that's yours to work at.")
 		}
 		return b.planOwnSpot(view.ObserverID, actor, args.Body) // day_blocks.go
