@@ -559,7 +559,7 @@ func (b *Town) planSpatial(view Observation, p Proposal) (spatialEffect, *action
 		return b.planBingo(view.ObserverID, args.Body) // bingo.go
 	case ActionAskTable:
 		if p.ByName || args != (ActionArgs{Speech: args.Speech}) {
-			return spatialEffect{}, b.invalidRequest("fail-ask-table-args", "Choose a line to say to the table.")
+			return spatialEffect{}, b.invalidRequest("fail-ask-table-args", "Choose a line to say to the group.")
 		}
 		return b.askTable(view, args.Speech)
 	case ActionEnter:

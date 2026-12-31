@@ -119,7 +119,7 @@ func (s townSession) endOf(cmd *townCommand, question *promptChoice) menuChoice 
 	}
 	who := cmd.target.phrase
 	if cmd.Action == simulation.ActionAskTable {
-		who = "everyone at the table"
+		who = "the group"
 	} else if town := sessionTown(s); town != nil {
 		if e, ok := town.Entities[cmd.target.ref]; ok {
 			who = e.Name
@@ -137,7 +137,7 @@ func endsTalk(line string) bool {
 	return false
 }
 
-// talkMenu is who there is to talk to now, a table of people among them, and
+// talkMenu is who there is to talk to now, a nearby group among them, and
 // listening. They used to be found only under each person's name and deep in
 // “Your time…” (owner's playtest, 19 December 2026).
 func talkMenu(options []simulation.ActionOption) []menuChoice {
@@ -145,7 +145,7 @@ func talkMenu(options []simulation.ActionOption) []menuChoice {
 	for _, o := range options {
 		switch o.Action {
 		case simulation.ActionAskTable:
-			talk = append([]menuChoice{explained("Everyone at the table", "talk to the table", "say something to the whole group")}, talk...)
+			talk = append([]menuChoice{explained("Talk to the group", "talk to the group", "say something to the whole group")}, talk...)
 		case simulation.ActionSpeak:
 			value := "talk to the " + o.Args.Target // The lines themselves come once the talk is open.
 			if !slices.ContainsFunc(talk, func(c menuChoice) bool { return c.value == value }) {

@@ -1072,9 +1072,9 @@ INSERT INTO pattern VALUES
 The {name} replies, “{reply}”'),
  ('dialogue-tell-reply','You tell the {name}, “{words}”
 The {name} replies, “{reply}”'),
- ('dialogue-table-ask-silent','You ask the table, “{words}”
-Nobody at the table answers.'),
- ('dialogue-table-ask-reply','You ask the table, “{words}”
+ ('dialogue-table-ask-silent','You ask the group, “{words}”
+Nobody answers.'),
+ ('dialogue-table-ask-reply','You ask the group, “{words}”
 The {name} replies, “{reply}”'),
  ('dialogue-ask-chime','You ask {asked}, “{words}” {name} answers first, “{reply}”'),
  ('dialogue-quiet-ask','You quietly ask the {name}, “{words}”
@@ -1085,7 +1085,7 @@ The {name} replies, “{reply}”'),
 The {name} tells you about it, then says, “{reply}”'),
  ('dialogue-cut-in-lost','You try to cut in, “{words}”
 The {name} talks over you, and nobody hears it.'),
- ('dialogue-table-talked-over','You ask the table, “{words}”
+ ('dialogue-table-talked-over','You ask the group, “{words}”
 The {name} talks over you, and nobody hears your question.'),
  ('moment-sleep-begin','You lie down and {~w_go_to_sleep}.'),
  ('moment-examine-find','You find the {name} {state}'),
@@ -1146,7 +1146,7 @@ The {name} talks over you, and nobody hears your question.'),
  ('fail-rest-args','Rest takes no arguments.'),
  ('fail-rest-unavailable','You can''t rest here.'),
  ('fail-work-args','Type work, or the work''s own words, such as {verb} {thing}.'),
- ('fail-ask-table-args','Choose a line to say to the table.'),
+ ('fail-ask-table-args','Choose a line to say to the group.'),
  ('fail-enter-args','Enter takes no arguments.'),
  ('fail-home-out-args','Going home or out takes no arguments.'),
  ('fail-travel-args','Choose a place to travel to.'),
@@ -1176,7 +1176,7 @@ The {name} talks over you, and nobody hears your question.'),
  ('fail-nothing-to-read','There''s nothing to read here.'),
  ('fail-nothing-written','There''s nothing written on the {name}.'),
  ('fail-greetings-unavailable','Quick greetings are unavailable here.'),
- ('fail-no-table-nearby','Nobody''s sitting at a table near you.'),
+ ('fail-no-table-nearby','There aren''t two other people close enough to talk.'),
  ('fail-go-into-choices','You can go into the {workplace} or a shop on the street, out to the street, or home.'),
  ('fail-fast-travel-players','Only players fast travel.'),
  ('fail-fast-travel-level','There is no fast travel on {level}.'),
@@ -1554,7 +1554,8 @@ INSERT INTO command_hint(prefix, hint) VALUES
  ('hide behind the','crouch out of sight'),
  ('come out','stand up from your cover'),
  ('talk to the','choose something to say'),
- ('talk to the table','say something to everyone sitting there'),
+ ('talk to the group','say something to everyone nearby'),
+ ('talk to the table','say something to everyone nearby'),
  ('greet the','say hello'),
  ('introduce yourself to the','tell them who you are'),
  ('give my number to the','let them phone you'),

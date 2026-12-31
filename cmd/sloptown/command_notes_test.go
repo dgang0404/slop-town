@@ -13,7 +13,7 @@ import (
 func TestCommandNotes(t *testing.T) {
 	for command, want := range map[string]string{
 		"look":                         "look // get a description of what you see",
-		"talk to the table":            "talk to the table // say something to everyone sitting there",
+		"talk to the table":            "talk to the table // say something to everyone nearby",
 		"talk to the guest":            "talk to the guest // choose something to say",
 		"go out to the street":         "go out to the street // walk out, opening doors on the way",
 		"go out":                       "go out // step outside",

@@ -12,7 +12,7 @@ func TestDialogueShellPhrasesLoadFromCatalog(t *testing.T) {
 	if b.sayReplyMessage("clerk", "Hello.", "Hi.") != "You say, “Hello.”\nThe clerk replies, “Hi.”" {
 		t.Fatal("dialogue shell wording")
 	}
-	if b.tableAskSilentMessage("Anyone?") != "You ask the table, “Anyone?”\nNobody at the table answers." {
+	if b.tableAskSilentMessage("Anyone?") != "You ask the group, “Anyone?”\nNobody answers." {
 		t.Fatal("table ask silent")
 	}
 }

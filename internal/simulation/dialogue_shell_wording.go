@@ -23,11 +23,11 @@ func (b *Town) tellReplyMessage(name, words, reply string) string {
 }
 
 func (b *Town) tableAskSilentMessage(words string) string {
-	return b.fillPhrase("dialogue-table-ask-silent", "You ask the table, “"+words+"”\nNobody at the table answers.", map[string]string{"words": words})
+	return b.fillPhrase("dialogue-table-ask-silent", "You ask the group, “"+words+"”\nNobody answers.", map[string]string{"words": words})
 }
 
 func (b *Town) tableAskReplyMessage(name, words, reply string) string {
-	fallback := "You ask the table, “" + words + "”\nThe " + name + " replies, “" + reply + "”"
+	fallback := "You ask the group, “" + words + "”\nThe " + name + " replies, “" + reply + "”"
 	return b.fillPhrase("dialogue-table-ask-reply", fallback, map[string]string{"name": name, "words": words, "reply": reply})
 }
 
@@ -60,6 +60,6 @@ func (b *Town) cutInLostMessage(name, words string) string {
 }
 
 func (b *Town) tableTalkedOverMessage(name, words string) string {
-	fallback := "You ask the table, “" + words + "”\nThe " + name + " talks over you, and nobody hears your question."
+	fallback := "You ask the group, “" + words + "”\nThe " + name + " talks over you, and nobody hears your question."
 	return b.fillPhrase("dialogue-table-talked-over", fallback, map[string]string{"name": name, "words": words})
 }

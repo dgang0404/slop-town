@@ -43,7 +43,7 @@ var helpSubjects = []helpSubject{
 	}},
 	{"people", "talking, helping and asking", []string{
 		"talk to NAME: choose something to say to someone close by",
-		"talk to the table: join people sitting together",
+		"talk to the group: speak to two or more people nearby",
 		"introduce yourself to NAME: tell them who you are",
 		"ask NAME about SOMEONE: what they know of a person",
 		"tell NAME about SOMEONE: what you know",

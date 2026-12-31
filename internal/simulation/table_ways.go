@@ -144,6 +144,5 @@ func (b *Town) listeningToCircle(id string, event Event) bool {
 	if until == 0 || until < event.Tick {
 		return false
 	}
-	circle := b.circleOf(id)
-	return slices.Contains(circle, event.ActorID) && slices.Contains(circle, event.Payload.Target)
+	return b.besideSpeaker(id, event.ActorID) && b.besideSpeaker(id, event.Payload.Target)
 }

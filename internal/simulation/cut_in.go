@@ -81,7 +81,7 @@ func (b *Town) cutIn(view Observation, line SpeechLine, members []string) (spati
 	}
 	x := &effect.payload.Dialogue
 	x.Statement.Intent, x.CutIn = cutInIntent, speaker
-	effect.message = strings.Replace(effect.message, "You ask the table, ", "You cut in, ", 1)
+	effect.message = strings.Replace(effect.message, "You ask the group, ", "You cut in, ", 1)
 	effect.message = strings.Replace(effect.message, "”\n", "” The "+name+" stops to let you speak.\n", 1)
 	return effect, nil
 }

@@ -413,8 +413,8 @@ Time passes when you do something. Reading this, the map or your hours uses none
 You can't go into a place you haven't found yet. Walk along a street and its shops join the list as you see them.
 The arrow keys, or north, south, east and west, take one step. On the map, so do W, A, S and D: hold one down to keep walking. Click anyone or anything there for what you can do with it.
 From inside a building, go outside first.`},
-	{"talking", "How do I talk to people, or a group?", "one person, a table, or just listening", `To talk to one person, stand beside them, choose People, then their name. Further off, walk up to them first: What's near me, Further off.
-To talk to a group, find two or more people sitting together. Try the table out on the street, where people sit for much of the day, and stand beside it. Inside a café, a tea room or a pub, being in the room is enough. "Everyone at the table" then comes first under People.
+	{"talking", "How do I talk to people, or a group?", "one person, a group, or just listening", `To talk to one person, stand beside them, choose People, then their name. Further off, walk up to them first: What's near me, Further off.
+When two or more people are on your square or a neighbouring square, choose People, then Talk to the group. You can still choose one person by name.
 Choose End the conversation, or type bye, to stop. Walking away stops it too.
 Listen tells you what's in earshot.`},
 	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Go somewhere, then Work, then My hours today, to see when and where you're due.

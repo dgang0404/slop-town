@@ -161,3 +161,31 @@ func TestThePlayerStartsWhereTheSeedPutThem(t *testing.T) {
 		t.Fatal("restored a player whose starting level moved")
 	}
 }
+
+func TestStandingGroupAtHome(t *testing.T) {
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	me, a, z := b.playerID(), b.TownsfolkID(1), b.TownsfolkID(2)
+	at := b.Entities[me].Placement
+	for _, who := range []string{me, a, z} {
+		moveTo(b, who, at)
+		withTraits(b, who, func(e *SpatialEntity) { e.Asleep = false; e.Seated = false })
+	}
+	for _, who := range []string{me, a, z} {
+		if choices, err := b.TableChoices(c.scope, who); err != nil || len(choices) == 0 {
+			t.Fatal(who, err, choices)
+		}
+	}
+	withTraits(b, z, func(e *SpatialEntity) { e.Asleep = true })
+	if got := b.tableMembers(mustObserve(t, b, me)); len(got) != 1 || got[0] != a {
+		t.Fatal(got)
+	}
+	withTraits(b, z, func(e *SpatialEntity) { e.Asleep = false; e.Placement.Cell.X++; e.Placement.Cell.Y++ })
+	if !b.besideSpeaker(me, z) {
+		t.Fatal("missed diagonal neighbour")
+	}
+	withTraits(b, z, func(e *SpatialEntity) { e.Placement.Cell.X++ })
+	if b.besideSpeaker(me, z) {
+		t.Fatal("reached two squares away")
+	}
+}

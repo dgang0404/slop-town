@@ -51,15 +51,21 @@ func (b *Town) TableChoices(scope Scope, actor string) ([]DialogueChoice, error)
 	return b.tableWays(view.ObserverID, members), nil
 }
 
-// Everyone else sitting together at a table, the guest first. The asker
-// must be at the table or within reach of it, and see each of them: the
-// street's, or a café's or a pub's they're in (table_seats.go).
+// A group is local to the speaker. A neighbour of a neighbour cannot
+// extend the conversation down the street. Observation handles visibility.
+func (b *Town) besideSpeaker(id, other string) bool {
+	a, z := b.Entities[id], b.Entities[other]
+	from, to := a.Placement.Cell, z.Placement.Cell
+	return id != other && a.aware() && z.aware() && !z.Gone && from.FloorID == to.FloorID &&
+		abs(from.X-to.X) <= 1 && abs(from.Y-to.Y) <= 1
+}
+
 func (b *Town) tableMembers(view Observation) []string {
 	guest := url.PathEscape(b.WorldID) + "/guest"
 	var members []string
-	for _, id := range b.circleOf(view.ObserverID) {
-		if id != view.ObserverID && view.hasTarget(id) {
-			members = append(members, id)
+	for _, target := range view.Targets {
+		if b.besideSpeaker(view.ObserverID, target.Ref) {
+			members = append(members, target.Ref)
 		}
 	}
 	slices.SortFunc(members, func(x, y string) int {
@@ -85,7 +91,7 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 	}
 	members := b.tableMembers(view)
 	if len(members) < 2 {
-		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
+		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "There aren't two other people close enough to talk.")
 	}
 	if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
 		return spatialEffect{}, b.lineUnavailable()
@@ -128,7 +134,7 @@ func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string
 		}
 	}
 	if len(members) < 2 {
-		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
+		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "There aren't two other people close enough to talk.")
 	}
 	blank := b.noMemoryReply(line.Topic)
 	answers := make(map[string]Exchange)
@@ -143,7 +149,7 @@ func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string
 	answerer := b.tableAnswerer(circle, members, func(id string) bool { return answers[id].Reply != blank })
 	exchange := answers[answerer]
 	if exchange.Words == "" {
-		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "Nobody's sitting at a table near you.")
+		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "There aren't two other people close enough to talk.")
 	}
 	exchange.Statement = SpeechLine{Topic: tableTopic, Intent: askTableIntent}
 	name := b.Entities[answerer].Name

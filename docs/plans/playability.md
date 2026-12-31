@@ -704,3 +704,29 @@ Build, vet, JavaScript syntax, focused menu coverage and the view short
 tests passed. The terminal run in menu-short.log and earlier short runs
 in shift-short.log and shop-short.log are still running in
 /tmp/tmp.LZL1g2baRe. No full checks or printouts.
+
+### Talk to the group (30 December 2026)
+
+Owner decision. Three people including the speaker make a group without
+sitting down. Count visible people who are awake and able to respond on
+the speaker's square or any touching square, including diagonals. A
+neighbour's neighbour doesn't extend the conversation down the street.
+Keep the rules for card tables.
+
+People offers Talk to the group before individual names. Type “talk to
+the group” or use the old “talk to the table” spelling. The same nearby
+people are considered when townsfolk choose a group question. The game
+checks who is still there after each line. Used questions fold under
+Already asked. Asking quietly, inviting someone in and interrupting keep
+their existing requirements. Older saves can use the updated prompts.
+
+In Chromium, reopened the seed 5 workplace at 14:48. Sven and Caspian
+stood together beside the player. Opening People and the group cost no
+time. Asked what they had seen. Sven said they had checked on Caspian.
+Asked about sounds at 14:49, then ended the conversation at 14:50.
+
+Build, vet, catalog rebuild and check, group questions, listening,
+standing neighbours, conversation wording, command hints, menu coverage
+and TestLookingChangesNothing passed. Previous terminal and view short
+runs passed. Group short runs started in group-short.log and group-sim.log
+in /tmp/tmp.LZL1g2baRe alongside the two earlier simulation runs.

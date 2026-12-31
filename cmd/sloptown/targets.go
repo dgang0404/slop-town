@@ -306,9 +306,21 @@ func (s townSession) loadTableLines(cmd *townCommand) error {
 	if err != nil {
 		return err
 	}
-	cmd.speech = promptChoice{phrase: "what to say"}
+	cmd.speech = promptChoice{phrase: "what to say", told: cmd.speech.told}
 	for _, choice := range choices {
-		cmd.speech.options = append(cmd.speech.options, promptOption{label: choice.Words, line: choice.Line})
+		o := talkOption(choice)
+		switch choice.Line.Intent {
+		case "ask_quietly":
+			o.group = "Ask quietly…"
+		case "draw_in":
+			o.group = "Invite someone to speak…"
+		case "cut_in":
+			o.group = "Interrupt…"
+		}
+		if slices.Contains(cmd.said, choice.Line) && choice.Line.Intent != "listen_circle" {
+			o.group = alreadyAsked
+		}
+		cmd.speech.options = append(cmd.speech.options, o)
 	}
 	return nil
 }

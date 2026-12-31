@@ -775,7 +775,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				return err
 			}
 			if len(cmd.speech.options) == 0 {
-				fmt.Fprintln(out, "Nobody's sitting at a table near you.")
+				fmt.Fprintln(out, "There aren't two other people close enough to talk.")
 				cmd = townCommand{}
 				continue
 			}
@@ -851,7 +851,20 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				arcade = openCabinet(town, out)
 			}
 		}
-		if result.Status == "accepted" && cmd.Action == simulation.ActionSpeak {
+		if result.Status == "accepted" && cmd.Action == simulation.ActionAskTable && result.TalkWith == "" {
+			// Recheck the listeners after every turn, including people walking away.
+			cmd.said = append(cmd.said, cmd.Args.Speech)
+			cmd.Args.Speech = simulation.SpeechLine{}
+			if err := s.loadTableLines(&cmd); err != nil {
+				return err
+			}
+			if n := cmd.question(); n != nil {
+				cmd.prompt(out, n)
+			} else {
+				fmt.Fprintln(out, "The conversation ends.")
+				cmd = townCommand{}
+			}
+		} else if result.Status == "accepted" && cmd.Action == simulation.ActionSpeak {
 			next, err := s.nextExchange(cmd)
 			if err != nil {
 				return err
@@ -1346,7 +1359,7 @@ func actionCommand(option simulation.ActionOption) string {
 	case simulation.ActionTravel:
 		return "travel to the " + option.Args.Target
 	case simulation.ActionAskTable:
-		return "talk to the table"
+		return "talk to the group"
 	case simulation.ActionDiscreetTake:
 		return "discreetly take the " + option.Args.Target
 	case simulation.ActionSpeak:
@@ -2317,8 +2330,8 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		if len(rest) < 2 || rest[0] != "to" || noun(rest[1:]) == "" {
 			return "", args, errors.New("Use talk to NAME.")
 		}
-		if noun(rest[1:]) == "table" {
-			return simulation.ActionAskTable, simulation.ActionArgs{Target: "table"}, nil
+		if noun(rest[1:]) == "table" || noun(rest[1:]) == "group" {
+			return simulation.ActionAskTable, simulation.ActionArgs{Target: "group"}, nil
 		}
 		return simulation.ActionSpeak, simulation.ActionArgs{Target: noun(rest[1:])}, nil
 	case "greet":

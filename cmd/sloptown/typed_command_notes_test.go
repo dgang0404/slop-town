@@ -72,6 +72,7 @@ func TestEveryTypedCommandHasANote(t *testing.T) {
 		"introduce yourself to Ada",
 		"talk to Ada",
 		"talk to the table",
+		"talk to the group",
 		"ask Ada if you can help",
 		"give the spoon to Ada",
 		"gift the spoon to Ada",

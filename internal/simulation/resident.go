@@ -506,7 +506,7 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 				if len(ways) > 0 {
 					line := ways[seededSample(b.Seed, "table/pick/"+speaker, uint64(primary.Tick))%uint64(len(ways))].Line
 					switch line.Intent {
-					case "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
+					case "ask", "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
 						if effect, fail := b.askTable(view, line); fail == nil {
 							return effect
 						}
