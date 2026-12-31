@@ -63,16 +63,34 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		return func(c menuChoice) bool { return slices.Contains(words, c.value) }
 	}
 	talk := talkMenu(options)
-	talk[0].items = append(slices.Clone(talk[0].items), take(is("shout for help"))...)
-	gifts, other := parted(kinds["other"], func(c menuChoice) bool {
+	// Keep conversations first. The emergency command is last.
+	calls, other := parted(kinds["other"], func(c menuChoice) bool { return strings.HasPrefix(c.value, "call ") })
+	letters, other := parted(other, func(c menuChoice) bool { return strings.HasPrefix(c.value, "write to ") })
+	if len(calls) > 0 {
+		talk[0].items = append(talk[0].items, opens("Make a call", "choose who to phone", calls))
+	}
+	mail := take(is("read letter"))
+	if len(mail) > 0 {
+		mail[0].label = "Read a letter" + noteMark + "open your next unread letter"
+	}
+	talk[0].items = append(talk[0].items, mail...)
+	if len(letters) > 0 {
+		talk[0].items = append(talk[0].items, opens("Write a letter", "choose who to write to", letters))
+	}
+	gifts, other := parted(other, func(c menuChoice) bool {
 		return strings.HasPrefix(c.value, "give ") || strings.HasPrefix(c.value, "gift ")
 	})
 	if len(gifts) > 0 {
 		talk[0].label = "People…" + noteMark + "talk or give someone something"
 		talk[0].items = append(talk[0].items, opens("Give something", "choose what to give and to whom", gifts))
 	}
+	if len(calls)+len(letters)+len(mail) > 0 {
+		talk[0].label = "People…" + noteMark + "nearby conversations, calls and letters"
+	}
+	talk[0].items = append(talk[0].items, take(is("shout for help"))...)
 	look := opens("Look around", "listen, examine something or look for signs of life", s.sensesMenu(scene, options, talk[1:], take))
 	hikes, going := parted(kinds["going"], is("hike"))
+	larder, going := parted(going, is("go to my larder"))
 	places := goMenu(scene, town, options, going)
 	if scene.TownMap != nil {
 		places = append([]menuChoice{townMapMenu()}, places...)
@@ -86,10 +104,20 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	places = append([]menuChoice{opens("Work", "your shift, tasks and hours", work)}, places...)
 	out = append(out, talk[0], quick(opens("Go somewhere", "work, home and places you know", places)), quick(look))
 	self := selfMenu(scene, town, options)
+	for i := range larder {
+		larder[i].label = "Go to the food cupboard" + noteMark + "walk over to your larder"
+		larder[i].stay = true
+	}
+	self.items = append(larder, self.items...)
 	self.items = append(self.items, take(is("wash my clothes"))...)
 	take(func(c menuChoice) bool {
 		return slices.ContainsFunc(self.items, func(o menuChoice) bool { return o.value == c.value })
 	}) // There once is enough.
+	wash, rest := parted(self.items, is("wash", "have a bath", "look at myself", "tidy my hair", "wash my clothes"))
+	if len(wash) > 1 {
+		urgent, other := parted(rest, is("go to the toilet"))
+		self.items = append(append(urgent, opens("Wash and get ready", "washing, clothes and grooming", wash)), other...)
+	}
 	waits := take(is("wait"))
 	free := []menuChoice{opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))}
 	for _, hike := range hikes {
@@ -107,8 +135,13 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if plot := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "plot ") }); len(plot) > 0 {
 		free = append(free, opens("Your plot", "sow, water, weed and pick what you grow here", plot))
 	}
-	if sow := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "garden sow ") }); len(sow) > 0 {
-		free = append(free, opens("Sow something", "start a crop in your own soil", sow))
+	if garden := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "garden ") }); len(garden) > 0 {
+		free = append(free, opens("Gardening", "sow or tend your plants", garden))
+	}
+	if practice := take(func(c menuChoice) bool { return strings.HasPrefix(c.value, "practise ") }); len(practice) > 1 {
+		free = append(free, opens("Practise a hobby", "choose what to work on", practice))
+	} else {
+		free = append(free, practice...)
 	}
 	// Keep a way back to an interruption in front of the everyday groups.
 	var resume []menuChoice
@@ -133,8 +166,13 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	out = append(out, quick(opens("Free time", "waiting, planning, hobbies, music and games", append(free, pass...))), quick(self))
 	mine := s.personalMenu(scene, options)
 	if len(other) > 0 {
-		mine[0].items = append(mine[0].items, opens("Phone, post and other actions", "calls, letters and other things you can do", other))
+		mine[0].items = append(mine[0].items, opens("Other actions", "more things you can do here", other))
 	}
+	dates, more := parted(more, is("calendar"))
+	if len(dates) > 0 {
+		dates[0].label = "Calendar" + noteMark + "check the date and coming events"
+	}
+	mine[0].items = append(mine[0].items, dates...)
 	kept := []menuChoice{opens("How to play", "new here? start with this", howToMenu())}
 	if saves := s.slotMenu(scene); len(saves) > 0 {
 		kept = append(kept, opens("Saved games", "keep a copy of this game, or see the ones you have", saves))
@@ -244,6 +282,17 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 		}
 	}
 	items = append(items, washMenu(scene, town)...)
+	if town != nil && offers(options, simulation.ActionOpen) {
+		if name := town.VisibleLarder(scene.Observation); name != "" {
+			for _, o := range options {
+				if o.Action == simulation.ActionOpen && o.Args.Target == name {
+					line := sceneCommand(o, scene)
+					items = append(items, menuChoice{label: noted(line, scene.WorkBench), value: line, stay: true})
+					break
+				}
+			}
+		}
+	}
 	for _, o := range options {
 		if o.Action == simulation.ActionEat {
 			c := sceneCommand(o, scene)
@@ -253,13 +302,20 @@ func selfMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	if offers(options, simulation.ActionRest) {
 		items = append(items, explained("Rest", "rest", "sit down for a while"))
 	}
+	// Keep bedtime and a short nap one press away.
+	var lengths []menuChoice
 	if offers(options, simulation.ActionSleep) {
-		items = append(items, explained("Sleep", "sleep", sleepNote(options)), hoursOf("sleep", 5, 14))
+		items = append(items, explained("Sleep", "sleep", sleepNote(options)))
+		lengths = append(lengths, hoursOf("sleep", 5, 14).items...)
 	} else if offers(options, simulation.ActionGoHome) {
 		items = append(items, explained("Go home", "go home", home))
 	}
 	if offers(options, simulation.ActionNap) {
-		items = append(items, explained("Nap", "nap", "a short sleep"), hoursOf("nap", 1, 4))
+		items = append(items, explained("Nap", "nap", "a short sleep"))
+		lengths = append(hoursOf("nap", 1, 4).items, lengths...)
+	}
+	if len(lengths) > 0 {
+		items = append(items, opens("Choose how long to sleep", "pick a nap or a longer sleep by the hour", lengths))
 	}
 	for _, o := range options {
 		if kind, ok := strings.CutPrefix(string(o.Action), "activity-"); ok && (kind == "hand" || kind == "fingers" || kind == "thigh" || kind == "toy") {

@@ -730,3 +730,37 @@ standing neighbours, conversation wording, command hints, menu coverage
 and TestLookingChangesNothing passed. Previous terminal and view short
 runs passed. Group short runs started in group-short.log and group-sim.log
 in /tmp/tmp.LZL1g2baRe alongside the two earlier simulation runs.
+
+### People, My things and the morning at home (30 December 2026)
+
+People puts the group and nearby names first, then available calls,
+letters and gifts. Shout for help goes last. My things starts with what
+you're carrying when you have something. Tasks, money and the calendar
+are easy to find. About me holds the character description, mentor,
+places visited and hobbies.
+
+In the seed 5 village at 05:15, Look after yourself had eleven choices.
+Grouped getting washed and ready, including laundry. Kept the toilet
+first when needed. Kept the ordinary Sleep and Nap commands and put
+their custom lengths together. Free time groups garden tasks and folds
+multiple practice choices under Practise a hobby.
+
+Following the food cupboard route in Chromium showed a missing step.
+On arrival the walk disappeared and opening the cupboard meant finding
+it again on the map. Look after yourself now uses the same walk,
+visible cupboard and open command as the rest of play. It can offer
+food only when the town actually offers eating it.
+
+At desktop width and 390 pixels in Chromium, walked to the cupboard,
+opened it and ate breakfast through the same menu from 05:15 to 05:19.
+A late map refresh had been closing that list. The page now leaves an
+unchanged menu in place. The eleven choices became seven. Checked the
+washing, sleep, practice and About me lists and found the bug net under
+What I'm carrying after reopening the seed 2 shopping save. Calls and
+letters were checked by tests. No screen reader was tried.
+
+Build, vet, JavaScript syntax, view short tests, menu coverage, breakfast
+and focused meal tests passed. Two background group runs stopped with
+exit 143 before reporting results. Restarted the catalog and simulation
+short tests in nearby-short.log alongside home-short.log for the terminal
+and view in the same temporary folder.

@@ -863,7 +863,9 @@ async function refreshMenu(turned, path) {
   if (reading !== menuRead) return; // A later look draws its own.
   gameTree = tree;
   if (windowView?.game && windowTab === "game") drawGame(windowView.game);
-  const shown = JSON.stringify([tree, turned ? (lastView.options || []).map(o => [o.key, o.target]) : JSON.parse(menuShown || "[0,0]")[1]]);
+  // A walk can finish before the map catches up. The buttons already
+  // reflect the new position. A late map update must not close their list.
+  const shown = JSON.stringify(tree);
   if (shown === menuShown) return;
   menuShown = shown;
   if (!turned) lastReply = ""; // Typed at the terminal, and answered there.

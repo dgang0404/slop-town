@@ -55,3 +55,47 @@ func TestLookingAfterYourselfOffersWhatCanBeDone(t *testing.T) {
 		t.Fatal(a, err)
 	}
 }
+
+func TestBreakfastFromTheMenu(t *testing.T) {
+	const id = "town/player"
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	setup := measureSetup(8)
+	setup.Town, setup.Population, setup.Difficulty = simulation.TownVillage, 0, simulation.Medium
+	c, err := setup.NewCoordinator(scope, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i <= maxFollowSteps; i++ {
+		scene, err := c.Scene(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		options, err := c.AvailableActions(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		choices := selfMenu(scene, c.Town(), options)
+		var next simulation.ActionOption
+		for _, o := range options {
+			if o.Action == simulation.ActionGoSpot && o.Args.Body == "larder" {
+				next = o
+			}
+			if o.Action == simulation.ActionOpen && o.Args.Target == c.Town().VisibleLarder(scene.Observation) {
+				for _, item := range choices.items {
+					if item.value == sceneCommand(o, scene) && item.stay {
+						return
+					}
+				}
+				t.Fatal("no way to open the cupboard", choices)
+			}
+		}
+		if next.Action == "" {
+			t.Fatal("no route to food", choices)
+		}
+		r := c.Submit(id, simulation.Proposal{Scope: scope, Version: 1, RequestID: string(rune('a' + i)), Action: next.Action, Args: next.Args})
+		if r.Status != "accepted" {
+			t.Fatal(r.Message)
+		}
+	}
+	t.Fatal("never reached the food cupboard")
+}

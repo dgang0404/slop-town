@@ -310,3 +310,19 @@ func (b *Town) chore(f NotebookEntry) bool {
 	}
 	return false
 }
+
+// VisibleLarder names only the observer's own food cupboard in sight.
+// A closed cupboard gives no hint of what is inside.
+func (b *Town) VisibleLarder(view Observation) string {
+	h := b.homeOf(view.ObserverID)
+	if h == nil || b.Entities[view.ObserverID].Placement.Cell.FloorID != h.FloorID {
+		return ""
+	}
+	id := b.larderOn(h.FloorID)
+	for _, target := range view.Targets {
+		if target.Ref == id {
+			return target.Name
+		}
+	}
+	return ""
+}

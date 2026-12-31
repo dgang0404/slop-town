@@ -8,15 +8,15 @@ import (
 // These shortcuts send the same commands as typing. Looking through them
 // never uses up a stopped wait or changes the player's preferences.
 func (s townSession) personalMenu(scene simulation.Scene, options []simulation.ActionOption) []menuChoice {
-	me := []menuChoice{
-		explained("About me", "about me", "your name, how you look, and what you're like"),
-		explained("My tasks", "tasks", "favours people have asked of you"),
+	details := []menuChoice{
+		explained("My character", "about me", "your name, how you look, and what you're like"),
 		explained("My mentor", "mentor", "who can show you how things are done"),
 		explained("Places I’ve visited", "places", "everywhere you have been into"),
 	}
 	if len(scene.Hobbies) > 0 {
-		me = append(me, explained("My hobbies", "hobbies", "what you enjoy, and how it is going"))
+		details = append(details, explained("My hobbies", "hobbies", "what you enjoy, and how it is going"))
 	}
+	me := []menuChoice{explained("My tasks", "tasks", "favours people have asked of you")}
 	if scene.Purse != "" {
 		me = append(me, explained("Count money", "count money", "what you have on you"))
 	}
@@ -40,9 +40,10 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 			items = append(items, menuChoice{label: t.Name + "…", items: actions})
 		}
 		if len(items) > 0 {
-			me = append(me, opens("What I’m carrying", "use, read, eat or put down something you hold", items))
+			me = append([]menuChoice{opens("What I’m carrying", "use, read, eat or put down something you hold", items)}, me...)
 		}
 	}
+	me = append(me, opens("About me", "my character, mentor, hobbies and places I know", details))
 	out := []menuChoice{opens("My things", "tasks, money, hobbies and what you carry", me)}
 	// Settings, in four (owner, 24 December 2026: "it has gotten kind of big").
 	game := []menuChoice{explained("Difficulty and saving", "difficulty", "the level you chose, and what it means"), explained("Map key", "key", "what the marks on the map stand for")}
