@@ -37,8 +37,10 @@ func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 		ways = slices.Clone(tableQuestions)
 	}
 	// Someone who isn't introverted in the moment can cut in on the table's talk.
-	if speaker := b.tableSpeaker(actor, members); speaker != "" && readiness > introvertedLevel {
-		ways = append(ways, b.cutInLines(speaker)...)
+	if readiness > introvertedLevel {
+		for _, speaker := range b.groupSpeakers(actor, members) {
+			ways = append(ways, b.cutInLines(speaker)...)
+		}
 	}
 	// Anyone can hear out someone who just complained, or complain when irritated.
 	ways = append(ways, b.complaintLines(actor, members)...)

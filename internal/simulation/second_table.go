@@ -164,6 +164,12 @@ func opensTable(seed int64, key uint64, first, second int) bool {
 
 // Someone who sat at the table retells their own exchange in the first person.
 func (b *Town) tableWords(fact NotebookEntry, owner, asker string) string {
+	if fact.GroupQuestion != "" {
+		if asker == fact.Subject {
+			return b.askLineMessage(fact.GroupQuestion)
+		}
+		return b.theWhoCap(b.Entities[fact.Subject].Name) + ": “" + fact.GroupQuestion + "”"
+	}
 	if fact.Complaint {
 		return b.complaintTableWords(fact, owner, asker)
 	}

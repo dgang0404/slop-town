@@ -190,3 +190,58 @@ func TestStandingGroupAtHome(t *testing.T) {
 		t.Fatal("reached two squares away")
 	}
 }
+
+func TestHearBothSidesOfTheCounter(t *testing.T) {
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	observer := b.playerID()
+	// Find a clear stretch with space on either side of the listener.
+	mid := tableSide(t, b)
+	left, right := mid, mid
+	left.Cell.X--
+	right.Cell.X++
+	if !b.isFloorCell(left.Cell) || !b.isFloorCell(right.Cell) {
+		t.Fatal("no room either side")
+	}
+	moveTo(b, observer, mid)
+	withTraits(b, observer, func(e *SpatialEntity) {
+		e.Asleep = false
+		e.Outgoing = maxOutgoing
+		e.ListeningThrough = 11
+	})
+	a, z, d, f := b.TownsfolkID(1), b.TownsfolkID(2), b.TownsfolkID(3), b.TownsfolkID(4)
+	for id, at := range map[string]Placement{a: left, z: left, d: right, f: right} {
+		moveTo(b, id, at)
+		withTraits(b, id, func(e *SpatialEntity) { e.Asleep, e.Seated = false, false })
+	}
+	b.now = 10
+	hear := func(speaker, target, intent string, seq uint64) {
+		b.recordWitnesses(Event{Kind: "actors_conversed", Scope: c.scope, ActorID: speaker, Tick: b.now, Sequence: seq,
+			Payload: EventPayload{Target: target, Dialogue: Exchange{Statement: SpeechLine{Topic: tableTopic, Intent: intent}, Words: tableQuestions[0].Words}}})
+	}
+	hear(a, z, askTableIntent, 1)
+	hear(d, f, askTableIntent, 2)
+	hear(f, d, askQuietlyIntent, 3)
+	b.now++
+	view := mustObserve(t, b, observer)
+	members := b.tableMembers(view)
+	if speakers := b.groupSpeakers(observer, members); !slices.Equal(speakers, []string{d, a}) {
+		t.Fatal("expected both public voices only", speakers, members)
+	}
+	for _, who := range []string{a, d} {
+		at := slices.IndexFunc(b.tableWays(observer, members), func(q DialogueChoice) bool { return q.Line.Intent == cutInIntent && q.Line.To == who })
+		if at < 0 {
+			t.Fatal("cannot join", who)
+		}
+		if _, fail := b.askTable(view, b.cutInLines(who)[0].Line); fail != nil {
+			t.Fatal(fail)
+		}
+	}
+	if err := b.validateNotebooks(b.now); err != nil {
+		t.Fatal(err)
+	}
+	withTraits(b, a, func(e *SpatialEntity) { e.Asleep = true })
+	if got := b.groupSpeakers(observer, b.tableMembers(mustObserve(t, b, observer))); !slices.Equal(got, []string{d}) {
+		t.Fatal(got)
+	}
+}

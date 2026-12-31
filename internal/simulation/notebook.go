@@ -35,8 +35,9 @@ type NotebookEntry struct {
 	// Joined: this owner was at the table. For the speaker, Subject is the person addressed and
 	// Target is the owner. For the person addressed, Subject and Target are the speaker. For
 	// anyone else at the table, Subject is the speaker and Target is the person addressed.
-	Joined    bool `json:"joined,omitempty"`
-	Complaint bool `json:"complaint,omitempty"` // What was said at the table was a complaint.
+	GroupQuestion string `json:"group_question,omitempty"` // A public question heard nearby.
+	Joined        bool   `json:"joined,omitempty"`
+	Complaint     bool   `json:"complaint,omitempty"` // What was said at the table was a complaint.
 	// A rumor: Subject said Witness told them they saw About sit down. It may be made up.
 	Witness string `json:"witness,omitempty"`
 	About   string `json:"about,omitempty"`
@@ -528,6 +529,35 @@ func (b *Town) recordAnswerFirst(event Event) {
 	}
 }
 
+// Keep the public question so either conversation can be picked up next
+// turn. No private words, unseen speakers or second-hand facts are copied.
+func (b *Town) hearGroupQuestion(event Event) {
+	x := event.Payload.Dialogue
+	if x.Statement.Topic != tableTopic || x.Lost || x.Words == "" {
+		return
+	}
+	switch x.Statement.Intent {
+	case askTableIntent, drawInIntent, cutInIntent:
+	default:
+		return
+	}
+	speaker := event.ActorID
+	for id, e := range b.Entities {
+		if id == event.Payload.Target || !b.besideSpeaker(id, speaker) || e.Occupied ||
+			(e.Attention != "" && e.Attention != speaker && e.Attention != event.Payload.Target) {
+			continue
+		}
+		view, err := b.sightOf(event.Scope, id)
+		if err != nil || !view.hasTarget(speaker) || !view.hasTarget(event.Payload.Target) ||
+			!b.withinEarshot(id, b.Entities[speaker].Placement.Cell, conversationReach) ||
+			(b.missesWords(id, event.Sequence) && !b.listeningToCircle(id, event)) {
+			continue
+		}
+		b.appendSighting(id, NotebookEntry{Tick: event.Tick, SourceSequence: event.Sequence, Action: ActionSpeak,
+			Subject: speaker, Target: event.Payload.Target, Joined: true, GroupQuestion: x.Words})
+	}
+}
+
 func (b *Town) recordAside(event Event) {
 	speaker := b.Entities[event.ActorID].Placement.Cell
 	if event.Payload.Dialogue.Statement.Topic == tableTopic {
@@ -691,6 +721,7 @@ func (b *Town) recordWitnesses(event Event) {
 			b.recordAside(event)
 			return
 		}
+		b.hearGroupQuestion(event)
 		if b.recordRumor(event) {
 			return
 		}
@@ -894,6 +925,9 @@ func (b *Town) validateNotebooks(tick int64) error {
 			if (e.Feeling != "" || e.Strength != 0) && (!b.keepsMemories() || e.Strength < 1 || e.Strength > maxFelt ||
 				!slices.Contains([]string{feelPleased, feelIrritated, feelLow, feelEmbarrassed}, e.Feeling)) {
 				return fmt.Errorf("invalid remembered feeling for %q at sequence %d", owner, e.SourceSequence)
+			}
+			if e.GroupQuestion != "" && (e.Action != ActionSpeak || !e.Joined || e.Subject == e.Target || e.Target == owner || e.Complaint) {
+				return fmt.Errorf("invalid group question for %q at sequence %d", owner, e.SourceSequence)
 			}
 			if e.Complaint && (e.Action != ActionSpeak || (!e.Aside && !e.Joined)) {
 				return fmt.Errorf("invalid complaint memory for %q at sequence %d", owner, e.SourceSequence)

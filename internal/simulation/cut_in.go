@@ -23,20 +23,22 @@ func (b *Town) irritatedStep() int {
 	return 6
 }
 
-// tableSpeaker is the person at the table the actor heard speaking on the
-// last turn, if any.
-func (b *Town) tableSpeaker(actor string, members []string) string {
+// Keep each voice heard last turn once, most recent first.
+func (b *Town) groupSpeakers(actor string, members []string) []string {
 	if b.now <= 1 {
-		return ""
+		return nil
 	}
+	var speakers []string
 	notes := b.Notebooks[actor]
 	for i := len(notes) - 1; i >= 0 && notes[i].Tick >= b.now-1; i-- {
 		e := notes[i]
 		if e.Tick == b.now-1 && e.Action == ActionSpeak && ((e.Aside && !e.Missed) || e.Joined) && e.Subject != actor && slices.Contains(members, e.Subject) {
-			return e.Subject
+			if !slices.Contains(speakers, e.Subject) {
+				speakers = append(speakers, e.Subject)
+			}
 		}
 	}
-	return ""
+	return speakers
 }
 
 func (b *Town) cutInLines(speaker string) []DialogueChoice {
@@ -82,7 +84,7 @@ func (b *Town) cutIn(view Observation, line SpeechLine, members []string) (spati
 	x := &effect.payload.Dialogue
 	x.Statement.Intent, x.CutIn = cutInIntent, speaker
 	effect.message = strings.Replace(effect.message, "You ask the group, ", "You cut in, ", 1)
-	effect.message = strings.Replace(effect.message, "”\n", "” The "+name+" stops to let you speak.\n", 1)
+	effect.message = strings.Replace(effect.message, "”\n", "” "+b.theWhoCap(name)+" stops to let you speak.\n", 1)
 	return effect, nil
 }
 

@@ -807,3 +807,35 @@ Build, vet and focused short tests for standing groups, a third
 neighbour answering, listening, complaints and seated talk passed.
 The village repeated the same counts. The 25-person town with seed 7
 had both a group question and an invitation to speak by midmorning.
+
+In seed 7 with 25 residents over 1,440 minutes, 72 conversation events
+included two open group questions and one invitation to speak. Five
+more were separate table exchanges. The first two group replies had
+little to offer. At 20:23 a question about what people had heard got
+“Miriam Mendes told me they saw Neha Barros practise yo-yo.” The eight
+listen events do not distinguish ordinary listening from close attention.
+These counts are for the change to who gets to answer, before the
+following change to hearing two speakers.
+
+A server between two pairs is in reach of both. The old list of
+interruptions kept only the last person heard, and a public group
+question could pass without anyone else remembering it. Keep each
+speaker heard last turn once, inside the existing Interrupt list.
+Remember the public question, keeping a quiet word private. Check
+who's still there when the listener takes their turn. Ordinary group
+questions go to everyone nearby. One turn still gives one action.
+
+Checked with a listener between two standing pairs in a large town.
+Either public speaker could be interrupted. A quiet remark stayed
+private and a person who fell asleep dropped off the list. This was
+a simulation test, not a staffed bar played by hand. Repeated the
+Crumpet Street conversation in the terminal, saved and reopened it.
+Ran the 25-person day again with both changes, got the same counts
+and reopened the save. Two days in different towns aren't enough
+to pick a new frequency. Group talk is still sparse in these runs.
+
+Build, vet and focused short tests passed, including both sides,
+small talk, families, listening, interruptions and complaints.
+The broader simulation short run started in listeners-short.log under
+/tmp/tmp.LZL1g2baRe. It and the earlier shopping simulation run were
+still pending at handover.
