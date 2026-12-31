@@ -129,6 +129,18 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 			return talk
 		}
 	}
+	// The street regulars are outside the numbered neighbours above.
+	// With no private chat lined up, they can complete a circle.
+	if len(near) == 0 && len(paused) == 0 {
+		for _, role := range tableRoles {
+			if b.besideSpeaker(id, b.worldPrefix()+role) {
+				if talk := b.regularGroup(scope, id, tick); talk.kind != "" {
+					return talk
+				}
+				break
+			}
+		}
+	}
 	if len(near) == 0 && len(strangers) == 0 {
 		return planned
 	}

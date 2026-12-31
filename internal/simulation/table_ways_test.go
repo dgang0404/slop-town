@@ -274,3 +274,38 @@ func TestGroupSubjectUsesSpeakersExperience(t *testing.T) {
 		t.Fatal("the sound should only prompt the person who heard it")
 	}
 }
+
+func TestStreetRegularCanOpenGroup(t *testing.T) {
+	c := villageAt(t, Hard, 42)
+	b := c.town
+	a, z, third := "town/guest", "town/clerk", b.TownsfolkID(1)
+	at := tableSide(t, b)
+	for _, id := range []string{a, z, third} {
+		moveTo(b, id, at)
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Asleep, e.Seated = false, false
+			e.Careful, e.Outgoing = 10, middleOutgoing
+		})
+	}
+	for tick := int64(1); tick < minutesPerDay; tick++ {
+		b.now = tick
+		talk := b.regularGroup(c.scope, a, tick)
+		if talk.kind == "" {
+			continue
+		}
+		if !publicQuestion(talk.payload.Dialogue) {
+			t.Fatal("private word", talk.kind)
+		}
+		withTraits(b, third, func(e *SpatialEntity) { e.Asleep = true })
+		if b.regularGroup(c.scope, a, tick).kind != "" {
+			t.Fatal("counted a sleeping neighbour")
+		}
+		withTraits(b, third, func(e *SpatialEntity) { e.Asleep = false })
+		b.Entities[a] = talk.entity
+		if b.regularGroup(c.scope, a, tick).kind != "" {
+			t.Fatal("ignored the group pause")
+		}
+		return
+	}
+	t.Fatal("no group opening")
+}

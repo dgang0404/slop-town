@@ -1095,3 +1095,25 @@ in Chromium, the same save offered Work directly and stayed in Plan
 my shift through hard, easy, hard and easy. A second old-build save
 gave a poem about planting an oak at home. The earlier broad simulation
 run had not reported a result at this check.
+
+### Village circles and the two street regulars (31 December)
+
+The earlier counts missed the two street regulars. They had their
+own routines and were outside the search for a private chat. They
+can now open a public conversation with two free neighbours. A
+villager without a familiar chat lined up can include them too.
+Keep the existing willingness to start talking, the group's pause,
+and the choice to keep quiet. No automatic answer for the player.
+
+Ran one whole day before and after in villages 3, 5, 11, 42, 1, 2,
+4 and 6. Counting each minute with a visible, awake resident beside
+two others once, including diagonals, gave 0, 0, 65, 172, 28, 554,
+83 and 91 before. Only seed 4 changed, to 84. Public exchanges rose
+from five to seven, both additions in seed 4. One resident drew the
+clerk in and the guest later opened a question. One private question
+in each run is excluded. Two villages never formed a trio. Finding
+company remains a separate issue from speaking once together.
+
+The previous terminal short run passed in 363 seconds. The older
+simulation run ended with status 143 without a test result.
+Build, vet and the focused short conversation and observation tests passed, including a Hard village.

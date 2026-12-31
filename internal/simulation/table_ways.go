@@ -154,8 +154,16 @@ func (b *Town) listeningToCircle(id string, event Event) bool {
 // specifically meant for one person keeps its intended listener.
 func (b *Town) residentGroup(scope Scope, speaker, listener string, tick int64) spatialEffect {
 	e := b.Entities[speaker]
-	if e.Outgoing == 0 || !b.chance("table/way/"+speaker, uint64(tick), noticeOutOf, int64(e.Careful+b.readiness(speaker))) ||
-		b.famished(speaker) || b.famished(listener) || b.recentConversation(speaker, listener, tick) || b.recentConversation(listener, speaker, tick) {
+	if e.Outgoing == 0 || !b.chance("table/way/"+speaker, uint64(tick), noticeOutOf, int64(e.Careful+b.readiness(speaker))) {
+		return spatialEffect{}
+	}
+	return b.groupOpening(scope, speaker, listener, tick)
+}
+
+// A group formed in its own right has no private chat to widen.
+func (b *Town) groupOpening(scope Scope, speaker, listener string, tick int64) spatialEffect {
+	e := b.Entities[speaker]
+	if e.Outgoing == 0 || b.famished(speaker) || b.famished(listener) || b.recentConversation(speaker, listener, tick) || b.recentConversation(listener, speaker, tick) {
 		return spatialEffect{}
 	}
 	view, err := b.Observe(scope, speaker)
@@ -264,4 +272,39 @@ func (b *Town) groupSubject(speaker, listener, topic string) string {
 		return "news"
 	}
 	return "conversation"
+}
+
+// Street regulars have their own daily turn, outside the private
+// small-talk loop. They can open a public conversation wherever they
+// meet two free neighbours, even standing up on their way home.
+func (b *Town) regularGroup(scope Scope, id string, tick int64) spatialEffect {
+	if !b.chance("smalltalk/start/"+id, uint64(tick), 1000, int64(b.smallTalkChance(id))) || !b.freeForGroup(id, tick) {
+		return spatialEffect{}
+	}
+	view, err := b.sightOf(scope, id)
+	if err != nil {
+		return spatialEffect{}
+	}
+	first := ""
+	for _, who := range b.residentIDs() {
+		if !b.besideSpeaker(id, who) || !view.hasTarget(who) || !b.talkSpot(id, who) || !b.freeForGroup(who, tick) || b.avoids(id, who) {
+			continue
+		}
+		if first == "" {
+			first = who
+			continue
+		}
+		talk := b.groupOpening(scope, id, first, tick)
+		answer := talk.payload.Target
+		if publicQuestion(talk.payload.Dialogue) && answer != b.playerID() && b.freeForGroup(answer, tick) && b.talkSpot(id, answer) && !b.avoids(id, answer) {
+			return talk
+		}
+		break
+	}
+	return spatialEffect{}
+}
+
+func (b *Town) freeForGroup(id string, tick int64) bool {
+	e := b.Entities[id]
+	return e.PausedUntil <= tick && b.freeForService(id) && !b.onShiftHere(id) && !b.inBout(id) && !b.famished(id)
 }

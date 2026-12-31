@@ -621,6 +621,9 @@ func (b *Town) advanceTownsfolk(primary Event, events []Event, heard []heardSoun
 			effect = b.cricketTurn(id, clock.Tick(), effect)              // cricket.go
 			effect = b.bondTurn(primary.Scope, id, clock.Tick(), effect)
 			effect = b.courtshipTurn(id, clock.Tick(), effect)
+			if effect.kind == "" {
+				effect = b.regularGroup(primary.Scope, id, clock.Tick())
+			}
 		}
 		if effect.kind == "" || spokeThisMinute(events, id, effect) {
 			continue
