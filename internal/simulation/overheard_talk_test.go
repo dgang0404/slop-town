@@ -31,6 +31,17 @@ func TestTalkOverheard(t *testing.T) {
 	if !strings.Contains(line, b.Entities[a].Name) || !strings.Contains(line, "Lovely day for it.") || !strings.Contains(line, "Isn't it just.") {
 		t.Fatal(line)
 	}
+	group := talk
+	for intent, want := range map[string]string{askTableIntent: "asks the group", drawInIntent: "into the group conversation", cutInIntent: "cuts in to ask the group"} {
+		group.Payload.Dialogue.Statement = SpeechLine{Topic: tableTopic, Intent: intent}
+		if line := b.talkHeard(player, group); !strings.Contains(line, want) || !strings.Contains(line, talk.Payload.Dialogue.Reply) {
+			t.Fatal(intent, line)
+		}
+	}
+	group.Payload.Dialogue.Statement.Intent = askQuietlyIntent
+	if line := b.talkHeard(player, group); line != "" {
+		t.Fatal("private words heard by a bystander", line)
+	}
 	row := talk // A row talked through is heard through; a heart-to-heart only as quiet talk.
 	row.Payload.Dialogue = Exchange{Statement: SpeechLine{Intent: "personal", Topic: loopTopic + "row/open"}, Words: "We need to talk.", Reply: "Go on, then."}
 	row.Payload.Dialogue.Loop[0], row.Payload.Dialogue.Loop[1] = "You never listen.", "That's not fair."

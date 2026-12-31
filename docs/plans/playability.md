@@ -1263,3 +1263,36 @@ infer how often any one gathering talks from the town total.
 Build, vet, both JavaScript test files, the view and terminal short
 tests and eight focused simulation tests passed. These include public
 voices on both sides of a counter and keeping quiet remarks private.
+
+### Hearing a group and joining in (31 December)
+
+Public questions, interruptions and invitations to speak now sound
+different from a conversation between two people. Overhearing no
+longer quotes a quiet question to one person. The existing rules
+for who speaks, who hears and how often they talk stay in place.
+
+After a public question the character heard, Join the group opens
+the usual group choices. It's on Play, under People, in What's near me,
+on the nearby squares and in Look around so Listen can lead straight
+there. The terminal gives the command. The invitation lasts until the
+next turn. The speaker and at least one other person must still be
+nearby. After that, Talk to the group still works with enough company.
+
+The first repeat on Crumpet Street showed why checking for both
+speakers was too strict. Mohan answered Suzu and walked away during
+the same minute. Suzu still had a group. Keep the same test for the
+speaker as Interrupt uses.
+
+Reopened copies of the earlier street save one minute before the
+exchange. Both the terminal and Chromium showed Suzu drawing Mohan
+into the group. Look around → Listen offered Join the group directly.
+Waited for a pause and asked what people had heard. Suzu answered
+with what Mohan had just said about Meera. This is the existing
+conversation memory at work. Joining doesn't guarantee an answer
+or reserve an ongoing thread.
+
+Build, vet, catalog rebuild and check, the lexicon short tests and
+focused terminal and simulation checks passed. Tested private words,
+the next turn, the answerer leaving and the speaker leaving. Broader
+short runs for the terminal and simulation started in the background
+with output in /tmp/tmp.LZL1g2baRe/joingroup-short.log.

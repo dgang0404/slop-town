@@ -49,10 +49,14 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 			explained("Leave it", "leave the door", "they'll go away, and might mind"),
 		})))
 	}
+	joining := offers(options, simulation.ActionAskTable) && scene.HeardGroup(town)
 	if items := actMenu(scene, town, options, ""); len(items) > 0 {
 		near := opens("What's near me", "everything you can do with the people and things around you", items)
 		near.act = true
 		out = append(out, near)
+	}
+	if joining {
+		out = append(out, quick(joinGroupChoice()))
 	}
 	pass := slices.DeleteFunc(kinds["your time"], func(c menuChoice) bool { return c.value == "let them in" || c.value == "leave the door" }) // First of all, above.
 	take := func(wanted func(menuChoice) bool) (some []menuChoice) {
@@ -63,6 +67,9 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		return func(c menuChoice) bool { return slices.Contains(words, c.value) }
 	}
 	talk := talkMenu(options)
+	if joining {
+		talk[0].items[0] = joinGroupChoice()
+	}
 	// Keep conversations first. The emergency command is last.
 	calls, other := parted(kinds["other"], func(c menuChoice) bool { return strings.HasPrefix(c.value, "call ") })
 	letters, other := parted(other, func(c menuChoice) bool { return strings.HasPrefix(c.value, "write to ") })
@@ -88,7 +95,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		talk[0].label = "People…" + noteMark + "nearby conversations, calls and letters"
 	}
 	talk[0].items = append(talk[0].items, take(is("shout for help"))...)
-	look := opens("Look around", "listen, examine something or look for signs of life", s.sensesMenu(scene, options, talk[1:], take))
+	senses := s.sensesMenu(scene, options, talk[1:], take)
+	if joining { // Listen leaves Look around open.
+		senses = append([]menuChoice{joinGroupChoice()}, senses...)
+	}
+	look := opens("Look around", "listen, examine something or look for signs of life", senses)
 	hikes, going := parted(kinds["going"], is("hike"))
 	larder, going := parted(going, is("go to my larder"))
 	places := goMenu(scene, town, options, going)
@@ -531,7 +542,7 @@ The arrow keys, or north, south, east and west, take one step. On the map, so do
 From inside a building, go outside first.`},
 	{"talking", "How do I talk to people, or a group?", "one person, a group, or just listening", `To talk to one person, stand beside them, choose People, then their name. Further off, walk up to them first: What's near me, Further off.
 When two or more people are on your square or a neighbouring square, choose People or What's near me, then Talk to the group. You can also click the group on the map.
-Listen for voices as people speak. To join in, choose Talk to the group. Depending on how you feel, you may wait for a gap or interrupt someone you just heard. You can still choose one person by name.
+Listen for voices as people speak. When you hear a group question, choose Join the group before taking another turn, or type “talk to the group”. Depending on how you feel, you may wait for a gap or interrupt someone you just heard. You can still choose one person by name.
 Choose End the conversation, or type bye, to stop. Walking away stops it too.
 Listen tells you what's in earshot.`},
 	{"free time", "Things to try", "dates, activities and packs in this town", `For a date, choose People and talk to someone you like when you're both free after work or on a day off. Look for an invitation in the conversation. Either of you can ask or say no.

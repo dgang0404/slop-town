@@ -164,6 +164,9 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 			lines = append(lines, n.mark(line))
 		}
 	}
+	if !turn.ContinueWalk && !n.inBlock && !talking && cmd.Action != simulation.ActionAskTable && current.HeardGroup(n.town) {
+		lines = append(lines, "To join in, choose Join the group or type “talk to the group”.")
+	}
 	if place := current.Self.Place; place != "" && place != prior.Self.Place {
 		switch place {
 		case simulation.InWorkplace:

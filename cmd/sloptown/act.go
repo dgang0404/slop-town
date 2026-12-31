@@ -128,6 +128,9 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 	// A group has no individual target, so LocalActions cannot list it.
 	if tag == "" && offers(options, simulation.ActionAskTable) {
 		group := []menuChoice{groupTalkChoice()}
+		if scene.HeardGroup(town) {
+			group[0] = joinGroupChoice()
+		}
 		if offers(options, simulation.ActionListen) {
 			group = append(group, listenChoice())
 		}

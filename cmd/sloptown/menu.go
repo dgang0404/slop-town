@@ -144,6 +144,10 @@ func endsTalk(line string) bool {
 	return false
 }
 
+func joinGroupChoice() menuChoice {
+	return explained("Join the group", "talk to the group", "choose what to say to everyone nearby")
+}
+
 func groupTalkChoice() menuChoice {
 	return explained("Talk to the group", "talk to the group", "join in or start a conversation with everyone nearby")
 }

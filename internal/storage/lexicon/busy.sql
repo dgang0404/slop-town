@@ -24,6 +24,9 @@ INSERT INTO pattern VALUES
  ('scene-doing','{name} is {doing}.'),
  ('scene-doing-many','{names} are {doing}.'),
  ('narr-person-doing','{person} is now {doing}.'),
+ ('talk-group-asks','{who} asks the group, “{words}”'),
+ ('talk-group-invite','{who} draws {other} into the group conversation. “{words}”'),
+ ('talk-group-interrupt','{who} cuts in to ask the group, “{words}”'),
  ('talk-overheard','{who} says to {other}, “{words}”'),
  ('talk-overheard-quiet','{who} and {other} talk quietly a while.'),
  ('talk-overheard-reply','{other} answers, “{reply}”');

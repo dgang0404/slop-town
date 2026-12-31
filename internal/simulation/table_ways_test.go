@@ -219,7 +219,26 @@ func TestHearBothSidesOfTheCounter(t *testing.T) {
 		b.recordWitnesses(Event{Kind: "actors_conversed", Scope: c.scope, ActorID: speaker, Tick: b.now, Sequence: seq,
 			Payload: EventPayload{Target: target, Dialogue: Exchange{Statement: SpeechLine{Topic: tableTopic, Intent: intent}, Words: tableQuestions[0].Words}}})
 	}
+	scene := Scene{Observation: mustObserve(t, b, observer), tick: b.now}
 	hear(a, z, askTableIntent, 1)
+	if !scene.HeardGroup(b) {
+		t.Fatal("no invitation after hearing the group")
+	}
+	scene.tick++
+	if scene.HeardGroup(b) {
+		t.Fatal("invitation lasted after the next turn")
+	}
+	scene.tick--
+	withTraits(b, z, func(e *SpatialEntity) { e.Asleep = true })
+	if !scene.HeardGroup(b) {
+		t.Fatal("the speaker still has a group")
+	}
+	withTraits(b, a, func(e *SpatialEntity) { e.Asleep = true })
+	if scene.HeardGroup(b) {
+		t.Fatal("a different pair kept the invitation open")
+	}
+	withTraits(b, a, func(e *SpatialEntity) { e.Asleep = false })
+	withTraits(b, z, func(e *SpatialEntity) { e.Asleep = false })
 	hear(d, f, askTableIntent, 2)
 	hear(f, d, askQuietlyIntent, 3)
 	b.now++
