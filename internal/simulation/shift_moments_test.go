@@ -16,6 +16,14 @@ func TestWorkingTogether(t *testing.T) {
 	b := townWith(t, 42, TownTown, 0, -1, nil).town
 	a, z := b.TownsfolkID(1), b.TownsfolkID(2)
 	b.applyShiftMoment(ShiftMoment{Kind: "hand", A: a, B: z, Done: true}, 600)
+	if b.Entities[a].HandSoughtDay != townDay(600) {
+		t.Fatal("forgot the request")
+	}
+	for minute := int64(601); minute < 700; minute++ {
+		if x, ok := b.shiftMoment("work", a, z, minute); ok && x.Kind == "hand" {
+			t.Fatal("same coworker asked again", x)
+		}
+	}
 	if !b.owes(a, z) {
 		t.Fatal("a hand given leaves nothing owed")
 	}

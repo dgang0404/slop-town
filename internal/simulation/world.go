@@ -242,6 +242,7 @@ type SpatialEntity struct {
 	Owes                []string         `json:",omitempty"` // Coworkers who gave them a hand they haven't returned (shift_moments.go).
 	Jokes               map[string]int   `json:",omitempty"` // A running joke with each coworker: how many times it's come up.
 	HandAsk             string           `json:",omitempty"` // The coworker waiting on their answer for a hand.
+	HandSoughtDay       int64            `json:",omitempty"` // Last day they asked for help at work.
 	HandAskAt           int64            `json:",omitempty"` // The minute they asked.
 	LunchDay            int64            `json:",omitempty"` // The town day they went out for lunch (lunch_out.go).
 	LunchAt             string           `json:",omitempty"` // Where they're having it, until they head back.

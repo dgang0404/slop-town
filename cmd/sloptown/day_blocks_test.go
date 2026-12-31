@@ -25,7 +25,7 @@ func TestADayInBlocks(t *testing.T) {
 	if !strings.Contains(out, "2 March") {
 		t.Fatal("not the next evening", out)
 	}
-	for _, not := range []string{"carry on?", " plays 1-1.", "A customer is waiting"} {
+	for _, not := range []string{"carry on?", " plays 1-1.", "A customer is waiting", "off shift now"} {
 		if strings.Contains(out, not) {
 			t.Fatal("told", not, out)
 		}
@@ -60,5 +60,17 @@ func TestLookingForAKey(t *testing.T) {
 	l := lineInput{in: strings.NewReader("wait\n")}
 	if l.look(nil) {
 		t.Fatal("a piped line stopped it")
+	}
+}
+
+// This courier enters beside the counter. The supplies are farther in.
+func TestCourierShiftFromTheDoor(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "courier.sqlite")
+	playSave(t, path, "shift\nquit\n", "-seed", "5", "-town", "village", "-difficulty", "medium")
+	out := playSave(t, path, "have a bath\nplan work\npitch in\ncarry on\ncarry on\nquit\n")
+	if !strings.Contains(out, "fetch the flour") || strings.Count(out, "work over for the day") != 1 ||
+		strings.Contains(out, "off shift now") || strings.Contains(out, "all you’d planned") {
+		t.Fatal("expected the courier's task and a single finish", out)
 	}
 }

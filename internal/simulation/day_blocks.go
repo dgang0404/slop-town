@@ -362,6 +362,14 @@ func (b *Town) blockWork(id string, e SpatialEntity, so BlockSoFar, can blockCan
 			}
 			return b.blockWait(b.now + part.End - minute)
 		}
+		// At the door there may already be a task in reach. A planned
+		// shift starts at the worker's own station, including after lunch.
+		if there, _, _, failure := b.spotOf(id, spotPost); failure == nil && !there(e.Placement.Cell) {
+			if s, ok := can(ActionGoSpot, ActionArgs{Body: spotPost}); ok {
+				return s
+			}
+			return BlockStep{Asks: true}
+		}
 		if part.Number == so.GameBlock && !e.Attendance.playedToday(b.now) && e.Choice.Game == nil {
 			if s, ok := can(ActionWork, ActionArgs{Stream: "game"}); ok {
 				return s

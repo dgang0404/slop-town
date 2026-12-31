@@ -206,7 +206,7 @@ func (b *Town) shiftMoment(floor, a, z string, tick int64) (ShiftMoment, bool) {
 		if a == me {
 			x.A, x.B = z, a // The player asks for themselves (hand NAME).
 		}
-		if b.Entities[x.B].HandAsk != "" || b.Entities[x.A].HandAsk != "" {
+		if b.Entities[x.A].HandSoughtDay == townDay(tick) || b.Entities[x.B].HandAsk != "" || b.Entities[x.A].HandAsk != "" {
 			return ShiftMoment{}, false
 		}
 		if x.B == me {
@@ -240,6 +240,13 @@ func (b *Town) applyShiftMoment(x ShiftMoment, tick int64) {
 		e := b.Entities[id]
 		feel(&e.Pleased, &e.PleasedFade, &e.Embarrassed, &e.EmbarrassedFade, b.pleasedStepFor(id), FeltPleased, FeltMorePleased, FeltEased)
 		b.Entities[id] = e
+	}
+	// Remember the request even if the other person lets it pass.
+	// Asking by hand is still a choice.
+	if x.Kind == "asked" || x.Kind == "hand" {
+		asker := b.Entities[x.A]
+		asker.HandSoughtDay = townDay(tick)
+		b.Entities[x.A] = asker
 	}
 	switch x.Kind {
 	case "asked":

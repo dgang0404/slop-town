@@ -18,11 +18,11 @@ func TestPausedShiftAcrossSaves(t *testing.T) {
 	if !strings.Contains(out, "pitch in") || !strings.Contains(out, "back to work") {
 		t.Fatal(out)
 	}
-	out = playSave(t, path, "pitch in\ncarry on\nstop\nquit\n")
-	if strings.Count(out, "pitch in") < 2 {
-		t.Fatal("the saved request or the next one was lost", out)
+	out = playSave(t, path, "pitch in\ncarry on\nquit\n")
+	if strings.Count(out, "pitch in") != 1 {
+		t.Fatal("expected just the saved request", out)
 	}
-	for _, part := range []string{"to return to work", "thanks you", "pitch in", "back to work"} {
+	for _, part := range []string{"to return to work", "thanks you", "pitch in", "work over for the day"} {
 		if !strings.Contains(out, part) {
 			t.Fatal(part, out)
 		}

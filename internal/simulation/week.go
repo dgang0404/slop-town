@@ -171,7 +171,9 @@ func (b *Town) continueShift(before *Town, scope Scope, id string, tick int64, e
 	z, start, end, ok := b.shiftHere(id, tick)
 	if !ok || z == nil || b.ClockMinute(tick)+1 >= end {
 		r.ContinueWalk = false
-		r.Message += "\n" + b.notOnShift(id) // Work done early, before the shift, isn't the end of it.
+		if !serves || !ok || z == nil {
+			r.Message += "\n" + b.notOnShift(id)
+		} // A planned shift announces the end after payroll.
 		return
 	}
 	if serves {

@@ -284,9 +284,13 @@ func (d *dayPlan) failed(key string) {
 
 // next begins the next part of the day, or ends the plan.
 func (d *dayPlan) next(out io.Writer) {
+	work := d.blocks[0] == simulation.BlockWork
 	d.blocks, d.begun = d.blocks[1:], false
 	if len(d.blocks) == 0 {
 		d.on = false
+		if work {
+			return // The shift already gave its own closing line.
+		}
 		fmt.Fprintln(out, "That's all you'd planned. “plan” is there for the rest.")
 		return
 	}

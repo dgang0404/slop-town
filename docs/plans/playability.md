@@ -649,3 +649,27 @@ focused shop, map menu, everyday menu and looking tests passed. The
 large-town sale test now also checks the shelf price and a refusal with
 all staff on break. The terminal and simulation short runs continue in
 /tmp/tmp.LZL1g2baRe/shop-short.log. No full check or printouts.
+
+### Replaying the courier shift (30 December 2026)
+
+The entry was close enough to serve, so the planner never walked to the
+supplies. Planned work now goes to the assigned station before picking
+a task or game. Manual tasks stay available. A coworker who has asked
+for a hand won't automatically ask again that day, even if the request
+lapses. The day is saved on the asker. The plan gives one closing line
+after payroll and still introduces the next block if there is one.
+
+Replayed the same seed 5 morning through 14:48 in the terminal. The
+saved work events went from 187 serving tasks to 39 restocking tasks
+of a different length. One request for help instead of five. Ate lunch
+and got one closing line. This checks the existing carrying task at
+the supplies, not a delivery route through town.
+
+The previous shopping terminal and lexicon short runs passed. The
+simulation run was still going. The seed 2 save test expected a second
+request from the same coworker. Changed it to require the saved request
+once, an answer, and a completed shift.
+
+Build, vet and focused work, day-plan, courier and saved interruption
+tests passed. Both package short runs started in shift-short.log in the
+same temporary folder.
