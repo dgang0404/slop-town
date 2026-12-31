@@ -13,6 +13,7 @@ var plaques = []string{"plaque-first", "plaque-bench", "plaque-flood", "plaque-q
 var signs = []string{"sign-painted", "sign-carved", "sign-window"}
 var songs = []string{"refrain-home", "refrain-fair", "refrain-cup", "refrain-hill", "refrain-courting"}
 var poems = []string{"poem-gate", "poem-bell", "poem-blue-room", "poem-moon", "poem-lost", "poem-rain", "poem-planting"}
+var shelfPoems = []string{"shelf-ferry", "shelf-snow", "shelf-pear", "shelf-coat", "shelf-wash", "shelf-window"}
 var books = [][]string{{"book-tree", "book-fruit", "book-crowd", "book-shade"}, {"book-road", "book-inn", "book-supper", "book-close"},
 	{"book-light-1", "book-light-2", "book-light-3", "book-light-4"},
 	{"book-clock-1", "book-clock-2", "book-clock-3", "book-clock-4"},
@@ -71,7 +72,20 @@ func (b *Town) doorPlace(ref string) (place int) {
 // Work on a copy while planning, so a declined proposal never turns a page.
 func (b *Town) nextPassage(reader *SpatialEntity, volume string) string {
 	shelf := books
-	if strings.Contains(b.Entities[volume].Name, "recipe") {
+	doorVerse := false
+	if home := b.homeAt(reader.Placement.Cell); home != nil && volume == "shelf/"+reader.Placement.Cell.FloorID {
+		// A household shares an anthology. Each reader keeps their own page.
+		pages := b.worded(shelfPoems)
+		if len(pages) == 0 {
+			// Older towns carry short verses with an introduction for a door.
+			pages = b.worded(poems)
+			doorVerse = true
+		}
+		if len(pages) > 0 {
+			start := int(seededSample(b.Seed, "anthology/"+volume, 0) % uint64(len(pages)))
+			shelf = [][]string{slices.Concat(pages[start:], pages[:start])}
+		}
+	} else if strings.Contains(b.Entities[volume].Name, "recipe") {
 		shelf = recipes
 	}
 	shelf = slices.DeleteFunc(slices.Clone(shelf), func(pages []string) bool { return len(b.worded(pages)) != len(pages) })
@@ -81,6 +95,11 @@ func (b *Town) nextPassage(reader *SpatialEntity, volume string) string {
 	pages := shelf[seededSample(b.Seed, "volume/"+volume, 0)%uint64(len(shelf))]
 	at := reader.Bookmarks[volume] % uint64(len(pages))
 	line := b.lineAt(pages[at], "", map[string]string{"street": b.StreetName()}, wordMoment{key: volume, stable: true})
+	if doorVerse {
+		if _, verse, found := strings.Cut(line, "“"); found {
+			line = "“" + verse
+		}
+	}
 	if line == "" {
 		return ""
 	}

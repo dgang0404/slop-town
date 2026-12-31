@@ -989,3 +989,18 @@ the label hasn't changed. Settings → How turns are told now mentions
 
 Build, vet and focused terminal and page short tests passed, including
 the barkeep, shift menu, game selection and braces saved with a town.
+
+### Home reading and Play messages (31 December)
+
+In a new seed 7 town, reading at home gave “Wash Day”, a short poem
+about a shirt blowing off the line. Six original CC0 poems are in
+richer_words.sql. Each home has a seeded starting page and each reader
+has their own bookmark. Older saves use their own short verses without
+the door introductions. Books and recipes keep their usual pages.
+Rebuilt and checked the catalog. The lexicon short tests passed.
+
+A separate Chromium session confirmed that the small desktop map
+had no second Play button and that the {} switch was visible under
+How turns are told. In the big map I chose hard, easy, hard and easy
+in sequence. All four choices returned to Plan my shift. Work was on
+the first level after reaching the tavern.

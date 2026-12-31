@@ -549,3 +549,12 @@ INSERT INTO slot_word(role,list,word) VALUES
  ('phrase','enough-swing','I''m sorry you feel that way.'),('phrase','enough-swing','What did I do?'),('phrase','enough-swing','I didn''t know I''d let you down.'),
  ('phrase','limit-swing','That''s not fair, and you know it.'),('phrase','limit-swing','Then count on somebody else.'),
  ('phrase','repair-swing','I''m still here. I''m not going anywhere.'),('phrase','repair-swing','You''re cross with me, and I still like you.');
+
+-- Original short poems for Slop Town. CC0 1.0.
+INSERT INTO pattern VALUES
+ ('shelf-ferry','“Last Ferry” — The boatman hangs his lantern high. A second lantern, upside down, goes dancing on the river bed the whole way back to town.'),
+ ('shelf-snow','“First Snow” — The street was white when I woke up, the roofs were white as well. A little row of arrows showed which way the sparrow fell in love and followed her.'),
+ ('shelf-pear','“The Pear” — We cut the pear in equal halves and ate it in the sun. You kept the seeds. Now every year you give me back a hundred pears for one.'),
+ ('shelf-coat','“In the Hall” — I tried your coat on yesterday. My hands went through the sleeves. I found October in a pocket, two bright copper leaves.'),
+ ('shelf-wash','“Wash Day” — A shirt took off across the yard with both arms open wide. My father caught it in a hug and carried it inside.'),
+ ('shelf-window','“Night Train” — A square of gold runs up my wall, across my bed and down. Someone reading by the glass has just gone through our town.');

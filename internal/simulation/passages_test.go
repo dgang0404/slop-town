@@ -23,3 +23,25 @@ func TestReadersKeepTheirPlace(t *testing.T) {
 		t.Fatal("bad letter")
 	}
 }
+
+func TestHomePoems(t *testing.T) {
+	b := villageAt(t, Easy, 42).town
+	id := b.TownsfolkID(1)
+	moveTo(b, id, Placement{Cell: b.homeOf(id).Entry})
+	reader := b.Entities[id]
+	volume := "shelf/" + reader.Placement.Cell.FloorID
+	seen := map[string]bool{}
+	for range shelfPoems {
+		line := b.nextPassage(&reader, volume)
+		if seen[line] || !strings.Contains(line, "” — ") {
+			t.Fatal(line)
+		}
+		seen[line] = true
+	}
+	for _, id := range shelfPoems {
+		delete(b.Phrases, id)
+	}
+	if line := b.nextPassage(&reader, volume); !strings.HasPrefix(line, " “") {
+		t.Fatal("missing passage in an older town")
+	}
+}
