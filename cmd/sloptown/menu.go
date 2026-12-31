@@ -13,6 +13,7 @@ import (
 
 type menuChoice struct {
 	label, value string
+	terminalOnly bool         // Keep keyboard commands out of the graphical Play panel.
 	items        []menuChoice // A choice that opens to more (action_groups.go).
 	ask          string       // What to type after value to finish it, such as "Your letter": the only choices that need typing.
 	ends         string       // On the choice that ends a question: what is being asked, such as "Talking with Ana Kim".
@@ -204,12 +205,16 @@ func menuItems(menu menuSource) []view.MenuItem {
 }
 
 func asMenuItems(choices []menuChoice) []view.MenuItem {
-	items := make([]view.MenuItem, len(choices))
-	for i, c := range choices {
-		items[i] = view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
-		if c.items != nil {
-			items[i].Items = asMenuItems(c.items)
+	items := make([]view.MenuItem, 0, len(choices))
+	for _, c := range choices {
+		if c.terminalOnly {
+			continue
 		}
+		item := view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
+		if c.items != nil {
+			item.Items = asMenuItems(c.items)
+		}
+		items = append(items, item)
 	}
 	return items
 }
@@ -224,9 +229,11 @@ func observationMenu(scene simulation.Scene, options []simulation.ActionOption) 
 }
 
 func townMapMenu() menuChoice {
-	return opens("Town map", "the streets, and the places you've been", []menuChoice{
+	choice := opens("Town map", "the streets, and the places you've been", []menuChoice{
 		explained("Read the town map in words", mapInWords, "each street and what you know on it"),
 		explained("See it drawn", "town map", "the map, drawn in the terminal")})
+	choice.terminalOnly = true
+	return choice
 }
 
 // lookCloser is studying one person or thing, if there's any to.

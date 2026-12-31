@@ -673,3 +673,34 @@ once, an answer, and a completed shift.
 Build, vet and focused work, day-plan, courier and saved interruption
 tests passed. Both package short runs started in shift-short.log in the
 same temporary folder.
+
+### A shorter Play menu (30 December 2026)
+
+Reproduced both screenshots outside in the village. Search spent a
+minute, found a woodpecker and returned to the first menu. Town map
+printed rows of dots in the side panel. Removed both shortcuts from
+the graphical Play menu. The terminal keeps Search, the text map and
+the drawing for people who play without the graphical map. The typed
+commands still work. Places I've visited remains under My things.
+
+Look here, Listen, Look for bugs and Look for wildlife keep Look around
+open. Back returns to the everyday groups. Moved hiking to Free time.
+Go to work is under Go somewhere once. Work holds planning, hours and
+job choices. Grouped multiple fast travel destinations, left out the
+current place and folded long lists of known walks. Kept nearby doors
+and the short way home. Kept a help route for People when nobody's
+in earshot.
+
+Opened all six everyday groups in Chromium on the village street. After
+listening, Escape initially failed because replacing the buttons lost
+focus. Restored focus inside Play when the player stays in a list.
+Retested looking for bugs at desktop width and listening at 390 pixels.
+Both stayed in Look around, Escape returned to the groups, and Go
+somewhere showed no text map. Checked hiking under Free time on both.
+No real screen reader tried. This pass covers the everyday groups and
+these routes, not every job, pack or conversation.
+
+Build, vet, JavaScript syntax, focused menu coverage and the view short
+tests passed. The terminal run in menu-short.log and earlier short runs
+in shift-short.log and shop-short.log are still running in
+/tmp/tmp.LZL1g2baRe. No full checks or printouts.

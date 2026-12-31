@@ -71,8 +71,9 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		talk[0].label = "People…" + noteMark + "talk or give someone something"
 		talk[0].items = append(talk[0].items, opens("Give something", "choose what to give and to whom", gifts))
 	}
-	look := opens("Look around", "look, listen, search or examine something", s.sensesMenu(scene, options, talk[1:], take))
-	places := goMenu(scene, town, options, kinds["going"])
+	look := opens("Look around", "listen, examine something or look for signs of life", s.sensesMenu(scene, options, talk[1:], take))
+	hikes, going := parted(kinds["going"], is("hike"))
+	places := goMenu(scene, town, options, going)
 	if scene.TownMap != nil {
 		places = append([]menuChoice{townMapMenu()}, places...)
 	}
@@ -83,7 +84,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		}
 	}
 	places = append([]menuChoice{opens("Work", "your shift, tasks and hours", work)}, places...)
-	out = append(out, talk[0], quick(opens("Go somewhere", "work, home, the map and places you know", places)), quick(look))
+	out = append(out, talk[0], quick(opens("Go somewhere", "work, home and places you know", places)), quick(look))
 	self := selfMenu(scene, town, options)
 	self.items = append(self.items, take(is("wash my clothes"))...)
 	take(func(c menuChoice) bool {
@@ -91,6 +92,10 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	}) // There once is enough.
 	waits := take(is("wait"))
 	free := []menuChoice{opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))}
+	for _, hike := range hikes {
+		hike.label = "Hike to the edge of town" + noteMark + "follow the trail on foot"
+		free = append(free, hike)
+	}
 	sounding := town != nil && s.songs != nil && s.aloud() && s.songs.stillSounding(town.SongSource(scene))
 	songs := songMenu(scene, town, options, sounding) // songs.go
 	if len(songs) > 0 && s.web != nil && !s.aloud() {
@@ -162,9 +167,15 @@ func parted(items []menuChoice, wanted func(menuChoice) bool) (some, rest []menu
 // December 2026: "all looking, listing, finding all needs to be together, like using
 // your senses is the category and you pick from there"). Any other sense goes here.
 func (s townSession) sensesMenu(scene simulation.Scene, options []simulation.ActionOption, listen []menuChoice, take func(func(menuChoice) bool) []menuChoice) []menuChoice {
-	items := append([]menuChoice{explained("look", "look", "describe where you are and who is here")}, listen...)
+	items := append([]menuChoice{explained("Look here", "look", "describe where you are and who is here")}, listen...)
 	for _, value := range []string{"search", "look for bugs", "look for wildlife"} {
 		items = append(items, take(func(c menuChoice) bool { return c.value == value })...)
+	}
+	// Keep looking without starting again at the top. The page has
+	// specific searches, while the terminal also keeps the broad command.
+	for i := range items {
+		items[i].terminalOnly = items[i].value == "search"
+		items[i].stay = true
 	}
 	items = append(items, lookCloser(scene, options)...)
 	if s.narrator != nil && s.narrator.notices != nil && len(s.narrator.notices.lists) > 0 {
@@ -290,13 +301,25 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 	if c, ok := toWork(scene, town, options); ok && c.value != "go out" {
 		places = append([]menuChoice{c}, places...)
 	}
-	places = append(places, knownPlaces(scene, places)...)
+	known := knownPlaces(scene, places)
+	if len(known) > foldAfter {
+		known = []menuChoice{opens("Walk to a familiar place", "places you have visited, by street", known)}
+	}
+	places = append(places, known...)
 	if m := scene.TownMap; m != nil && scene.FastTravel {
+		var travel []menuChoice
 		for _, st := range m.Streets {
 			for _, p := range st.Places {
-				places = append(places, explained("Travel to "+p.Tag+" · "+p.Name+" · "+st.Name, "travel to "+p.Tag, "skip the walk, to a place you've been"))
+				if p.Here {
+					continue
+				}
+				travel = append(travel, explained("Travel to "+p.Tag+" · "+p.Name+" · "+st.Name, "travel to "+p.Tag, "skip the walk, to a place you've been"))
 			}
 		}
+		if len(travel) > 1 {
+			travel = []menuChoice{opens("Fast travel", "skip the walk to a place you know", travel)}
+		}
+		places = append(places, travel...)
 	}
 	if len(steps) > 0 {
 		places = append(places, opens("One step", "north, south, east, west, or the stairs", steps))
@@ -318,7 +341,7 @@ func knownPlaces(scene simulation.Scene, have []menuChoice) []menuChoice {
 				continue
 			}
 			value := "go into " + p.Name
-			if slices.ContainsFunc(have, func(c menuChoice) bool { return c.value == value }) {
+			if slices.ContainsFunc(have, func(c menuChoice) bool { return c.value == value || c.value == "enter "+p.Name }) {
 				continue
 			}
 			out = append(out, explained("Go to "+p.Name, value, "walk there, on "+st.Name))
@@ -357,9 +380,7 @@ func workMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 			items = append(items, explained("work "+way, "work "+way, workNotes[way]))
 		}
 	}
-	if c, ok := toWork(scene, town, options); ok {
-		items = append(items, c)
-	}
+
 	if town != nil {
 		if off := timeOffMenu(town, scene); len(off) > 0 {
 			items = append(items, opens("Time off", "paid days off: how many you have left, and when", off))

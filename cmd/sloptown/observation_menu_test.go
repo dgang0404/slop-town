@@ -46,3 +46,32 @@ func TestExamineSharedNumber(t *testing.T) {
 		t.Fatal(single)
 	}
 }
+
+func TestPlayKeepsUsefulLookAndTravelChoices(t *testing.T) {
+	var scene simulation.Scene
+	scene.TownMap = &simulation.TownMap{Streets: []simulation.MapStreet{{Places: []simulation.MapPlace{
+		{Tag: "1", Name: "the inn", Here: true}, {Tag: "2", Name: "the bank"}, {Tag: "3", Name: "the florist"},
+	}}}}
+	scene.FastTravel = true
+	options := []simulation.ActionOption{{Action: simulation.ActionSearch}, {Action: simulation.ActionBugs}, {Action: simulation.ActionListen}, {Action: simulation.ActionHike}}
+	s := townSession{}
+	tree := s.mainMenu(scene, options, nil)
+	seen := map[string]bool{}
+	for _, parent := range asMenuItems(tree) {
+		for _, c := range parent.Items {
+			if c.Value == "search" || len(c.Items) > 0 && c.Items[0].Value == mapInWords {
+				t.Fatal("terminal shortcut in Play", c.Label)
+			}
+			seen[c.Value] = c.Stay
+			if len(c.Items) > 0 && c.Items[0].Value == "travel to 2" {
+				if len(c.Items) != 2 || c.Items[1].Value != "travel to 3" {
+					t.Fatal(c.Items)
+				}
+				seen["travel"] = true
+			}
+		}
+	}
+	if !seen["look"] || !seen["listen"] || !seen["look for bugs"] || !seen["travel"] {
+		t.Fatal(seen)
+	}
+}

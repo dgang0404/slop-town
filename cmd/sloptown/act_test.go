@@ -86,7 +86,11 @@ func TestActButtonsCoverMenu(t *testing.T) {
 					if len(item.items) > 0 {
 						collect(item.items)
 					} else {
-						terminal = append(terminal, item.value)
+						switch item.value {
+						case "search", "town map", mapInWords: // Terminal shortcuts omitted from Play.
+						default:
+							terminal = append(terminal, item.value)
+						}
 					}
 				}
 			}

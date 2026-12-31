@@ -1022,6 +1022,7 @@ async function run(line, stay) {
   el("status").textContent = "One moment…"; // Straight away, so a second's work never looks like nothing happening.
   // A long wait in a full town takes a while to play out. Say so, and don't
   // let anything be pressed meanwhile.
+  const fromActions = stay && el("actions").contains(document.activeElement);
   const slow = setTimeout(() => { el("status").textContent = "Time is passing…"; }, 1500);
   for (const b of document.querySelectorAll("#actions button, #conversation button")) b.disabled = true;
   try {
@@ -1034,6 +1035,11 @@ async function run(line, stay) {
     const at = el("play").scrollTop;
     await refreshMenu(true, stay || undefined);
     if (stay) el("play").scrollTop = at; // The same place in the same list.
+    // Replacing the buttons drops keyboard focus on the map. Keep Escape
+    // and the arrows in the list unless the player has moved on.
+    if (fromActions && !asked && document.activeElement === document.body) {
+      el("actions").querySelector("button:enabled")?.focus({preventScroll:true});
+    }
     clearTimeout(slow);
     el("status").textContent = "";
     if (!asked) tell(line, reply);
