@@ -246,3 +246,22 @@ func TestAnOpenPageHearsTheEnd(t *testing.T) {
 	}
 	<-ended
 }
+
+// No prompt reader or new narration during a quiet wait.
+func TestClockBetweenPrompts(t *testing.T) {
+	term := NewTerminal()
+	handler := term.handler(http.NotFoundHandler())
+	for i, clock := range []string{"11:59 am", "12:00 pm", "12:01 pm"} {
+		term.SetClock(int64(i+1), clock, "around noon", "rain")
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest("GET", "/terminal?after=0", nil))
+		var got struct {
+			Progress terminalClock
+			Text     string
+			End      int64
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || got.Text != "" || got.End != 0 || got.Progress != (terminalClock{int64(i + 1), clock, "around noon", "rain"}) {
+			t.Fatal(err, w.Body.String())
+		}
+	}
+}

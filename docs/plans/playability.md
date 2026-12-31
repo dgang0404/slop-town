@@ -588,3 +588,26 @@ With a longer test limit, Chromium at 1280 and 390 pixels kept “wait 5”
 unsent, stopped at 08:02, offered Keep going and reached home at 08:38
 after exactly 37 turns. Both runs had other tests running. The route
 still takes time, and this is not a speed benchmark.
+
+### The clock during a long wait (30 December 2026)
+
+Reproduced on the large town's first morning. The header stayed at
+05:00 for the entire typed hour and jumped to 06:00. A map request
+had to wait for the next prompt and held up reading the page's clock.
+The terminal now shares the latest observed time, part of day and
+weather with the transcript, even when there is no new text. The page
+keeps reading it while one map check is outstanding. Older map replies
+can't turn the clock back. The town still runs every minute.
+
+In Chromium at 1280 pixels, typed “wait 60”. At 390 pixels used Play →
+Free time → Wait or plan → Wait an hour. Both headers showed intermediate
+times all the way to 06:00. Checked the saved events, exactly 60 minutes
+in each, matching the original. The display samples the time, so several
+fast minutes can pass between readings. This fixes the frozen display.
+It does not shorten the time the computer takes to run those minutes.
+
+Build, vet, JavaScript syntax, focused clock and walking checks and the
+view short run passed. The terminal short run (walk-clock.log) and
+earlier simulation runs (day-sim.log and interrupt.log) are still running
+in /tmp/tmp.LZL1g2baRe. No full checks or printouts. Next revisit the
+parts store at 12:39 and play a full shift with lunch.

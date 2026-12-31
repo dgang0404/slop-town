@@ -594,6 +594,15 @@ function drawGame(game) {
 }
 
 let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
+let clockAt = -1;
+function drawClock(view) {
+  if (view.turns < clockAt) return; // A map requested before a newer clock reading.
+  clockAt = view.turns;
+  const clock = el("clock");
+  clock.textContent = [view.clock, view.time_of_day, view.weather].filter(Boolean).join(" · ");
+  clock.hidden = !clock.textContent;
+}
+
 function draw(view) {
   if (chosen && chosen.floor !== view.floor) clearSquare();
   hush(); // A piece tried out while picking songs.
@@ -613,9 +622,7 @@ function draw(view) {
   // A village observation may just say "the street". Its plan names that one street.
   const street = view.place === "street" && view.plan?.streets?.length === 1 ? view.plan.streets[0].name : "";
   drawPlan(view.plan, street ? "You are on " + street + "." : location);
-  const clock = el("clock");
-  clock.textContent = [view.clock, view.time_of_day, view.weather].filter(Boolean).join(" · ");
-  clock.hidden = !clock.textContent;
+  drawClock(view);
   const you = view.about_you || {};
   el("about-you").textContent = [[you.name, you.age].filter(Boolean).join(", "), you.today ? "your birthday today" : you.birthday && "birthday " + you.birthday, you.address].filter(Boolean).join(" · ");
   el("about-you").hidden = !el("about-you").textContent;
@@ -1778,6 +1785,7 @@ const lineOf = number => {
 let transcriptEnd = 0;
 async function readTerminal() {
   const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
+  if (chunk.progress?.turns > turns) drawClock(chunk.progress);
   const log = el("scrollback");
   if (chunk.reset) log.replaceChildren();
   if (chunk.text) appendTranscript(log, chunk.text);
@@ -2008,6 +2016,7 @@ try {
   el("all-commands").hidden = el("settings").hidden = el("leave").hidden = el("beside").hidden = !first.terminal;
   saved = !!first.saved;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };
+  let checking = false, printedSinceCheck = false;
   while (!gameEnded) {
     await new Promise(resolve => { wake = resolve; setTimeout(resolve, pause()); });
     if (gameEnded) break;
@@ -2024,8 +2033,17 @@ try {
         continue;
       }
     }
-    await follow();
-    if (printed && !busy) refreshMenu(false); // Typed there: a conversation begun or ended takes no turn.
+    // The game answers map requests at the prompt. Let the clock and
+    // transcript keep moving during a wait, with only one map check queued.
+    if (printed && !busy) printedSinceCheck = true;
+    if (!checking && !busy && !pending) {
+      checking = true;
+      follow().finally(() => {
+        checking = false;
+        if (printedSinceCheck && !busy && !gameEnded) refreshMenu(false);
+        printedSinceCheck = false;
+      });
+    }
   }
 } catch (err) {
   el("status").textContent = "Could not load the town. Reload to try again. " + err.message;

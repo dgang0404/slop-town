@@ -272,12 +272,16 @@ func (m *mapServer) stop() {
 func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, scene *simulation.Scene) {
 	var turns sync.Mutex
 	count := new(int64)
-	s.refreshMap = func() { *count++ } // A different save needs a fresh view even at the same game time.
+	// A different save needs a fresh view even at the same game time.
+	s.refreshMap = func() {
+		*count++
+		s.web.SetClock(*count+s.web.drawn, s.clock.words(scene.Clock), scene.TimeOfDay, scene.Self.Weather)
+	}
 	inner := s.act
 	s.act = func(cmd townCommand) (simulation.Result, error) {
 		result, err := inner(cmd)
 		if err == nil && result.Status == "accepted" {
-			*count++
+			s.refreshMap()
 		}
 		return result, err
 	}

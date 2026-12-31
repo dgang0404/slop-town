@@ -22,6 +22,7 @@ type Terminal struct {
 	log   []byte
 	end   int64
 	style Style
+	clock terminalClock
 	asked time.Time // When a page last looked for more to print.
 	tell  sync.Once
 	told  chan struct{}     // Closed once a page has heard that the game is over.
@@ -39,6 +40,21 @@ type Style struct {
 	// The page's colours, and its terminal's with them: "" for the usual
 	// kawaii, or kawaii-dark, dark, light, contrast, colour-blind or night.
 	Palette string `json:"palette,omitempty"`
+}
+
+// A long command owns the town until the next prompt. The page can
+// still read the latest observed time with the transcript, even in silence.
+type terminalClock struct {
+	Turns     int64  `json:"turns"`
+	Clock     string `json:"clock"`
+	TimeOfDay string `json:"time_of_day"`
+	Weather   string `json:"weather,omitempty"`
+}
+
+func (t *Terminal) SetClock(turns int64, clock, part, weather string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.clock = terminalClock{turns, clock, part, weather}
 }
 
 func (t *Terminal) SetStyle(s Style) {
@@ -152,15 +168,16 @@ func (t *Terminal) handler(game http.Handler) http.Handler {
 		if reset {
 			after = start
 		}
-		text, end := string(t.log[after-start:]), t.end
+		text, end, clock := string(t.log[after-start:]), t.end, t.clock
 		t.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(struct {
-			Text  string `json:"text"`
-			End   int64  `json:"end"`
-			Reset bool   `json:"reset"`
-			Over  bool   `json:"over,omitempty"` // The game has been left.
-		}{text, end, reset, over})
+			Progress terminalClock `json:"progress"`
+			Text     string        `json:"text"`
+			End      int64         `json:"end"`
+			Reset    bool          `json:"reset"`
+			Over     bool          `json:"over,omitempty"` // The game has been left.
+		}{clock, text, end, reset, over})
 		if over {
 			t.tell.Do(func() { close(t.told) })
 		}
