@@ -1296,3 +1296,42 @@ focused terminal and simulation checks passed. Tested private words,
 the next turn, the answerer leaving and the speaker leaving. Broader
 short runs for the terminal and simulation started in the background
 with output in /tmp/tmp.LZL1g2baRe/joingroup-short.log.
+
+## Finding Building on Hard
+
+The previous group conversation checks finished. The terminal short
+tests passed in 225 seconds and the simulation short tests in 3,724.
+
+In a Hard village the guide named the community hall and typing its
+name worked from home, but the menu left it out until you saw the
+door. Building also disappeared while the council had your request.
+
+With the Building pack on, open Free time → Building. Before opening
+time you can wait. During opening hours you can walk to the public
+hall even on a first visit. The walk and the wait can still be
+interrupted. Looking at the menu doesn't add a place to your map.
+At the hall the choices use the current time to show the drawings.
+Check back for the next meeting, a refusal or the way to your plot.
+Review the design separately from changing it. Council votes, spare
+land, supplies and daylight still matter on every difficulty.
+
+Checked two Hard villages in isolated saves. In Chromium on seed 42,
+waited for 9 am, chose Visit the community hall and saw three designs
+with materials and rooms. Asked for a one-room oak house. Building
+showed Sunday 7 March at 19:26. A separate terminal application on
+that seed lost the vote. On seed 14 the council approved a two-room
+steel house. Reopened the save, walked from the hall with Go to my
+plot and chose Build for the day. The first attempt fell down and hurt
+the character's hand. Confirmed the interruption in the terminal too.
+Ask neighbours to help now groups the three possible days together.
+
+In a separate Hard seed 42 village a resident applied independently
+on day 10 for three rooms and a porch. The council refused on day 21.
+No house went up from that application. The large-town tests separately
+covered deciding to build, walking to apply, saving the application,
+finishing an approved house from the last stage and moving in.
+
+Build, vet and all 12 focused short tests passed, including checking
+that looking leaves the town alone. The broader terminal and simulation
+short runs started in the background. See
+~/.cache/sloptown-builder-check/builder-short.log.

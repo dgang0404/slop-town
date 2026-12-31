@@ -418,3 +418,45 @@ func (b *Town) validBuilds() bool {
 	}
 	return true
 }
+
+// BuildingVisit describes the public hall schedule and the observer's own
+// application. A meeting date isn't a promise that a plot will be heard.
+type BuildingVisit struct {
+	Hall                                                     string
+	Opens, Closes                                            int64
+	Open, OpensAgain, Inside, Pending, RefusedToday, Granted bool
+	Meeting                                                  TownDate
+	Starts                                                   int64
+	Designs                                                  map[string]string
+}
+
+func (b Town) BuildingVisit(scene Scene) BuildingVisit {
+	b.now = scene.Tick() + 1 // Same minute as AvailableActionsAt.
+	id, h := scene.ObserverID, b.hall()
+	if !b.builds() || h == nil || b.isChild(id) || b.Entities[id].Dead {
+		return BuildingVisit{}
+	}
+	k := b.kindOf(h)
+	v := BuildingVisit{Hall: b.Council.Hall, Opens: int64(k.Opens * 60), Closes: int64(k.Closes * 60),
+		Inside: b.atHall(id), Open: b.openAt(h, b.now)}
+	v.OpensAgain = b.openAt(h, b.now+(v.Opens-b.ClockMinute(b.now)+minutesPerDay)%minutesPerDay)
+	if v.Inside {
+		v.Designs = b.PlotDesigns(id)
+	}
+	if x := b.buildOf(id); x != nil {
+		v.Pending = x.Refused == 0 && x.Given == 0
+		v.RefusedToday = x.Refused == townDay(b.now)
+		v.Granted = x.Given != 0
+	}
+	if v.Pending {
+		v.Starts = int64(b.number(councilStart))
+		today := townDay(b.now)
+		for day := today; day <= today+2*weekLength; day++ { // Councils meet weekly or fortnightly.
+			if b.meetingDay(day) && (day != today || b.ClockMinute(b.now) < v.Starts+councilMeetingLength) {
+				v.Meeting = b.calendarDay(day - 1)
+				break
+			}
+		}
+	}
+	return v
+}

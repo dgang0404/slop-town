@@ -21,7 +21,10 @@ func (b *Town) perceivedDestinations(view Observation) []string {
 		if b.isWorkplace(&shop) {
 			continue // Listed above.
 		}
-		if view.hasTarget(shop.Door) || at.FloorID == shop.FloorID || slices.Contains(actor.Places, shop.FloorID) {
+		// The building guide names the public hall even before a first visit.
+		// Walking there still has to pass the normal door and route checks.
+		publicHall := b.isHall(&shop) && b.builds() && b.openAt(&shop, b.now)
+		if publicHall || view.hasTarget(shop.Door) || at.FloorID == shop.FloorID || slices.Contains(actor.Places, shop.FloorID) {
 			places = append(places, shop.FloorID)
 		}
 	}

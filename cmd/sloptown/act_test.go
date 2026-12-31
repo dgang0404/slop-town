@@ -123,3 +123,41 @@ func TestActButtonsCoverMenu(t *testing.T) {
 		check(townCommand{speech: promptChoice{options: []promptOption{{label: "Hello"}, {label: "Goodbye"}}}})
 	}
 }
+
+func TestBuildingFromHomeOnHard(t *testing.T) {
+	pack, err := content.Compose([]string{filepath.Join("..", "..", "content", "building")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	setup := measureSetup(10)
+	setup.Content, setup.Difficulty = pack, simulation.Hard
+	scope := simulation.Scope{WorldID: "town", TimelineID: "main"}
+	c, err := setup.NewCoordinator(scope, 42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const player = "town/player"
+	scene, err := c.Scene(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	town := c.Town()
+	options, err := c.AvailableActions(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items := buildingMenu(scene, town, options, nil)
+	if len(items) == 0 || !strings.HasPrefix(items[0].value, "wait until ") {
+		t.Fatal(items)
+	}
+	options, err = town.AvailableActionsAt(scope, player, 5*60)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range options {
+		if o.Action == simulation.ActionGoInto && o.Args.Target == town.Council.Hall {
+			return
+		}
+	}
+	t.Fatal("no way to visit the open hall from home")
+}

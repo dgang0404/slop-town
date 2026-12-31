@@ -163,19 +163,8 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		return verb == "build" || strings.HasPrefix(c.value, "council plot ") ||
 			c.value == "council plan" || strings.HasPrefix(c.value, "council plan ") || strings.HasPrefix(c.value, "council room")
 	})
-	if len(build) > 0 {
-		var drawings map[string]string
-		if town != nil {
-			drawings = town.PlotDesigns(scene.ObserverID)
-		}
-		for i, choice := range build {
-			if design := drawings[strings.TrimPrefix(choice.value, "council ")]; design != "" {
-				build[i].label = "Ask for a plot for " + design + noteMark + "the council will decide at a meeting"
-			} else if choice.value == "council plan" {
-				build[i].label = "Review my plans" + noteMark + "check the design and location"
-			}
-		}
-		free = append(free, opens("Building", "plots, plans and work on site", build))
+	if items := buildingMenu(scene, town, options, build); len(items) > 0 {
+		free = append(free, opens("Building", "plots, plans and work on site", items))
 	}
 	free = append(free, opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"])))
 	for _, hike := range hikes {
@@ -653,7 +642,7 @@ func townActivities(town *simulation.Town) string {
 	}
 	lines := []string{"Packs in this town: " + packList(ids) + "."}
 	if town.Builds() && town.Council != nil {
-		lines = append(lines, "Building — Visit the "+town.Council.Hall+" while it's open. If land is available, choose Free time, then Building to ask for a plot. After approval, return to Building to review your plan. Work on site in daylight with supplies.")
+		lines = append(lines, "Building — Choose Free time, then Building for the "+town.Council.Hall+" and its hours. Ask for a plot there. Check Building again for the meeting date or your plans. Once approved, go to your plot in daylight and build with the supplies delivered there.")
 	}
 	if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
 		lines = append(lines, "Boxing — Listen for word of fight night. Go to the announced venue and choose Free time, then Put my name down to box while places are open. During a bout, choose Fight.")
