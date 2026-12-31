@@ -27,6 +27,9 @@ func TestAPlotFromTheCouncil(t *testing.T) {
 		b.installCouncil(effect.payload)
 		return effect.message
 	}
+	if b.PlotDesigns(player) != nil {
+		t.Fatal("saw drawings from outside")
+	}
 	if said := do("plot 1"); !strings.HasPrefix(said, "no: ") {
 		t.Fatal("asked from the street", said)
 	}
@@ -34,6 +37,9 @@ func TestAPlotFromTheCouncil(t *testing.T) {
 	free := len(b.freePlots())
 	if free < 3 {
 		t.Fatal("only", free, "free plots")
+	}
+	if got := b.PlotDesigns(player); len(got) != len(b.designs()) || got["plot 2"] != b.planWords(b.designs()[1]) || b.buildOf(player) != nil {
+		t.Fatal("reading drawings", got)
 	}
 	t.Log(do("plot"))
 	if got := b.buildOptions(player); !slices.Equal(got, []string{"plot 1", "plot 2", "plot 3"}) {
@@ -66,6 +72,9 @@ func TestAPlotFromTheCouncil(t *testing.T) {
 	t.Log(do("plot 1"))
 	plotDecided(b.Council, player, true, townDay(b.now))
 	was := b.buildOf(player).Plan
+	if !slices.Contains(b.buildOptions(player), "plan") || b.PlotDesigns(player) != nil {
+		t.Fatal("expected the approved plan instead of new applications")
+	}
 	for _, body := range b.buildOptions(player) {
 		if said := do(body); strings.HasPrefix(said, "no: ") {
 			t.Fatal(body, said)

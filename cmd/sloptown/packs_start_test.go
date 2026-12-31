@@ -35,6 +35,15 @@ func TestEveryPackStartsAGame(t *testing.T) {
 				if out := playSave(t, save, "yes\nlook\n", args...); !strings.Contains(out, "You are in") {
 					t.Fatal(out)
 				}
+				hard := filepath.Join(t.TempDir(), "hard.sqlite")
+				out := playSave(t, hard, "yes\nhow to play free time\n", append(args, "-difficulty", "hard")...)
+				_, list, ok := strings.Cut(out, "Packs in this town: ")
+				line, _, _ := strings.Cut(list, "\n")
+				if !ok || !strings.Contains(line, packName(e.Name())) ||
+					e.Name() == "building" && !strings.Contains(list, "ask for a plot") ||
+					e.Name() == "brawler" && !strings.Contains(list, "Put my name down to box") {
+					t.Fatal("missing from Hard free time", out)
+				}
 			})
 		}
 	}

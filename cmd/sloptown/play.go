@@ -425,6 +425,9 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			continue
 		}
 		if answer, ok := howToAnswer(line); ok {
+			if line == "how to play free time" {
+				answer = townActivities(sessionTown(s)) + "\n" + answer
+			}
 			fmt.Fprintln(out, answer)
 			continue
 		}

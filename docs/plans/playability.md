@@ -1117,3 +1117,31 @@ company remains a separate issue from speaking once together.
 The previous terminal short run passed in 363 seconds. The older
 simulation run ended with status 143 without a test result.
 Build, vet and the focused short conversation and observation tests passed, including a Hard village.
+
+### Finding activities on Hard (31 December)
+
+Free time → Things to try (how to play free time) names the packs
+in this save and explains how to get started. It uses the same help
+allowance as other subjects. Opening a menu is still free. The
+guide includes dating and games, and directions for building,
+boxing, collecting bugs, magic and mysteries when applicable.
+
+Free time → Building groups current options. At the open council
+hall, each application shows the actual house design before you
+choose. Reading those labels costs nothing. Once approved, the
+plan can be reviewed from the menu. Fight night sign-up is near
+the top of Free time when offered. Dates still need mutual free
+time and interest. A worker's shared outings currently wait until
+their shift ends, even if it starts much later in the day.
+
+Build, vet and focused short tests passed. In Hard villages all
+14 pack directories started individually with required dependencies
+and appeared in the guide. The menu checks cover the shared command
+paths. Separate simulation tests covered plans, residents applying
+and building, players and residents boxing and casual dates. In a
+fresh Hard seed 42 village with Building, checked the guide in the
+terminal and after reopening in Chromium. It named the community hall.
+This checks discovery and startup. Still to check every activity in
+play, including combinations, long-running resident use and smaller
+towns. Fight night currently needs four eligible residents and puts
+all four on the card, leaving no spare opponent in some villages.

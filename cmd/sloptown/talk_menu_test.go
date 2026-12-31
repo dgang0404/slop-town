@@ -222,3 +222,41 @@ func TestHowToPlay(t *testing.T) {
 		t.Error("not a question about playing")
 	}
 }
+
+func TestFreeTimeOnHard(t *testing.T) {
+	setup := measureSetup(7)
+	setup.Difficulty = simulation.Hard
+	c, err := setup.NewCoordinator(simulation.Scope{WorldID: "town", TimelineID: "main"}, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scene, err := c.Scene("town/player")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := townSession{player: scene.ObserverID, narrator: &turnNarrator{}, liveTown: c.Town}
+	options := []simulation.ActionOption{
+		{Action: simulation.ActionEnterRing},
+		{Action: simulation.ActionCouncil, Args: simulation.ActionArgs{Body: "plan"}},
+		{Action: simulation.ActionBuild, Args: simulation.ActionArgs{Body: "auto"}},
+	}
+	var have []string
+	for _, item := range s.mainMenu(scene, options, nil) {
+		if !strings.HasPrefix(item.label, "Free time") {
+			continue
+		}
+		for _, choice := range item.items {
+			have = append(have, choice.value)
+			if strings.HasPrefix(choice.label, "Building") {
+				for _, child := range choice.items {
+					have = append(have, child.value)
+				}
+			}
+		}
+	}
+	for _, want := range []string{"how to play free time", "put my name down", "council plan", "build auto"} {
+		if !slices.Contains(have, want) {
+			t.Errorf("missing %q in %v", want, have)
+		}
+	}
+}

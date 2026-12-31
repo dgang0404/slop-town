@@ -125,6 +125,20 @@ func (b *Town) designs() (out []BuildPlan) {
 	return out
 }
 
+// PlotDesigns describes the drawings a person can ask for here.
+// Reading the drawings makes no application and takes no turn.
+func (b *Town) PlotDesigns(id string) map[string]string {
+	options := b.buildOptions(id)
+	if !slices.Contains(options, "plot 1") {
+		return nil
+	}
+	out := make(map[string]string)
+	for i, p := range b.designs() {
+		out["plot "+strconv.Itoa(i+1)] = b.planWords(p)
+	}
+	return out
+}
+
 // planWords is a design in words: "a brick house with three rooms and a porch".
 func (b *Town) planWords(p BuildPlan) string {
 	walls := b.wallWord(p.Walls)
@@ -178,6 +192,9 @@ func (b *Town) buildOptions(id string) (out []string) {
 	case !b.builds():
 		return nil
 	case x != nil && x.Refused == 0:
+		if x.Given > 0 && !x.finished() {
+			out = append(out, "plan")
+		}
 		if x.Given > 0 && !b.wallsUp(x) && !x.finished() {
 			for _, kind := range insideKinds {
 				if x.Plan.layout(kind) != x.Plan.inside() {

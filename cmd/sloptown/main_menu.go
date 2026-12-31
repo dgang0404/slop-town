@@ -129,7 +129,30 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		self.items = append(append(urgent, opens("Wash and get ready", "washing, clothes and grooming", wash)), other...)
 	}
 	waits := take(is("wait"))
-	free := []menuChoice{opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"]))}
+	free := []menuChoice{howTo("free time")}
+	if ring := take(is("put my name down")); len(ring) > 0 {
+		free = append(free, explained("Put my name down to box", ring[0].value, "ask for a bout tonight"))
+	}
+	build := take(func(c menuChoice) bool {
+		verb, _, _ := strings.Cut(c.value, " ")
+		return verb == "build" || strings.HasPrefix(c.value, "council plot ") ||
+			c.value == "council plan" || strings.HasPrefix(c.value, "council plan ") || strings.HasPrefix(c.value, "council room")
+	})
+	if len(build) > 0 {
+		var drawings map[string]string
+		if town != nil {
+			drawings = town.PlotDesigns(scene.ObserverID)
+		}
+		for i, choice := range build {
+			if design := drawings[strings.TrimPrefix(choice.value, "council ")]; design != "" {
+				build[i].label = "Ask for a plot for " + design + noteMark + "the council will decide at a meeting"
+			} else if choice.value == "council plan" {
+				build[i].label = "Review my plans" + noteMark + "check the design and location"
+			}
+		}
+		free = append(free, opens("Building", "plots, plans and work on site", build))
+	}
+	free = append(free, opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"])))
 	for _, hike := range hikes {
 		hike.label = "Hike to the edge of town" + noteMark + "follow the trail on foot"
 		free = append(free, hike)
@@ -496,6 +519,9 @@ From inside a building, go outside first.`},
 When two or more people are on your square or a neighbouring square, choose People, then Talk to the group. You can still choose one person by name.
 Choose End the conversation, or type bye, to stop. Walking away stops it too.
 Listen tells you what's in earshot.`},
+	{"free time", "Things to try", "dates, activities and packs in this town", `For a date, choose People and talk to someone you like when you're both free after work or on a day off. Look for an invitation in the conversation. Either of you can ask or say no.
+For a game, choose Free time, then Games and sport. For something nearby, select a person or place on the map.
+Choose packs when starting a new town. Loading a save keeps its original selection.`},
 	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Work (under Go somewhere when away), then My hours today, to see when and where you're due.
 Choose Plan my shift to set the pace of each block. Start my shift takes you there and works through the blocks. Type “plan effort 2 hard” to work harder in the second block, then “plan work” to start.
 Take it easy saves energy. Work hard improves your chances of good work and tires you sooner. Press a key to step in, then use “carry on” to resume.
@@ -588,4 +614,36 @@ func switchMenu(names []string) []menuChoice {
 		out = append(out, menuChoice{label: "Somebody else…" + noteMark + "you type their name", value: "play as ", ask: "Their name"})
 	}
 	return out
+}
+
+// Use the save's selection. An installed pack need not be active here.
+func townActivities(town *simulation.Town) string {
+	if town == nil || town.Content == nil || len(town.Content.Packs) == 0 {
+		return "This town uses the base game alone."
+	}
+	var ids []string
+	for _, p := range town.Content.Packs {
+		ids = append(ids, p.ID)
+	}
+	lines := []string{"Packs in this town: " + packList(ids) + "."}
+	if town.Builds() && town.Council != nil {
+		lines = append(lines, "Building — Visit the "+town.Council.Hall+" while it's open. If land is available, choose Free time, then Building to ask for a plot. After approval, return to Building to review your plan. Work on site in daylight with supplies.")
+	}
+	if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
+		lines = append(lines, "Boxing — Listen for word of fight night. Go to the announced venue and choose Free time, then Put my name down to box while places are open. During a bout, choose Fight.")
+	}
+	if slices.Contains(ids, "bug-collector") {
+		lines = append(lines, "Bug collecting — Outdoors, choose Look around, then Look for bugs. Bring a net and a jar if you want to catch one.")
+	}
+	if slices.Contains(ids, "murder-mystery") {
+		lines = append(lines, "Mystery — Use People to ask neighbours what they saw and heard. Compare their stories before you accuse anyone.")
+	}
+	if slices.Contains(town.Content.Themes, simulation.ThemeMagic) {
+		if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
+			lines = append(lines, "Magic — In a fight, look for spells alongside your other attacks.")
+		} else {
+			lines = append(lines, "Magic — This changes the town and its stories. Combat spells need the brawler pack as well.")
+		}
+	}
+	return strings.Join(lines, "\n")
 }
