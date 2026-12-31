@@ -598,8 +598,6 @@ func (b *Town) phraseBodyBy(id, fallback, person string) string {
 	case "dialogue-table-ask-silent", "dialogue-table-ask-reply", "dialogue-table-talked-over":
 		body = strings.Replace(body, "You ask the table,", "You ask the group,", 1)
 		body = strings.Replace(body, "Nobody at the table answers.", "Nobody answers.", 1)
-	case "social-listen-in", "social-listening":
-		body = strings.Replace(body, "the talk at the table", "the group conversation", 1)
 	case "fail-no-table-nearby", "fail-ask-table-args":
 		if strings.Contains(body, "a table near you") || strings.Contains(body, "say to the table") {
 			body = fallback

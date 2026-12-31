@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -111,7 +112,7 @@ func TestGroupFiveListenAndGapUseActualCircle(t *testing.T) {
 		t.Fatal("lost the gap", x)
 	}
 	effect := option("listen_circle")
-	if effect.kind != "actor_listened" {
+	if effect.kind != "actor_listened" || strings.Contains(effect.message, "at the table") {
 		t.Fatal(effect.kind)
 	}
 	b.Entities[id] = effect.entity

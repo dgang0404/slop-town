@@ -7,7 +7,14 @@ import (
 )
 
 func (b *Town) socialLine(id, other, key string) string {
-	return b.lineAt("social-"+key, "", map[string]string{"who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
+	text := b.lineAt("social-"+key, "", map[string]string{"who": b.theName(other)}, wordMoment{person: id, key: other, tick: b.now})
+	// Old saves keep the original listening lines in their word lists.
+	// Correct them after picking a line, without changing the saved list.
+	if key == "listen-in" || key == "listening" {
+		text = strings.Replace(text, "the words at the table", "what the others are saying", 1)
+		text = strings.Replace(text, "at the table", "nearby", 1)
+	}
+	return text
 }
 
 func (b *Town) socialChoice(id, other, topic, intent string) DialogueChoice {

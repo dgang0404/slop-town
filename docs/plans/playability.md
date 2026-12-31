@@ -764,3 +764,18 @@ and focused meal tests passed. Two background group runs stopped with
 exit 143 before reporting results. Restarted the catalog and simulation
 short tests in nearby-short.log alongside home-short.log for the terminal
 and view in the same temporary folder.
+
+### Listening on the street (30 December 2026)
+
+An older large town still said “at the table” when listening outdoors.
+Its saved word lists filled that part in after the prompt was picked.
+Updated the catalog and corrected those two listening lines when read
+from older lists. Reopened a copy and used “talk to the group”, listened
+and ended the conversation on Crumpet Street. It now says “Follow the
+talk nearby without joining in.” People who really are seated still
+appear that way in the scene.
+
+Catalog rebuild and check, build, vet, focused terminal and simulation
+checks and the catalog short run passed. The broader terminal and
+simulation runs were still going at handover, including the two earlier
+simulation runs for the shift and shopping.
