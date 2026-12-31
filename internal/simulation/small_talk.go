@@ -137,6 +137,21 @@ func (b *Town) smallTalk(scope Scope, id, listener string, tick int64, planned s
 // beside them, the chat itself: an introduction, if they've never met.
 func (b *Town) goOverToChat(scope Scope, id, other string, tick, since int64) spatialEffect {
 	e := b.Entities[id]
+	// Try the group before walking closer for a private word. Diagonal
+	// neighbours are already close enough for the group.
+	if other != b.playerID() && b.besideSpeaker(id, other) && b.knowsForTalk(id, other) {
+		talk := b.residentGroup(scope, id, other, tick)
+		if talk.kind == "actor_listened" {
+			return talk
+		}
+		if answer := talk.payload.Target; answer != "" && (answer == other || b.chatWithinReach(scope, id, answer, "", tick) && !b.avoids(id, answer)) {
+			if last, ok := e.SmallTalked[answer]; !ok || tick-last >= b.smallTalkGap(id, answer, tick) || b.sawTogether(id, answer, last, tick) {
+				b.markChat(id, answer, tick)
+				talk.entity.SmallTalked = b.Entities[id].SmallTalked
+				return talk
+			}
+		}
+	}
 	if theirs := b.Entities[other].Placement.Cell; !inReach(e.Placement.Cell, theirs) {
 		e.SmallTalkWith, e.SmallTalkSince = other, max(since, 1)
 		if effect, ok := b.walkUpTo(id, e, theirs); ok {

@@ -136,3 +136,35 @@ func TestFamiliesTalkAtHome(t *testing.T) {
 	}
 	t.Log("talks at home", talks)
 }
+
+func TestNeighbourAnswersGroupInstead(t *testing.T) {
+	c := townWith(t, 42, TownLarge, 0, -1, nil)
+	b := c.town
+	a, z, third := b.TownsfolkID(1), b.TownsfolkID(2), b.TownsfolkID(3)
+	at := tableSide(t, b)
+	for _, id := range []string{a, z, third} {
+		moveTo(b, id, at)
+		withTraits(b, id, func(e *SpatialEntity) {
+			e.Asleep, e.Seated = false, false
+			e.Outgoing = 1
+		})
+	}
+	withTraits(b, a, func(e *SpatialEntity) {
+		e.Affection = map[string]int{z: 1}
+		e.Careful, e.Outgoing = 10, middleOutgoing
+	})
+	withTraits(b, third, func(e *SpatialEntity) { e.Outgoing = maxOutgoing })
+	for tick := int64(1); tick <= 100; tick++ {
+		b.now = tick
+		talk := b.residentGroup(c.scope, a, z, tick)
+		if talk.payload.Target != third || talk.payload.Dialogue.Statement.Intent != askTableIntent {
+			continue
+		}
+		got := b.goOverToChat(c.scope, a, z, tick, tick)
+		if got.payload.Target != third || got.entity.SmallTalked[third] != tick || b.Entities[third].SmallTalked[a] != tick || b.Entities[z].SmallTalked[a] != 0 {
+			t.Fatal("chat was lost or credited to the wrong person", got.kind, got.payload.Target)
+		}
+		return
+	}
+	t.Fatal("no group question reached the third neighbour")
+}

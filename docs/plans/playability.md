@@ -779,3 +779,31 @@ Catalog rebuild and check, build, vet, focused terminal and simulation
 checks and the catalog short run passed. The broader terminal and
 simulation runs were still going at handover, including the two earlier
 simulation runs for the shift and shopping.
+
+### Following talk on either side (30 December 2026)
+
+Reopened the large town on Crumpet Street. Listened, waited for a pause
+and asked what people had seen. Gisela said she'd seen Grace give a small
+smile. Asked who she'd talked to and she remembered Grace checking on
+her. Others came and went between the two questions.
+
+In a day alone, seed 5 village recorded 107 conversation events and no
+group questions. A townsperson could choose to listen, or ask a group
+and have a different neighbour answer, only for the small talk code to
+discard the turn. It expected the person they first approached to reply.
+Nearby staff also had to stand on exactly the same square to start talking.
+
+Previous terminal, view and catalog short runs passed. Two simulation
+runs stopped with exit 143 without a result. The earlier shopping run
+was still going.
+
+Free chats and quiet moments between staff now consider the nearby
+group before the ordinary exchange. A diagonal neighbour can be part
+of it before anyone walks closer. Listening uses a turn without
+counting as a chat. If another neighbour answers, the people who spoke
+remember the chat. A call or visit meant for one person stays personal.
+
+Build, vet and focused short tests for standing groups, a third
+neighbour answering, listening, complaints and seated talk passed.
+The village repeated the same counts. The 25-person town with seed 7
+had both a group question and an invitation to speak by midmorning.

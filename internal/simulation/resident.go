@@ -406,7 +406,7 @@ func (b *Town) residentConversation(primary Event) spatialEffect {
 			continue
 		}
 		for _, other := range available {
-			if b.Entities[other].Placement.Cell == b.Entities[id].Placement.Cell {
+			if b.besideSpeaker(other, id) {
 				if effect := b.coworkerConversation(primary, other, id); effect.kind != "" {
 					return effect
 				}
@@ -423,6 +423,12 @@ func (b *Town) coworkerConversation(primary Event, speaker, listener string) spa
 		if !b.recognizes(speaker, listener) {
 			return spatialEffect{}
 		}
+	}
+	if talk := b.residentGroup(primary.Scope, speaker, listener, primary.Tick); talk.kind != "" && talk.payload.Target != primary.ActorID && (talk.payload.Target == "" || talk.payload.Target != primary.Payload.Target) {
+		return talk
+	}
+	if !inReach(b.Entities[speaker].Placement.Cell, b.Entities[listener].Placement.Cell) {
+		return spatialEffect{}
 	}
 	return b.pairConversation(primary, speaker, listener)
 }
@@ -500,20 +506,6 @@ func (b *Town) pairConversation(primary Event, speaker, listener string) spatial
 		return spatialEffect{}
 	}
 	if b.canTalk(view, listener) && !b.famished(speaker) {
-		if b.Entities[speaker].Outgoing > 0 && b.chance("table/way/"+speaker, uint64(primary.Tick), noticeOutOf, int64(b.Entities[speaker].Careful)) {
-			if members := b.tableMembers(view); len(members) >= 2 {
-				ways := b.tableWays(speaker, members)
-				if len(ways) > 0 {
-					line := ways[seededSample(b.Seed, "table/pick/"+speaker, uint64(primary.Tick))%uint64(len(ways))].Line
-					switch line.Intent {
-					case "ask", "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
-						if effect, fail := b.askTable(view, line); fail == nil {
-							return effect
-						}
-					}
-				}
-			}
-		}
 		if effect, ok := b.purposeTalk(speaker, listener); ok {
 			return effect // The old days, between people who trust each other (purposes.go).
 		}

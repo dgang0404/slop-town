@@ -146,3 +146,36 @@ func (b *Town) listeningToCircle(id string, event Event) bool {
 	}
 	return b.besideSpeaker(id, event.ActorID) && b.besideSpeaker(id, event.Payload.Target)
 }
+
+// A free chat can open out to the neighbours. A call or a visit
+// specifically meant for one person keeps its intended listener.
+func (b *Town) residentGroup(scope Scope, speaker, listener string, tick int64) spatialEffect {
+	e := b.Entities[speaker]
+	if e.Outgoing == 0 || !b.chance("table/way/"+speaker, uint64(tick), noticeOutOf, int64(e.Careful)) ||
+		b.famished(speaker) || b.famished(listener) || b.recentConversation(speaker, listener, tick) || b.recentConversation(listener, speaker, tick) {
+		return spatialEffect{}
+	}
+	view, err := b.Observe(scope, speaker)
+	if err != nil || !view.hasTarget(listener) {
+		return spatialEffect{}
+	}
+	members := b.tableMembers(view)
+	if len(members) < 2 {
+		return spatialEffect{}
+	}
+	ways := b.tableWays(speaker, members)
+	if len(ways) == 0 {
+		return spatialEffect{}
+	}
+	line := ways[seededSample(b.Seed, "table/pick/"+speaker, uint64(tick))%uint64(len(ways))].Line
+	switch line.Intent {
+	case "ask", "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
+		if talk, fail := b.askTable(view, line); fail == nil {
+			answer := talk.payload.Target
+			if answer == "" || answer != b.playerID() && !b.residentBusy(answer, tick) && !b.famished(answer) {
+				return talk
+			}
+		}
+	}
+	return spatialEffect{}
+}
