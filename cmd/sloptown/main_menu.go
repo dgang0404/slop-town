@@ -98,7 +98,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	work := workMenu(scene, town, options, kinds["work"])
 	if town != nil && s.day != nil {
 		if parts := town.WorkParts(scene); len(parts) > 0 {
-			work = append([]menuChoice{s.day.workMenu(parts)}, work...)
+			work = append([]menuChoice{s.shiftMenu(town, scene, parts)}, work...)
 		}
 	}
 	job := opens("Work", "your shift, tasks and hours", work)
@@ -107,9 +107,23 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		_, there := town.WorkPlace(scene)
 		atWork = atWork || there
 	}
+	job.reminder = work[0].reminder
 	if atWork {
 		out = append(out, quick(job))
 	} else {
+		if job.reminder != "" {
+			for i, c := range places {
+				if strings.HasPrefix(c.label, "Go to work"+noteMark) || c.value == "go out" {
+					c.reminder = job.reminder
+					if c.value == "go out" {
+						c.label = "Go outside for work" + noteMark + "step out to the street first"
+					}
+					out = append(out, quick(c))
+					places = slices.Delete(places, i, i+1)
+					break
+				}
+			}
+		}
 		places = append([]menuChoice{job}, places...)
 	}
 	out = append(out, talk[0], quick(opens("Go somewhere", "work, home and places you know", places)), quick(look))
@@ -523,7 +537,7 @@ Listen tells you what's in earshot.`},
 For a game, choose Free time, then Games and sport. For something nearby, select a person or place on the map.
 Choose packs when starting a new town. Loading a save keeps its original selection.`},
 	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Work (under Go somewhere when away), then My hours today, to see when and where you're due.
-Choose Plan my shift to set the pace of each block. Start my shift takes you there and works through the blocks. Type “plan effort 2 hard” to work harder in the second block, then “plan work” to start.
+Choose Plan my shift to set the pace of each block. Auto shows the pace your character will use if you leave a block alone. Start my shift takes you there and works through the blocks. Type “plan effort 2 hard” to work harder in the second block, then “plan work” to start.
 Take it easy saves energy. Work hard improves your chances of good work and tires you sooner. Press a key to step in, then use “carry on” to resume.
 No job? Go into a place of work and choose Apply for work.`},
 	{"looking after yourself", "Where do I eat, sleep and find a toilet?", "food, rest, sleep and the toilet", `Choose Look after yourself. It's always there, and says when you need the toilet.

@@ -1145,3 +1145,25 @@ This checks discovery and startup. Still to check every activity in
 play, including combinations, long-running resident use and smaller
 towns. Fight night currently needs four eligible residents and puts
 all four on the card, leaving no spare opponent in some villages.
+
+### Getting to work and leaving blocks on automatic (31 December)
+
+The previous broad short runs passed, terminal in 221 seconds and
+simulation in 3,938 seconds. The owner wants a reminder near shift
+time and a seeded choice when a block is left alone.
+
+The reminder uses the planned commute and the existing margin before
+work. At home it points outside first. At work it marks Work, the
+planner, Start and the unchosen blocks. The page uses a short wiggle
+and keeps a still mark for reduced motion or animations off. Starting
+a shift remains a choice, including starting late. The worker, day,
+block and town seed give the same automatic pace in the preview and
+during work, including after a late start. A manual pace wins. The
+daily game stays optional. Completed shifts clear their selections.
+This is local play. Multiplayer synchronisation is still ahead.
+
+Build, vet, focused simulation and terminal short checks, view short
+tests and JavaScript syntax passed. In Chromium on a copy of the
+tavern save at 08:47, the 08:48 shift offered hard, normal, easy,
+easy. Choosing normal for the first left three automatic marks.
+Starting exposed the ordinary menu while the shift was running.

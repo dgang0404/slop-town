@@ -79,17 +79,18 @@ type TerminalInput struct {
 // MenuItem is one choice the terminal's Up and Down offer: how it reads, and
 // the command it sends.
 type MenuItem struct {
-	Act   bool       `json:"act,omitempty"`
-	Quick bool       `json:"quick,omitempty"` // Wanted often: the page gives it a place of its own.
-	Ends  string     `json:"ends,omitempty"`  // This ends an open question; here is the question, such as "Talking with Ana Kim".
-	Label string     `json:"label"`
-	Value string     `json:"value,omitempty"`
-	Items []MenuItem `json:"items,omitempty"` // A choice that opens to these.
-	Of    string     `json:"of,omitempty"`    // The thing on the map it's about, by name; "you" for the character.
-	Sure  string     `json:"sure,omitempty"`  // Asked above Items, when going on could be a mistake.
-	Stay  bool       `json:"stay,omitempty"`  // Choosing it leaves the same list open, as a setting does.
-	Ask   string     `json:"ask,omitempty"`   // What to type to finish the command, such as a letter: it follows Value.
-	Back  string     `json:"back,omitempty"`  // On a word to flip: the command for the word before; Value gives the next.
+	Reminder string     `json:"reminder,omitempty"`
+	Act      bool       `json:"act,omitempty"`
+	Quick    bool       `json:"quick,omitempty"` // Wanted often: the page gives it a place of its own.
+	Ends     string     `json:"ends,omitempty"`  // This ends an open question; here is the question, such as "Talking with Ana Kim".
+	Label    string     `json:"label"`
+	Value    string     `json:"value,omitempty"`
+	Items    []MenuItem `json:"items,omitempty"` // A choice that opens to these.
+	Of       string     `json:"of,omitempty"`    // The thing on the map it's about, by name; "you" for the character.
+	Sure     string     `json:"sure,omitempty"`  // Asked above Items, when going on could be a mistake.
+	Stay     bool       `json:"stay,omitempty"`  // Choosing it leaves the same list open, as a setting does.
+	Ask      string     `json:"ask,omitempty"`   // What to type to finish the command, such as a letter: it follows Value.
+	Back     string     `json:"back,omitempty"`  // On a word to flip: the command for the word before; Value gives the next.
 }
 
 func NewTerminal() *Terminal {

@@ -16,7 +16,7 @@ var effortOptions = []struct{ mode, label, note string }{
 	{"hard", "Work hard", "better chance of excellent work, more tiring"},
 }
 
-func (d *dayPlan) workMenu(parts []simulation.ShiftPart) menuChoice {
+func (d *dayPlan) workMenu(parts []simulation.ShiftPart, defaults simulation.ShiftEffort) menuChoice {
 	items := []menuChoice{explained("Start my shift", "plan work", "carry on through quiet blocks")}
 	for _, p := range parts {
 		times := clockText(p.Start) + "–" + clockText(p.End)
@@ -25,9 +25,14 @@ func (d *dayPlan) workMenu(parts []simulation.ShiftPart) menuChoice {
 			continue
 		}
 		label := fmt.Sprintf("Block %d, %s", p.Number, times)
+		pace := d.effort[p.Number-1]
+		if pace == "" {
+			label += " — Auto"
+			pace = defaults[p.Number-1]
+		}
 		var choices []menuChoice
 		for _, o := range effortOptions {
-			if o.mode == d.effort[p.Number-1] || d.effort[p.Number-1] == "" && o.mode == "normal" {
+			if o.mode == pace {
 				label += " — " + o.label
 			}
 			choices = append(choices, explained(o.label, fmt.Sprintf("plan effort %d %s", p.Number, o.mode), o.note))
@@ -58,7 +63,7 @@ func (d *dayPlan) setEffort(out io.Writer, line string, parts []simulation.Shift
 				if fields[3] == o.mode {
 					d.effort[n-1] = o.mode
 					d.so.Effort = d.effort
-					fmt.Fprintf(out, "Block %d — %s. Type “plan work” to start.\n", n, o.label)
+					fmt.Fprintf(out, "Block %d — %s.\n", n, o.label)
 					return
 				}
 			}
@@ -77,9 +82,29 @@ func (d *dayPlan) setGame(out io.Writer, line string, parts []simulation.ShiftPa
 	for _, p := range parts {
 		if err == nil && n > 0 && p.Number == n {
 			d.gameBlock, d.so.GameBlock = n, n
-			fmt.Fprintf(out, "Daily game in block %d. Type “plan work” to start.\n", n)
+			fmt.Fprintf(out, "Daily game in block %d.\n", n)
 			return
 		}
 	}
 	fmt.Fprintln(out, "Choose a remaining work block with “plan game 2”, or use “plan game off”.")
+}
+
+// A reminder follows the route through the menu. A still border remains
+// when motion is disabled. The scheduled time also appears in plain text.
+func (s townSession) shiftMenu(town *simulation.Town, scene simulation.Scene, parts []simulation.ShiftPart) menuChoice {
+	m := s.day.workMenu(parts, town.WorkPaces(scene, simulation.ShiftEffort{}))
+	if start, due := town.ShiftDue(scene); due && !s.day.playing() && !s.day.paused() {
+		m.reminder = "still"
+		if s.narrator != nil && s.narrator.animate {
+			m.reminder = "move"
+		}
+		m.items[0].reminder = m.reminder
+		m.items[0].label = "Start my shift — due at " + clockText(start) + noteMark + "use the automatic pace for any block you leave open"
+		for i, part := range parts {
+			if part.Number > 0 && s.day.effort[part.Number-1] == "" {
+				m.items[i+1].reminder = m.reminder
+			}
+		}
+	}
+	return m
 }

@@ -13,6 +13,7 @@ import (
 
 type menuChoice struct {
 	label, value string
+	reminder     string
 	terminalOnly bool         // Keep keyboard commands out of the graphical Play panel.
 	items        []menuChoice // A choice that opens to more (action_groups.go).
 	ask          string       // What to type after value to finish it, such as "Your letter": the only choices that need typing.
@@ -210,7 +211,7 @@ func asMenuItems(choices []menuChoice) []view.MenuItem {
 		if c.terminalOnly {
 			continue
 		}
-		item := view.MenuItem{Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
+		item := view.MenuItem{Reminder: c.reminder, Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
 		if c.items != nil {
 			item.Items = asMenuItems(c.items)
 		}

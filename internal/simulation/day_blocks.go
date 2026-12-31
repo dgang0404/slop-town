@@ -332,11 +332,7 @@ func (b *Town) blockWork(id string, e SpatialEntity, so BlockSoFar, can blockCan
 		floor, door = b.InteriorID, b.workplaceDoorstep()
 	}
 	if e.Placement.Cell.FloorID != floor || floor == b.InteriorID && !b.inPlace(e.Placement.Cell, floor) {
-		from := e.Placement.Cell
-		if h := b.homeAt(from); h != nil {
-			from = h.Outside
-		}
-		if leave := start - int64(b.streetSteps(from, door)) - int64(b.number(blockLinger)); minute < leave {
+		if leave := b.leaveForShift(e.Placement.Cell, door, start); minute < leave {
 			return b.blockWait(b.now + leave - minute)
 		}
 		if s, ok := can(ActionGoInto, ActionArgs{Target: b.worldPrefix() + "work"}); ok {
@@ -375,7 +371,11 @@ func (b *Town) blockWork(id string, e SpatialEntity, so BlockSoFar, can blockCan
 				return s
 			}
 		}
-		mode = so.Effort.mode(part.Number)
+		effort := so.Effort
+		if effort[part.Number-1] == "" {
+			effort[part.Number-1] = b.blockPace(id, part.Number)
+		}
+		mode = effort.mode(part.Number)
 		break
 	}
 	if s, ok := can(ActionWork, ActionArgs{Stream: mode, Until: "shift"}); ok {

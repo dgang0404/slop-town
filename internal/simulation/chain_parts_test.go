@@ -144,6 +144,10 @@ func TestAShiftToPickFrom(t *testing.T) {
 		t.Fatal("missing shift")
 	}
 	saved := b.now
+	defaults := b.WorkPaces(scene, ShiftEffort{})
+	if _, due := b.ShiftDue(scene); !due || b.now != saved {
+		t.Fatal("missing shift reminder or planning changed time")
+	}
 	for _, part := range parts {
 		if part.Number == 0 {
 			continue
@@ -152,6 +156,15 @@ func TestAShiftToPickFrom(t *testing.T) {
 		effort[part.Number-1] = "hard"
 		scene.tick = tickAt(townDay(saved), part.Start) - 1
 		b.now = scene.tick + 1
+		if b.WorkPaces(scene, ShiftEffort{}) != defaults || b.WorkPaces(scene, effort)[part.Number-1] != "hard" {
+			t.Fatal("changed plan", part)
+		}
+		auto := b.blockWork(player, b.Entities[player], BlockSoFar{}, func(action ActionKind, args ActionArgs) (BlockStep, bool) {
+			return BlockStep{Action: action, Args: args}, true
+		})
+		if defaults[part.Number-1] == "" || auto.Args.Stream != defaults.mode(part.Number) {
+			t.Fatal("automatic pace", part, auto.Args.Stream, defaults)
+		}
 		remaining := b.WorkParts(scene)
 		if len(remaining) == 0 || remaining[0] != part {
 			t.Fatal("wrong part", part, remaining)
@@ -165,6 +178,9 @@ func TestAShiftToPickFrom(t *testing.T) {
 	}
 	b.now = saved
 	scene.tick = tickAt(townDay(saved), parts[len(parts)-1].End) - 1
+	if _, due := b.ShiftDue(scene); due {
+		t.Fatal("still due at payroll")
+	}
 	if step := b.NextInBlock(scene, BlockWork, BlockSoFar{Hurt: b.Entities[player].Hurt}); step.Action != ActionWait {
 		t.Fatal("left before payroll", step)
 	}

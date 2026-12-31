@@ -928,6 +928,7 @@ function panelLevel(title, items, back, path = []) {
     else { showMenu(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
   }) : noteButton(item.label, () => choose(item.value, returnPath(item, path))));
+  buttons.forEach((button, i) => shiftCue(button, items[i]));
   const cancel = items.findIndex(item => item.value === "back");
   if (back && cancel >= 0) buttons[cancel].dataset.back = "";
   if (back && cancel < 0) {
@@ -938,6 +939,14 @@ function panelLevel(title, items, back, path = []) {
   el("do-title").textContent = title || "Go, talk, do";
   el("actions").replaceChildren(...buttons);
   el("do-title").scrollIntoView({block: "nearest"});
+}
+
+function shiftCue(button, item) {
+  if (!item.reminder) return;
+  button.dataset.shift = item.reminder;
+  if (item.quick) {
+    button.append(Object.assign(document.createElement("small"), {textContent: "Shift due"}));
+  }
 }
 
 function noteButton(label, press) {
@@ -1374,6 +1383,7 @@ function actLevel(title, choices, back, path = [], quiet = false) {
       else openAct(item.value, actLook, "", returnPath(item, path));
     });
   }
+  [...actList.children].forEach((button, i) => shiftCue(button, choices[i]));
   actBack(back || (docked && actLook ? closeMenu : null));
   if (docked) el("commands").scrollTop = 0;
   actDialog.scrollTop = 0;

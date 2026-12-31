@@ -4,14 +4,15 @@ package main
 import (
 	"github.com/dgang0404/slop-town/internal/simulation"
 	"io"
+	"strings"
 	"testing"
 )
 
 func TestShiftMenuEffort(t *testing.T) {
 	d := dayPlan{}
 	parts := []simulation.ShiftPart{{Start: 690, End: 750}, {Start: 750, End: 900, Number: 3}}
-	menu := d.workMenu(parts)
-	if menu.items[0].value != "plan work" {
+	menu := d.workMenu(parts, simulation.ShiftEffort{"normal", "easy", "hard", "normal"})
+	if menu.items[0].value != "plan work" || !strings.Contains(menu.items[2].label, "Auto — Work hard") {
 		t.Fatal(menu)
 	}
 	for _, item := range menu.items[2].items {
@@ -31,7 +32,7 @@ func TestPickOneWorkGame(t *testing.T) {
 	d := dayPlan{}
 	parts := []simulation.ShiftPart{{Number: 1}, {Number: 2}}
 	for _, n := range []int{1, 2} {
-		choices := d.workMenu(parts).items[n].items
+		choices := d.workMenu(parts, simulation.ShiftEffort{"normal", "easy", "hard", "normal"}).items[n].items
 		d.setGame(io.Discard, choices[len(choices)-1].value, parts)
 		if d.gameBlock != n || d.so.GameBlock != n {
 			t.Fatal(d.gameBlock)

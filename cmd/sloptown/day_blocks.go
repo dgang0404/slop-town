@@ -141,7 +141,7 @@ func (s townSession) planMenu(scene simulation.Scene) (out []menuChoice) {
 	}
 	for _, block := range town.DayBlocks(scene) {
 		if block == simulation.BlockWork && s.day != nil {
-			out = append(out, s.day.workMenu(town.WorkParts(scene)))
+			out = append(out, s.shiftMenu(town, scene, town.WorkParts(scene)))
 			continue
 		}
 		out = append(out, explained(capitalized(simulation.BlockWords(block)), planWord+" "+block, blockNotes[block]))
@@ -285,6 +285,9 @@ func (d *dayPlan) failed(key string) {
 // next begins the next part of the day, or ends the plan.
 func (d *dayPlan) next(out io.Writer) {
 	work := d.blocks[0] == simulation.BlockWork
+	if work {
+		d.effort, d.gameBlock = simulation.ShiftEffort{}, 0
+	}
 	d.blocks, d.begun = d.blocks[1:], false
 	if len(d.blocks) == 0 {
 		d.on = false

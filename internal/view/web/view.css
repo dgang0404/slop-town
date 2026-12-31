@@ -527,3 +527,14 @@ body.starting.typing #terminal { display: flex !important; flex: 1 }
 #play #act-dialog { position: static; width: 100%; margin: 0; box-sizing: border-box; max-height: none; box-shadow: none }
 #play:has(#act-dialog[open]) #do { display: none }
 :is(#act-list, #actions) button:not(:focus-visible):not(:hover) small { display: none }
+
+/* A brief nudge on opening the menu, with a steady cue for reduced motion. */
+button[data-shift] { box-shadow: inset 4px 0 var(--amber) }
+:is(#act-list, #actions) button[data-shift] small:last-child { color: var(--amber) }
+@media (prefers-reduced-motion: no-preference) {
+  button[data-shift="move"] { animation: shift-due .48s ease-in-out 2 }
+}
+@keyframes shift-due {
+  25%, 75% { transform: translateX(3px) }
+  50% { transform: translateX(-2px) }
+}
