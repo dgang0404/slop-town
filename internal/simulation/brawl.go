@@ -75,6 +75,7 @@ type Fighter struct {
 	Fired       bool   `json:",omitempty"` // Cast since the last change.
 	SavedMana   int    `json:",omitempty"` // Slop sets the previous shield aside.
 	Recovery    int    `json:",omitempty"` // Sixteenths of the next shield point.
+	MendFrom    int64  `json:",omitempty"` // When the caster can heal from another splash.
 	CastAt      int64  `json:",omitempty"`
 	FireWaste   int64  `json:",omitempty"`
 	FastSince   int64  `json:",omitempty"` // Second speed uses three turns of fire per turn.
@@ -315,10 +316,10 @@ func (b *Town) takeBlow(id string, e *SpatialEntity, harm int, blow Blow, tick i
 	if b.spells() && harm+blow.Shield > 0 {
 		f.Recovery = 0
 		f.Shield, f.ShieldAt, f.HitAt = max(0, f.Shield-blow.Shield), tick, tick
-		if blow.Kind == kindWater || blow.Kind == kindIce { // It has to get through to the skin or the shield alike.
+		if harm > 0 && (blow.Kind == kindWater || blow.Kind == kindIce) { // The shield keeps the effect off too.
 			f.Effect, f.EffectUntil = blow.Kind, tick+effectLasts
 		}
-		if blow.Kind == kindWater {
+		if harm > 0 && blow.Kind == kindWater {
 			// The shield already pauses for the duration of a soaking.
 			f.PowerFrom = max(f.PowerFrom, tick) + 1
 		}

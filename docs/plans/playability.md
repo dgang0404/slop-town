@@ -1407,3 +1407,35 @@ Now a walk-in can take the empty place once the bout is due, before
 the call or any bets. On the second play I signed up at 8.11 pm
 against Laura Vega and betting opened. Build, vet, the missing
 boxer test and the errand save and restore test passed.
+
+### Spell reach and the Hard playthrough
+
+On reopening the fight night save the bout started. Laura swung,
+missed, then broke through my Ice shield. I saved and reopened
+during the bout, hit back, tried a heavy blow, guarded and gave in.
+Laura won and held out a hand at 8.33 pm. With both packs on,
+boxing still has passive shields. Nobody can cast in the ring.
+
+The town measures five feet per square. Fire's nine sparks fade
+with distance out to 90 feet and light Gas. Electric grows stronger
+at range and reaches 300 feet. Gas reaches 160 feet and bursts
+within eight feet. Water, Ice and Slop reach 150 feet. Ice catches
+opponents sharing a square. Slop splashes within six feet and can
+heal the caster once in three turns. A shield that takes the whole
+hit keeps off a chill or soaking. Secondary damage from spells
+only hits people already fighting the caster. A Slop guard burst
+is still dangerous to anyone nearby.
+
+These are two implementations. Town turns resolve a shot at a
+person, using the centred hit for a successful volley. They don't
+track each spark, wall bounces, height, momentum or the time a
+projectile spends in flight. The arcade's kill unlocks don't gate
+the town's six choices. The two modes don't exchange a live fight.
+
+Build, vet and 21 focused short tests passed, including all pack
+starts, both terminal fights, six choices on Hard, range, shield
+effects, splash healing and restore. In 18 staged matchups run
+12 times each on seed 42 the townsfolk used powers, spells and
+changes of kind. These trials check choices during a fight. They
+don't measure how often residents start fights in ordinary play.
+The wider package checks still need their final result.

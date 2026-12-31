@@ -538,8 +538,10 @@ func journalFightLine(b *Town, sentence string) (string, bool) {
 // Fighting reports whether two people have come to blows lately, whoever
 // struck first.
 func (s Scene) Fighting(b *Town, other string) bool {
-	one := s.ObserverID
+	return b.fightingAt(s.ObserverID, other, s.tick)
+}
+func (b *Town) fightingAt(one, other string, tick int64) bool {
 	return b.boxing(one, other) || slices.ContainsFunc(b.Fights, func(f Fight) bool {
-		return f.activeAt(s.tick) && (f.Attacker == one && f.Victim == other || f.Attacker == other && f.Victim == one)
+		return f.activeAt(tick) && (f.Attacker == one && f.Victim == other || f.Attacker == other && f.Victim == one)
 	})
 }

@@ -240,6 +240,11 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 			return spatialEffect{}, failure
 		}
 	}
+	other := b.fighter(target, them)
+	share := spellShare(f.Kind, other.Kind, spellFeet(actor.Placement.Cell, them.Placement.Cell))
+	if share == 0 {
+		return spatialEffect{}, &actionFailure{"target_unavailable", b.packLine("fail-cast-far", "That spell won't reach.")}
+	}
 	extra := 0
 	if f.Kind != kindSlop {
 		if f.Shield < 1 {
@@ -254,7 +259,6 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 	f.Guard, f.ShieldAt = 0, max(f.ShieldAt, b.now)
 	b.practice(&actor.Magic, &actor.MagicPractice, &actor.MagicTick, mostMagic, b.now)
 	actor.Fighter, actor.Seated, actor.HiddenBehind = &f, false, ""
-	other := b.fighter(target, them)
 	die := 1 + int(seededSample(b.Seed, "cast/"+id+"/"+target, uint64(b.now))%20)
 	blow := Blow{Kind: f.Kind, Flanked: b.flanked(target, id), Unseen: b.unseenBy(id, target)}
 	bonus := b.rollBonus(id, actor, actor.Magic)
@@ -266,12 +270,10 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 		defence += flankAdds // Some of them is behind something.
 	}
 	blow.How = blowHow(die, bonus, defence)
-	harm := blowHarm(2+(atLeastOne(actor.Intellect)-1)/2+practiceHarm(actor.Magic)+extra, blow.How, false)
+	base := 2 + (atLeastOne(actor.Intellect)-1)/2 + practiceHarm(actor.Magic) + extra
+	harm := spellDamage(base, blow.How, share)
 	if f.Kind == kindSlop && other.Kind == kindSlop {
-		healed := 0
-		if harm > 0 {
-			healed = min(harm+1, b.mostHealth()-other.Health)
-		}
+		healed := min(base+2, b.mostHealth()-other.Health)
 		return spatialEffect{kind: "slop_mended", payload: EventPayload{Target: target, Value: uint64(max(0, healed))}, entityID: id, entity: actor,
 			message: fillVars(b.packLine("brawl-mend", "The slop runs over {name} and closes what's open."), map[string]string{"name": name})}, nil
 	}
@@ -515,6 +517,10 @@ func (b *Town) mendedBySlop(event Event) {
 // whoever is slop, a point off everyone else. It's a blow like any other to
 // those it hurts, and to whoever sees.
 func (b *Town) blasted(event Event) {
+	if event.Kind == "actor_attacked" || event.Kind == "slop_mended" {
+		b.splash(event)
+		return
+	}
 	if event.Kind != "actor_defended" || event.Payload.Body != kindSlop {
 		return
 	}
