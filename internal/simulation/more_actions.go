@@ -96,7 +96,7 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if b.canGrab(id) {
 			offer(ActionGrab, ActionArgs{}) // brawl_hand.go
 		}
-		b.magicOptions(view, b.underAttack(id), offer)
+		b.magicOptions(offer)
 	}
 	offer(ActionRun, ActionArgs{}) // running.go
 	offer(ActionRun, ActionArgs{Body: "stop"})
@@ -164,7 +164,7 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		}
 		if b.spells() {
 			offer(ActionCast, args) // brawl_magic.go
-			if b.underAttack(id) {
+			if b.fighter(id, e).Kind == kindElectric {
 				offer(ActionPower, args) // Beside them at once, for electric.
 			}
 		}

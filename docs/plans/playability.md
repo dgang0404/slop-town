@@ -1364,3 +1364,28 @@ the whole fight night and purse tests, the shared menu and every
 pack's startup checks passed. The small-card check found a free
 opponent on village seed 3. It put the two people at the ring to
 check eligibility separately from the walk.
+
+### Magic with Brawler
+
+Compared main with arcade-underslop at 8c0cc517. Kept the town in
+turns and the separate arcade in first person, as agreed in mods.md.
+Followed the arcade's later owner decisions where the old town
+numbers differ. Free time → Magic works before trouble starts. Fight
+→ Magic offers the same powers during a street fight. The menu
+uses the character's own kind and legal choices on Hard.
+
+Use a combat turn for one second of a power. Fire has 30 turns at
+double pace. Switching to triple pace spends the remaining time
+three times as fast. Gas flies for 20 and Electric reaches 100 feet.
+Changing during a power cuts it short and starts the four-turn wait.
+Cycling without casting is free. Switching after casting sets a
+four-turn wait for the next change after another cast. Slop sets
+mana aside, protects a full-health person from a single lethal hit
+and bursts within 25 feet in sight. The shield recovers three points
+in four turns, three times as fast guarding, after the hit delay.
+These apply to both sides. Townsfolk can also choose powers when
+fighting, including closing distance and keeping out of reach.
+
+Build, vet, focused short checks for combat, the menu and all pack
+starts passed. Chromium on Hard seed 42 with both packs let me change
+from Ice to Fire and use both speeds. No arcade files changed.

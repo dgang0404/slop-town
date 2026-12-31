@@ -17,8 +17,8 @@ import (
 //   - The shield is mana. Health is 10 and the shield 10 (13 for water and
 //     ice). A spell costs a point and a blow is free. A hit comes off the
 //     shield first, and what gets through comes off the health. The ring counts
-//     for both. Two turns
-//     after the last hit it comes back, a point a turn, and three times as fast
+//     for both. Three turns
+//     after the last hit it starts recovering, three points in four turns, three times as fast
 //     behind a guard.
 //   - Slop is free to cast and has no shield. It heals whoever is slop, and
 //     hurts everyone else. Guarding as slop gives back a little health and
@@ -26,8 +26,8 @@ import (
 //   - Powers. Fire doubles your pace, gas flies out of a fist's reach, and
 //     electric is somewhere else at once. Water soaks and ice chills whoever
 //     they hit, and both bite harder when mana is low.
-//   - Changing kind can go with a spell. The more mana, the longer before the
-//     next change.
+//   - Changing kind can go with a spell. A switch after casting starts a wait.
+//     Cycling without casting is free.
 const ThemeMagic = "magic"
 
 const (
@@ -40,15 +40,19 @@ const (
 
 	spellHealth    = 10 // Health where people have a shield too.
 	fullShield     = 10
-	steadyShield   = 3  // More of it for water and ice, which have no power to use.
-	shieldRests    = 2  // Turns after a hit before the shield starts back.
-	shieldEvery    = 1  // Turns a point takes.
-	guardMends     = 2  // Points more for a turn on guard, which makes it three times as fast.
-	powerLasts     = 20 // Turns of pace or flight.
+	steadyShield   = 3 // More of it for water and ice, which have no power to use.
+	shieldRests    = 3
+	manaPoint      = 16 // One quarter of a point, split again for a soaking.
+	manaRate       = 12 // Three points in four turns.
+	guardRate      = 3
+	fireLasts      = 30
+	flatCost       = 3
+	switchWait     = 4
+	powerLasts     = 20 // Turns of flight.
 	powerWaits     = 4  // Turns between powers.
 	effectLasts    = 3  // Turns someone is soaked or chilled.
 	chillHarder    = 2  // Off a chilled fighter's roll.
-	blastReach     = 3  // Squares: fifteen feet.
+	blastReach     = 5  // Five feet a square, twenty-five feet in all.
 	teleportReach  = 20 // Squares: a hundred feet.
 	mostMagic      = 10
 	untrainedMagic = 1
@@ -98,19 +102,33 @@ func mostShield(kind string) int {
 
 // recoverShield brings a fighter's shield up to now.
 func (b *Town) recoverShield(f *Fighter) {
+	if b.now <= f.ShieldAt {
+		return
+	}
 	from := f.ShieldAt
 	if f.HitAt > 0 {
 		from = max(from, f.HitAt+shieldRests)
 	}
-	if b.now <= from {
-		return
+	// A cast occupies two thirds of the following second in the arcade.
+	// A whole turn here represents a second, so only one third can recover.
+	if b.now > from {
+		ticks := min(b.now-from, int64(fullShield+steadyShield)*manaPoint)
+		amount := int(ticks) * manaRate
+		if f.CastAt > 0 && f.CastAt == from {
+			amount -= manaRate * 2 / 3
+		}
+		addMana(f, amount)
 	}
-	gained := (b.now - from) / shieldEvery
-	if f.Shield = min(mostShield(f.Kind), f.Shield+int(gained)); f.Shield == mostShield(f.Kind) {
-		f.ShieldAt = b.now
-		return
+	f.ShieldAt = b.now
+}
+
+func addMana(f *Fighter, amount int) {
+	total := f.Recovery + amount
+	f.Shield = min(mostShield(f.Kind), f.Shield+total/manaPoint)
+	f.Recovery = total % manaPoint
+	if f.Shield == mostShield(f.Kind) {
+		f.Recovery = 0
 	}
-	f.ShieldAt = from + gained*shieldEvery
 }
 
 // lowMana reports whether a kind is down to where it runs hot: 40% for ice,
@@ -144,7 +162,11 @@ func (b *Town) strides(id string) int {
 		n = 2 // running.go
 	}
 	if b.quickened(id) {
-		n *= 2
+		if b.Entities[id].Fighter.FastSince != 0 {
+			n *= 3
+		} else {
+			n *= 2
+		}
 	}
 	if b.suffers(id, kindIce) {
 		n = max(1, n/2)
@@ -160,24 +182,24 @@ func (b *Town) changeKind(f *Fighter, kind string) *actionFailure {
 	if f.Kind == kind {
 		return &actionFailure{"action_unavailable", fillVars(b.packLine("fail-magic-same", "You're {kind} already."), map[string]string{"kind": kind})}
 	}
-	if wait := f.SwitchFrom - b.now; wait > 0 {
+	if wait := f.SwitchFrom - b.now; f.Fired && wait > 0 {
 		return &actionFailure{"action_unavailable", fillVars(b.packLine("fail-magic-wait", "You can't change again yet. Turns to wait: {n}."), map[string]string{"n": strconv.FormatInt(wait, 10)})}
 	}
-	most := mostShield(f.Kind)
-	if kind == kindSlop && f.Shield < most {
-		return &actionFailure{"action_unavailable", b.packLine("fail-magic-slop", "Changing to slop takes all your mana, and you haven't got it all.")}
-	}
 	if f.PowerUntil > b.now {
-		f.PowerUntil, f.PowerFrom = 0, b.now+powerWaits // Cut short, and the wait starts here.
+		f.PowerFrom = b.now + powerWaits
 	}
-	switch { // By the mana before.
-	case f.Kind == kindSlop:
-		f.Shield, f.SwitchFrom = mostShield(kind)/2, b.now
-	case f.Shield >= most:
-		f.SwitchFrom = b.now + 2
-	case f.Shield*4 >= most*3:
-		f.SwitchFrom = b.now + 1
+	f.PowerUntil, f.FastSince, f.FireWaste = 0, 0, 0
+	if f.Fired {
+		f.SwitchFrom = b.now + switchWait
 	}
+	f.Fired = false
+	if f.Kind == kindSlop {
+		f.Shield, f.SavedMana = f.SavedMana, 0
+	}
+	if kind == kindSlop {
+		f.SavedMana = f.Shield
+	}
+	f.Recovery = 0
 	f.Kind = kind
 	f.Shield = min(f.Shield, mostShield(kind))
 	f.ShieldAt = b.now
@@ -197,6 +219,9 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 	id := view.ObserverID
 	if !b.spells() {
 		return spatialEffect{}, b.noSpells()
+	}
+	if b.inBout(id) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-ring-magic", "Fists only in the ring.")}
 	}
 	them := b.Entities[target]
 	if target == id || them.Kind != Actor || them.Dead {
@@ -225,6 +250,7 @@ func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind stri
 		}
 		f.Shield--
 	}
+	f.Fired, f.CastAt = true, b.now
 	f.Guard, f.ShieldAt = 0, max(f.ShieldAt, b.now)
 	b.practice(&actor.Magic, &actor.MagicPractice, &actor.MagicTick, mostMagic, b.now)
 	actor.Fighter, actor.Seated, actor.HiddenBehind = &f, false, ""
@@ -268,7 +294,11 @@ func (b *Town) shielded(blow *Blow, harm int, id string, f Fighter) int {
 	}
 	blow.Shield = min(harm, f.Shield)
 	if harm -= blow.Shield; harm > 0 && blow.Shot {
-		return shotThrough(harm, blow.Thing, f.Kind) // brawl_arms.go
+		harm = shotThrough(harm, blow.Thing, f.Kind)
+	}
+	// A single hit cannot fell a person using Slop at full health.
+	if f.Kind == kindSlop && f.Health == spellHealth {
+		harm = min(harm, spellHealth-1)
 	}
 	return harm
 }
@@ -277,6 +307,9 @@ func (b *Town) shielded(blow *Blow, harm int, id string, f Fighter) int {
 func (b *Town) planSwitch(id string, actor SpatialEntity, kind string) (spatialEffect, *actionFailure) {
 	if !b.spells() {
 		return spatialEffect{}, b.noSpells()
+	}
+	if b.inBout(id) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-ring-magic", "Fists only in the ring.")}
 	}
 	f := b.fighter(id, actor)
 	if failure := b.changeKind(&f, kind); failure != nil {
@@ -287,11 +320,34 @@ func (b *Town) planSwitch(id string, actor SpatialEntity, kind string) (spatialE
 		message: fillVars(b.packLine("brawl-switch-"+kind, "You change to {kind}."), map[string]string{"kind": kind})}, nil
 }
 
+// fireSpeed keeps the remaining heat in ordinary turns. A second press
+// spends it three times as fast. Keep the last partial turn when easing off.
+func (f *Fighter) fireSpeed(now int64) {
+	switch {
+	case f.PowerUntil <= now:
+		f.FastSince = 0
+		f.PowerUntil = now + fireLasts
+	case f.FastSince == 0:
+		left := f.PowerUntil - now
+		f.FastSince = now
+		f.PowerUntil = now + (left+flatCost-1)/flatCost
+		f.FireWaste = (f.PowerUntil-now)*flatCost - left
+	default:
+		f.FastSince = 0
+		f.PowerUntil = now + (f.PowerUntil-now)*flatCost - f.FireWaste
+		f.FireWaste = 0
+	}
+	f.PowerFrom = f.PowerUntil + powerWaits
+}
+
 // planPower is the kind's own power: pace, flight, or being elsewhere.
 func (b *Town) planPower(view Observation, actor SpatialEntity, place string, byName bool) (spatialEffect, *actionFailure) {
 	id := view.ObserverID
 	if !b.spells() {
 		return spatialEffect{}, b.noSpells()
+	}
+	if b.inBout(id) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-ring-magic", "Fists only in the ring.")}
 	}
 	f := b.fighter(id, actor)
 	no := func(line, fallback string) (spatialEffect, *actionFailure) {
@@ -304,16 +360,20 @@ func (b *Town) planPower(view Observation, actor SpatialEntity, place string, by
 		return no("fail-power-none", "Being {kind} has no power to use. It's in your shield, and in every hit.")
 	case f.Kind == kindSlop:
 		return no("fail-power-slop", "Slop's power is in guarding: defend.")
-	case f.PowerUntil > b.now:
+	case f.PowerUntil > b.now && f.Kind != kindFire:
 		return no("fail-power-on", "It's still going.")
-	case f.PowerFrom > b.now && !lowMana(f):
+	case f.PowerUntil <= b.now && f.PowerFrom > b.now:
 		return no("fail-power-wait", "Not yet. Turns to wait: {n}.")
 	}
 	message := ""
 	switch f.Kind {
 	case kindFire:
-		f.PowerUntil, f.PowerFrom = b.now+powerLasts, b.now+powerLasts+powerWaits
-		message = b.packLine("brawl-power-fire", "Heat runs down your legs. You're twice as quick.")
+		f.fireSpeed(b.now)
+		if f.FastSince != 0 {
+			message = b.packLine("brawl-power-race", "You race flat out. The heat burns away faster.")
+		} else {
+			message = b.packLine("brawl-power-fire", "Heat runs down your legs. You're twice as quick.")
+		}
 	case kindGas:
 		if !b.outdoors(actor.Placement.Cell) {
 			return no("fail-power-inside", "There's no room to fly in here.")
@@ -331,6 +391,9 @@ func (b *Town) planPower(view Observation, actor SpatialEntity, place string, by
 		actor.Placement.Cell = to
 		f.PowerFrom = b.now + powerWaits
 		message = b.packLine("brawl-power-electric", "There's a crack, and you're standing somewhere else.")
+	}
+	if lowMana(f) {
+		f.PowerFrom = f.PowerUntil
 	}
 	f.Guard = 0
 	actor.Fighter, actor.Seated, actor.HiddenBehind = &f, false, ""
@@ -398,6 +461,9 @@ func (b *Town) planLand(id string, actor SpatialEntity) (spatialEffect, *actionF
 	}
 	f := b.fighter(id, actor)
 	f.PowerUntil, f.PowerFrom = 0, b.now+powerWaits
+	if lowMana(f) {
+		f.PowerFrom = b.now
+	}
 	actor.Fighter = &f
 	return spatialEffect{kind: "magic_changed", payload: EventPayload{Body: ActionLandBody}, entityID: id, entity: actor, message: b.packLine("brawl-land", "You come down, and your heels find the ground.")}, nil
 }
@@ -412,16 +478,23 @@ func (b *Town) guardMagic(f *Fighter) (blast bool) {
 		return false
 	}
 	if f.Kind != kindSlop {
-		if f.HitAt == 0 || b.now-f.HitAt >= shieldRests {
-			f.Shield = min(mostShield(f.Kind), f.Shield+guardMends)
+		if f.HitAt == 0 || b.now-f.HitAt > shieldRests {
+			rate := manaRate
+			if f.CastAt > 0 && b.now == f.CastAt+1 {
+				rate /= 3
+			}
+			addMana(f, rate*(guardRate-1))
 		}
 		return false
 	}
-	if f.PowerFrom > b.now && f.Health*10 > b.mostHealth() {
+	if f.PowerFrom > b.now {
 		return false
 	}
-	f.Health = min(b.mostHealth(), f.Health+1)
 	f.PowerFrom = b.now + powerWaits
+	if f.Health*10 <= b.mostHealth() {
+		f.PowerFrom = b.now + 1
+	}
+	f.Health = min(b.mostHealth(), f.Health+2)
 	return true
 }
 
@@ -438,7 +511,7 @@ func (b *Town) mendedBySlop(event Event) {
 	b.Entities[event.Payload.Target] = e
 }
 
-// blasted is everyone within fifteen feet of a slop's guard: a point back for
+// blasted is everyone within twenty-five feet of a slop's guard: two points back for
 // whoever is slop, a point off everyone else. It's a blow like any other to
 // those it hurts, and to whoever sees.
 func (b *Town) blasted(event Event) {
@@ -446,15 +519,16 @@ func (b *Town) blasted(event Event) {
 		return
 	}
 	from := b.Entities[event.ActorID].Placement.Cell
+	sight := b.opaqueCells(from.FloorID)
 	for _, id := range b.sortedActors() {
 		e := b.Entities[id]
 		at := e.Placement.Cell
-		if id == event.ActorID || e.Dead || e.down() || at.FloorID != from.FloorID || chebyshev(at, from) > blastReach || b.building(at) != b.building(from) {
+		if id == event.ActorID || e.Dead || e.down() || at.FloorID != from.FloorID || (at.X-from.X)*(at.X-from.X)+(at.Y-from.Y)*(at.Y-from.Y) > blastReach*blastReach || !sight.canSee(from.X, from.Y, at.X, at.Y) || b.building(at) != b.building(from) {
 			continue
 		}
 		f := b.fighter(id, e)
 		if f.Kind == kindSlop {
-			b.mendedBySlop(Event{Kind: "slop_mended", ActorID: event.ActorID, Payload: EventPayload{Target: id, Value: 1}})
+			b.mendedBySlop(Event{Kind: "slop_mended", ActorID: event.ActorID, Payload: EventPayload{Target: id, Value: 2}})
 			continue
 		}
 		blow := Blow{How: blowClean, Kind: kindSlop}
@@ -497,22 +571,43 @@ func (b *Town) castMove(id, foe string, near bool) (Proposal, bool) {
 			return Proposal{Action: ActionDefend}, true
 		}
 		if them.Kind == kindSlop {
+			if f.SavedMana > 0 && (!f.Fired || b.now >= f.SwitchFrom) {
+				return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe, Body: b.naturalKind(id)}}, true
+			}
 			return Proposal{}, false // It would only heal them.
 		}
 		return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe}}, true
 	}
-	if f.Shield < 1 {
+	// A defender can set aside a depleted shield. A fighter who prefers
+	// getting close can use speed or teleport. Flight keeps a caster clear.
+	if f.Shield < 1 && them.Kind != kindSlop && (!f.Fired || f.SwitchFrom <= b.now) {
+		return Proposal{Action: ActionCast, Args: ActionArgs{Body: kindSlop, Target: foe}}, true
+	}
+	if f.PowerFrom <= b.now && f.PowerUntil <= b.now && roll("power") < uint64(4*atLeastOne(e.Intellect)) {
+		switch {
+		case f.Kind == kindGas && near && b.outdoors(e.Placement.Cell) && f.Shield > 0:
+			return Proposal{Action: ActionPower}, true
+		case f.Kind == kindFire && !near && e.Fighting >= e.Magic:
+			return Proposal{Action: ActionPower}, true
+		case f.Kind == kindElectric && !near && e.Fighting >= e.Magic && b.Entities[foe].Placement.Cell.FloorID == e.Placement.Cell.FloorID:
+			goal := b.Entities[foe].Placement.Cell
+			if slices.ContainsFunc(b.landings(e.Placement.Cell), func(at CellPosition) bool { return inReach(at, goal) }) {
+				return Proposal{Action: ActionPower, Args: ActionArgs{Target: foe}}, true
+			}
+		}
+	}
+	if f.Shield < 1 || !near && b.quickened(id) && e.Fighting >= e.Magic {
 		return Proposal{}, false
 	}
 	body := ""
-	if f.SwitchFrom <= b.now && f.Kind != kindSlop { // The clever see what beats what.
+	if !f.Fired || f.SwitchFrom <= b.now { // The clever see what beats what.
 		if beats := beatenBy(them.Kind); beats != "" && beats != f.Kind && roll("switch") < uint64(6*atLeastOne(e.Intellect)) {
 			body = beats
 		}
 	}
 	fist := 2*atLeastOne(b.strengthNow(e)) + 3*e.Fighting
 	spell := 2*atLeastOne(e.Intellect) + 3*e.Magic + 10
-	if near && roll("fist")%uint64(fist+spell) < uint64(fist) && !b.flying(foe) {
+	if near && roll("fist")%uint64(fist+spell) < uint64(fist) && !b.flying(foe) && !b.flying(id) {
 		return Proposal{}, false
 	}
 	return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe, Body: body}}, true
@@ -534,7 +629,7 @@ func (b *Town) escapeMove(id string, home CellPosition) (Proposal, bool) {
 		return Proposal{}, false
 	}
 	f := b.fighter(id, e)
-	if f.PowerUntil > b.now || f.PowerFrom > b.now && !lowMana(f) {
+	if f.PowerUntil > b.now || f.PowerFrom > b.now {
 		return Proposal{}, false
 	}
 	switch f.Kind {
@@ -558,17 +653,25 @@ func (b *Town) escapeMove(id string, home CellPosition) (Proposal, bool) {
 }
 
 // magicOptions offers what can be cast or changed now.
-func (b *Town) magicOptions(view Observation, fighting bool, offer func(ActionKind, ActionArgs)) {
+func (b *Town) magicOptions(offer func(ActionKind, ActionArgs)) {
 	if !b.spells() {
 		return
 	}
 	offer(ActionLand, ActionArgs{})
-	if fighting {
-		offer(ActionPower, ActionArgs{})
-		for _, kind := range append(slices.Clone(magicKinds), kindSlop) {
-			offer(ActionSwitch, ActionArgs{Body: kind})
-		}
+	offer(ActionPower, ActionArgs{})
+	for _, kind := range append(slices.Clone(magicKinds), kindSlop) {
+		offer(ActionSwitch, ActionArgs{Body: kind})
 	}
+}
+
+// MagicInHand is the observer's own active magic, including the first kind
+// before they've thrown anything. No other person's shield is shown.
+func (b Town) MagicInHand(scene Scene) string {
+	if !b.spells() {
+		return ""
+	}
+	b.now = scene.Tick() + 1
+	return b.fighter(scene.ObserverID, b.Entities[scene.ObserverID]).Kind
 }
 
 // spellTold is a spell in words: how it's thrown, where it goes, and what
@@ -677,7 +780,7 @@ func (b *Town) validMagic(id string, e SpatialEntity) error {
 		}
 		return nil
 	}
-	if !b.spells() || f.Kind != kindSlop && !slices.Contains(magicKinds, f.Kind) || f.Shield < 0 || f.Shield > mostShield(f.Kind) {
+	if f.SavedMana < 0 || f.SavedMana > mostShield(kindIce) || f.Recovery < 0 || f.Recovery >= manaPoint || f.SavedMana != 0 && f.Kind != kindSlop || !b.spells() || f.Kind != kindSlop && !slices.Contains(magicKinds, f.Kind) || f.Shield < 0 || f.Shield > mostShield(f.Kind) {
 		return fmt.Errorf("invalid magic kind for %q", id)
 	}
 	return nil

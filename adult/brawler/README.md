@@ -24,3 +24,24 @@ An adults-only pack. It switches on the brawler's fights, for the player and the
 - The law can be shaken off, run from or beaten.
 
 Check it with `go run ./cmd/packcheck` from the game folder, after the pack is linked into `mods/`.
+
+## Finding fights on Hard
+
+After the announcement, open **Free time → Go to fight night**.
+At the ring choose **Put my name down to box**. You need an eligible
+opponent. Agreed boxing uses fists. Other fights can bring the law.
+
+With **Magic** enabled too, use **Free time → Magic** before a fight.
+Pick someone nearby to cast at them. During a fight, use **Fight** for
+attacks and defence and **Fight → Magic** for powers and changes.
+
+- Fire speeds you up. Use power again to run flat out or ease off.
+- Gas lets you fly outside. Land to come down.
+- Electric lets you teleport near someone in sight.
+- Ice and Water have larger shields. Ice chills and Water soaks.
+- Slop sets your mana aside and restores it when you leave. Its
+  spells heal other Slop users. Defending can cause a burst that
+  hurts people nearby, so watch who's around you.
+
+You can cycle freely until you cast. Changing after casting starts a
+four-turn wait that matters once you cast again.

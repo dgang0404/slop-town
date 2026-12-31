@@ -145,16 +145,32 @@ func TestChangingKind(t *testing.T) {
 		ok     bool
 		left   int
 		wait   int64
-	}{{kindFire, 10, kindIce, true, 10, 2}, {kindFire, 8, kindGas, true, 8, 1}, {kindFire, 7, kindGas, true, 7, 0}, {kindIce, 13, kindFire, true, 10, 2},
-		{kindFire, 9, kindSlop, false, 9, 0}, {kindFire, 10, kindSlop, true, 0, 2}, {kindSlop, 0, kindFire, true, 5, 0}, {kindFire, 10, kindFire, false, 10, 0}} {
+	}{{kindFire, 10, kindIce, true, 10, 0}, {kindFire, 8, kindGas, true, 8, 0}, {kindIce, 13, kindFire, true, 10, 0},
+		{kindFire, 9, kindSlop, true, 0, 0}, {kindFire, 10, kindSlop, true, 0, 0}, {kindSlop, 0, kindFire, true, 0, 0}, {kindFire, 10, kindFire, false, 10, 0}} {
 		f := Fighter{Health: 10, Kind: k.from, Shield: k.shield, ShieldAt: 100}
 		failure := b.changeKind(&f, k.to)
 		if (failure == nil) != k.ok || f.Shield != k.left || max(0, f.SwitchFrom-100) != k.wait {
 			t.Error(k, failure, f)
 		}
 	}
-	// Behind a guard it's three points a turn, the waiting done, and none before.
-	for wait, want := range map[int64]int{1: 2, 3: 5} {
+	// Only a change after casting starts a wait, and Slop keeps the old mana.
+	caster := Fighter{Kind: kindFire, Shield: 6, Fired: true}
+	if b.changeKind(&caster, kindSlop) != nil || caster.SwitchFrom != 104 || caster.Shield != 0 || caster.SavedMana != 6 {
+		t.Fatal(caster)
+	}
+	if b.changeKind(&caster, kindWater) != nil || caster.Shield != 6 {
+		t.Fatal(caster)
+	}
+	caster.Fired = true
+	if b.changeKind(&caster, kindIce) == nil {
+		t.Fatal("changed early after two casts")
+	}
+	b.now = 104
+	if b.changeKind(&caster, kindIce) != nil {
+		t.Fatal("still waiting")
+	}
+	// A guard trebles recovery once the delay is up.
+	for wait, want := range map[int64]int{1: 2, 3: 2, 4: 4} {
 		b.now = 100 + wait
 		f := Fighter{Health: 10, Kind: kindFire, Shield: 2, ShieldAt: 100, HitAt: 100}
 		b.recoverShield(&f)
@@ -162,8 +178,8 @@ func TestChangingKind(t *testing.T) {
 			t.Errorf("on guard %d turns after a hit the shield is %d not %d", wait, f.Shield, want)
 		}
 	}
-	// The shield comes back two turns after a hit, a point a turn.
-	for wait, want := range map[int64]int{1: 2, 2: 2, 3: 3, 5: 5, 40: 10} {
+	// The shield comes back at three points per four turns, after a three-turn delay.
+	for wait, want := range map[int64]int{1: 2, 2: 2, 3: 2, 4: 2, 5: 3, 7: 5, 40: 10} {
 		f := Fighter{Health: 10, Kind: kindFire, Shield: 2, ShieldAt: 100, HitAt: 100}
 		b.now = 100 + wait
 		if b.recoverShield(&f); f.Shield != want {
@@ -213,6 +229,19 @@ func TestPowers(t *testing.T) {
 	if n := c.town.strides(player); n != 2 {
 		t.Fatal("quick feet cover", n)
 	}
+	if r := submit(ActionPower, ActionArgs{}); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	c.town.now = c.clock.Tick()
+	if c.town.strides(player) != 3 {
+		t.Fatal("second fire speed")
+	}
+	if r := submit(ActionPower, ActionArgs{}); r.Status != "accepted" {
+		t.Fatal(r)
+	}
+	if f := c.town.Entities[player].Fighter; f.PowerUntil-c.clock.Tick() != fireLasts-1-flatCost {
+		t.Fatal("lost fire", f)
+	}
 	set(Fighter{Health: 10, Kind: kindElectric, Shield: 10})
 	c.town.now = c.clock.Tick()
 	from := c.town.Entities[player].Placement.Cell
@@ -232,7 +261,7 @@ func TestPowers(t *testing.T) {
 	moveTo(c.town, player, Placement{Cell: c.town.Entities[other].Placement.Cell})
 	before := *c.town.Entities[other].Fighter
 	r := submit(ActionDefend, ActionArgs{})
-	if f := c.town.Entities[player].Fighter; r.Status != "accepted" || f.PowerFrom == 0 {
+	if f := c.town.Entities[player].Fighter; r.Status != "accepted" || f.PowerFrom == 0 || f.Health != 7 {
 		t.Fatal("no blast", r.Message)
 	}
 	if after := *c.town.Entities[other].Fighter; after.Shield >= before.Shield {
@@ -253,5 +282,36 @@ func TestSlopMendsSlop(t *testing.T) {
 	}
 	if f := c.town.Entities[other].Fighter; f.Health <= 4 || len(c.town.Fights) > 0 {
 		t.Fatal("not mended, or a fight", *f, c.town.Fights)
+	}
+}
+
+func TestHardMagicChoices(t *testing.T) {
+	pack := brawlPack(t)
+	pack.Themes = append(pack.Themes, ThemeMagic)
+	c := townWith(t, 42, TownVillage, 0, -1, pack)
+	scene, err := c.Scene(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	options, err := c.AvailableActions(player)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{c.town.MagicInHand(scene): true}
+	for _, o := range options {
+		if o.Action == ActionSwitch {
+			seen[o.Args.Body] = true
+		}
+	}
+	if len(seen) != 6 {
+		t.Fatal("kinds available before fighting", seen)
+	}
+	f := Fighter{Kind: kindSlop, Health: spellHealth}
+	if harm := c.town.shielded(&Blow{}, spellHealth+1, player, f); harm != spellHealth-1 {
+		t.Fatal("single blow", harm)
+	}
+	f.Health--
+	if harm := c.town.shielded(&Blow{}, spellHealth, player, f); harm != spellHealth {
+		t.Fatal("second blow", harm)
 	}
 }

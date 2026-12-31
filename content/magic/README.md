@@ -1,6 +1,6 @@
 # magic
 
-The magical mod: a village where magic is part of everyday life ([mods plan](../../docs/plans/mods.md#a-magical-mod)). It began as hedge magic, a pack of words and lists, and is now the one magic mod (owner, 24 December 2026). So far it is still words and lists only: the rules for spells, learning and fighting are planned in the mods plan and come into this same pack.
+The magical mod: a village where magic is part of everyday life ([mods plan](../../docs/plans/mods.md#a-magical-mod)). It began as hedge magic, a pack of words and lists, and is now the one magic mod (owner, 24 December 2026). On its own it changes the town’s words and lists. With the Brawler pack it also enables combat magic for players and townsfolk. See [the Brawler guide](../../adult/brawler/README.md).
 
 ## Playing it
 

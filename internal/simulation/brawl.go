@@ -72,6 +72,12 @@ type Fighter struct {
 	Shield      int    `json:",omitempty"` // Shield and mana are one.
 	ShieldAt    int64  `json:",omitempty"` // When Shield was last brought up to date.
 	HitAt       int64  `json:",omitempty"` // Their last hit taken.
+	Fired       bool   `json:",omitempty"` // Cast since the last change.
+	SavedMana   int    `json:",omitempty"` // Slop sets the previous shield aside.
+	Recovery    int    `json:",omitempty"` // Sixteenths of the next shield point.
+	CastAt      int64  `json:",omitempty"`
+	FireWaste   int64  `json:",omitempty"`
+	FastSince   int64  `json:",omitempty"` // Second speed uses three turns of fire per turn.
 	SwitchFrom  int64  `json:",omitempty"` // When they can change kind again.
 	PowerUntil  int64  `json:",omitempty"` // Pace or flight lasts until this tick.
 	PowerFrom   int64  `json:",omitempty"` // When their power is ready again.
@@ -307,12 +313,13 @@ func (b *Town) takeBlow(id string, e *SpatialEntity, harm int, blow Blow, tick i
 		f.Leant, f.LeantUntil = f.Leant+blow.Beside, tick+b.minutesOf(id, leansFor)
 	}
 	if b.spells() && harm+blow.Shield > 0 {
+		f.Recovery = 0
 		f.Shield, f.ShieldAt, f.HitAt = max(0, f.Shield-blow.Shield), tick, tick
 		if blow.Kind == kindWater || blow.Kind == kindIce { // It has to get through to the skin or the shield alike.
 			f.Effect, f.EffectUntil = blow.Kind, tick+effectLasts
 		}
 		if blow.Kind == kindWater {
-			f.HitAt++ // Soaked: the shield is a turn longer coming back, and so is their power.
+			// The shield already pauses for the duration of a soaking.
 			f.PowerFrom = max(f.PowerFrom, tick) + 1
 		}
 	}
@@ -331,7 +338,7 @@ func (b *Town) planDefend(id string, actor SpatialEntity) (spatialEffect, *actio
 	f := b.fighter(id, actor)
 	f.Guard = b.now
 	message, body := b.packLine("brawl-defend", "You put your guard up."), ""
-	if b.guardMagic(&f) {
+	if !b.inBout(id) && b.guardMagic(&f) {
 		message, body = b.packLine("brawl-blast", "You crouch, and slop bursts out of you all round. Some of what hurt doesn't."), kindSlop
 	}
 	f.Hurt = woundsFor(f.Health, b.mostHealth())
