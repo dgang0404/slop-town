@@ -36,6 +36,10 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 			label += ", " + place
 		}
 		var actions, accusations []menuChoice
+		quote := ""
+		if town != nil && town.Entities[t.Ref].ForSale != "" {
+			quote = town.ShopQuote(scene, t.Ref)
+		}
 		if town != nil && t.Ref == town.Entities[scene.ObserverID].HandAsk && offers(options, simulation.ActionPitchIn) {
 			actions = append(actions, pitchInChoice())
 		}
@@ -49,6 +53,9 @@ func actMenu(scene simulation.Scene, town *simulation.Town, options []simulation
 				continue // Together, below.
 			}
 			choice := menuChoice{label: noted(line, scene.WorkBench), value: line}
+			if quote != "" && (o.Action == simulation.ActionBuy || o.Action == simulation.ActionExamine) {
+				choice.label = strings.Replace(choice.label, line, line+" — "+quote, 1)
+			}
 			if (o.Action == simulation.ActionAttack || o.Action == simulation.ActionCast) && (town == nil || !scene.Fighting(town, t.Ref)) {
 				choice = sureToAttack(choice, t.Name)
 			}

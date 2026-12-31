@@ -391,11 +391,48 @@ func (b *Town) peopleOn(floor string) []string {
 	return ids
 }
 
-// staffedNow reports whether someone working at the shop is on its floor.
+// Someone can be in sight and still away from the counter.
 func (b *Town) staffedNow(bz *Business) bool {
-	return slices.ContainsFunc(b.peopleOn(bz.FloorID), func(id string) bool {
-		return b.serves(bz, id, b.now)
-	})
+	for _, id := range b.idsOfKind(Actor) {
+		e := b.Entities[id]
+		if e.Placement.HolderID == "" && e.Placement.Cell.FloorID == bz.FloorID && b.serves(bz, id, b.now) {
+			return true
+		}
+	}
+	return false
+}
+
+func (b *Town) counterWait() string {
+	return b.phrase("shop-counter-wait", "Nobody is serving just now. Try again in a little while.")
+}
+
+// ShopQuote uses the same next minute as AvailableActionsAt. The shelf
+// shows what this buyer would pay and whether anyone is serving, never
+// where a missing worker went or how long they'll be away.
+func (b Town) ShopQuote(scene Scene, ref string) string {
+	b.now = scene.tick + 1
+	return b.shopQuote(scene.ObserverID, ref)
+}
+
+func (b *Town) shopQuote(id, ref string) string {
+	item := b.Entities[ref]
+	if item.ForSale == "" || item.Gone || item.Placement.HolderID != "" || b.Entities[id].Placement.Cell.FloorID != item.ForSale {
+		return ""
+	}
+	bz := b.businessOn(item.ForSale)
+	if bz == nil || b.barred(id, bz, b.now) || b.sexShop(bz) && !b.grownForToys(id) {
+		return ""
+	}
+	day := townDay(b.now)
+	price := b.priceFor(id, bz, item.wareName(), day)
+	if b.freeMeal(id, b.Entities[id], bz, item, price, day) {
+		price = 0
+	}
+	quote := b.amount(price)
+	if !b.staffedNow(bz) {
+		quote += ". " + b.counterWait()
+	}
+	return quote
 }
 
 // buy plans buying something for sale in the shop the actor is in.
@@ -411,8 +448,8 @@ func (b *Town) buy(actorID string, actor SpatialEntity, itemID string) (spatialE
 	if b.sexShop(bz) && !b.grownForToys(actorID) {
 		return spatialEffect{}, b.actionFail("refused", "fail-toys-grown", "That's for grown-ups.")
 	}
-	if !b.staffedNow(bz) { // Open, with someone to pay: its door is locked to customers otherwise.
-		return spatialEffect{}, b.actionFail("action_unavailable", "fail-nobody-to-pay", "There's nobody here to pay.")
+	if !b.staffedNow(bz) {
+		return spatialEffect{}, &actionFailure{"action_unavailable", b.counterWait()}
 	}
 	price := b.priceFor(actorID, bz, item.wareName(), townDay(b.now))
 	if b.freeMeal(actorID, actor, bz, item, price, townDay(b.now)) {

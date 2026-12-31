@@ -204,6 +204,32 @@ func TestShopsAndSales(t *testing.T) {
 		t.Fatal("look doesn't say what's for sale:", words)
 	}
 	price, had, till := b.priceOf(shop, name, townDay(b.now)), b.Entities[player].Money, shop.Money
+	ref := stock[name][0]
+	scene := Scene{Observation: Observation{ObserverID: player}, tick: c.clock.Tick()}
+	if quote := b.ShopQuote(scene, ref); quote != b.amount(price) {
+		t.Fatalf("shelf price %q, expected %q", quote, b.amount(price))
+	}
+	// A visible worker on a break can't sell, unless another can cover.
+	pauses := map[string]Pause{}
+	for _, id := range b.peopleOn(shop.FloorID) {
+		if b.employedAt(shop, id) {
+			e := b.Entities[id]
+			pauses[id] = e.Pause
+			e.Pause = Pause{For: ActionRest, Until: scene.tick + 2}
+			b.Entities[id] = e
+		}
+	}
+	if quote := b.ShopQuote(scene, ref); !strings.Contains(quote, b.counterWait()) || !strings.Contains(quote, b.amount(price)) {
+		t.Fatal("unattended shelf:", quote)
+	}
+	if _, err := b.buy(player, b.Entities[player], ref); err == nil || b.Entities[player].Money != had || shop.Money != till {
+		t.Fatal("sale without anyone serving")
+	}
+	for id, pause := range pauses {
+		e := b.Entities[id]
+		e.Pause = pause
+		b.Entities[id] = e
+	}
 	r = c.Submit(player, spatialProposal(c, "buy", ActionBuy, ActionArgs{Target: stock[name][0]}))
 	if r.Status != "accepted" || !strings.Contains(r.Message, "You buy the "+name) {
 		t.Fatal(r)

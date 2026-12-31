@@ -176,5 +176,8 @@ func (b *Town) examination(view Observation, ref string) (finding, detail string
 	case bare:
 		finding += " " + b.phrase("examine-plain", "There's nothing out of the ordinary about it.")
 	}
+	if quote := b.shopQuote(view.ObserverID, ref); quote != "" {
+		finding += " " + b.fillPhrase("shop-for-sale", "For sale here: {wares}.", map[string]string{"wares": b.nameSeenBy(view.ObserverID, ref) + ", " + strings.TrimSuffix(quote, ".")})
+	}
 	return finding, detail
 }

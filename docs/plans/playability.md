@@ -611,3 +611,41 @@ view short run passed. The terminal short run (walk-clock.log) and
 earlier simulation runs (day-sim.log and interrupt.log) are still running
 in /tmp/tmp.LZL1g2baRe. No full checks or printouts. Next revisit the
 parts store at 12:39 and play a full shift with lunch.
+
+### A shift with lunch and the parts store (30 December 2026)
+
+Played a medium difficulty village (seed 5) in Chromium using the buttons
+from bathing through going to work, planning the shift and clocking off.
+The courier worked 07:34–09:00 and 09:00–10:27, ate an egg from home,
+then worked 11:11–12:59 and 12:59–14:48. Checked all 44 lunch minutes
+in the save. One was eating and 43 were waiting. No work and no second
+meal. The toilet break took care of itself too.
+
+Five requests for help stopped the shift. Helped three times and carried
+on twice. The same two people kept asking about bins and sorting. Much
+of the courier's day was serving customers. Three messages announced the
+end of work. Revisit that repetition and check another roster in a large
+town before drawing conclusions about other jobs.
+
+Replayed the seed 2 village at 12:39. Malik was visible but resting and
+there was nobody covering the parts store. Kept the cover rules. The map
+now shows the price beside Examine and Buy. When nobody is serving,
+Examine explains why Buy is missing. Typed purchases explain it too.
+No private reason for a break or return time is shown.
+
+Checked the typed refusal, then reopened in Chromium. Clicking the shelf
+and choosing the bug net showed seven tallies and the counter notice
+without spending a turn. Waited ten minutes. At 12:49 the same shelf
+offered Buy. Paid once, from 229 to 222 tallies. Saved and reopened at
+12:50 and found the net under My things → What I'm carrying.
+
+The previous walking and clock short tests passed, as did both packages
+in interrupt.log. The older day-sim.log hit its two-hour limit. Both
+tests running then, TestGravesideAndVisits and TestNoSurePlayInBaseball,
+passed twice on rerun.
+
+Build, vet, catalog rebuild and check, the lexicon short tests and the
+focused shop, map menu, everyday menu and looking tests passed. The
+large-town sale test now also checks the shelf price and a refusal with
+all staff on break. The terminal and simulation short runs continue in
+/tmp/tmp.LZL1g2baRe/shop-short.log. No full check or printouts.
