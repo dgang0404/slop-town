@@ -14,6 +14,11 @@ func TestShiftMenuEffort(t *testing.T) {
 	if menu.items[0].value != "plan work" {
 		t.Fatal(menu)
 	}
+	for _, item := range menu.items[2].items {
+		if !item.stay {
+			t.Fatal("lost shift planner after", item.value)
+		}
+	}
 	for _, line := range []string{menu.items[2].items[2].value, "plan effort 0 easy", "plan effort 1 hard", "plan effort 3 bogus"} {
 		d.setEffort(io.Discard, line, parts)
 	}

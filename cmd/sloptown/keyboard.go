@@ -250,10 +250,14 @@ func editLine(keys <-chan keyboard.KeyEvent, out io.Writer, menu menuSource, rep
 			}
 			if index >= 0 {
 				if choices[index].stay {
+					saved.index = index
+					if len(up) > 0 && (strings.HasPrefix(choices[index].value, "plan effort ") || strings.HasPrefix(choices[index].value, "plan game ")) {
+						saved.index = up[len(up)-1].index
+						up = up[:len(up)-1]
+					}
 					for _, l := range up {
 						saved.path = append(saved.path, withoutTip(l.choices[l.index].label))
 					}
-					saved.index = index
 				}
 				return choices[index].value, scene, nil
 			}

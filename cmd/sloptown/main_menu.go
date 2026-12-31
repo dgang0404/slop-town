@@ -101,7 +101,17 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 			work = append([]menuChoice{s.day.workMenu(parts)}, work...)
 		}
 	}
-	places = append([]menuChoice{opens("Work", "your shift, tasks and hours", work)}, places...)
+	job := opens("Work", "your shift, tasks and hours", work)
+	atWork := offers(options, simulation.ActionWork)
+	if town != nil {
+		_, there := town.WorkPlace(scene)
+		atWork = atWork || there
+	}
+	if atWork {
+		out = append(out, quick(job))
+	} else {
+		places = append([]menuChoice{job}, places...)
+	}
 	out = append(out, talk[0], quick(opens("Go somewhere", "work, home and places you know", places)), quick(look))
 	self := selfMenu(scene, town, options)
 	for i := range larder {
@@ -355,9 +365,17 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 		return enters && slices.ContainsFunc(places, func(o menuChoice) bool { return o.value == "go into "+into })
 	})
 	if c, ok := toWork(scene, town, options); ok && c.value != "go out" {
+		name, _ := town.WorkPlace(scene)
+		places = slices.DeleteFunc(places, func(item menuChoice) bool {
+			return item.value == "enter "+name || item.value == "go into "+name
+		})
 		places = append([]menuChoice{c}, places...)
 	}
 	known := knownPlaces(scene, places)
+	if len(places) > 0 && places[0].value == "go to work" {
+		name, _ := town.WorkPlace(scene)
+		known = slices.DeleteFunc(known, func(item menuChoice) bool { return item.value == "go into "+name })
+	}
 	if len(known) > foldAfter {
 		known = []menuChoice{opens("Walk to a familiar place", "places you have visited, by street", known)}
 	}
@@ -461,7 +479,7 @@ func gamesMenu(options []simulation.ActionOption, games []menuChoice) []menuChoi
 var howToSubjects = []struct{ key, ask, note, answer string }{
 	{"starting", "What should I do first?", "a first morning, step by step", `There is no right way to play, and nobody is waiting for you to finish anything. A good first morning:
   1. Choose Go somewhere, then Go outside.
-  2. Choose Go somewhere, then Work, then My hours today, to see when you're due. Go to work walks you there.
+  2. Choose Work (under Go somewhere when away), then My hours today, to see when you're due. Go to work walks you there.
   3. Until then, talk to people you pass, or go into a shop or a café and look around.
   4. If you get lost, Go home always walks you back.
 Time passes when you do something. Reading this, the map or your hours uses none.`},
@@ -473,7 +491,7 @@ From inside a building, go outside first.`},
 When two or more people are on your square or a neighbouring square, choose People, then Talk to the group. You can still choose one person by name.
 Choose End the conversation, or type bye, to stop. Walking away stops it too.
 Listen tells you what's in earshot.`},
-	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Go somewhere, then Work, then My hours today, to see when and where you're due.
+	{"working", "How does work go?", "getting there, the tasks, and finding a job", `Choose Work (under Go somewhere when away), then My hours today, to see when and where you're due.
 Choose Plan my shift to set the pace of each block. Start my shift takes you there and works through the blocks. Type “plan effort 2 hard” to work harder in the second block, then “plan work” to start.
 Take it easy saves energy. Work hard improves your chances of good work and tires you sooner. Press a key to step in, then use “carry on” to resume.
 No job? Go into a place of work and choose Apply for work.`},

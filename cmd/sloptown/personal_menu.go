@@ -97,9 +97,9 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		}
 	}
 	if s.braces != nil {
-		c := explained("Show filled-in words in braces", "slots on", "see how the game builds sentences, like {this}")
+		c := explained("Show {} around filled-in words", "slots on", "see how the game builds sentences, like {this}")
 		if s.braces.showing() {
-			c = menuChoice{label: "Hide braces around filled-in words", value: "slots off"}
+			c = menuChoice{label: "Hide {} around filled-in words", value: "slots off"}
 		}
 		told = append(told, c)
 	}
@@ -158,7 +158,7 @@ func (s townSession) personalMenu(scene simulation.Scene, options []simulation.A
 		label, note string
 		items       []menuChoice
 	}{
-		{"How turns are told", "narration, emojis, private evenings, the words filled in", told},
+		{"How turns are told", "narration, emojis, private evenings, {} around filled-in words", told},
 		{"The look of the page", "text size, fonts, colours, your figure, animations", look},
 		{"Playing", "cards, the mouse, the clock, the tips, choosing your words", playing},
 	} {

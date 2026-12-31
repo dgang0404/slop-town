@@ -977,3 +977,15 @@ Build, vet and the focused group tests passed, including the repeat
 question check. The visit, grief and looking checks passed together
 in 300 seconds with the newcomer rule. The broader simulation short
 run started before the reply fix and was still running at handover.
+
+### Planning a shift from Play (31 December)
+
+At the workplace, Work moves out of Go somewhere and onto the first
+level. Away from it, Go to work replaces duplicate walking directions
+to the same business. Fast travel still has its own meaning. Picking
+a pace or the daily game returns to the block list, including when
+the label hasn't changed. Settings → How turns are told now mentions
+{} in the hint and the switch. The setting was there all along.
+
+Build, vet and focused terminal and page short tests passed, including
+the barkeep, shift menu, game selection and braces saved with a town.

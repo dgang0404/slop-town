@@ -38,6 +38,9 @@ func (d *dayPlan) workMenu(parts []simulation.ShiftPart) menuChoice {
 		} else {
 			choices = append(choices, explained("Play the daily game here", fmt.Sprintf("plan game %d", p.Number), "one game across all jobs"))
 		}
+		for i := range choices {
+			choices[i].stay = true
+		}
 		items = append(items, menuChoice{label: label, items: choices})
 	}
 	return menuChoice{label: "Plan my shift", items: items}

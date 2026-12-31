@@ -880,6 +880,12 @@ function reopen(items, path, show, title = "", back, gone = []) {
   reopen(item.items, path.slice(1), show, item.sure || titleOf(item), () => show(title, items, back, gone), [...gone, path[0]]);
 }
 
+// The block label changes with the choice. Return to the four blocks.
+function returnPath(item, path) {
+  if (!item.stay) return undefined;
+  return /^plan (effort|game) /.test(item.value) ? path.slice(0, -1) : path;
+}
+
 function playChoices(tree) {
   if (!tree.some(item => item.quick)) return tree;
   // The terminal owns the order. The page already has Settings in its header.
@@ -927,7 +933,7 @@ function panelLevel(title, items, back, path = []) {
     if (item.items) panelLevel(item.sure || plain(item.label).replace(/…$/, ""), item.items, () => panelLevel(title, items, back, path), [...path, titleOf(item)]);
     else { showMenu(); askWords(item, () => actDialog.close()); }
     if (item.items) el("actions").firstElementChild?.focus({preventScroll: true});
-  }) : noteButton(item.label, () => choose(item.value, item.stay && path)));
+  }) : noteButton(item.label, () => choose(item.value, returnPath(item, path))));
   const cancel = items.findIndex(item => item.value === "back");
   if (back && cancel >= 0) buttons[cancel].dataset.back = "";
   if (back && cancel < 0) {
@@ -1374,7 +1380,7 @@ function actLevel(title, choices, back, path = [], quiet = false) {
       else if (item.items) actLevel(item.sure || titleOf(item), item.items, here, [...path, titleOf(item)]);
       else if (item.value === "back" && back) back();
       else if (walkFor(item.value)) { closeMenu(); choose(item.value); } // To be watched on the map.
-      else openAct(item.value, actLook, "", item.stay ? path : []);
+      else openAct(item.value, actLook, "", returnPath(item, path));
     });
   }
   actBack(back || (docked && actLook ? closeMenu : null));
