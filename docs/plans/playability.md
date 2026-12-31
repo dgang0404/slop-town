@@ -864,3 +864,62 @@ Build, vet and focused short tests passed. The new barkeep test
 reopened the board, completed it by number, took the break and
 resumed at the post through Simone's request. The broader terminal
 run started in shiftboard-short.log under /tmp/tmp.LZL1g2baRe.
+
+### How often residents can talk in a group
+
+Counted once at the start of each minute during four unattended
+1,440-minute days. A minute counts once for the town if at least one
+awake resident could see two other responsive residents on their square
+or a touching square. Excludes the player and special street characters.
+A long gathering contributes many minutes. The last column counts open
+questions and invitations to speak, excluding ordinary table asides.
+
+| Town | Seed | Minutes with a gathering | Open questions | Invitations |
+| --- | ---: | ---: | ---: | ---: |
+| Village | 5 | 0 | 0 | 0 |
+| Village | 42 | 142 | 3 | 0 |
+| 25 residents | 7 | 737 | 2 | 1 |
+| 25 residents | 19 | 602 | 0 | 0 |
+
+Temporary counters in a separate build of the day runner recorded
+160 and 195 times respectively that a resident in a group in the two
+larger towns considered starting small talk. Of those, 137 and 169
+found nobody eligible. The same speaker can consider several listeners.
+Of 354 and 360 familiar candidates, 324 and 333 were still within the
+usual four to eight hours between chats without shared news. The group
+choice comes after choosing an individual. It also has its own seeded
+chance, checks for someone busy and can give way to listening. These
+figures describe four days, not a target rate for every town.
+
+Replayed the barkeep shift with the fix. Saved with 58 in hand,
+reopened and used 3, 3, 4, 4, 4. Washed after the break, carried on
+and walked back to the counter. Helped Simone, ate and finished at
+16:10. This was terminal play. No browser or screen reader check here.
+
+Four further days before changing the rule gave these counts.
+
+| Town | Seed | Minutes with a gathering | Open questions | Invitations |
+| --- | ---: | ---: | ---: | ---: |
+| Village | 3 | 0 | 0 | 0 |
+| Village | 11 | 51 | 0 | 2 |
+| 25 residents | 4 | 536 | 1 | 2 |
+| 25 residents | 9 | 277 | 0 | 1 |
+
+Owner decision, 31 December. Let a newcomer open a conversation with
+a pair. Keep the pause for private chats and repeated group questions.
+The terminal short run passed.
+
+### Checking visits after group talk changed
+
+Both isolated repeats failed. In the original twelve towns, two
+deaths went undiscovered within the test window and eight of the
+remaining ten people lived alone. Both shared households received
+callers. With the simulation from 53f0538b, seed 9 also discovered
+the death in time. Discovery can be missed. Keep all twelve towns,
+and sample extra shared households when fewer than four can be
+checked. Still require visits in at least three towns and at least
+four different replies. No changes to deaths, grief or visit rates.
+
+The expanded visit and grief checks passed in 241 seconds before the
+newcomer change. The earlier simulation comparison also passed the old
+test, with the extra discovery in seed 9.

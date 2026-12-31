@@ -61,10 +61,22 @@ func TestGriefDiffersByPerson(t *testing.T) {
 func TestTownsfolkCallOnTheBereaved(t *testing.T) {
 	t.Parallel()
 	called, replies := 0, map[string]bool{}
-	for seed := range int64(12) { // Most victims live alone since the staff were hired (step 3, part 3), with nobody at home to call on.
-		c, found := untilFound(t, seed)
+	// Keep the original twelve towns. A person who lived alone may
+	// leave nobody to call on, and the death may go undiscovered.
+	// Sample more shared homes until four have had a chance of a visit.
+	// Count opportunities before seeing whether anyone actually calls.
+	homes := 0
+	for seed := int64(0); seed < 48 && (seed < 12 || homes < 4); seed++ {
+		c := mysteryTown(t, seed)
+		if seed >= 12 && len(c.town.homeOf(c.town.Mystery.Victim).household()) < 2 {
+			continue
+		}
+		c, found := untilFoundIn(t, c)
 		if !found {
 			continue
+		}
+		if len(c.town.homeOf(c.town.Mystery.Victim).household()) > 1 {
+			homes++
 		}
 		mark := len(c.events)
 		for minute := range 10 * 60 {
@@ -109,6 +121,9 @@ func TestTownsfolkCallOnTheBereaved(t *testing.T) {
 		if !restores(t, b, c) {
 			t.Fatal(seed, b.Validate())
 		}
+	}
+	if homes < 4 {
+		t.Fatal("too few shared homes to check visits", homes)
 	}
 	if called < 3 {
 		t.Fatal("the bereaved were called on in only", called, "towns")
