@@ -294,6 +294,13 @@ func (d *dayPlan) next(out io.Writer) {
 }
 
 func (s townSession) matters(who string) bool {
+	if s.narrator != nil {
+		for _, stop := range s.narrator.previous.Interrupted {
+			if stop.Who == who && stop.NeedsReply {
+				return true
+			}
+		}
+	}
 	town := sessionTown(s)
 	return town != nil && town.StopsBlock(s.player, []simulation.Interruption{{By: simulation.StoppedByPerson, Who: who}})
 }

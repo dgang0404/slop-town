@@ -119,6 +119,9 @@ func TestTheNextThingInABlock(t *testing.T) {
 		t.Fatal("no strangers")
 	}
 	stops := func(by, whom string) bool { return b.StopsBlock(id, []Interruption{{By: by, Who: whom}}) }
+	if !b.StopsBlock(id, []Interruption{{By: StoppedByPerson, Who: who, NeedsReply: true}}) {
+		t.Fatal("a direct request was treated as passing conversation")
+	}
 	if stops(StoppedByPerson, who) || !stops(StoppedByDanger, "") || !stops(StoppedByShow, "") || !stops(StoppedByPerson, "") {
 		t.Fatal("stopped for the wrong things")
 	}

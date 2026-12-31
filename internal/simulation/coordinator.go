@@ -590,6 +590,9 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 		spoken := func(who, line string) {
 			scene.Interrupted = append(scene.Interrupted, Interruption{By: StoppedByPerson, Line: line, Who: who})
 		}
+		asked := func(who, line string) {
+			scene.Interrupted = append(scene.Interrupted, Interruption{By: StoppedByPerson, Line: line, Who: who, NeedsReply: true})
+		}
 		overheard := 0
 		for _, e := range events {
 			if e.Kind == "actor_attacked" { // fight.go
@@ -922,7 +925,7 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 				result.Message += "\n" + line // shift_moments.go
 				if x := e.Payload.Shift; x.Kind == "asked" && x.B == actorID {
 					interrupted = true
-					spoken(e.ActorID, line) // A coworker waits on an answer.
+					asked(e.ActorID, line) // A coworker waits on an answer.
 				}
 			}
 			if line := nextTown.talkHeard(actorID, e); line != "" && overheard < overheardMost && !strings.Contains(result.Message, line) {
@@ -938,7 +941,13 @@ func (s State) Resolve(scope Scope, lastSequence uint64, actorID string, p Propo
 					interrupted = true
 					line := nextTown.lineAt("social-heard", "", map[string]string{"who": capitalized(nextTown.theName(e.ActorID)), "words": e.Payload.Dialogue.Words}, wordMoment{person: e.ActorID, key: actorID, tick: e.Tick})
 					result.Message += "\n" + line
-					spoken(e.ActorID, line)
+					if x := e.Payload.Dialogue; x.Statement.Intent == "bond" && x.Delivery == "pending" {
+						asked(e.ActorID, line)
+						result.TalkWith = e.ActorID // The listener chooses from the live replies, including refusal.
+						result.TalkAbout = SpeechLine{}
+					} else {
+						spoken(e.ActorID, line)
+					}
 					if asksToWalk(e.Payload.Dialogue.Statement.Topic) {
 						result.TalkWith, result.TalkAbout = e.ActorID, WalkYesLine
 					}

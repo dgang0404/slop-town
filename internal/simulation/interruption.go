@@ -5,8 +5,9 @@ package simulation
 // the next move to them, apart from what they only notice in passing. Line is
 // as the turn's message says it.
 type Interruption struct {
-	By, Line string
-	Who      string // Whoever spoke, when it was a person (day_blocks.go).
+	By, Line   string
+	NeedsReply bool   // An actual request, even from somebody just met.
+	Who        string // Whoever spoke, when it was a person (day_blocks.go).
 }
 
 // What can stop the player.

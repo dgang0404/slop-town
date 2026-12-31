@@ -448,7 +448,7 @@ func (b *Town) blockWait(until int64) BlockStep {
 // duty and a show always are; somebody speaking is if they matter to them.
 func (b *Town) StopsBlock(id string, stopped []Interruption) bool {
 	return slices.ContainsFunc(stopped, func(i Interruption) bool {
-		return i.By != StoppedByPerson || i.Who == "" || b.knowsGreeting(id, i.Who) || b.likes(id, i.Who)
+		return i.NeedsReply || i.By != StoppedByPerson || i.Who == "" || b.knowsGreeting(id, i.Who) || b.likes(id, i.Who)
 	})
 }
 

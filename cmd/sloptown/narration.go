@@ -141,11 +141,18 @@ func (n *turnNarrator) write(out io.Writer, cmd townCommand, turn simulation.Tur
 	}
 	// What stops the player is told last, with a label, on a line of its own.
 	var stops []string
-	if n.pretty {
+	if n.pretty || n.inBlock {
 		for _, i := range current.Interrupted {
+			if !n.pretty && !i.NeedsReply {
+				continue
+			}
 			news = strings.Replace("\n"+news, "\n"+i.Line, "", 1)
 			news = strings.TrimPrefix(news, "\n")
-			stops = append(stops, walkPhrase(stopLabels[i.By], nil)+" "+i.Line)
+			line := i.Line
+			if n.pretty {
+				line = walkPhrase(stopLabels[i.By], nil) + " " + line
+			}
+			stops = append(stops, line)
 		}
 	}
 	for line := range strings.SplitSeq(news, "\n") {

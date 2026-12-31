@@ -514,3 +514,23 @@ Arjun thanked me and the offer cleared.
 Build, vet, JavaScript syntax, TestEverydayMenu and the view short
 tests passed. Terminal and simulation short runs started separately
 (day-ui.log and day-sim.log in /tmp/tmp.LZL1g2baRe).
+
+### Work interruptions (30 December 2026)
+
+The previous page and terminal short tests passed (5.367 and 193.991
+seconds). The previous simulation run was still going at this check.
+
+Checked the events in the two test saves. Salma asked the player directly
+at 08:00. Arjun made three requests with identical words, at 07:50,
+11:30 and 11:50. The narrator had dropped repeated lines including the
+reason for stopping. The simulation now marks requests for a hand and
+pending relationship offers as needing an answer, even from somebody
+just met. Keep these lines outside the ordinary repetition filter.
+
+Replayed both shifts from the morning in the terminal. All three
+requests appeared in the village. In the large town the shift continued
+past Anil asking Yohannes for help, then stopped for Salma. The first
+reply was “I don’t know you well enough for that.” The relationship rules
+still decide which answers fit. Build, vet and focused block, work and
+menu tests passed. Package short runs started (interrupt.log in the
+same temporary folder). Still check saving at the interruption.
