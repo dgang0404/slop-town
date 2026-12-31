@@ -252,7 +252,8 @@ func TestClockBetweenPrompts(t *testing.T) {
 	term := NewTerminal()
 	handler := term.handler(http.NotFoundHandler())
 	for i, clock := range []string{"11:59 am", "12:00 pm", "12:01 pm"} {
-		term.SetClock(int64(i+1), clock, "around noon", "rain")
+		shift := []string{"Lunch", "Block 3", ""}[i%3]
+		term.SetClock(int64(i+1), clock, "around noon", "rain", shift)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, httptest.NewRequest("GET", "/terminal?after=0", nil))
 		var got struct {
@@ -260,7 +261,7 @@ func TestClockBetweenPrompts(t *testing.T) {
 			Text     string
 			End      int64
 		}
-		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || got.Text != "" || got.End != 0 || got.Progress != (terminalClock{int64(i + 1), clock, "around noon", "rain"}) {
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || got.Text != "" || got.End != 0 || got.Progress != (terminalClock{shift, int64(i + 1), clock, "around noon", "rain"}) {
 			t.Fatal(err, w.Body.String())
 		}
 	}

@@ -30,16 +30,17 @@ const mapPort = 8042 // Tried first, so the address stays the same between games
 // Keep browser output live and release the physical copy after Enter.
 type mapOutput struct {
 	*view.Terminal
-	physical io.Writer
-	plain    bool // The terminal takes no colours, though the page does (paint.go).
-	hold     bool
-	pending  bytes.Buffer
-	turning  func()                        // Before a turn on the page, while the terminal waits for a line (play.go).
-	turned   func(simulation.Result)       // After one.
-	music    func() []simulation.HeardSong // What can be heard, or nil (songs.go).
-	sounds   func(int64) []view.Sound      // What else can be, or nil (town_sounds.go).
-	arcade   *jobArcade                    // The job arcade, while it's open: the page draws its game (job_arcade.go).
-	drawn    int64                         // Moves made in it. They take no turn, but the page has to draw them.
+	shiftTitle string // Current plan step, sent with each minute between menu requests.
+	physical   io.Writer
+	plain      bool // The terminal takes no colours, though the page does (paint.go).
+	hold       bool
+	pending    bytes.Buffer
+	turning    func()                        // Before a turn on the page, while the terminal waits for a line (play.go).
+	turned     func(simulation.Result)       // After one.
+	music      func() []simulation.HeardSong // What can be heard, or nil (songs.go).
+	sounds     func(int64) []view.Sound      // What else can be, or nil (town_sounds.go).
+	arcade     *jobArcade                    // The job arcade, while it's open: the page draws its game (job_arcade.go).
+	drawn      int64                         // Moves made in it. They take no turn, but the page has to draw them.
 }
 
 func (o *mapOutput) Write(p []byte) (int, error) {
@@ -275,7 +276,7 @@ func (m *mapServer) play(s *townSession, scope simulation.Scope, out io.Writer, 
 	// A different save needs a fresh view even at the same game time.
 	s.refreshMap = func() {
 		*count++
-		s.web.SetClock(*count+s.web.drawn, s.clock.words(scene.Clock), scene.TimeOfDay, scene.Self.Weather)
+		s.web.SetClock(*count+s.web.drawn, s.clock.words(scene.Clock), scene.TimeOfDay, scene.Self.Weather, s.web.shiftTitle)
 	}
 	inner := s.act
 	s.act = func(cmd townCommand) (simulation.Result, error) {

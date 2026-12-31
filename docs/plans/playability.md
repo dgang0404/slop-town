@@ -1192,3 +1192,26 @@ short tests and focused terminal checks passed, including a day in
 blocks, a courier, a barkeep and saving during a shift. The broader
 terminal and simulation short runs for this change go to
 /tmp/tmp.LZL1g2baRe/work-blocks-short.log.
+
+### A whole shift with lunch (31 December)
+
+The previous short runs passed for the terminal (204 seconds) and
+simulation (3,400 seconds). Played the seed 7 Midwest tavern job in
+Chromium from an 08:47 copy, using Play. Picked normal for the first
+block and kept the other three automatic. No game selected. The only
+decision during work was Simone's stuck window at 11:30. Picked Pitch
+in and Carry on. An ordinary toilet trip needed no input. Lunch ran
+from 11:44 to 12:29 with one meal and 44 minutes waiting, checked in
+the save. Finished at 16:10. The first run took about 39 seconds
+including button delays. The automatic pace felt quick enough to
+miss a heading.
+
+Play still said Lunch at 12:51 during service. The clock now carries
+the current shift heading between menu updates. Incoming story text
+also checks for instructions already shown on buttons. On the repeat
+run lunch showed at 11:44 and the first sample of block three was
+12:31. The heading describes the next planned minute, so it can
+appear a minute before the boundary.
+
+Build, vet, JavaScript syntax and tests, view short tests and focused
+terminal shift, activity and menu checks passed.

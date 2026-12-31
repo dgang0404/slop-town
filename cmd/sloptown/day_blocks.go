@@ -189,6 +189,12 @@ func (s townSession) playDay(out io.Writer, last string) (townCommand, error) {
 			}
 		}
 	}
+	if s.web != nil {
+		s.web.shiftTitle = ""
+		if d.blocks[0] == simulation.BlockWork {
+			s.web.shiftTitle = s.clock.words(d.shiftTitle(town, scene))
+		}
+	}
 	step := town.NextInBlock(scene, d.blocks[0], d.so)
 	if step.Say != "" {
 		s.tell(step.Say)

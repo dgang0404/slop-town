@@ -186,6 +186,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			return err
 		}
 		if s.web != nil {
+			s.web.shiftTitle = ""
 			if arcade != nil || s.web.arcade != nil {
 				s.web.drawn++ // The page draws the arcade's game after every move.
 			}

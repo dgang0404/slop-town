@@ -45,16 +45,17 @@ type Style struct {
 // A long command owns the town until the next prompt. The page can
 // still read the latest observed time with the transcript, even in silence.
 type terminalClock struct {
-	Turns     int64  `json:"turns"`
-	Clock     string `json:"clock"`
-	TimeOfDay string `json:"time_of_day"`
-	Weather   string `json:"weather,omitempty"`
+	ShiftTitle string `json:"shiftTitle,omitempty"`
+	Turns      int64  `json:"turns"`
+	Clock      string `json:"clock"`
+	TimeOfDay  string `json:"time_of_day"`
+	Weather    string `json:"weather,omitempty"`
 }
 
-func (t *Terminal) SetClock(turns int64, clock, part, weather string) {
+func (t *Terminal) SetClock(turns int64, clock, part, weather, shift string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	t.clock = terminalClock{turns, clock, part, weather}
+	t.clock = terminalClock{shift, turns, clock, part, weather}
 }
 
 func (t *Terminal) SetStyle(s Style) {

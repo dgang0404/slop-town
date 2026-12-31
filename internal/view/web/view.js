@@ -599,6 +599,10 @@ let clockAt = -1;
 function drawClock(view) {
   if (view.turns < clockAt) return; // A map requested before a newer clock reading.
   clockAt = view.turns;
+  if (view.shiftTitle) {
+    if (actDialog.classList.contains("on-shift")) el("act-title").textContent = view.shiftTitle;
+    if (gameTree[0]?.shiftTitle) el("do-title").textContent = view.shiftTitle;
+  }
   const clock = el("clock");
   clock.textContent = [view.clock, view.time_of_day, view.weather].filter(Boolean).join(" · ");
   clock.hidden = !clock.textContent;
@@ -1837,7 +1841,7 @@ function readPlayReply(chunk, start) {
   if (chunk.reset) playText = "";
   else if (start < playEnd) text = new TextDecoder().decode(new TextEncoder().encode(text).slice(playEnd - start));
   playEnd = chunk.end;
-  const words = replyOnly(text);
+  const words = replyOnly(text, gameTree);
   if (!words || !el("act-ask").hidden) return;
   playText = playText ? playText + "\n" + words : words;
   if (docked) {
