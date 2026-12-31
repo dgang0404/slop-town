@@ -392,6 +392,26 @@ func (b *Town) willBox(id string) (best string) {
 	return best
 }
 
+// A walk-in can take a missing fighter's place only once the bout is due.
+// Never change a pairing after a call or a stake, even if someone walks off.
+func (b *Town) waitingBoxer(id string) string {
+	i := b.bout()
+	if i < 0 {
+		return ""
+	}
+	x := b.Ring.Bouts[i]
+	if b.now < x.From || x.Called != 0 || x.Began != 0 || len(x.Stakes) != 0 {
+		return ""
+	}
+	for _, who := range []string{x.A, x.B} {
+		if b.onRing(b.Entities[who].Placement.Cell) && !b.onRing(b.Entities[x.other(who)].Placement.Cell) &&
+			b.fitToBox(who) && b.Entities[who].aware() && !b.isFamily(id, who) && !b.onShift(who) {
+			return who
+		}
+	}
+	return ""
+}
+
 func (b *Town) planEnterRing(id string, actor SpatialEntity) (spatialEffect, *actionFailure) {
 	no := func(line, fallback string) (spatialEffect, *actionFailure) {
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine(line, fallback)}
@@ -407,6 +427,9 @@ func (b *Town) planEnterRing(id string, actor SpatialEntity) (spatialEffect, *ac
 		return no("fail-ring-full", "There's no room left on tonight's card.")
 	}
 	who := b.willBox(id)
+	if who == "" {
+		who = b.waitingBoxer(id)
+	}
 	if who == "" {
 		return no("fail-ring-nobody", "Nobody here fancies it.")
 	}
@@ -463,7 +486,13 @@ func (b *Town) ringed(event Event) {
 		if r.Standby == event.Payload.Target || r.Standby == event.ActorID {
 			r.Standby = ""
 		}
-		r.Bouts = append(slices.Clone(r.Bouts), Bout{A: event.ActorID, B: event.Payload.Target, From: event.Tick})
+		next := Bout{A: event.ActorID, B: event.Payload.Target, From: event.Tick}
+		r.Bouts = slices.Clone(r.Bouts)
+		if r.Bouts[i].has(next.B) {
+			r.Bouts[i] = next
+		} else {
+			r.Bouts = append(r.Bouts, next)
+		}
 		b.Ring = &r
 	case "ring_bet":
 		b.placeStake(i, event.ActorID, event.Payload.Target, int64(event.Payload.Value))

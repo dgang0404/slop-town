@@ -234,3 +234,40 @@ func TestVillageFightNight(t *testing.T) {
 	}
 	t.Fatal("no small card in 32 villages")
 }
+
+func TestWalkInForMissingBoxer(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, brawlPack(t)).town
+	b.now = tickAt(6, 20*60)
+	b.drawUpRing(6, b.now)
+	if b.Ring == nil {
+		t.Fatal("no ring")
+	}
+	z := b.businessOn(b.Ring.Turf)
+	at := z.Outside
+	if b.turfIndoors(z.FloorID) {
+		at = z.Entry
+	}
+	x := b.Ring.Bouts[0]
+	x.From = b.now
+	b.Ring.Bouts = []Bout{x}
+	for _, id := range []string{player, x.A} {
+		withTraits(b, id, func(e *SpatialEntity) { e.Placement = Placement{Cell: at}; e.Asleep = false; e.WakeAt = 0 })
+	}
+	b.now--
+	if b.waitingBoxer(player) != "" {
+		t.Fatal("replaced before the start")
+	}
+	b.now++
+	if b.waitingBoxer(player) != x.A {
+		t.Fatal("cannot take the vacant place", x)
+	}
+	b.Ring.Bouts[0].Stakes = map[string]Stake{player: {On: x.A, Sum: 1}}
+	if b.waitingBoxer(player) != "" {
+		t.Fatal("changed a bet")
+	}
+	b.Ring.Bouts[0] = x
+	b.ringed(Event{Kind: "ring_entered", Tick: b.now, ActorID: player, Payload: EventPayload{Target: x.A}})
+	if len(b.Ring.Bouts) != 1 || b.Ring.Bouts[0].other(player) != x.A {
+		t.Fatal(b.Ring)
+	}
+}

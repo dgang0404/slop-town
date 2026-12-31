@@ -1398,3 +1398,12 @@ she'd given an errand on day two. Loading now checks that the giver
 is a person. Their present ability to speak has no bearing on that
 old request. A copy opened, advanced a turn and saved again. The
 previous broad run stopped before reporting a simulation result.
+
+### When a boxer doesn't arrive
+
+On Saturday on the same Hard seed, I reached the ring at 7.50 pm.
+Both locals were booked and one never came. The bout fell through.
+Now a walk-in can take the empty place once the bout is due, before
+the call or any bets. On the second play I signed up at 8.11 pm
+against Laura Vega and betting opened. Build, vet, the missing
+boxer test and the errand save and restore test passed.
