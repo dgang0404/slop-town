@@ -175,6 +175,7 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 	mux.HandleFunc("POST /turn", func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
 			ID, Key, Target, Label string
+			After                  *int64 // Only an automatic next step depends on the preceding turn.
 			Line                   simulation.SpeechLine
 		}
 		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
@@ -200,6 +201,10 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 		}
 		turns.Lock()
 		defer turns.Unlock()
+		if input.After != nil && *input.After != src.Turns() {
+			http.Error(w, "The walk stopped because another turn was played.", http.StatusConflict)
+			return
+		}
 		result := src.Submit(p, cleanLabel(input.Label, input.Key))
 		if result.Status != "accepted" {
 			http.Error(w, result.Message, 422)

@@ -566,3 +566,25 @@ At handover the older simulation run (day-sim.log), interruption checks
 run (resume-ui.log) are still outstanding in /tmp/tmp.LZL1g2baRe.
 No full checks or printouts. Next check travel while a command is in
 progress, then the shop counter and a long shift with lunch.
+
+### Walking without slipping in another command (30 December 2026)
+
+Both previous terminal short runs passed (408.884 and 372.585 seconds).
+The two simulation runs were still going at this check.
+
+Reproduced in the large town at 08:01. Pressed Go home and sent “wait 5”
+during the first step. The game accepted it in the middle of the walk.
+Now the page holds the draft and explains when to send it. Stop walking
+and Keep going stay above the panels, including when switching tabs on
+a phone. Stop finishes the step underway. A manual stop offers the rest
+of the walk. Check each automatic step against the last turn so another
+turn from elsewhere breaks the sequence. Refresh choices when stopped
+rather than asking for a new menu on every step.
+
+Build, vet, JavaScript syntax and view short tests passed, including
+rejecting a stale next step without spending another turn. The first
+browser runs exceeded the 45-second test limit while still walking.
+With a longer test limit, Chromium at 1280 and 390 pixels kept “wait 5”
+unsent, stopped at 08:02, offered Keep going and reached home at 08:38
+after exactly 37 turns. Both runs had other tests running. The route
+still takes time, and this is not a speed benchmark.

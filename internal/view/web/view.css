@@ -192,7 +192,7 @@ dialog::backdrop { background: var(--veil) }
 #actions, #conversation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px }
 #actions label { display: grid; gap: 4px }
 #actions select { font: inherit; width: 100%; padding: 6px }
-#conversation:not(:empty), #stop { margin-top: 12px }
+#conversation:not(:empty) { margin-top: 12px }
 #conversation button { text-align: left; overflow-wrap: anywhere }
 #status { white-space: pre-line }
 
@@ -208,7 +208,7 @@ dialog::backdrop { background: var(--veil) }
 .cell.void { background: transparent; border-color: transparent }
 .cell.chosen { outline: 3px solid var(--chosen, #f0d070); outline-offset: -3px; box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--chosen, #f0d070) 35%, transparent) } /* Picked: shaded and outlined (owner, 26 December 2026). */
 #map-hint { color: var(--chosen, #f0d070) }
-#walk-bar { position: sticky; bottom: 0; left: 0; display: flex; justify-content: center }
+#walk-bar { flex: none; display: flex; justify-content: center }
 #walk-bar > button { margin: 4px }
 .t-pick { cursor: pointer }
 .t-pick:hover, .t-pick:focus-visible { text-decoration: underline dotted; background: var(--button) }

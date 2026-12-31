@@ -80,7 +80,12 @@ func TestVillageViewAndTurns(t *testing.T) {
 	if w.Code != 400 {
 		t.Fatalf("unknown control: %d", w.Code)
 	}
-	check("GET", "/view", "")
+	w = httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequest("POST", "/turn", strings.NewReader(`{"id":"4","key":"go_home","after":1}`)))
+	if w.Code != http.StatusConflict {
+		t.Fatalf("walk resumed over another turn: %d", w.Code)
+	}
+	check("GET", "/view", "") // No extra step spent.
 }
 
 // The page carries the town's plan as the character knows it: the streets,

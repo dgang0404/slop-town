@@ -17,6 +17,10 @@
   <button aria-controls="play" aria-pressed="false">Play</button>
   <button aria-controls="terminal" aria-pressed="false" hidden>Terminal</button>
 </nav>
+<div id="walk-bar">
+  <button id="stop" hidden>Stop walking</button>
+  <button id="keep-going" hidden title="Go on with the walk that stopped">Keep going</button>
+</div>
 <section id="start" aria-labelledby="start-title" hidden></section>
 <main data-panel="maps">
   <div id="maps">
@@ -24,7 +28,6 @@
     <div class="map-bar"><button id="go-home" title="Walk home, wherever you are">Go home</button><span class="zoom"><button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button id="big-map" aria-pressed="false" title="Give the map most of the page">Big map</button><button id="all-commands" aria-controls="act-dialog" hidden title="Every command in the game, the same as the terminal's, each with a note on what it does">Play</button><span id="beside" role="group" aria-label="Beside the big map" hidden><button id="beside-commands" aria-pressed="true">Play</button><button id="beside-terminal" aria-pressed="false">Terminal</button></span></span><span aria-hidden="true">↑ N</span></div>
     <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys or W, A, S and D to walk, and Space to wait. E opens what you can do here.">
       <div id="map" role="table" aria-label="Observed squares"></div>
-      <div id="walk-bar"></div>
     </div>
     <div id="map-lines"><p id="map-hint" role="status" hidden></p><p id="map-look" aria-hidden="true" hidden></p></div>
     <details><summary>Map key</summary><div id="legend"></div></details>
@@ -68,8 +71,6 @@
     <section id="do" class="panel scene">
       <div class="talk-head"><h2 id="do-title" tabindex="-1">Go, talk, do</h2><button id="end-talk" hidden></button></div>
       <div id="actions"></div>
-      <button id="stop" hidden>Stop walking</button>
-      <button id="keep-going" hidden title="Go on with the walk that stopped">Keep going</button>
       <p id="talk-reply" role="status"></p>
       <div id="conversation"></div>
     </section>

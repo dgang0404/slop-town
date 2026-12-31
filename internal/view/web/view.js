@@ -814,11 +814,14 @@ function picker(title, tip, choices, pick) {
   return select;
 }
 
-function drawActions(view) {
+function drawActions(view, walking = false) {
   lastView = view;
   const home = (view.options || []).some(o => o.key === "go_home");
   el("go-home").disabled = !home || gameEnded;
-  if (hasTerminal) return refreshMenu(true);
+  if (hasTerminal) {
+    if (!walking) return refreshMenu(true); // The next step would replace these choices immediately.
+    return;
+  }
   drawWalks(view);
   const options = view.options || [], people = options.filter(o => o.key === "speak");
   if (people.length) el("actions").append(picker("Talk to…", tips.speak, people.map(o => o.label), i => showConversation(people[i])));
@@ -1055,10 +1058,6 @@ async function submit(turn) {
   const journey = ["approach","go_into","go_home"].includes(turn.key);
   el("retry").hidden = true;
   el("keep-going").hidden = true;
-  // Where they can be reached: on the map when the panel beside it is away.
-  const away = document.querySelector("main").classList.contains("big-map") && !el("play").offsetParent;
-  if (away) el("walk-bar").append(el("stop"), el("keep-going"));
-  else el("talk-reply").before(el("stop"), el("keep-going"));
   el("stop").hidden = !journey;
   try {
     while (true) {
@@ -1071,7 +1070,7 @@ async function submit(turn) {
       const view = await response.json();
       turns = view.turns;
       draw(view);
-      drawActions(view);
+      drawActions(view, journey && view.continue && !view.listener && !stopWalking);
       el("status").textContent = view.message || "";
       pending = null;
       if (view.listener) {
@@ -1079,9 +1078,9 @@ async function submit(turn) {
         // They're playing on the map, so the one who came up is answered there.
         if (hasTerminal && el("field").contains(document.activeElement)) met = view.message || " ";
       }
-      paused = journey && !!view.paused;
+      paused = journey && (view.paused || (stopWalking && view.continue && !view.listener));
       if (!journey || !view.continue || view.listener || stopWalking) break;
-      turn = {...turn, id:crypto.randomUUID()};
+      turn = {...turn, id:crypto.randomUUID(), after:view.turns};
     }
   } catch (err) {
     letGo = true;
@@ -1241,6 +1240,7 @@ async function follow() {
     const now = await (await request("/turns")).json();
     if (now === turns || busy || pending) return;
     const view = await (await request("/view")).json();
+    if (busy || pending || view.turns < turns) return;
     turns = view.turns;
     applyStyle();
     draw(view);
@@ -1878,6 +1878,14 @@ el("command").onkeydown = async event => {
 el("command-form").onsubmit = async event => {
   event.preventDefault();
   const input = el("command");
+  // A walk sends one turn at a time. Never slip a command between its
+  // steps or clear what the player typed while they were walking.
+  if (pending) {
+    el("command-error").textContent = !busy ? "Retry the last turn first." :
+      el("stop").hidden ? "Wait for this turn to finish, then send again." :
+      "Stop walking or wait until you arrive, then send again.";
+    return;
+  }
   if (openChoice(input)) return; // Opened a kind, or went back up.
   const line = menu && menuAt >= 0 && input.value === menu[menuAt].label ? menu[menuAt].value : input.value; // A browsed choice sends its command.
   stopBrowsing();
@@ -2010,7 +2018,7 @@ try {
     if (first.terminal) {
       try {
         printed = await readTerminal();
-        el("command-error").textContent = "";
+        if (!pending) el("command-error").textContent = "";
       } catch (err) {
         if (err.status !== 410) lostTouch(err);
         continue;
