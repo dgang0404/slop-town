@@ -680,3 +680,13 @@ UPDATE pattern SET body='after a date, ask to be an exclusive couple'
  WHERE id='walk-out-command-note';
 UPDATE command_hint SET hint=(SELECT body FROM pattern WHERE id='walk-out-command-note')
  WHERE prefix='walk out';
+
+-- A kind answer to a compliment needn't mean flirting back.
+INSERT INTO pattern VALUES
+ ('social-flirt-friendly','Thank you. That’s nice to hear.'),
+ ('social-look-friendly','It’s good to see you.'),
+ ('social-banter-friendly','You made me laugh.'),
+ ('social-flirt-boundary','I’d like to keep this friendly.'),
+ ('social-flirt-back-friendly','I’m glad we got to talk.'),
+ ('social-flirt-back-yes','Now you’ve got me smiling.'),
+ ('social-flirt-back-no','Of course. I’ll leave it there.');

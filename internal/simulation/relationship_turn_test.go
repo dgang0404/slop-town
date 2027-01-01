@@ -338,3 +338,34 @@ func TestBondConfidenceRequiresHearingTheBreach(t *testing.T) {
 		t.Fatal("no consequence for breaking a promise")
 	}
 }
+
+func TestFriendlyFlirtAnswers(t *testing.T) {
+	for _, topic := range []string{"flirt", "look", "banter"} {
+		b := villageAt(t, Hard, 42).town
+		a, z := b.playerID(), firstUnattached(b)
+		b.now = 1
+		withTraits(b, a, func(e *SpatialEntity) { e.Attraction = "none" })
+		b.applyBond(Event{Tick: 1, ActorID: z, Payload: b.offer(z, a, b.socialChoice(z, a, topic, "bond")).payload})
+		answers := b.answerOffers(a, z)
+		if len(answers) != 2 || answers[0].Line.Tone != "friendly" || !refuses(answers[1].Line) {
+			t.Fatalf("%s without attraction: %+v", topic, answers)
+		}
+		for _, choice := range answers {
+			x := b.answerOffer(a, z, choice).payload.Dialogue
+			if choice.Words == "" || x.Words != choice.Words || x.Reply == "" || x.Delivery != choice.Line.Tone {
+				t.Fatalf("wrong exchange: %+v", x)
+			}
+		}
+		no := Event{Tick: 2, ActorID: a, Payload: b.answerOffer(a, z, answers[1]).payload}
+		if got := b.bondReactions(no); len(got) != 1 || got[0].who != z || got[0].ownLine {
+			t.Fatal("the person declining was treated as the one turned down", got)
+		}
+		before := b.Entities[z].DrawnTo[a]
+		event := Event{Tick: 2, ActorID: a, Payload: b.answerOffer(a, z, answers[0]).payload}
+		b.applyBond(event)
+		if len(b.answerOffers(a, z)) > 0 || b.Entities[z].DrawnTo[a] != before || b.Entities[a].DrawnTo[z] != 0 ||
+			b.Entities[a].Bonds[z].RefusedUntil != 0 || b.Entities[z].Bonds[a].RefusedUntil != 0 || len(b.bondReactions(event)) != 0 {
+			t.Fatal(topic, "friendly words counted as encouragement or rejection")
+		}
+	}
+}

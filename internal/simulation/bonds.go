@@ -223,7 +223,10 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 	}
 	if flirting(topic) {
 		if !b.canFancy(z, a) {
-			answer = "no"
+			// A warm reception can simply be friendly. Keep an actual no.
+			if answer == "yes" {
+				answer = "friendly"
+			}
 		} else if !b.check("flirt/notice/"+z, uint64(b.now), b.rangeFor("flirt/target/"+z, 7, 10), b.eye(z), modifier(b.charmNow(b.Entities[a]))) {
 			answer = "missed"
 		}
@@ -269,7 +272,12 @@ func (b *Town) bondExchange(a, z string, c DialogueChoice) spatialEffect {
 			reply = r.Name + "-back" // Answer the complaint that was made.
 		}
 	}
-	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer, Reply: b.socialLine(z, a, reply)}
+	x := Exchange{Statement: c.Line, Words: c.Words, Delivery: answer}
+	if flirting(c.Line.Topic) && answer == "friendly" {
+		x.Reply = b.flirtAnswer(z, a, c.Line.Topic, answer)
+	} else {
+		x.Reply = b.socialLine(z, a, reply)
+	}
 	effect := b.socialEffect(a, z, x)
 	if r, ok := b.spokenLean(a, z); ok {
 		b.traceShadow(a, z, r)
@@ -339,7 +347,7 @@ func (b *Town) applyBond(e Event) {
 func (b *Town) bondReactions(e Event) []reaction {
 	x := e.Payload.Dialogue
 	a, z := e.ActorID, e.Payload.Target
-	if x.Delivery == "pending" {
+	if x.Delivery == "pending" || x.Delivery == "friendly" {
 		return nil
 	}
 	if x.Statement.Topic == "challenge" || x.Statement.Topic == "confess" || x.Statement.Topic == "tell-date" || x.Statement.Topic == "rumour-date" {
@@ -353,6 +361,10 @@ func (b *Town) bondReactions(e Event) []reaction {
 	}
 	if x.Delivery != "yes" && x.Statement.Topic == "outing" {
 		return []reaction{{who: a, about: z, feeling: feelLow, steps: 1}, {who: z, about: a, feeling: feelIrritated, steps: 1}}
+	}
+	if flirting(x.Statement.Topic) && x.Statement.Tone == "no" && x.Delivery == "no" {
+		// The person whose advance was declined is listening to the answer.
+		return []reaction{{who: z, about: a, feeling: feelEmbarrassed, steps: b.rangeFor("rebuff/"+z, 1, maxFeeling)}}
 	}
 	if x.Delivery != "yes" {
 		return []reaction{{who: a, about: z, feeling: feelEmbarrassed, steps: b.rangeFor("rebuff/"+a, 1, maxFeeling), ownLine: true}}

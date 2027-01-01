@@ -1773,3 +1773,34 @@ Build, view vet, short view tests and all 12 page script checks passed.
 The previous terminal and view short runs passed. The earlier broad
 simulation run stopped before reporting a result. No simulation change,
 printout replays or real screen reader in this pass.
+
+### Answering a compliment at lunch
+
+The candy store exchange at 1:15 was a flirt. When flirting back was
+unavailable the only direct reply was a refusal. The person declining
+then felt embarrassed as if they had made the approach.
+
+The simulation now offers a friendly answer for a compliment, a look or
+a tease. It clears the question without changing attraction or counting
+as a refusal. Flirting back still needs the usual checks. A clear no
+still stops further approaches. The person who made the approach gets
+the reaction to a rebuff. Townsfolk who receive an approach warmly but
+cannot return the attraction can answer in a friendly way too. Dates and
+other invitations keep their own answers.
+
+Reopened the earlier Hard candy store save in a separate Chromium
+profile. Jarrah said “You’ve a way of making the day go faster.”
+I chose “Thank you. That’s nice to hear.” Jarrah said “I’m glad we
+got to talk.” Both map sizes, Around you and Terminal agreed.
+
+On separate copies in Terminal, “I’d like to keep this friendly” got
+“Of course. I’ll leave it there.” The person declining no longer blushed
+at being turned down. Reopened after thanking Jarrah and ending the
+conversation. The shift was still available to resume.
+
+Build, vet, the lexicon rebuild check and focused short relationship,
+flirting and talk tests passed. The regression covers the three kinds
+of approach, who feels rebuffed, and a friendly reply with no attraction.
+Stopped two overlapping test builds to free memory and ran the checks
+in sequence. Wider storage and simulation short checks started in the
+background. No printout replays or real screen reader.
