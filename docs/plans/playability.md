@@ -1669,3 +1669,16 @@ was empty, so it doesn't count as a pass.
   in buttons and coloured lines. Long battle reports scroll separately
   so the actions remain within reach. View short tests and seven page
   checks passed. Terminal short tests began alongside this work.
+
+* Hospital help already existed, with a strength requirement and no
+  named target. A free helper can now offer assistance to a visible,
+  downed neighbour within reach. The player chooses the person in Play
+  or on the square and uses Continue to hospital for each step. The
+  automatic search for a willing strong passer-by remains. Tested on
+  Hard from the hospital door through admission with a weak helper.
+  The first test checked an obsolete town after submitting its move.
+  Reading the coordinator's current town fixed the test.
+* Zero shield explains missing mana in the battle report. With both
+  Brawler and Magic enabled, Go somewhere also leads to Movement powers
+  outside a fight. The Combat hint says which packs are needed otherwise.
+  A save keeps its original packs.

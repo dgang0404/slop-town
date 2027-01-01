@@ -35,6 +35,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	kinds := actionKinds(options, scene)
 	quick := func(c menuChoice) menuChoice { c.quick = true; return c }
 	var out []menuChoice
+	for _, o := range options {
+		if o.Action == simulation.ActionCare && strings.HasSuffix(o.Args.Body, " to hospital") {
+			out = append(out, quick(explained(o.Args.Body, sceneCommand(o, scene), "help them along, one step at a time")))
+		}
+	}
 	if fight := fightMenu(scene, town, options); len(fight) > 0 {
 		title, hint := "Fight", "respond, get help or get away"
 		if scene.Down(town) {
@@ -107,6 +112,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	boxing, going := parted(going, is("go to fight night"))
 	larder, going := parted(going, is("go to my larder"))
 	places := goMenu(scene, town, options, going)
+	if town != nil && !scene.InAFight(town) && !scene.Down(town) {
+		if m := magicMenu(scene, town, options); len(m.items) > 0 {
+			places = append([]menuChoice{opens("Movement powers", "Fire for speed, Gas to fly, Electric to teleport", m.items)}, places...)
+		}
+	}
 	if scene.TownMap != nil {
 		places = append([]menuChoice{townMapMenu()}, places...)
 	}
@@ -686,7 +696,7 @@ func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulat
 	if town == nil || scene.Down(town) || scene.InAFight(town) {
 		return menuChoice{}
 	}
-	title, hint := "Combat", "nearby targets, with a warning before attacking"
+	title, hint := "Combat", "attacks need confirmation. Powers require Brawler and Magic in this town"
 	var items []menuChoice
 	if magic := magicMenu(scene, town, options); len(magic.items) > 0 {
 		title, hint = "Combat and magic", "powers and nearby targets"

@@ -73,12 +73,19 @@ func (b *Town) careChoices(id string) []wardChoice {
 			out = append(out, wardChoice{"ask about " + b.theName(p), p})
 		}
 	}
-	if !here && (b.isOfficer(id) || b.strengthNow(e) >= focusedLevel) && e.HelpingToWard == "" {
+	if !here && e.HelpingToWard != "" {
+		if _, ok := b.toService(id, z); ok {
+			out = append(out, wardChoice{"continue to hospital", e.HelpingToWard})
+		}
+	}
+	if !here && e.HelpingToWard == "" {
 		for _, p := range b.idsOfKind(Actor) {
 			x := b.Entities[p]
-			if x.down() && !x.Dead && inReach(e.Placement.Cell, x.Placement.Cell) && b.escort(p) == "" {
-				out = append(out, wardChoice{"help to hospital", p})
-				break
+			if x.down() && !x.Dead && !x.Asleep && x.HeldUntil == 0 && x.WardUntil == 0 && inReach(e.Placement.Cell, x.Placement.Cell) && b.escort(p) == "" {
+				view, err := b.observe(Scope{WorldID: b.WorldID, TimelineID: "main"}, id, nil)
+				if err == nil && view.hasTarget(p) {
+					out = append(out, wardChoice{"help " + x.Name + " to hospital", p})
+				}
 			}
 		}
 	}
@@ -106,12 +113,18 @@ func (b *Town) careAction(id, cmd string) (spatialEffect, *actionFailure) {
 		return r, nil
 	}
 	for _, c := range b.careChoices(id) {
-		if !strings.EqualFold(c.command, cmd) {
+		if !strings.EqualFold(c.command, cmd) && !(cmd == "help to hospital" && strings.HasPrefix(c.command, "help ")) {
 			continue
 		}
 		verb, _, _ := strings.Cut(c.command, " ")
 		if verb == "be" {
 			verb = "seen"
+		}
+		if verb == "continue" {
+			if r, ok := b.toService(id, b.publicPlace("hospital")); ok {
+				return r, nil
+			}
+			break
 		}
 		if verb == "help" {
 			verb = "carry"

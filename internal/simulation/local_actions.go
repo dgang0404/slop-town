@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 // LocalTarget connects an observed name with the actions offered here.
 // Namesakes keep the usual choice of which one at the time of acting.
@@ -22,6 +25,9 @@ func (s Scene) LocalActions(b *Town, options []ActionOption) []LocalTarget {
 		}
 		if o.Action == ActionWork && b != nil {
 			a.Target = s.workStation(b, a.Task)
+		}
+		if o.Action == ActionCare && strings.HasPrefix(a.Body, "help ") && strings.HasSuffix(a.Body, " to hospital") {
+			a.Target = strings.TrimSuffix(strings.TrimPrefix(a.Body, "help "), " to hospital")
 		}
 		if a.Target != "" {
 			byName[a.Target] = append(byName[a.Target], o)

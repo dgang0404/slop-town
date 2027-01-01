@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package simulation
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestTownWard(t *testing.T) {
 	for _, seed := range []int64{11, 42, 77} {
@@ -94,5 +97,30 @@ func TestWardVisitorsAndRounds(t *testing.T) {
 	b.wardRound(b.Entities[p].WardUntil)
 	if b.needsWard(b.Entities[p]) || len(b.Ward) != 0 || b.Entities[id].WardVisitor != "" {
 		t.Fatal("incomplete discharge")
+	}
+}
+
+func TestPlayerHelpsToHospital(t *testing.T) {
+	c := dyingTown(t, Hard)
+	b := c.town
+	p := someone(b, 1)[0]
+	z := b.publicPlace("hospital")
+	moveTo(b, player, Placement{Cell: z.Outside})
+	moveTo(b, p, b.Entities[player].Placement)
+	knockDown(b, p, "", c.clock.Tick())
+	withTraits(b, player, func(e *SpatialEntity) { e.Strength = 1 })
+	for i := 0; i < 50 && b.Entities[p].WardUntil == 0; i++ {
+		cmd := "continue to hospital"
+		if i == 0 {
+			cmd = "help " + b.Entities[p].Name + " to hospital"
+		}
+		r := c.Submit(player, spatialProposal(c, fmt.Sprint("carry-", i), ActionCare, ActionArgs{Body: cmd}))
+		b = c.town
+		if r.Status != "accepted" {
+			t.Fatal(i, r.Message, b.careOptions(player))
+		}
+	}
+	if b.Entities[p].WardUntil == 0 {
+		t.Fatal("did not reach ward")
 	}
 }
