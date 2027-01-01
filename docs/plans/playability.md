@@ -1979,3 +1979,13 @@ attacks now checks the separate lists and the same attack confirmations.
 Build, vet and targeted game short checks passed. In a fresh five-a-side
 browser game the target distances showed correctly, but the starting
 formation blocked all the player's steps.
+
+### Opening move in practice
+
+Keep one neighbouring square clear when laying out the teams. Practice
+figures have separate slots, team colours and named hover and screen
+reader labels. Practice does not add streets to the real map memory.
+Repeated the Hard village game with five a side. Move was available,
+the nearest target changed from 5 ft north to 7 ft northwest and Leave
+returned to town. Build, vet, focused combat checks and all 14 page
+checks passed.

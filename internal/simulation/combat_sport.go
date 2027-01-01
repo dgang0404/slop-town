@@ -52,13 +52,23 @@ func (b *Town) StartCombatSport(size int, tick int64) (*CombatSport, error) {
 	game := &CombatSport{town: t, trial: FightTrial{Winner: -1, Powers: map[string]int{}, Moves: map[string]int{}, Blows: map[string]int{}, Harm: map[string]int{}}}
 	start := int(seededSample(t.Seed, "combat sport", uint64(tick)) % uint64(len(pool)))
 	near := home.Outside
-	far, _, ok := t.routeStep(near, func(c CellPosition) bool { return t.outdoors(c) && c != near })
+	far, _, ok := t.routeStep(near, func(c CellPosition) bool {
+		return c.FloorID == near.FloorID && t.outdoors(c) && !t.frontDoorway(c) && c != near
+	})
 	if !ok {
 		far = near
 	}
 	// Line up opposing pairs on neighbouring stretches of the street.
 	pairs := [][2]CellPosition{{near, far}}
 	used := map[CellPosition]bool{near: true, far: true}
+	// Reserve an opening for the player's first move.
+	for _, dir := range []Direction{North, East, South, West} {
+		at, _ := near.neighbor(dir)
+		if !used[at] && t.isFloorCell(at) && !t.frontDoorway(at) {
+			used[at] = true
+			break
+		}
+	}
 	for n := 0; n < len(pairs) && len(pairs) < size; n++ {
 		for _, dir := range []Direction{North, East, South, West} {
 			a, _ := pairs[n][0].neighbor(dir)
@@ -119,8 +129,17 @@ func (g *CombatSport) Squares() (SquareView, error) {
 	for _, row := range view.Squares {
 		for i := range row {
 			row[i].Things = slices.DeleteFunc(row[i].Things, func(t ObservedThing) bool {
-				return t.Kind == string(Actor) && !slices.Contains(g.sides[0], t.Ref) && !slices.Contains(g.sides[1], t.Ref)
+				return t.Kind == string(Actor) && b.practiceSide[t.Ref] == 0
 			})
+			for j := range row[i].Things {
+				t := &row[i].Things[j]
+				if t.Kind == string(Actor) && t.Detail != DetailYou {
+					t.Look = "teammate"
+					if b.practiceSide[t.Ref] == 2 {
+						t.Look = "opponent"
+					}
+				}
+			}
 		}
 	}
 	return view, nil

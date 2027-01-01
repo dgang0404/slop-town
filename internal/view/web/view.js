@@ -210,14 +210,18 @@ function square(observed, ground, at = "") {
     return cell;
   }
   const things = observed.in_sight ? observed.things || [] : [];
+  const teams = new Map();
   const counts = new Map();
   const names = new Set();
   const labels = [];
   for (const thing of things) {
     const down = thing.kind === "actor" && thing.state === "down";
     const key = (down ? "down/" : "") + tileKey(thing);
-    counts.set(key, (counts.get(key) || 0) + 1);
-    names.add((thing.detail === "you" ? "You" : thing.name) + (down ? ", down" : ""));
+    const team = thing.kind === "actor" && ["opponent", "teammate"].includes(thing.look) ? thing.look : "";
+    const slot = team ? thing.ref : key;
+    if (team) teams.set(slot, {key, team});
+    counts.set(slot, (counts.get(slot) || 0) + 1);
+    names.add((team ? team + " " : "") + (thing.detail === "you" ? "You" : thing.name) + (down ? ", down" : ""));
   }
   if (!observed.in_sight) counts.set("unseen", 1);
   else if (observed.ground === "wall") counts.set("wall", 1);
@@ -233,11 +237,15 @@ function square(observed, ground, at = "") {
   cell.classList.toggle("floored", !!floored);
   cell.classList.toggle("player", things.some(thing => thing.detail === "you"));
   cell.style.gridTemplateColumns = "repeat(" + Math.ceil(Math.sqrt(counts.size)) + ", minmax(0,1fr))";
-  for (const [key, count] of counts) {
+  for (const [slot, count] of counts) {
+    const fighter = teams.get(slot);
+    const key = fighter?.key || slot;
     const chip = document.createElement("span");
     chip.className = "chip";
     chip.setAttribute("aria-hidden", "true");
-    chip.append(sprite(key));
+    const figure = sprite(key);
+    if (fighter) figure.style.setProperty("--tint", fighter.team === "opponent" ? "var(--amber)" : "var(--who)");
+    chip.append(figure);
     const badge = count > 12 ? "12+" : "×" + count;
     if (count > 1) {
       const number = document.createElement("span");
@@ -248,6 +256,7 @@ function square(observed, ground, at = "") {
     if (!key.startsWith("down/")) labels.push((tileset.tiles[key]?.label || key) + (count > 1 ? " " + badge : ""));
     cell.append(chip);
   }
+  if (teams.size) cell.title = [...names].join(", ");
   if (observed.remembered) cell.classList.add("remembered");
   cell.setAttribute("aria-label", (observed.remembered ? "Remembered: " : "") + [...new Set([...labels, ...names])].join(", "));
   return cell;
@@ -261,7 +270,7 @@ const moving = new Set(["actor", "item", "animal", "bug"]);
 function remembered(view) {
   const outdoors = view.place === "street" || view.squares.some(row => row.some(s => s.building));
   pad = {x: 0, y: 0};
-  if (!outdoors) return view.squares;
+  if (!outdoors || view.standing?.startsWith("Practice ·")) return view.squares;
   const town = (view.plan?.streets || []).map(s => s.name).join("|");
   const key = "slop-seen:" + town + ":" + view.floor;
   let seen = {};

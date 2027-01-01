@@ -3,6 +3,7 @@ package simulation
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 )
 
@@ -21,6 +22,9 @@ func TestCombatSport(t *testing.T) {
 		view, err := g.Squares()
 		if err != nil {
 			t.Fatal(err)
+		}
+		if !slices.ContainsFunc(g.Moves(), func(m SportMove) bool { return m.Action == ActionMove }) {
+			t.Fatal("boxed in at start", size)
 		}
 		seen := map[string]bool{}
 		for _, row := range view.Squares {
