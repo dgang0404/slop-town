@@ -2005,3 +2005,30 @@ AvailableActions and verify the page still matches all the references.
 View build, vet and the package's short tests passed. The overlapping
 simulation and game short run was stopped during compilation to ease
 memory pressure. Rerunning those packages serially, results pending.
+
+### Hard five-a-side practice with Magic
+
+The previous game's short checks passed in 132.6 seconds. The older
+simulation run was still active when this check began.
+
+In a disposable Hard village (seed 42, Brawler and Magic), the opposing
+team won in eight rounds. After the player went down, Watch this round
+let the last teammate finish. The practice log printed blows but missed
+standalone power use. The nearest opponent was always the first choice.
+
+For a repeatable comparison, TestPracticeTactics guards or watches in
+ten Hard villages (42 and 1–9). All strikes, spells and movement powers
+in these counts belong to townsfolk. Before changes, 78 of 479 attacks
+had a flanking bonus. There were 336 casts, 72 magic changes, nine
+teleports, nine flights and one use of speed. No street had an object
+offering cover. All ten matches finished in 5–16 rounds.
+
+The first positioning pass broke the opening pairs and left seed 7
+stalled out of sight. Keep the opening assignments, then prefer a
+visible flank. Close the gap if nobody is visible. Guard when a punch
+would fail against flight. Show witnessed powers and flank steps in
+practice. Build, vet and the targeted short tests passed. All ten
+finished without a refused move, including seed 7 in eight rounds.
+The earlier full simulation short run finished with five failures in
+empty homes, overnight shelter, shift trades, fixed numbers and class
+attendance. These need separate checks.

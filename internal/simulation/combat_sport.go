@@ -4,6 +4,7 @@ package simulation
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 )
 
@@ -221,7 +222,77 @@ func (g *CombatSport) Moves() []SportMove {
 // corresponding opponent first instead of piling onto the first name.
 func (g *CombatSport) opponent(side, slot int) string {
 	ids := g.sides[1-side]
-	return g.town.nearestUp(g.sides[side][slot], slices.Concat(ids[slot:], ids[:slot]))
+	b, id := g.town, g.sides[side][slot]
+	order := slices.Concat(ids[slot:], ids[:slot])
+	var seen []string
+	for _, foe := range order {
+		if !b.Entities[foe].aware() || !b.seesPerson(id, foe) {
+			continue
+		}
+		if g.trial.Rounds > 1 && b.flanked(foe, id) && b.flying(id) == b.flying(foe) {
+			return foe
+		}
+		seen = append(seen, foe)
+	}
+	if len(seen) == 0 {
+		// Keep approaching across a bend. Strikes and spells still require sight.
+		return b.nearestUp(id, order)
+	}
+	return b.nearestUp(id, seen)
+}
+
+// A close fighter can step beside a visible opponent already engaged
+// by a teammate. Test the position on a copy before committing the move.
+func (g *CombatSport) flankStep(side int, id, foe string) (spatialEffect, bool) {
+	b := g.town
+	e := b.Entities[id]
+	if b.nearFoe(id, foe) || b.flying(id) || b.spells() && e.Magic > e.Fighting && !b.quickened(id) {
+		return spatialEffect{}, false
+	}
+	for _, enemy := range g.sides[1-side] {
+		if !b.Entities[enemy].aware() || b.flying(enemy) || manhattanDistance(e.Placement.Cell, b.Entities[enemy].Placement.Cell) != 2 || !b.seesPerson(id, enemy) {
+			continue
+		}
+		for _, d := range []Direction{North, East, South, West} {
+			at, _ := e.Placement.Cell.neighbor(d)
+			if !inReach(at, b.Entities[enemy].Placement.Cell) || b.frontDoorway(at) {
+				continue
+			}
+			step, fail := b.move(id, e, d)
+			if fail != nil || step.entity.Placement.Cell != at {
+				continue
+			}
+			next := *b
+			next.Entities = maps.Clone(b.Entities)
+			next.Entities[id] = step.entity
+			if next.flanked(enemy, id) {
+				return step, true
+			}
+		}
+	}
+	return spatialEffect{}, false
+}
+
+func (g *CombatSport) takeTurn(side int, id, foe string) Event {
+	b := g.town
+	if step, ok := g.flankStep(side, id, foe); ok {
+		b.Entities[id] = step.entity
+		g.trial.Moves[TrialWalked]++
+		g.trial.Moves["flank step"]++
+		return Event{ActorID: id, Kind: step.kind, Payload: step.payload}
+	}
+	// A grounded fist cannot hit a flyer. Guard rather than losing
+	// the turn when there is no valid attack.
+	if b.nearFoe(id, foe) && (!b.seesPerson(id, foe) || b.flying(id) != b.flying(foe)) {
+		p := b.brawlMove(id, foe)
+		if !b.seesPerson(id, foe) || p.Action == ActionAttack && !b.shoots(id, foe) {
+			guard := Proposal{Action: ActionDefend, Scope: Scope{WorldID: b.WorldID, TimelineID: "main"}}
+			if e, fail := b.resolveSpatial(id, guard); fail == nil {
+				return b.trialDone(id, b.fighter(id, b.Entities[id]), guard, e, &g.trial)
+			}
+		}
+	}
+	return b.trialTurn(id, foe, &g.trial)
 }
 
 // Play advances only the match clock. The same opponents and allies
@@ -248,11 +319,21 @@ func (g *CombatSport) Play(move SportMove) (string, bool, error) {
 				continue
 			}
 			if foe := g.opponent(side, slot); foe != "" {
-				event := b.trialTurn(id, foe, &g.trial)
+				event := g.takeTurn(side, id, foe)
+				if event.ActorID == "" {
+					continue
+				}
+				visible := b.seesPerson(me, id)
+				if event.Kind == "actor_moved" && visible {
+					line += "\n" + capitalize(b.theName(id)) + " moves in to flank."
+				}
+				if words := b.brawlWitness(me, visible, event); words != "" {
+					line += "\n" + words
+				}
 				if event.Payload.Blow != nil {
 					if event.Payload.Target == me {
 						line += "\n" + b.struckMessage(event)
-					} else {
+					} else if visible && b.seesPerson(me, event.Payload.Target) {
 						line += "\n" + b.seenFightMessage(event)
 					}
 				}
