@@ -1621,3 +1621,34 @@ measured 46 by 46, 112 by 112 and 68 by 68. No real screen reader
 or physical touch device tried. Build, vet, view short tests and
 six page script tests passed. The earlier background terminal
 process ended without results. A fresh terminal short run started.
+
+### Fighting with buttons on Hard
+
+The fresh terminal short run passed in 343 seconds. Pushed the
+Combat and panel commits. Played in Chromium on copies of Hard
+village saves with Brawler and Magic. All moves used page buttons.
+
+* Seed 14. Combat and magic → Kamila Eriksen → cast → Cancel
+  spent no turn. Confirming instead cast Ice. Defending sent me
+  back to the main menu and the desktop Play column left the
+  result in Terminal. Focus fell back to the page.
+* Repeated after the fix. The next Fight choices now open directly
+  using the current targets. The heading gets focus, the result
+  appears in colour beside the buttons and the confirmation is
+  never restored. Four consecutive guards took four clicks instead
+  of eight. At phone width I switched to Gas, flew, cast, lost my
+  shield and got home. When casting stopped being available the
+  menu didn't explain why. Long turns still need scrolling.
+* Seed 17, big map. Yara Gupta flew. I switched from Electric to
+  Fire and cast twice. Yara went down needing the hospital. I
+  could shout for help. Under Yara I found examine and rob only.
+  The automatic carry in care.go excludes the player. A direct way
+  for the player to help needs a separate decision.
+
+At 1540 by 790 and 390 by 760 checked the browser's accessibility
+tree, including the warning, button names and live result. On the
+light pink desktop theme the sampled Fight buttons were 44 pixels
+high with text contrast of at least 6.46 to 1. No physical phone,
+other palettes or real screen reader tried in this pass. Build,
+vet, view short tests and all seven page script tests passed. The
+earlier Fire simulation short run was still going after an hour.

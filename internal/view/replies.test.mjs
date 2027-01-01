@@ -43,3 +43,12 @@ test("the same group is reachable on your square and beside you, only when offer
   for (const [x,y] of [[0,1],[1,0],[2,0]]) assert.deepEqual(squareTalk(menu,view,{x,y}), []);
   assert.deepEqual(squareTalk([{act:true,items:[listen]}],view,{x:0,y:0}), []);
 });
+
+test("combat actions return to Fight without restoring an attack or a stale target", () => {
+  const confirm = ["Combat and magic", "Lee", "Cast at Lee?"];
+  assert.deepEqual(returnPath({value:"cast at Lee"}, confirm), ["Fight"]);
+  assert.deepEqual(returnPath({value:"attack Lee"}, ["People", "Lee"]), ["Fight"]);
+  assert.deepEqual(returnPath({value:"defend"}, ["Fight"]), ["Fight"]);
+  assert.deepEqual(returnPath({value:"power", stay:true}, ["Fight", "Magic"]), ["Fight", "Magic"]);
+  assert.equal(returnPath({value:"go home"}, ["Go somewhere"]), undefined);
+});

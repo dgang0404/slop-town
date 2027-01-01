@@ -1050,6 +1050,7 @@ async function run(line, stay) {
   el("status").textContent = "One moment…"; // Straight away, so a second's work never looks like nothing happening.
   // A long wait in a full town takes a while to play out. Say so, and don't
   // let anything be pressed meanwhile.
+  const fight = stay?.[0] === "Fight";
   const fromActions = stay && el("actions").contains(document.activeElement);
   const slow = setTimeout(() => { el("status").textContent = "Time is passing…"; }, 1500);
   for (const b of document.querySelectorAll("#actions button, #conversation button")) b.disabled = true;
@@ -1063,15 +1064,20 @@ async function run(line, stay) {
     const scroll = matchMedia("(max-width: 900px)").matches ? el("play") : el("do");
     const at = scroll.scrollTop;
     await refreshMenu(true, stay || undefined, tree);
-    if (stay) scroll.scrollTop = at; // The same place in the same list.
+    if (stay) scroll.scrollTop = fight ? 0 : at; // The same place in the same list.
     // Replacing the buttons drops keyboard focus on the map. Keep Escape
     // and the arrows in the list unless the player has moved on.
     if (fromActions && !asked && document.activeElement === document.body) {
-      el("actions").querySelector("button:enabled")?.focus({preventScroll:true});
+      const next = fight ? el("do-title") : el("actions").querySelector("button:enabled");
+      next?.focus({preventScroll:true});
     }
     clearTimeout(slow);
     el("status").textContent = "";
-    if (!asked) tell(line, reply);
+    if (!asked && fight) {
+      const status = el("status");
+      status.replaceChildren(coloured(playText, false));
+      status.scrollTop = 0;
+    } else if (!asked) tell(line, reply);
   } catch (err) {
     el("status").textContent = err.message;
     menuShown = "";
@@ -1449,7 +1455,7 @@ async function openAct(line, look, said = "", path = []) {
   actList.replaceChildren();
   actBack(null);
   el("act-ask").hidden = true;
-  el("act-title").textContent = look ? look.text : "What's near me";
+  el("act-title").textContent = path[0] === "Fight" ? "Fight" : look ? look.text : "What's near me";
   actReply.textContent = line === undefined && said ? said : "One moment…"; // Never a blank box while it loads.
   if (!actDialog.open || !docked) showMenu();
   try {
@@ -1477,7 +1483,9 @@ async function openAct(line, look, said = "", path = []) {
     }
     if (revision !== actRevision) return;
     showAct(tree, typeof line !== "string" && !look && said !== "", path);
-    if (at) actDialog.scrollTop = at;
+    if (path[0] === "Fight" && !actEnds && !actLook) {
+      el("act-title").focus({preventScroll:true});
+    } else if (at) actDialog.scrollTop = at;
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }

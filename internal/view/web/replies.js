@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The block label changes with the choice. Return to the four blocks.
 export function returnPath(item, path) {
+  // Reopen only the fresh Fight list. Never restore an attack confirmation.
+  // If the fight ends, reopen falls back to the ordinary menu.
+  if (/^(attack |cast at )/.test(item.value) || (path[0] === "Fight" && !item.stay)) return ["Fight"];
   if (!item.stay) return undefined;
   return /^plan (effort|game) /.test(item.value) ? path.slice(0, -1) : path;
 }
