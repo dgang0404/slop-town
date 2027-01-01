@@ -1534,3 +1534,22 @@ because the resident was on a break. Starting off break fixed the
 test. Build, vet and focused short fight and magic checks passed.
 The earlier terminal and page short tests passed. The wider
 simulation check is still running.
+
+### Choosing powers on Hard
+
+The earlier short run passed for the terminal, page and simulation.
+The separate run after the Fire chase fix started when that finished.
+
+Only two of the twelve targets started with Electric. Neither returned
+an attack. The old decision required Electric, a distant target, at
+least as much fighting practice as magic, an open landing beside the
+target and a favourable roll. A nearby Electric caster never tried to
+get clear for a better shot while fighting back.
+
+The developer command `sloptown fights -n 30` now splits successful
+power uses by kind without counting extra turns. Before changing the
+choices, the other figures matched the old report exactly. These are
+staged fights on copies of a town, separate from the street games.
+At seed 42, the twelve magic situations (360 fights) gave 78 teleports,
+5 flights and 91 bursts of speed. Build, vet, the simulation trial
+test and focused terminal fight checks passed.

@@ -113,6 +113,7 @@ func runFights(args []string, stdout, stderr io.Writer) int {
 
 func reportFight(out io.Writer, town *simulation.Town, s situation, times int) error {
 	var rounds []int
+	powers := map[string]int{}
 	moves, blows, harm := map[string]int{}, map[string]int{}, map[string]int{}
 	won, draws, first, left, leads, turns, different, shielded, refused := 0, 0, 0, 0, 0, 0, 0, 0, 0
 	for n := range times {
@@ -131,7 +132,7 @@ func reportFight(out io.Writer, town *simulation.Town, s situation, times int) e
 			first++
 		}
 		left, leads, turns, different, shielded, refused = left+f.Left, leads+f.Leads, turns+f.Turns(), different+f.Different(), shielded+f.Shielded, refused+f.Refused
-		for _, of := range []struct{ to, from map[string]int }{{moves, f.Moves}, {blows, f.Blows}, {harm, f.Harm}} {
+		for _, of := range []struct{ to, from map[string]int }{{powers, f.Powers}, {moves, f.Moves}, {blows, f.Blows}, {harm, f.Harm}} {
 			for k, v := range of.from {
 				of.to[k] += v
 			}
@@ -152,6 +153,9 @@ func reportFight(out io.Writer, town *simulation.Town, s situation, times int) e
 		}
 	}
 	fmt.Fprintf(out, "  Turns %s: %s.\n", each(turns), strings.Join(did, ", "))
+	if s.magic {
+		fmt.Fprintf(out, "  Across %d fights: teleports %d, flights %d, bursts of speed %d.\n", times, powers["electric"], powers["gas"], powers["fire"])
+	}
 	landed := blows["miss"] + blows["glance"] + blows["clean"] + blows["double"]
 	fmt.Fprintf(out, "  Of 100 blows and spells: %d missed, %d glanced, %d landed, %d did double.\n", share(blows["miss"], landed), share(blows["glance"], landed), share(blows["clean"], landed), share(blows["double"], landed))
 	line := "  Harm: " + each(harm[simulation.TrialBlow]) + " by blows"

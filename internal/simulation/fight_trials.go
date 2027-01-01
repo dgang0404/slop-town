@@ -27,6 +27,7 @@ type FightTrial struct {
 	Left     int            // How much of the winning side's health was left, out of a hundred.
 	Leads    int            // How many times the side that was ahead changed.
 	First    int            // Which side moved first.
+	Powers   map[string]int // By kind, already counted in Moves.
 	Moves    map[string]int // By what was done: see TrialMoves.
 	Blows    map[string]int // By how it landed: miss, glance, clean or double.
 	Harm     map[string]int // Harm to the health, by blow or spell.
@@ -72,7 +73,7 @@ func (b *Town) TryFight(n int, sides [2][]TrialFighter, apart int) (FightTrial, 
 }
 
 func (b *Town) tryFight(n int, sides [2][]TrialFighter, apart int) (FightTrial, error) {
-	out := FightTrial{Winner: -1, First: n % 2, Moves: map[string]int{}, Blows: map[string]int{}, Harm: map[string]int{}}
+	out := FightTrial{Winner: -1, First: n % 2, Powers: map[string]int{}, Moves: map[string]int{}, Blows: map[string]int{}, Harm: map[string]int{}}
 	if !b.brawls() {
 		return out, fmt.Errorf("fights by these rules need a town with the %s theme", ThemeBrawl)
 	}
@@ -259,6 +260,7 @@ func (b *Town) trialDone(id string, was Fighter, p Proposal, effect spatialEffec
 		out.Moves[TrialGuard]++
 	case ActionPower:
 		out.Moves[TrialPower]++
+		out.Powers[event.Payload.Body]++
 	case ActionGrab:
 		out.Moves[TrialSnatched]++
 	case ActionReady:

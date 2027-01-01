@@ -23,6 +23,9 @@ func TestTryingFightsOut(t *testing.T) {
 		if again, _ := b.TryFight(n, [2][]TrialFighter{{strong}, {mid}}, 4); !reflect.DeepEqual(one, again) {
 			t.Fatal("it went another way", one, again)
 		}
+		if one.Powers[kindFire]+one.Powers[kindGas]+one.Powers[kindElectric] != one.Moves[TrialPower] {
+			t.Fatal("power count", one.Powers, one.Moves)
+		}
 		if one.Winner < 0 || one.Turns() == 0 || one.Left < 1 || one.Left > 100 {
 			t.Fatalf("%+v", one)
 		}
