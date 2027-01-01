@@ -165,11 +165,19 @@ export function drawStart(form, send) {
     button.dataset.key = option.value;
     buttons.append(button);
   }
-  buttons.append(make("button", {type: "button", className: "typing", onclick: event => {
-    const typing = document.body.classList.toggle("typing");
-    event.target.setAttribute("aria-expanded", String(typing));
-    if (typing) document.getElementById("command").focus();
-  }}, "Type instead"));
+  const typing = make("button", {type: "button", className: "typing"});
+  typing.setAttribute("aria-controls", "terminal");
+  function showTerminal(open) {
+    typing.setAttribute("aria-expanded", String(open));
+    typing.textContent = open ? "Hide terminal" : "Show terminal";
+  }
+  showTerminal(document.body.classList.contains("typing"));
+  typing.onclick = () => {
+    const open = document.body.classList.toggle("typing");
+    showTerminal(open);
+    if (open) document.getElementById("command").focus();
+  };
+  buttons.append(typing);
   const title = make("h1", {id: "start-title", tabIndex: -1}, form.title);
   start.replaceChildren(title, body, make("p", {id: "start-note", role: "status"}, form.note || ""), buttons);
   const was = tops.get(form.page) || {top: 0}, turned = page !== form.page;

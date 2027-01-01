@@ -1886,3 +1886,10 @@ work, it took 6 minutes 38 seconds to reach Finishing work at 16:54.
 The same three choices remained. The timer stopped at scheduled close
 before the final balance appeared. These are rough times under load.
 Measure again with the computer free before changing the pace.
+
+### New game checks
+
+The previous storage and simulation short runs passed. The new game
+button opens the same terminal used to type choices. It now says
+Show terminal or Hide terminal and reports whether it is open.
+Build, view vet, short view tests and 14 page script checks passed.
