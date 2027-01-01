@@ -104,9 +104,17 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 		return spatialEffect{kind: "actor_listened", message: b.socialLine(id, members[0], "listening"), entityID: id, entity: e}, nil
 	}
 	if line.Intent == "wait_gap" {
-		line.Intent = "ask"
-		// Speak after the competing voice has finished.
-		return b.askWholeTable(view, line, members)
+		// The pause changes when someone speaks, not the question they ask.
+		switch line.Topic {
+		case HelpLine.Topic:
+			choice.Line = HelpLine
+		case MindLine.Topic:
+			choice.Line = MindLine
+		default:
+			choice.Line.Intent = "ask"
+			return b.askWholeTable(view, choice.Line, members)
+		}
+		return b.answerGroup(view, choice, members)
 	}
 	if line.Intent == cutInIntent {
 		return b.cutIn(view, line, members)

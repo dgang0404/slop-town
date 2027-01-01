@@ -51,7 +51,13 @@ func TestGroupFiveOptions(t *testing.T) {
 	e.Affection = nil
 	e.Trust = nil
 	b.Entities[id] = e
-	low := intents(b.tableWays(id, members))
+	quiet := b.tableWays(id, members)
+	low := intents(quiet)
+	if !slices.ContainsFunc(quiet, func(c DialogueChoice) bool {
+		return c.Line.Topic == HelpLine.Topic && c.Line.Intent == "wait_gap" && c.Label != c.Words
+	}) {
+		t.Fatal("missing help in a pause", quiet)
+	}
 	if low["listen_circle"] == 0 || low["wait_gap"] == 0 || low[askQuietlyIntent] == 0 || low[drawInIntent] != 0 {
 		t.Fatal(low)
 	}

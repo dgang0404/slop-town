@@ -34,8 +34,12 @@ func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 			familiar++
 		}
 	}
-	if readiness > introvertedLevel || familiar*2 > len(members) {
+	direct := readiness > introvertedLevel || familiar*2 > len(members)
+	if direct {
 		ways = slices.Clone(tableQuestions)
+	}
+	if direct || b.Phrases["social-listen-in"] != "" {
+		first := len(ways)
 		ways = append(ways, DialogueChoice{Line: HelpLine, Words: b.helpIntentWords()})
 		if b.thoughtful(actor) {
 			ways = append(ways, DialogueChoice{Line: MindLine, Words: b.mindWords()})
@@ -50,6 +54,16 @@ func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 						ways = append(ways, joke)
 					}
 				}
+			}
+		}
+		if !direct {
+			for i := first; i < len(ways); i++ {
+				q := &ways[i]
+				q.Label = b.socialLine(actor, members[0], "gap") + " " + q.Words
+				if q.Line != HelpLine && q.Line != MindLine {
+					continue
+				}
+				q.Line.Intent = "wait_gap"
 			}
 		}
 	}

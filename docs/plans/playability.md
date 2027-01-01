@@ -1488,3 +1488,15 @@ opened a cast at Lorenzo and cancelled without submitting a spell.
 On Crumpet Street I listened, joined the group and opened Suzu's
 full conversation menu. Build, vet, page tests and focused terminal
 checks passed after limiting speech colour to actual lines.
+
+### Waiting for a pause
+
+The first browser run also showed an introverted speaker still had
+only the four old questions when waiting for a gap among strangers.
+The everyday choices now work through a pause too. On a copy of
+the Crumpet Street save I listened and joined. I offered help and
+Suzu replied “Not right now, thanks.” The offer moved to Already
+asked. Confirmed the same exchange from the terminal. Build, vet,
+focused group and combat checks, and both page script tests passed.
+The wider simulation and terminal checks need a fresh run after
+these changes. A real screen reader hasn't been tried.
