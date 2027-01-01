@@ -1034,6 +1034,7 @@ INSERT INTO pattern VALUES
  ('spatial-drop-item','You drop the {name}.'),
  ('spatial-drop-quiet','You set the {name} down without a sound.'),
  ('spatial-walk-toward','You walk toward {place}.'),
+ ('spatial-fly-square','You fly {~ws_there}.'),
  ('spatial-walk-square','You {~ws_walk} {~ws_there}.'),
  ('building-yours','your home'),
  ('building-number','number {number}'),

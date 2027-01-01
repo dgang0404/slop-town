@@ -29,7 +29,10 @@
     <div id="field" tabindex="0" aria-label="Town map. Use the arrow keys or W, A, S and D to walk, and Space to wait. E opens what you can do here.">
       <div id="map" role="table" aria-label="Observed squares"></div>
     </div>
-    <div id="map-lines"><p id="map-hint" role="status" hidden></p><p id="map-look" aria-hidden="true" hidden></p></div>
+    <div id="map-lines">
+      <p id="fight-standing" hidden></p>
+      <button type="button" id="teleport" hidden>Teleport</button>
+      <p id="map-hint" role="status" hidden></p><p id="map-look" aria-hidden="true" hidden></p></div>
     <details><summary>Map key</summary><p>Click a square and press Enter to walk. Arrow keys or W A S D move one step. Space waits. E opens nearby actions. I opens your things.</p><div id="legend"></div></details>
   </section>
     <section class="panel minimap" aria-label="The whole town">

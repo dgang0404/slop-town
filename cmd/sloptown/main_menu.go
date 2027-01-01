@@ -735,7 +735,9 @@ func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 	for _, o := range options {
 		switch o.Action {
 		case simulation.ActionLand:
-			powers = append(powers, explained("Land", "land", "end the flight"))
+			land := explained("Land", "land", "end the flight")
+			land.stay = true
+			powers = append(powers, land)
 		case simulation.ActionSwitch:
 			change := explained("Switch to "+o.Args.Body, actionCommand(o), magicHint(o.Args.Body))
 			change.stay = true
@@ -782,7 +784,7 @@ func magicHint(kind string) string {
 	case "gas":
 		return "fly outside to avoid blows"
 	case "electric":
-		return "teleport beside someone in sight"
+		return "pick a clear square on the map, then choose Teleport here"
 	case "water":
 		return "extra shield, soak your target"
 	case "ice":

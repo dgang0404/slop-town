@@ -39,6 +39,9 @@ type Source interface {
 }
 
 type page struct {
+	Standing string `json:"standing,omitempty"`
+	Flying   bool   `json:"flying,omitempty"`
+	Electric bool   `json:"electric,omitempty"`
 	simulation.SquareView
 	Terminal  bool                        `json:"terminal,omitempty"`
 	Clock     string                      `json:"clock,omitempty"`
@@ -141,7 +144,13 @@ func writeView(w http.ResponseWriter, src Source, result simulation.Result, list
 	}
 	w.Header().Set("Content-Type", "application/json")
 	joined, terminal := src.(interface{ Terminal() *Terminal })
+	var standing string
+	var flying, electric bool
+	if f, ok := src.(interface{ FightAndTravel() (string, bool, bool) }); ok {
+		standing, flying, electric = f.FightAndTravel()
+	}
 	json.NewEncoder(w).Encode(page{
+		Standing: standing, Flying: flying, Electric: electric,
 		SquareView: squares, Text: bare.Replace(text), Marked: bare.Replace(marked), Clock: scene.Clock, TimeOfDay: scene.TimeOfDay, Weather: scene.Self.Weather, AboutYou: scene.You,
 		Options: options, Message: result.Message, Continue: result.ContinueWalk, Paused: result.WalkPaused,
 		Listener: listener, Turns: src.Turns(), Plan: plan, Terminal: terminal, Game: scene.Game, Things: scene.Things, Music: scene.Music, Sounds: sounds, Mouse: mouse, Looks: looks, Figure: figure, Saved: terminal && joined.Terminal() != nil && joined.Terminal().Saved,
@@ -188,6 +197,12 @@ func Handler(src Source, scope simulation.Scope, turns *sync.Mutex) http.Handler
 		case "north", "south", "west", "east":
 			p.Action = simulation.ActionMove
 			p.Args.Direction = simulation.Direction(input.Key)
+		case "teleport":
+			p.Action, p.Args.Target = simulation.ActionPower, input.Target
+			if !strings.HasPrefix(input.Target, "square/") {
+				http.Error(w, "Pick a square first.", 400)
+				return
+			}
 		case "approach", "go_home", "go_into", "speak", "examine":
 			p.Action = simulation.ActionKind(input.Key)
 			p.Args.Target = input.Target

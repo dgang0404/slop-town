@@ -1914,3 +1914,15 @@ The second run took 134 seconds. Rough block times went from 33, 32,
 work game choice, Jarrah's compliment, returning to work and the same
 $122.48 balance at 16:54. No turns skipped. Build, vet and simulation
 short tests passed.
+
+### Map powers and fight condition
+
+Electric now has a button below the map. Pick a clear square and
+choose Teleport here. The game checks sight, distance, occupancy
+and recovery. Enter still takes the ordinary route. In flight the
+picked square uses flight wording. Outdoor flying no longer adds
+walking fatigue, exercise or footsteps. Power menus keep their place
+on a map refresh without restoring an old attack confirmation. The
+map shows the player's own fight condition during a Brawler fight.
+Build, vet, 14 page checks, SQL comparison and all four affected
+packages' short tests passed.

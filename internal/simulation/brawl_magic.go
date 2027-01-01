@@ -742,6 +742,20 @@ func (b Town) MagicInHand(scene Scene) string {
 	return b.fighter(scene.ObserverID, b.Entities[scene.ObserverID]).Kind
 }
 
+// FightAndTravel reports only the observer's own condition and powers.
+func (b Town) FightAndTravel(scene Scene) (standing string, flying, electric bool) {
+	id := scene.ObserverID
+	b.now = scene.Tick()
+	if scene.InAFight(&b) || scene.Down(&b) {
+		standing = b.StandingInFight(id)
+	}
+	if !b.spells() || scene.Down(&b) || b.inBout(id) {
+		return standing, false, false
+	}
+	b.now++
+	return standing, b.flying(id), b.fighter(id, b.Entities[id]).Kind == kindElectric
+}
+
 // spellTold is a spell in words: how it's thrown, where it goes, and what
 // the shield and the ring make of it.
 func (b *Town) spellTold(blow Blow, who, whom string, through int, f Fighter) string {

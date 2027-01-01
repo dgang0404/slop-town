@@ -619,6 +619,9 @@ function drawClock(view) {
 
 function draw(view, walking = false) {
   if (chosen && chosen.floor !== view.floor) clearSquare();
+  el("fight-standing").hidden = !view.standing;
+  el("fight-standing").textContent = view.standing || "";
+  el("teleport").hidden = !view.electric;
   hush(); // A piece tried out while picking songs.
   hearMusic(view.music);
   hearSounds(view.sounds, el("hearing"));
@@ -837,7 +840,7 @@ function drawActions(view, walking = false) {
   const home = (view.options || []).some(o => o.key === "go_home");
   el("go-home").disabled = !home || gameEnded;
   if (hasTerminal) {
-    if (!walking) return refreshMenu(true); // The next step would replace these choices immediately.
+    if (!walking) return refreshMenu(true, sideMenu); // The next step would replace these choices immediately.
     return;
   }
   drawWalks(view);
@@ -944,6 +947,7 @@ function drawMenu(tree, path = []) {
 // One level of the menu as buttons, each with a few words on what it does.
 // Opening an entry shows what's in it, with the way back first.
 function panelLevel(title, items, back, path = []) {
+  sideMenu = powersPath(path);
   const goBack = () => {
     back();
     el("actions").firstElementChild?.focus({preventScroll: true});
@@ -1177,6 +1181,7 @@ async function submit(turn) {
   } catch (err) {
     letGo = true;
     el("status").textContent = err.message;
+    if (docked && turn.key === "teleport") showStory(err.message);
     el("retry").hidden = !pending;
   } finally {
     busy = false;
@@ -1191,7 +1196,18 @@ async function submit(turn) {
 
 // The square picked on the map, to walk to with Enter.
 let chosen = null;
+el("teleport").onclick = () => {
+  if (blocked() || !mapCanSelect() || !lastView?.electric) return;
+  if (!chosen || chosen.walking) {
+    mapHint("Pick a clear square in sight, then choose Teleport here.");
+    return;
+  }
+  const {x, y} = chosen;
+  clearSquare();
+  startTurn("teleport", "square/" + x + "/" + y, undefined, "Teleport here");
+};
 function clearSquare() {
+  el("teleport").textContent = "Teleport";
   chosen = null;
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   mapHint("");
@@ -1204,7 +1220,9 @@ function pickSquare(x, y) {
   chosen = {x, y, floor: lastView?.floor};
   for (const old of document.querySelectorAll("#map .chosen")) old.classList.remove("chosen");
   cellAt(x, y)?.classList.add("chosen");
-  mapHint("Square picked. Press Enter to walk to it.");
+  el("teleport").textContent = "Teleport here";
+  mapHint(lastView?.electric ? "Choose Teleport here or press Enter to walk." :
+    lastView?.flying ? "Press Enter to fly there." : "Square picked. Press Enter to walk to it.");
   el("field").focus({preventScroll: true});
 }
 // fillCommand puts what can be done with a clicked person or thing into the
@@ -1292,7 +1310,9 @@ function mapHint(text) {
 }
 function walkToSquare(x, y, label = "walk over there", mark = false) {
   chosen = null;
-  mapHint(mark ? "Walking to the picked square." : "");
+  el("teleport").textContent = "Teleport";
+  if (lastView?.flying) label = label.replace(/^walk /, "fly ");
+  mapHint(mark ? (lastView?.flying ? "Flying to the picked square." : "Walking to the picked square.") : "");
   if (mark) {
     // The square walked to stays outlined until they get there (owner, 26
     // December 2026).
@@ -1384,6 +1404,12 @@ function closeMenu() {
 const actList = el("act-list");
 const actReply = el("act-reply");
 let actRevision = 0;
+let mapMenu = [], sideMenu = [];
+// Only carry the powers list across map moves, never a target or confirmation.
+function powersPath(path) {
+  const end = path.findIndex(t => t === "Combat and magic" || t === "Movement powers" || t === "Fight");
+  return end < 0 ? [] : path.slice(0, end + 1);
+}
 const titleOf = item => plain(item.label).replace(/…$/, ""); // Without its hint.
 const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
 el("act-close").onclick = () => closeMenu();
@@ -1436,6 +1462,7 @@ function browseButtons(event, panel) {
 }
 
 function actLevel(title, choices, back, path = [], quiet = false) {
+  mapMenu = powersPath(path);
   el("act-title").textContent = workHeading(choices) || title;
   const finishing = actDialog.classList.contains("on-shift") && !choices[0]?.shiftTitle;
   const readingEnd = actReply.parentElement.scrollTop + actReply.parentElement.clientHeight >= actReply.parentElement.scrollHeight - 2;
@@ -1694,7 +1721,10 @@ async function showCommands(quiet = false) {
     showStory(playText);
     if (tree.some(item => item.ends)) { showAct(tree, false); return; } // A question waiting comes first.
     actEnds = "";
-    actLevel("Play", playChoices(tree), undefined, [], quiet);
+    if (quiet && mapMenu.length) {
+      reopen(playChoices(tree), mapMenu, (title, choices, back, path) =>
+        actLevel(title, choices, back, path, true), "Play");
+    } else actLevel("Play", playChoices(tree), undefined, [], quiet);
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }

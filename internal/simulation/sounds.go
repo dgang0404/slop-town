@@ -100,7 +100,7 @@ func (b *Town) Sounds(id string, tick int64, was map[string]CellPosition) (heard
 			talking++
 			loudest = max(loudest, loud)
 		}
-		if from, seen := was[who]; seen && from != e.Placement.Cell {
+		if from, seen := was[who]; seen && from != e.Placement.Cell && !(e.Fighter != nil && e.Fighter.Kind == kindGas && e.Fighter.PowerUntil > tick && b.outdoors(e.Placement.Cell)) {
 			add(step, loud, "") // Not whose they are.
 		}
 		if tick <= e.BusyUntil {

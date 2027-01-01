@@ -69,7 +69,9 @@ func (b *Town) approachSquare(actorID, ref string) (spatialEffect, *actionFailur
 			if next == dest {
 				effect, failure := b.move(actorID, actor, first)
 				effect.payload.Target = ref
-				effect.message = b.fillPhrase("spatial-walk-square", "You walk over there.", nil)
+				if actor.Fighter == nil || !b.flying(actorID) || !b.outdoors(effect.payload.Destination) {
+					effect.message = b.fillPhrase("spatial-walk-square", "You walk over there.", nil)
+				}
 				return effect, failure
 			}
 			queue = append(queue, step{next, first})

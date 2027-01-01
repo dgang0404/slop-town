@@ -132,6 +132,14 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 		Things: b.Collection(m.player), Music: music}, err
 }
 
+func (m mapSource) FightAndTravel() (string, bool, bool) {
+	b, err := m.live()
+	if err != nil || m.scene == nil {
+		return "", false, false
+	}
+	return b.FightAndTravel(*m.scene)
+}
+
 func (m mapSource) Squares() (simulation.SquareView, error) {
 	b, err := m.live()
 	if err != nil {

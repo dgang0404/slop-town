@@ -1047,6 +1047,11 @@ func (b *Town) move(actorID string, actor SpatialEntity, dir Direction) (spatial
 	actor.Placement.Cell = dest
 	actor.HiddenBehind = ""
 
+	if actor.Fighter != nil && b.flying(actorID) && b.outdoors(dest) {
+		actor.Seated = false
+		return spatialEffect{kind: "actor_moved", payload: EventPayload{Destination: dest},
+			message: b.fillPhrase("spatial-fly-square", "You fly over there.", nil), entityID: actorID, entity: actor}, nil
+	}
 	if dest.FloorID == b.FloorID || b.onTrail(dest) { // Only the town's own floor and the trail out of it count: not a home or a shop.
 		actor.walkStep(b.ContentVersion, dest, b.stridesOf(actor)) // A few steps around your own room don't train or tire you.
 		if b.onTrail(dest) && b.heavyGoing(b.now) {
