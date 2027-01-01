@@ -1707,3 +1707,11 @@ the command loop before the new menu file was included. A fresh build,
 vet and focused menu, page, hospital, casting and practice tests passed.
 The live rematch exposed a further issue. A toilet break could hide
 emergency help, and an unconscious fighter got advice to hit back.
+
+Follow-up on Hard. An ordinary toilet need can wait for emergency
+assistance. The Fight list now offers help directly, and a downed
+fighter no longer gets mana advice. Played the rematch in Chromium
+from the same save. Yara flew, fell to Fire, then came with me to
+the cottage hospital via Help and five Continue presses. Confirmed
+Yara was there in What's near me. The admission test also passed
+with a toilet need. Build, vet and focused checks passed.

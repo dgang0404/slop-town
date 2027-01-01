@@ -313,6 +313,10 @@ func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 	}
 	for _, o := range options {
 		switch o.Action {
+		case simulation.ActionCare:
+			if strings.HasSuffix(o.Args.Body, " to hospital") {
+				help = append(help, explained(o.Args.Body, sceneCommand(o, scene), "help them along, one step at a time"))
+			}
 		case simulation.ActionAttack, simulation.ActionCast:
 			targets := scene.MatchingTargets(o.Args.Target)
 			if len(targets) == 1 && scene.Fighting(town, targets[0].Ref) {

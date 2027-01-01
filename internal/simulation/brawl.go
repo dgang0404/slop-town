@@ -444,7 +444,7 @@ func (b *Town) StandingInFight(id string) string {
 	if b.spells() && f.Kind != kindSlop {
 		line += " " + fillVars(b.packLine("brawl-standing-shield", "{Kind}, shield {shield} of {most}."),
 			map[string]string{"Kind": capitalize(f.Kind), "shield": strconv.Itoa(f.Shield), "most": strconv.Itoa(mostShield(f.Kind))})
-		if f.Shield == 0 {
+		if f.Shield == 0 && f.Health > 0 {
 			line += " " + b.packLine("fail-cast-mana", "You've no mana left to cast with. Guard while it recovers.")
 		}
 	} else if b.spells() {

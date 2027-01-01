@@ -108,11 +108,11 @@ func TestPlayerHelpsToHospital(t *testing.T) {
 	moveTo(b, player, Placement{Cell: z.Outside})
 	moveTo(b, p, b.Entities[player].Placement)
 	knockDown(b, p, "", c.clock.Tick())
-	withTraits(b, player, func(e *SpatialEntity) { e.Strength = 1 })
+	withTraits(b, player, func(e *SpatialEntity) { e.Strength = 1; e.ToiletBy = 1; e.ToiletWorse = 100 })
 	for i := 0; i < 50 && b.Entities[p].WardUntil == 0; i++ {
 		cmd := "continue to hospital"
 		if i == 0 {
-			cmd = "help " + b.Entities[p].Name + " to hospital"
+			cmd = "help " + b.nameSeenBy(player, p) + " to hospital"
 		}
 		r := c.Submit(player, spatialProposal(c, fmt.Sprint("carry-", i), ActionCare, ActionArgs{Body: cmd}))
 		b = c.town

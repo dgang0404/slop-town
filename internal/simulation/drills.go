@@ -38,8 +38,13 @@ func (b *Town) serviceShift(id string) *Business {
 }
 
 func (b *Town) freeForService(id string) bool {
+	return b.freeToHelp(id) && !b.Entities[id].needsToilet(b.now)
+}
+
+// A routine toilet break can wait while someone needs the hospital.
+func (b *Town) freeToHelp(id string) bool {
 	e := b.Entities[id]
-	return e.aware() && e.HeldUntil == 0 && e.WalkWith == nil && (e.OutTogether == nil || e.OutTogether.Until <= b.now) && !b.residentBusy(id, b.now) && b.gameOf(id) == "" && !b.grieving(id) && !e.needsToilet(b.now) && !b.exhausted(e) && e.Carrying == ""
+	return e.aware() && e.HeldUntil == 0 && e.WalkWith == nil && (e.OutTogether == nil || e.OutTogether.Until <= b.now) && !b.residentBusy(id, b.now) && b.gameOf(id) == "" && !b.grieving(id) && !b.exhausted(e) && e.Carrying == ""
 }
 
 func (b *Town) drillOptions(id string) []string {

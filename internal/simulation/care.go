@@ -48,7 +48,7 @@ func (b *Town) careChoices(id string) []wardChoice {
 	if here && b.needsWard(e) {
 		out = append(out, wardChoice{"be seen", id})
 	}
-	if !b.freeForService(id) {
+	if !b.freeForService(id) && (here || !b.freeToHelp(id)) {
 		return out
 	}
 	for i, p := range b.Ward {
@@ -82,9 +82,9 @@ func (b *Town) careChoices(id string) []wardChoice {
 		for _, p := range b.idsOfKind(Actor) {
 			x := b.Entities[p]
 			if x.down() && !x.Dead && !x.Asleep && x.HeldUntil == 0 && x.WardUntil == 0 && inReach(e.Placement.Cell, x.Placement.Cell) && b.escort(p) == "" {
-				view, err := b.observe(Scope{WorldID: b.WorldID, TimelineID: "main"}, id, nil)
+				view, err := b.sightOf(Scope{WorldID: b.WorldID, TimelineID: "main"}, id)
 				if err == nil && view.hasTarget(p) {
-					out = append(out, wardChoice{"help " + x.Name + " to hospital", p})
+					out = append(out, wardChoice{"help " + b.nameSeenBy(id, p) + " to hospital", p})
 				}
 			}
 		}
@@ -350,7 +350,7 @@ func (b *Town) wardHelp(id string, e SpatialEntity, tick int64) {
 		}
 		for _, who := range b.idsOfKind(Actor) {
 			w := b.Entities[who]
-			if who == b.playerID() || !inReach(w.Placement.Cell, e.Placement.Cell) || !w.aware() || w.HelpingToWard != "" || !b.freeForService(who) || w.WardUntil != 0 {
+			if who == b.playerID() || !inReach(w.Placement.Cell, e.Placement.Cell) || !w.aware() || w.HelpingToWard != "" || !b.freeToHelp(who) || w.WardUntil != 0 {
 				continue
 			}
 			if !b.isOfficer(who) && (b.strengthNow(w) < focusedLevel || b.serviceShift(who) != nil || !b.check("ward/help/"+who+"/"+id, uint64(e.HurtTick), b.rangeFor("ward/help/"+who, 7, 13), modifier(w.Warm), modifier(w.Strength), hurry)) {
