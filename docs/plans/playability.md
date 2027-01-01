@@ -1936,3 +1936,11 @@ Build, vet and focused short checks passed. In a disposable Hard
 village the browser showed named opponents and the player's health
 and shield in a five-a-side match. Move advanced the match and Leave
 returned to town. Fly and Land worked from Movement powers.
+
+### Room to pass
+
+New main and side streets have three walking lanes, with doors off
+the outer lanes. Existing streets keep their saved dimensions. Junctions
+and building entrances still narrow to one square. Simulation build,
+vet and short street shape, side street, town sheet and combat sport
+checks passed.

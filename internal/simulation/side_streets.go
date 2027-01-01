@@ -31,7 +31,7 @@ const (
 type SideStreet struct {
 	Name    string // The ID of its name, from the street names list.
 	FloorID string
-	Cells   [][]TownCell // Three squares across: plots on one side, the walk, plots on the other.
+	Cells   [][]TownCell // Plots flank the walk. Older streets have just one lane.
 	Corner  CellPosition // The square it opens from, on the main street or another side street: a plot left open.
 	West    bool         // For a street with no Way: it runs west from the main street, or east.
 	Way     Direction    `json:",omitempty"` // The way it runs from its corner. Towns made before 26 December 2026 have none.
@@ -48,25 +48,33 @@ func (s *SideStreet) long() int {
 	return len(s.Cells[1])
 }
 
+func (s *SideStreet) centre() int {
+	if s.upAndDown() {
+		return len(s.Cells[0]) / 2
+	}
+	return len(s.Cells) / 2
+}
+
 // walkAt is the walk's square so many along from the mouth.
 func (s *SideStreet) walkAt(k int) CellPosition {
 	switch s.away() {
 	case South:
-		return CellPosition{FloorID: s.FloorID, X: 1, Y: k}
+		return CellPosition{FloorID: s.FloorID, X: s.centre(), Y: k}
 	case North:
-		return CellPosition{FloorID: s.FloorID, X: 1, Y: s.long() - 1 - k}
+		return CellPosition{FloorID: s.FloorID, X: s.centre(), Y: s.long() - 1 - k}
 	case West:
-		return CellPosition{FloorID: s.FloorID, X: s.long() - 1 - k, Y: 1}
+		return CellPosition{FloorID: s.FloorID, X: s.long() - 1 - k, Y: s.centre()}
 	}
-	return CellPosition{FloorID: s.FloorID, X: k, Y: 1}
+	return CellPosition{FloorID: s.FloorID, X: k, Y: s.centre()}
 }
 
 // isWalk reports whether a square of its floor is its walk.
 func (s *SideStreet) isWalk(at CellPosition) bool {
+	across := at.Y
 	if s.upAndDown() {
-		return at.X == 1
+		across = at.X
 	}
-	return at.Y == 1
+	return across > 0 && across < 2*s.centre()
 }
 
 // mouth is the side street's square at the junction.
@@ -221,10 +229,14 @@ func sidePlots(s *SideStreet) []plot {
 		sides = [2]Direction{West, East}
 	}
 	for k := range s.long() - 1 {
-		front := s.walkAt(k + 1)
+		centre := s.walkAt(k + 1)
 		for i, side := range sides {
+			front := centre
+			for range s.centre() - 1 {
+				front, _ = front.neighbor(side)
+			}
 			door, _ := front.neighbor(side)
-			plots = append(plots, plot{door: door, front: front, along: front, number: 2*k + 1 + i})
+			plots = append(plots, plot{door: door, front: front, along: centre, number: 2*k + 1 + i})
 		}
 	}
 	return plots
@@ -232,7 +244,7 @@ func sidePlots(s *SideStreet) []plot {
 
 // newSideStreet lays out a side street with this many plots on each side.
 func (b *Town) newSideStreet(n, plots int, corner CellPosition, way Direction, name string) SideStreet {
-	height, width := 3, 1+plots
+	height, width := 5, 1+plots
 	if way == North || way == South {
 		height, width = width, height
 	}
@@ -381,7 +393,7 @@ func (b *Town) addSideStreets(need int) []plot {
 			across = South
 		}
 		for k := 1; k <= long+1; k++ { // A square to spare at its end, and beside its doors.
-			for side := -2; side <= 2; side++ {
+			for side := -3; side <= 3; side++ {
 				if at := along(along(corner, way, k), across, side); (k > 1 || side == 0) && (taken[at] || grown.inRiver(at[1])) {
 					return false
 				}
@@ -454,7 +466,7 @@ func (b *Town) addSideStreets(need int) []plot {
 		deep[s.FloorID] = deep[floor] + 1
 		b.SideStreets = append(b.SideStreets, s)
 		for i := 1; i <= long+1; i++ {
-			for side := -1; side <= 1; side++ {
+			for side := -2; side <= 2; side++ {
 				across := East
 				if way == East || way == West {
 					across = South
@@ -500,7 +512,7 @@ func (b *Town) validSideStreets(doors map[CellPosition]bool) error {
 			return bad
 		}
 		height, width := len(s.Cells), len(s.Cells[0])
-		if s.upAndDown() && width != 3 || !s.upAndDown() && (height != 3 || width < 2) {
+		if s.upAndDown() && width != 3 && width != 5 || !s.upAndDown() && ((height != 3 && height != 5) || width < 2) {
 			return bad
 		}
 		if s.FloorID != fmt.Sprintf("%s-%d", b.StreetID, i+1) || names[s.Name] || b.streetNameOn(CellPosition{FloorID: s.FloorID}) == "" || !b.isFloorCell(s.Corner) ||

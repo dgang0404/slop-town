@@ -76,10 +76,8 @@ const (
 	leastRise, mostRise   = 1, 3
 )
 
-// streetWidths are how wide a main street can be, in squares: a lane one
-// walk wide with doors either side, or a roadway with a pavement either
-// side, the doors opening off the pavements.
-var streetWidths = []int{1, 3}
+// New streets have room to pass on either side of the centre.
+var streetWidths = []int{3}
 
 // side is how far a door stands from the middle of the street.
 func (s StreetShape) side() int { return (max(s.Width, 1) + 1) / 2 }
@@ -201,7 +199,7 @@ func (s StreetShape) riverRows() (first, last int, ok bool) {
 
 // validShape checks a saved shape against the ranges.
 func (s StreetShape) valid() bool {
-	if s.Width != 0 && !slices.Contains(streetWidths, s.Width) {
+	if s.Width != 0 && s.Width != 1 && !slices.Contains(streetWidths, s.Width) {
 		return false
 	}
 	if s.River != 0 || s.Wide != 0 {
