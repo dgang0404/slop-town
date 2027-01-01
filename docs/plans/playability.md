@@ -1901,3 +1901,16 @@ wording. The check caught the original line. All 23,091 combinations
 passed after editing the lists. This cannot judge the sense of every
 line or cover unrelated speech. Rebuild, SQL comparison, storage build,
 vet and short tests passed.
+
+### Timing work without other checks
+
+Repeated the same Hard seed 1 shift in Play on two fresh copies of the
+same save, with no other build, test or benchmark running. Left the
+owner's programs open. The first run took 227 seconds. A separate
+sample spent about 31% of processor time checking names. We now use
+the known actor directly and search just the actors for uncertain names.
+The second run took 134 seconds. Rough block times went from 33, 32,
+60 and 67 seconds to 21, 23, 34 and 33. Both included lunch, the same
+work game choice, Jarrah's compliment, returning to work and the same
+$122.48 balance at 16:54. No turns skipped. Build, vet and simulation
+short tests passed.

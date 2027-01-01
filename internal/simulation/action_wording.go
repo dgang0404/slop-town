@@ -546,8 +546,8 @@ func (b *Town) namesWithoutThe(text string, vars map[string]string) string {
 
 // isPersonName reports whether someone in town is called exactly this.
 func (b *Town) isPersonName(name string) bool {
-	for _, e := range b.Entities {
-		if e.Kind == Actor && (e.Name == name || e.IdentityName != "" && e.IdentityName == name) {
+	for _, id := range b.idsOfKind(Actor) {
+		if b.Entities[id].Name == name || name != "" && b.Entities[id].IdentityName == name {
 			return true
 		}
 	}

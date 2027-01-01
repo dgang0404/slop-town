@@ -171,7 +171,14 @@ func (b *Town) theName(id string) string {
 	if name := b.Entities[id].IdentityName; name != "" {
 		return name // The player, by their own name (report_names.go).
 	}
-	return b.theWho(b.Entities[id].Name)
+	name := b.Entities[id].Name
+	// We already know whose name this is. Only an ambiguous label
+	// needs a search for a matching person.
+	if r, _ := utf8.DecodeRuneInString(name); unicode.IsUpper(r) &&
+		(b.Entities[id].Kind == Actor || b.isPersonName(name)) {
+		return name
+	}
+	return "the " + name
 }
 
 // calledName is the name alone, for lines that put their own “the” before it:
@@ -186,10 +193,8 @@ func (b *Town) calledName(id string) string {
 // theWho is a person as others speak of them: "the" and a role ("the
 // baker", "the player"), or someone's own name alone ("Arjun Farah").
 func (b *Town) theWho(name string) string {
-	if b.isPersonName(name) {
-		if r, _ := utf8.DecodeRuneInString(name); unicode.IsUpper(r) {
-			return name
-		}
+	if r, _ := utf8.DecodeRuneInString(name); unicode.IsUpper(r) && b.isPersonName(name) {
+		return name
 	}
 	return "the " + name
 }
