@@ -1715,3 +1715,12 @@ from the same save. Yara flew, fell to Fire, then came with me to
 the cottage hospital via Help and five Continue presses. Confirmed
 Yara was there in What's near me. The admission test also passed
 with a toilet need. Build, vet and focused checks passed.
+
+### Tell in a crowded shop
+
+Loose observations of expressions now sit under Tell → Expressions I
+noticed. Memories already under someone's name stay there. The buttons
+omit the repeated “To be plain with you” introduction while the actual
+spoken line keeps the speaker's wording. The conversation regression
+tests passed, including a large town check for the group and the
+original spoken words.

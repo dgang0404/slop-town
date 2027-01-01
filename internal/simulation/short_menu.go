@@ -156,6 +156,16 @@ func (b *Town) ConversationChoices(speaker, listener string, choices []DialogueC
 	var fresh []DialogueChoice
 	for _, c := range choices {
 		line := c.Line
+		// Keep a roomful of expressions from crowding out other news.
+		// A short caption doesn't change what the speaker actually says.
+		if line.Intent == "share" && line.Source != 0 && c.Label == "" {
+			if words, ok := strings.CutPrefix(c.Words, plainPrefix); ok && words != "" {
+				c.Label = capitalize(words)
+			}
+			if note, ok := b.entryAt(speaker, line.Source); ok && note.Expression != "" && (c.Group == "" || c.Group == b.phrase("talk-tell-about", "Tell them about…")) {
+				c.Group = "Expressions I noticed…"
+			}
+		}
 		switch {
 		case used[questionKey(line)]:
 			asked = append(asked, c)

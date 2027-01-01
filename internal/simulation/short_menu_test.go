@@ -104,3 +104,18 @@ func TestConversationTopics(t *testing.T) {
 		t.Fatal(groups)
 	}
 }
+
+func TestTellExpressions(t *testing.T) {
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	person := b.TownsfolkID(1)
+	e := NotebookEntry{SourceSequence: 1, Subject: person, Action: SightExpression, Expression: "winking"}
+	if b.Notebooks == nil {
+		b.Notebooks = map[string][]NotebookEntry{}
+	}
+	b.Notebooks[player] = []NotebookEntry{e}
+	original := DialogueChoice{Line: e.speechLine("share", "plain"), Words: plainPrefix + "I saw a wink."}
+	_, other, _ := b.ConversationChoices(player, b.TownsfolkID(2), []DialogueChoice{original}, nil)
+	if len(other) != 1 || other[0].Group != "Tell…"+GroupStep+"Expressions I noticed…" || other[0].Label != "I saw a wink." || other[0].Words != original.Words {
+		t.Fatal(other)
+	}
+}
