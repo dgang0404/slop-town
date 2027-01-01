@@ -1724,3 +1724,13 @@ omit the repeated “To be plain with you” introduction while the actual
 spoken line keeps the speaker's wording. The conversation regression
 tests passed, including a large town check for the group and the
 original spoken words.
+
+The arcade now groups buttons by opponent and puts switching under
+Change magic. The terminal numbers stay the same. The small map keeps
+the same order as the big map, with Leave last. Checked a cast in
+five-a-side and a teleport in two-a-side, switching maps mid-match.
+A Hard terminal test also starts five-a-side from home. The long list
+went from over twenty moves to five names, Change magic, Watch and
+Leave on the first turn. One more issue showed up in that match. When
+everyone stood the same distance away, all five picked the first person
+on the list, which was always the player on our side.

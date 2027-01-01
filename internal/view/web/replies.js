@@ -14,6 +14,13 @@ export function replyOnly(text, tree = []) {
   // current buttons so a numbered list in the story survives.
   const key = s => s.trim().replace(/^\d+\.\s+/, "").replaceAll("’", "'").replaceAll("...", "…");
   const labels = new Set(tree.map(item => key(item.label.split(" // ")[0])));
+  // Arcade moves print with their numbers in the terminal. The page
+  // groups those same buttons by opponent.
+  if (tree.some(item => item.value === "leave")) {
+    for (const item of tree) for (const move of item.items || []) {
+      if (/^\d+$/.test(move.value)) labels.add(key(move.label));
+    }
+  }
   const out = [];
   let choices = false;
   for (const raw of text.split("\n")) {

@@ -107,7 +107,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	menu := menuSource(func() ([]menuChoice, *simulation.Scene, error) {
 		if sport != nil {
 			scene, err := s.observe()
-			return practiceChoices(sport), &scene, err
+			return practiceChoices(sport, true), &scene, err
 		}
 		if arcade != nil {
 			scene, err := s.observe()
@@ -230,6 +230,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 			s.timeUp(out)
 			*turn = turnLeft{}
 			picker = actPicker{}
+			sport = nil
 			cmd, typed, selectedScene = townCommand{}, "wait", nil
 		}
 		line := strings.TrimSuffix(strings.Join(strings.Fields(strings.ToLower(typed)), " "), ".")

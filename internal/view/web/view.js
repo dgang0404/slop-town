@@ -924,9 +924,13 @@ function drawMenu(tree, path = []) {
   if (wasHere) el("do-title").focus({preventScroll: true});
   if (!tree.some(item => item.quick)) { // A hand of cards, a match, a job's next step: only these answer it.
     el("actions").replaceChildren();
-    const lists = tree.filter(item => item.items);
-    for (const item of tree) if (!item.items) el("actions").append(asButton(item));
-    for (const item of lists) el("actions").append(noteButton(item.label, () => panelLevel(plain(item.label).replace(/…$/, ""), item.items, () => drawMenu(tree))));
+    // Preserve the same order as the large map, especially Leave last.
+    for (const item of tree) {
+      const button = item.items
+        ? noteButton(item.label, () => panelLevel(titleOf(item), item.items, () => drawMenu(tree)))
+        : asButton(item);
+      el("actions").append(button);
+    }
     return;
   }
   reopen(playChoices(tree), path, panelLevel);
@@ -1390,7 +1394,7 @@ el("do").onkeydown = event => {
 
 function browseButtons(event, panel) {
   if (!["ArrowUp","ArrowDown"].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest("textarea,input,select")) return;
+      event.target.closest("textarea,input,select,#status,#act-reply")) return;
   event.preventDefault();
   const buttons = [...panel.querySelectorAll("button:enabled,summary")].filter(b => b.offsetWidth && b.getClientRects().length);
   if (!buttons.length) return;

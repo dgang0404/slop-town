@@ -18,9 +18,11 @@ func combatSportMenu() menuChoice {
 	return opens("Combat sports", "arcade practice anywhere, with no real injuries or time spent", sizes)
 }
 
-func practiceChoices(g *simulation.CombatSport) []menuChoice {
+func practiceChoices(g *simulation.CombatSport, group bool) []menuChoice {
 	var choices []menuChoice
-	for i, m := range g.Moves() {
+	groups := map[string]int{}
+	moves := g.Moves()
+	for i, m := range moves {
 		label := ""
 		switch m.Action {
 		case simulation.ActionAttack:
@@ -46,7 +48,23 @@ func practiceChoices(g *simulation.CombatSport) []menuChoice {
 		case simulation.ActionLand:
 			label = "Land"
 		}
-		choices = append(choices, menuChoice{label: label, value: strconv.Itoa(i + 1)})
+		choice := menuChoice{label: label, value: strconv.Itoa(i + 1)}
+		// Preserve the printed move numbers inside the target buttons.
+		key, title := m.Target, m.Name
+		if m.Action == simulation.ActionSwitch {
+			key, title = "magic", "Change magic"
+		}
+		if !group || key == "" {
+			choices = append(choices, choice)
+			continue
+		}
+		at, ok := groups[key]
+		if !ok {
+			at = len(choices)
+			groups[key] = at
+			choices = append(choices, menuChoice{label: title + "…"})
+		}
+		choices[at].items = append(choices[at].items, choice)
 	}
 	return append(choices, menuChoice{label: "Leave combat sports", value: "leave"})
 }
@@ -90,7 +108,7 @@ func practiceTurn(g *simulation.CombatSport, line string, out io.Writer) bool {
 		return true
 	}
 	fmt.Fprintf(out, "Round %d. Still in the match\nYour team — %s\nOpponents — %s\n%s\n", round+1, strings.Join(teams[0], ", "), strings.Join(teams[1], ", "), self)
-	for i, c := range practiceChoices(g) {
+	for i, c := range practiceChoices(g, false) {
 		fmt.Fprintf(out, "%d. %s\n", i+1, c.label)
 	}
 	return false

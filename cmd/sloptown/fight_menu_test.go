@@ -99,3 +99,14 @@ func TestCombatWithoutPacks(t *testing.T) {
 		t.Fatal("ordinary attack needs a confirmation", m)
 	}
 }
+
+func TestCombatSportFromHome(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	out := playSave(t, filepath.Join(t.TempDir(), "sports.sqlite"), "yes\ncombat sport 5\n1\nleave\nlook\n",
+		"-seed", "17", "-town", "village", "-difficulty", "hard", "-mod", "../../adult/brawler", "-mod", "../../content/magic")
+	for _, want := range []string{"Round 1.", "Cast at ", "Round 2.", "You leave the practice match."} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("missing %q: %s", want, out[max(0, len(out)-2000):])
+		}
+	}
+}

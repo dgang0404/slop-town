@@ -52,3 +52,8 @@ test("combat actions return to Fight without restoring an attack or a stale targ
   assert.deepEqual(returnPath({value:"power", stay:true}, ["Fight", "Magic"]), ["Fight", "Magic"]);
   assert.equal(returnPath({value:"go home"}, ["Go somewhere"]), undefined);
 });
+
+test("practice shows the round without duplicating moves under each opponent", () => {
+  const tree = [{label:"Bo…", items:[{label:"Strike Bo", value:"1"}]}, {label:"Leave combat sports", value:"leave"}];
+  assert.equal(replyOnly("Round 2.\n1. Strike Bo\n2. Leave combat sports", tree), "Round 2.");
+});
