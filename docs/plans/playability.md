@@ -1857,3 +1857,32 @@ together on a line in Play and Terminal.
 Build, view vet, short view tests and 14 page script checks passed.
 Checked fading, the gap when the crowd changes, captions and restarting
 with a test clock. Still needs a listen on speakers.
+
+### A shift with three commands in view
+
+In Chromium on Hard, large town seed 1, candy store clerk, I used
+only Play from 10:27. The plan was already set, with a work game
+in the second block. At 10:28 outside in a separate run, Go to work
+gave two short wiggles. Reduced motion kept the marker still.
+The reminder allows walking time and another 10 to 25 town minutes.
+
+The game interrupted at 11:54. I let the character play. Jarrah
+complimented me at lunch at 13:15. I thanked them, ended the talk
+and chose Carry on with the day. Those three commands replaced the
+earlier two one at a time. Lunch resumed and the next block kept
+the same history. The menu briefly showed block three at 13:44,
+then lunch again. It was looking ahead of the clock. Both Play
+layouts now use the heading from the clock while work runs.
+On a separate replay from a lunchtime save the heading changed
+once at 13:46 and stayed on block three through 13:49.
+Build, view vet, short view tests and 14 page script checks passed.
+
+At flat out, with other checks running, the observed times were
+about 62 seconds for block one, 62 for block two including the game
+choice, 53 for lunch including the talk, 108 for block three and
+102 for block four. The headings could change a minute or two early
+before the fix. From pressing Start, including ten seconds before
+work, it took 6 minutes 38 seconds to reach Finishing work at 16:54.
+The same three choices remained. The timer stopped at scheduled close
+before the final balance appeared. These are rough times under load.
+Measure again with the computer free before changing the pace.

@@ -598,10 +598,17 @@ function drawGame(game) {
 
 let listedAt = -1, replied = false; // The turn the docked commands were listed on, and whether one of them has just answered.
 let clockAt = -1;
+// The menu can already be planning the next minute. While working,
+// keep both headings on the step reported with the clock.
+let clockShift = "";
+function workHeading(items) {
+  return items[0]?.shiftTitle && (clockShift || items[0].shiftTitle);
+}
 function drawClock(view) {
   if (view.turns < clockAt) return; // A map requested before a newer clock reading.
   clockAt = view.turns;
   if (view.shiftTitle) {
+    clockShift = view.shiftTitle;
     if (actDialog.classList.contains("on-shift")) el("act-title").textContent = view.shiftTitle;
     if (gameTree[0]?.shiftTitle) el("do-title").textContent = view.shiftTitle;
   }
@@ -869,6 +876,7 @@ async function refreshMenu(turned, path, tree) {
   }
   if (reading !== menuRead) return; // A later look draws its own.
   const wasWorking = !!gameTree[0]?.shiftTitle;
+  if (!tree[0]?.shiftTitle) clockShift = "";
   gameTree = tree;
   playText = replyOnly(playText, tree);
   showExchange(tree);
@@ -905,7 +913,7 @@ function drawMenu(tree, path = []) {
   const asked = ends && !tree.some(item => item.act);
   const wasHere = el("conversation").contains(document.activeElement) || el("end-talk") === document.activeElement;
   const talking = !el("end-talk").hidden;
-  el("do-title").textContent = tree[0]?.shiftTitle || (asked ? ends.ends : "Go, talk, do");
+  el("do-title").textContent = workHeading(tree) || (asked ? ends.ends : "Go, talk, do");
   el("end-talk").hidden = !asked;
   el("conversation").replaceChildren();
   el("talk-reply").replaceChildren();
@@ -1428,7 +1436,7 @@ function browseButtons(event, panel) {
 }
 
 function actLevel(title, choices, back, path = [], quiet = false) {
-  el("act-title").textContent = choices[0]?.shiftTitle || title;
+  el("act-title").textContent = workHeading(choices) || title;
   const finishing = actDialog.classList.contains("on-shift") && !choices[0]?.shiftTitle;
   const readingEnd = actReply.parentElement.scrollTop + actReply.parentElement.clientHeight >= actReply.parentElement.scrollHeight - 2;
   actDialog.classList.toggle("on-shift", !!choices[0]?.shiftTitle);
@@ -1930,7 +1938,9 @@ function readPlayReply(chunk, start) {
 let transcriptEnd = 0;
 async function readTerminal() {
   const chunk = await (await request("/terminal?after=" + transcriptEnd)).json();
-  if (chunk.progress?.turns > turns) drawClock(chunk.progress);
+  const progress = chunk.progress;
+  if (progress && (progress.turns > turns ||
+      (progress.turns === turns && progress.shiftTitle && progress.shiftTitle !== clockShift))) drawClock(progress);
   const log = el("scrollback");
   if (chunk.reset) log.replaceChildren();
   if (chunk.text) appendTranscript(log, chunk.text);
