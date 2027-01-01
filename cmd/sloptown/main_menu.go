@@ -320,8 +320,14 @@ func fightMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 		case simulation.ActionAttack, simulation.ActionCast:
 			targets := scene.MatchingTargets(o.Args.Target)
 			if len(targets) == 1 && scene.Fighting(town, targets[0].Ref) {
-				blows = append(blows, choice(o))
+				hit := choice(o)
+				if where := fightPosition(scene.Self.Cell, scene.Details[targets[0].Ref].Cell); where != "" {
+					hit.label = strings.SplitN(hit.label, noteMark, 2)[0] + noteMark + where
+				}
+				blows = append(blows, hit)
 			}
+		case simulation.ActionMove, simulation.ActionHide:
+			defence = append(defence, choice(o))
 		case simulation.ActionDefend, simulation.ActionReady, simulation.ActionGrab:
 			defence = append(defence, choice(o))
 		case simulation.ActionShout, simulation.ActionGoOut, simulation.ActionGoHome, simulation.ActionGiveIn:
@@ -713,7 +719,6 @@ func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulat
 	var items []menuChoice
 	if town.MagicInHand(scene) != "" {
 		hint = "nearby targets, with confirmation before attacking"
-
 	}
 	for _, target := range scene.LocalActions(town, options) {
 		var actions []menuChoice
@@ -725,7 +730,11 @@ func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulat
 			actions = append(actions, sureToAttack(menuChoice{label: line, value: line}, target.Name))
 		}
 		if len(actions) > 0 {
-			items = append(items, opens(target.Name, "choose an action, then confirm", actions))
+			note := "choose an action, then confirm"
+			if where := fightPosition(scene.Self.Cell, scene.Details[target.Ref].Cell); where != "" {
+				note = where + " · " + note
+			}
+			items = append(items, opens(target.Name, note, actions))
 		}
 	}
 	return opens(title, hint, items)

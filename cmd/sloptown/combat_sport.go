@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"math"
 	"strconv"
 	"strings"
 
@@ -18,9 +19,46 @@ func combatSportMenu() menuChoice {
 	return opens("Combat sports", "arcade practice anywhere, with no real injuries or time spent", sizes)
 }
 
+// Only use positions supplied by the observer's view.
+func fightPosition(from, to simulation.CellPosition) string {
+	if from.FloorID == "" || from.FloorID != to.FloorID {
+		return ""
+	}
+	x, y := to.X-from.X, to.Y-from.Y
+	if x == 0 && y == 0 {
+		return "on your square"
+	}
+	ns, ew := "", ""
+	if y < 0 {
+		ns = "north"
+	} else if y > 0 {
+		ns = "south"
+	}
+	if x < 0 {
+		ew = "west"
+	} else if x > 0 {
+		ew = "east"
+	}
+	return fmt.Sprintf("%.0f ft %s%s", 5*math.Hypot(float64(x), float64(y)), ns, ew)
+}
+
 func practiceChoices(g *simulation.CombatSport, group bool) []menuChoice {
 	var choices []menuChoice
 	groups := map[string]int{}
+	positions := map[string]string{}
+	if group {
+		if v, err := g.Squares(); err == nil {
+			for y, row := range v.Squares {
+				for x, sq := range row {
+					for _, thing := range sq.Things {
+						if thing.Kind == string(simulation.Actor) {
+							positions[thing.Ref] = fightPosition(v.You, simulation.CellPosition{FloorID: v.You.FloorID, X: x, Y: y})
+						}
+					}
+				}
+			}
+		}
+	}
 	moves := g.Moves()
 	for i, m := range moves {
 		label := ""
@@ -67,7 +105,11 @@ func practiceChoices(g *simulation.CombatSport, group bool) []menuChoice {
 		if !ok {
 			at = len(choices)
 			groups[key] = at
-			choices = append(choices, menuChoice{label: title + "…"})
+			heading := menuChoice{label: title + "…"}
+			if where := positions[key]; where != "" {
+				heading = opens(title, where, nil)
+			}
+			choices = append(choices, heading)
 		}
 		choices[at].items = append(choices[at].items, choice)
 	}

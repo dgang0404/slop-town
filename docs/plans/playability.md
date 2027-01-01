@@ -1968,3 +1968,14 @@ spread to neighbouring floor space before the next view.
 Build, vet and focused short checks passed in the simulation and game,
 including full passage, refusing entry during a fight, street routes,
 magic and practice.
+
+### Where to strike
+
+Fight includes offered moves and cover. Visible targets show direction
+and straight-line distance at five feet per square. Spell range and
+falloff, sight lines, crouching behind cover and melee reach already
+affect resolution. The menu test that still expected powers mixed with
+attacks now checks the separate lists and the same attack confirmations.
+Build, vet and targeted game short checks passed. In a fresh five-a-side
+browser game the target distances showed correctly, but the starting
+formation blocked all the player's steps.

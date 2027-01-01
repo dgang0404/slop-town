@@ -75,10 +75,14 @@ func TestBrawlerBeforeTrouble(t *testing.T) {
 		{Action: simulation.ActionCast, Args: simulation.ActionArgs{Target: "River"}},
 	}
 	m := combatMenu(scene, town, options)
-	if len(m.items) != 3 || m.items[0].value != "power" || !m.items[1].items[0].stay || len(m.items[2].items) != 2 {
+	powers := magicMenu(scene, town, options)
+	if len(powers.items) != 2 || powers.items[0].value != "power" || !powers.items[1].items[0].stay {
+		t.Fatal(powers)
+	}
+	if len(m.items) != 1 || len(m.items[0].items) != 2 {
 		t.Fatal(m)
 	}
-	for _, c := range m.items[2].items {
+	for _, c := range m.items[0].items {
 		if c.sure == "" || c.items[0].value != menuBack || !strings.Contains(c.sure+c.items[1].label, "reputation") {
 			t.Fatal(c)
 		}
