@@ -1652,3 +1652,20 @@ high with text contrast of at least 6.46 to 1. No physical phone,
 other palettes or real screen reader tried in this pass. Build,
 vet, view short tests and all seven page script tests passed. The
 earlier Fire simulation short run was still going after an hour.
+
+### The candy store and the fight buttons
+
+The earlier Fire simulation short run finished successfully in 4,305
+seconds. The layout terminal run passed. The other tactics terminal log
+was empty, so it doesn't count as a pass.
+
+* Step in paused automatic work. The button now says that and explains
+  how to resume. Command notes keep their // and stay visible without
+  hovering, unless the player turned tips off. Text faces were already
+  the default. Keep an explicit choice of pictures, both or neither.
+* The small map used to keep the last reply when the terminal was
+  visible. Carry the current coloured reply through both layouts,
+  including later lines of an automatic shift. Keep text faces together
+  in buttons and coloured lines. Long battle reports scroll separately
+  so the actions remain within reach. View short tests and seven page
+  checks passed. Terminal short tests began alongside this work.

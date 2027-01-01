@@ -910,7 +910,7 @@ function drawMenu(tree, path = []) {
   el("do-title").textContent = tree[0]?.shiftTitle || (asked ? ends.ends : "Go, talk, do");
   el("end-talk").hidden = !asked;
   el("conversation").replaceChildren();
-  el("talk-reply").textContent = asked ? lastReply : "";
+  el("talk-reply").replaceChildren(coloured(asked ? lastReply : "", false));
   if (asked) {
     el("end-talk").textContent = ends.label;
     el("end-talk").onclick = () => run(ends.value);
@@ -974,8 +974,8 @@ function shiftCue(button, item) {
 
 function noteButton(label, press) {
   const button = document.createElement("button"), note = label.split(" // ")[1];
-  button.textContent = plain(label);
-  if (note) button.append(Object.assign(document.createElement("small"), {textContent: note}));
+  button.append(withFaces(plain(label)));
+  if (note) button.append(Object.assign(document.createElement("small"), {textContent: "// " + note}));
   button.onclick = press;
   return button;
 }
@@ -1041,7 +1041,13 @@ function tell(line, reply) {
   if (line.startsWith("how to play")) {
     el("talk-reply").textContent = reply;
     el("talk-reply").scrollIntoView({block: "nearest"});
-  } else if (!el("terminal").offsetParent) el("status").textContent = reply; // In sight, it needs no second telling.
+  } else showStatus(playText);
+}
+
+function showStatus(text) {
+  const status = el("status");
+  status.replaceChildren(coloured(text, false));
+  status.scrollTop = status.scrollHeight;
 }
 
 async function run(line, stay) {
@@ -1057,7 +1063,7 @@ async function run(line, stay) {
   try {
     const {tree, reply} = await command(line);
     const asked = tree.some(item => item.ends);
-    if (asked) lastReply = reply;
+    if (asked) lastReply = playText;
     gameReply = reply; // For the game window, if one is open or this opens it.
     gameAnswered = true;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
@@ -1465,17 +1471,18 @@ async function openAct(line, look, said = "", path = []) {
       replied = true;
       const done = await command(line).finally(() => { busy = false; });
       wake();
-      lastReply = done.reply; // The panel beside the map keeps up.
+      lastReply = playText; // The panel beside the map keeps up.
       menuShown = "";
       refreshMenu(true, undefined, done.tree);
       if (revision !== actRevision) return;
       if (line === actEnds && !done.tree.some(item => item.ends)) {
         closeMenu();
-        el("status").textContent = done.reply;
+        showStatus(playText);
         return;
       }
       tree = done.tree;
       showStory(playText || (line === "pause shift" ? "Shift paused." : ""), false);
+      if (playText.includes("Someone wants a word")) actReply.scrollTop = actReply.scrollHeight;
       if (look) await follow(); // What's there now, not before the turn.
     } else {
       tree = await (await request("/menu")).json();
@@ -1601,6 +1608,7 @@ function applyBeside(refresh = true) {
   if (dock === docked) return;
   if (actDialog.open) actDialog.close();
   docked = dock;
+  if (!dock && playText) showStatus(playText);
   el("commands").hidden = !dock;
   if (dock) {
     el("commands").append(actDialog);
@@ -1747,7 +1755,10 @@ function coloured(text, plain) {
       out.append(link);
       continue;
     }
-    out.append(Object.assign(document.createElement("span"), {className: "t-" + name, textContent: parts[i]}));
+    const span = document.createElement("span");
+    span.className = "t-" + name;
+    span.append(plain ? parts[i] : withFaces(parts[i]));
+    out.append(span);
   }
   return out;
 }
@@ -1864,8 +1875,8 @@ function readPlayReply(chunk, start) {
   playText = playText ? playText + "\n" + words : words;
   if (docked) {
     showStory(playText);
-  } else if (!el("terminal").offsetParent && !actDialog.open) {
-    el("status").textContent = uncoloured(playText);
+  } else if (!actDialog.open) {
+    showStatus(playText);
   }
 }
 

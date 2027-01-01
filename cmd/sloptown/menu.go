@@ -99,7 +99,7 @@ func (s townSession) menuNow(cmd townCommand) ([]menuChoice, *simulation.Scene, 
 	}
 	if s.day.playing() && s.day.blocks[0] == simulation.BlockWork {
 		if town := sessionTown(s); town != nil {
-			return []menuChoice{{label: "Step in", value: "pause shift", shiftTitle: s.clock.words(s.day.shiftTitle(town, scene))}}, &scene, nil
+			return []menuChoice{{label: "Pause automatic work" + noteMark + "take control now, then choose Carry on to resume", value: "pause shift", shiftTitle: s.clock.words(s.day.shiftTitle(town, scene))}}, &scene, nil
 		}
 	}
 	options, err := s.available()
