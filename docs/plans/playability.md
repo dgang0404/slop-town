@@ -2053,3 +2053,13 @@ available but townsfolk hid only twice. Check longer approaches for
 speed and cover opportunities before changing their priorities again.
 Build, vet and focused short checks passed for simulation and game.
 The two package short runs started again in sequence.
+
+### Earlier short test failures
+
+Documented the four-person limit and its content version in fixed
+numbers. TestEveryConstantHasAReason now passes. Four failures from
+before this practice pass repeated twice each in isolation. In
+TestAnEmptyHome nobody repaired their own door. In TestANightWithAHouseDown
+only two of three slept at the shelter. TestTownsfolkTradeShifts never
+reached the expected player request. TestTownsfolkComeToTheClass
+reported an invalid archery player. These remain open.
