@@ -490,11 +490,12 @@ type SpatialEntity struct {
 // IDs are independent of position, inventory and timeline. The save snapshot
 // key and the SQLite column are both town.
 type Town struct {
-	Repair               *YardRepair  `json:",omitempty"`
-	Ward                 []string     `json:",omitempty"`
-	WardRound            int64        `json:",omitempty"` // When the last ward round was done (ward_round.go).
-	Drill                *BucketDrill `json:",omitempty"`
-	SupplyHolder         string       `json:",omitempty"`
+	practiceSide         map[string]int // Only in the detached combat sports match.
+	Repair               *YardRepair    `json:",omitempty"`
+	Ward                 []string       `json:",omitempty"`
+	WardRound            int64          `json:",omitempty"` // When the last ward round was done (ward_round.go).
+	Drill                *BucketDrill   `json:",omitempty"`
+	SupplyHolder         string         `json:",omitempty"`
 	WorldID              string
 	FloorID              string
 	StreetID             string

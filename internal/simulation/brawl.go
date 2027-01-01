@@ -185,20 +185,64 @@ func (b *Town) guarding(id string) bool {
 	return up > 0 && (up == b.now || up == b.now-1 && id != b.playerID())
 }
 
-// flanked reports whether someone is busy with another than this attacker:
-// they've struck at another, or another at them, this turn or the last.
+// Count only participants in reach of the target. A bystander is
+// neither an ally nor a second attacker. In town infer sides from
+// recent exchanges connected to this blow, including a new entrant.
 func (b *Town) flanked(id, attacker string) bool {
-	return slices.ContainsFunc(b.Fights, func(f Fight) bool {
-		if f.Tick > b.now || b.now-f.Tick > 1 {
-			return false
+	if !b.nearFoe(id, attacker) {
+		return false
+	}
+	side := map[string]int{id: -1, attacker: 1}
+	if b.practiceSide[attacker] != 0 {
+		for who, team := range b.practiceSide {
+			if b.nearFoe(id, who) {
+				side[who] = -1
+				if team == b.practiceSide[attacker] {
+					side[who] = 1
+				}
+			}
 		}
-		return f.Victim == id && f.Attacker != attacker && b.nearFoe(id, f.Attacker) || f.Attacker == id && f.Victim != attacker && b.nearFoe(id, f.Victim)
-	})
+	} else {
+		for {
+			n := len(side)
+			for i := len(b.Fights) - 1; i >= 0; i-- {
+				f := b.Fights[i]
+				if !f.activeAt(b.now) {
+					continue
+				}
+				a, v := f.Attacker, f.Victim
+				if side[a] == 0 {
+					a, v = v, a
+				}
+				if side[a] != 0 && side[v] == 0 && b.nearFoe(id, v) {
+					side[v] = -side[a]
+				}
+			}
+			if n == len(side) {
+				break
+			}
+		}
+	}
+	balance, attackers, here, there := 0, 0, 0, 0
+	for who, team := range side {
+		balance += team
+		if team == 1 {
+			attackers++
+		}
+		at := b.Entities[who].Placement.Cell
+		if at == b.Entities[id].Placement.Cell {
+			here++
+		}
+		if at == b.Entities[attacker].Placement.Cell {
+			there++
+		}
+	}
+	return balance > 0 || balance == 0 && attackers > 1 && there == 1 && here > 1
 }
 
 func (b *Town) nearFoe(id, other string) bool {
 	at, there := b.Entities[id].Placement.Cell, b.Entities[other].Placement.Cell
-	return !b.Entities[other].down() && at.FloorID == there.FloorID && inReach(at, there)
+	return b.Entities[other].aware() && at.FloorID == there.FloorID && inReach(at, there)
 }
 
 // blowHow settles a roll against a defence.
@@ -333,7 +377,7 @@ func (b *Town) planDefend(id string, actor SpatialEntity) (spatialEffect, *actio
 	if !b.brawls() {
 		return spatialEffect{}, b.invalidRequest("fail-unknown-action", "Unknown spatial action.")
 	}
-	if now := b.fighter(id, actor); !b.underAttack(id) && !b.inBout(id) && (now.Kind != kindSlop || now.Health == b.mostHealth()) { // Slop mends by guarding, after a fight too.
+	if now := b.fighter(id, actor); b.practiceSide[id] == 0 && !b.underAttack(id) && !b.inBout(id) && (now.Kind != kindSlop || now.Health == b.mostHealth()) { // Slop mends by guarding, after a fight too.
 		return spatialEffect{}, &actionFailure{"action_unavailable", b.packLine("fail-defend", "Nobody's at you just now.")}
 	}
 	f := b.fighter(id, actor)

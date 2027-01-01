@@ -1944,3 +1944,13 @@ the outer lanes. Existing streets keep their saved dimensions. Junctions
 and building entrances still narrow to one square. Simulation build,
 vet and short street shape, side street, town sheet and combat sport
 checks passed.
+
+### Flanking
+
+Count awake fighters within melee reach of the target. Use the teams in
+practice and connected recent blows in town. Outnumbered defenders are
+flanked. In an even group, a lone attacker on a separate square has the
+edge against a crowded target. Duels and two pairs on one square stay
+even. Guard works from the opening round of practice. Simulation build,
+vet and focused short checks passed, including 2:1, 3:1, 2:2 and a
+third fighter joining from next door.

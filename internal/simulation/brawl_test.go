@@ -231,3 +231,40 @@ func TestNoBrawlWithoutThePack(t *testing.T) {
 		}
 	}
 }
+
+func TestNumbersAndPosition(t *testing.T) {
+	b := townWith(t, 42, TownVillage, 0, -1, brawlPack(t)).town
+	g, err := b.StartCombatSport(2, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b = g.town
+	a, d := g.sides[0], g.sides[1]
+	at := b.Entities[a[0]].Placement.Cell
+	beside := b.Entities[d[0]].Placement.Cell
+	for _, id := range append(a, d...) {
+		moveTo(b, id, Placement{Cell: at})
+	}
+	if b.flanked(d[0], a[0]) {
+		t.Fatal("even square")
+	}
+	moveTo(b, a[0], Placement{Cell: beside})
+	if !b.flanked(d[0], a[0]) || b.flanked(d[0], a[1]) {
+		t.Fatal("only the free attacker has the advantage")
+	}
+	b.practiceSide = nil
+	b.Fights = []Fight{{Attacker: a[1], Victim: d[0], Tick: b.now}}
+	if !b.flanked(d[0], a[0]) {
+		t.Fatal("adjacent reinforcement")
+	}
+	b.Fights = append(b.Fights, Fight{Attacker: d[1], Victim: a[1], Tick: b.now})
+	moveTo(b, a[0], Placement{Cell: at})
+	if b.flanked(d[0], a[0]) {
+		t.Fatal("defender has help")
+	}
+	b.Fights[1].Attacker = d[0]
+	b.Fights[1].Victim = d[1]
+	if !b.flanked(d[0], a[0]) {
+		t.Fatal("three against one")
+	}
+}

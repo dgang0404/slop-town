@@ -32,6 +32,7 @@ func (b *Town) StartCombatSport(size int, tick int64) (*CombatSport, error) {
 		return nil, err
 	}
 	t := copy.Town
+	t.practiceSide = map[string]int{}
 	me := t.playerID()
 	home := t.homeOf(me)
 	if home == nil {
@@ -99,6 +100,7 @@ func (b *Town) StartCombatSport(size int, tick int64) (*CombatSport, error) {
 			}
 		}
 		side := i % 2
+		t.practiceSide[id] = side + 1
 		game.sides[side] = append(game.sides[side], id)
 		e := t.Entities[id]
 		t.readyForTrial(id, TrialFighter{Strength: e.Strength, Coordination: e.Coordination, Perception: e.Perception, Intellect: e.Intellect, Fighting: e.Fighting, Magic: e.Magic, Warm: e.Warm}, pairs[(i/2)%len(pairs)][side])
