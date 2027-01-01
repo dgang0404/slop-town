@@ -1996,3 +1996,12 @@ Direct arrivals also check the destination. When you go in or out,
 a person making room steps aside on their own floor. A fight on the
 threshold blocks the crossing. Build, vet and focused short tests
 passed, including the full exit and the same exit during a fight.
+
+### Large town walking check
+
+The wider town broke the page test's assumption that any duplicate
+visible name offers a walk. Choose a seed with a grouped walk in
+AvailableActions and verify the page still matches all the references.
+View build, vet and the package's short tests passed. The overlapping
+simulation and game short run was stopped during compilation to ease
+memory pressure. Rerunning those packages serially, results pending.

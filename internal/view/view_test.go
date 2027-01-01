@@ -117,9 +117,14 @@ func TestTheTownPlanOnThePage(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		names := map[string]int{}
-		for _, target := range obs.Targets {
-			if names[target.Name]++; names[target.Name] > 1 {
+		// Seeing two of a kind does not ensure a walk is possible. Both
+		// may already be in reach, or the way to them may be blocked.
+		options, err := try.AvailableActions(player)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, o := range options {
+			if o.Action == simulation.ActionApproach && len(obs.MatchingTargets(o.Args.Target)) > 1 {
 				c = try
 				break
 			}
