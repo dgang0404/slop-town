@@ -602,7 +602,7 @@ func (b *Town) castMove(id, foe string, near bool) (Proposal, bool) {
 	if power, ok := b.combatPower(id, foe, f, them.Kind, near, roll("power") < uint64(4*atLeastOne(e.Intellect))); ok {
 		return power, true
 	}
-	if f.Shield < 1 || !near && b.quickened(id) && e.Fighting >= e.Magic {
+	if f.Shield < 1 || !near && b.quickened(id) && !b.flying(foe) && them.Kind != kindGas && (e.Fighting >= e.Magic || weakFireShot(e.Placement.Cell, b.Entities[foe].Placement.Cell)) {
 		return Proposal{}, false
 	}
 	body := ""
@@ -619,24 +619,49 @@ func (b *Town) castMove(id, foe string, near bool) (Proposal, bool) {
 	return cast(body)
 }
 
+// Fire loses most of its punch at range. Even a caster benefits from
+// closing when a volley would carry less than half its close-up force.
+func weakFireShot(from, goal CellPosition) bool {
+	return spellShare(kindFire, kindWater, spellFeet(from, goal))*2 < spellShare(kindFire, kindWater, 0)
+}
+
+// Changing pace costs a turn. Only burn the remaining heat three
+// times faster when it lasts to the target and actually saves a turn.
+func fasterPursuit(f Fighter, now int64, steps, stride int) bool {
+	turns := func(n int) int { return (steps + n - 1) / n }
+	if f.PowerUntil <= now {
+		return f.PowerFrom <= now && 1+turns(2*stride) < turns(stride)
+	}
+	fast := turns(3 * stride / 2)
+	return f.FastSince == 0 && stride >= 2 && 1+fast < turns(stride) && int64(fast) < (f.PowerUntil-now+flatCost-1)/flatCost
+}
+
 // A punch needs a grounded opponent. Spend a turn closing only when
 // walking into reach would take longer. A caster can instead step out
 // of reach to give an Electric shot room to gather strength.
 func (b *Town) combatPower(id, foe string, f Fighter, against string, near, willing bool) (Proposal, bool) {
 	e := b.Entities[id]
 	from, goal := e.Placement.Cell, b.Entities[foe].Placement.Cell
-	if f.PowerFrom > b.now || f.PowerUntil > b.now || from.FloorID != goal.FloorID {
+	if from.FloorID != goal.FloorID {
 		return Proposal{}, false
 	}
 	if b.flying(foe) || b.flying(id) {
 		return Proposal{}, false
 	}
 	melee := e.Fighting > e.Magic || e.Fighting == e.Magic && willing
+	steps, stride := manhattanDistance(from, goal)-1, b.strides(id)
+	if !near && f.Kind == kindFire && against != kindGas && b.outdoors(from) &&
+		(e.Fighting >= e.Magic || weakFireShot(from, goal)) && fasterPursuit(f, b.now, steps, stride) {
+		return Proposal{Action: ActionPower}, true
+	}
+	if f.PowerFrom > b.now || f.PowerUntil > b.now {
+		return Proposal{}, false
+	}
 	if near {
 		if f.Shield < 1 {
 			return Proposal{}, false
 		}
-		if f.Kind == kindGas && b.outdoors(from) && (willing || e.Magic > e.Fighting) {
+		if f.Kind == kindGas && b.outdoors(from) && (willing || e.Magic > e.Fighting || b.flanked(id, foe)) {
 			return Proposal{Action: ActionPower}, true
 		}
 		if f.Kind == kindElectric && e.Magic > e.Fighting {
@@ -655,12 +680,6 @@ func (b *Town) combatPower(id, foe string, f Fighter, against string, near, will
 	}
 	if !melee {
 		return Proposal{}, false
-	}
-	steps := manhattanDistance(from, goal) - 1
-	stride := b.strides(id)
-	// Activating speed takes one turn. Up to three ordinary strides, walking is just as fast.
-	if f.Kind == kindFire && steps > 3*stride && b.outdoors(from) && against != kindGas {
-		return Proposal{Action: ActionPower}, true
 	}
 	if steps <= stride {
 		return Proposal{}, false

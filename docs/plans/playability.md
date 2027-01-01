@@ -2063,3 +2063,27 @@ TestAnEmptyHome nobody repaired their own door. In TestANightWithAHouseDown
 only two of three slept at the shelter. TestTownsfolkTradeShifts never
 reached the expected player request. TestTownsfolkComeToTheClass
 reported an invalid archery player. These remain open.
+
+### Cover, speed and flight decisions
+
+The previous command package short run passed in 137.5 seconds. The
+simulation run was still active during this pass. The name change in
+8bdfb149 is still present. In a new CPU sample of TestAShiftFromBed
+(4.8 seconds of samples), the old name checks did not register. Scene
+observation took 15% and composing phrases took 12%, including 9% in
+regional spelling. These costs overlap. This is a village test, not
+another timed Hard candy store shift.
+
+In town, residents use movement magic in a fight or to escape danger.
+There is no decision to spend a power on a routine trip to work or a
+shop. Flight protects against grounded punches outdoors. It does not
+make travel faster or protect against spells.
+
+Fire fighters compare estimated turns to reach a grounded rival,
+including activation. A weak distant shot can justify closing even
+for a caster. Racing flat out must save another turn and leave enough
+heat to get there. The estimate uses direct distance, so detours can
+change the outcome. Gas fighters consider flying when flanked.
+Build, vet and focused short checks passed. Ten guard/watch matches
+gave three speed uses, eleven flights and ten teleports with no
+refusals. Previously those counts were one, ten and ten.

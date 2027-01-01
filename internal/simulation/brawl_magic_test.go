@@ -402,3 +402,20 @@ func TestTownsfolkChooseDistance(t *testing.T) {
 		t.Fatal("fighter did not close", far, close.kind)
 	}
 }
+
+func TestFireChaseTiming(t *testing.T) {
+	for _, tc := range []struct {
+		steps, stride int
+		heat, wait    int64
+		want          bool
+	}{
+		{3, 1, 0, 0, false}, {4, 1, 0, 0, true}, {4, 1, 0, 2, false},
+		{6, 2, 0, 0, false}, {7, 2, 0, 0, true},
+		{8, 2, 29, 30, false}, {9, 2, 29, 30, true}, {9, 2, 6, 7, false},
+	} {
+		f := Fighter{PowerUntil: 100 + tc.heat, PowerFrom: 100 + tc.wait}
+		if fasterPursuit(f, 100, tc.steps, tc.stride) != tc.want {
+			t.Errorf("wrong speed choice %+v", tc)
+		}
+	}
+}
