@@ -350,3 +350,55 @@ func TestFirePursuit(t *testing.T) {
 	}
 	t.Fatal("no open stretch of street")
 }
+
+func TestTownsfolkChooseDistance(t *testing.T) {
+	t.Parallel()
+	c, _, id := magicTown(t, Fighter{Health: 10, Kind: kindWater, Shield: 10}, Fighter{Health: 10, Kind: kindElectric, Shield: 10})
+	b := c.town
+	foe := b.playerID()
+	e := b.Entities[id]
+	e.Outing, e.Running, e.Pause.Until = "", false, 0
+	e.Magic, e.Fighting = 3, 1
+	b.Entities[id] = e
+	move := func(near bool) spatialEffect {
+		t.Helper()
+		p, ok := b.castMove(id, foe, near)
+		if !ok {
+			t.Fatal("expected a magical move")
+		}
+		p.Scope = c.scope
+		effect, failure := b.resolveSpatial(id, p)
+		if failure != nil {
+			t.Fatal(p, failure)
+		}
+		return effect
+	}
+	from := e.Placement.Cell
+	away := move(true)
+	far := away.entity.Placement.Cell
+	if away.kind != "magic_power" || inReach(far, from) || away.entity.Fighter.PowerFrom <= b.now {
+		t.Fatal("caster did not get clear", far, from)
+	}
+	e.Fighter.PowerFrom = b.now + powerWaits
+	if got := move(true); got.kind == "magic_power" {
+		t.Fatal("teleported during cooldown")
+	}
+	e.Fighter.PowerFrom = 0
+	e.Fighter.Kind = kindGas
+	flight := move(true)
+	if flight.kind != "magic_power" || flight.entity.Fighter.PowerUntil <= b.now {
+		t.Fatal("grounded within punching distance")
+	}
+	b.Entities[id] = flight.entity
+	if next := move(true); next.kind != "actor_attacked" || next.entity.Fighter.Kind != kindGas {
+		t.Fatal("gave up flight", next.kind)
+	}
+	e.Magic, e.Fighting = 1, 3
+	e.Fighter.Kind = kindElectric
+	b.Entities[id] = e
+	moveTo(b, foe, Placement{Cell: far})
+	close := move(false)
+	if close.kind != "magic_power" || !inReach(close.entity.Placement.Cell, far) {
+		t.Fatal("fighter did not close", far, close.kind)
+	}
+}

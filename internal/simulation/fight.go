@@ -391,12 +391,12 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		b.endReaction(id) // They've stopped: so does this one.
 		return spatialEffect{}, false
 	}
-	if cast, ok := b.castMove(id, foe, false); ok && !inReach(at, them.Placement.Cell) {
-		if effect := act(cast); effect.kind != "" {
-			return effect, true // From where they stand, if they can see them (brawl_magic.go).
+	if !inReach(at, them.Placement.Cell) {
+		if cast, ok := b.castMove(id, foe, false); ok {
+			if effect := act(cast); effect.kind != "" {
+				return effect, true // From where they stand, if they can see them (brawl_magic.go).
+			}
 		}
-	}
-	if !inReach(at, them.Placement.Cell) { // brawl_arms.go
 		if a, ok := armOf(b.Entities[b.carriesArm(id)].wareName()); ok && a.far && b.brawls() {
 			if ready, ok := b.armsMove(id); ok {
 				return act(ready), true

@@ -1553,3 +1553,36 @@ staged fights on copies of a town, separate from the street games.
 At seed 42, the twelve magic situations (360 fights) gave 78 teleports,
 5 flights and 91 bursts of speed. Build, vet, the simulation trial
 test and focused terminal fight checks passed.
+
+Electric casters with more practice in magic than fighting now look
+for a clear landing beyond punching distance with a line back to
+their opponent. A fighter better with their fists can cast Electric
+to set up a teleport, then check the landing again on their next
+turn. They weigh how long walking would take and avoid rushing a
+flying opponent. Fire speed is for longer approaches. Gas casters
+can fly when crowded outside and keep their flight while casting.
+Kind changes and powers still use the ordinary waits. These decisions
+apply after someone chooses to fight back. Calling for help and
+getting away are still possible.
+
+Replayed the twelve starts. Still one flight and no teleports there.
+For closer encounters I waited up to 105 more minutes after the early
+street saves, then used walk to before attacking the first listed
+target in village seeds 2, 3, 6, 10, 14, 16, 17, 18 and 21 on Hard.
+Same nine starts before and after. Two flights both times, teleports
+up from none to two. Abebe Moretti teleported clear and broke my
+shield with lightning. Khadija Falk appeared to the east while
+someone shouted for help. Yara Gupta and Itzel Mendes both flew.
+
+The same 360 staged fights now gave 79 teleports, 5 flights and
+60 bursts of speed. In the distant caster against fists trial,
+checking sight and spell reach before choosing took rejected moves
+from 8.8 per fight to none. Walking closer still takes turns. Gas
+against Electric and Electric against Ice still recorded occasional
+refusals. The report counts them even when walking replaces the
+rejected move. No estimate here of how often a fight starts.
+
+Build, vet and focused short checks passed, including the two
+directions of teleport, its cooldown, flying and casting from the
+air. Wider terminal checks started. The new simulation short run
+is queued behind the previous Fire check to keep memory use down.

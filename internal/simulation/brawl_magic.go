@@ -566,11 +566,21 @@ func (b *Town) giveMagic() {
 // castMove is what a townsperson does with their magic on a foe in sight, or
 // false when a fist, or walking over, is the better way.
 func (b *Town) castMove(id, foe string, near bool) (Proposal, bool) {
-	if !b.spells() {
+	if !b.spells() || !b.seesPerson(id, foe) {
 		return Proposal{}, false
 	}
 	e := b.Entities[id]
 	f, them := b.fighter(id, e), b.fighter(foe, b.Entities[foe])
+	cast := func(body string) (Proposal, bool) {
+		kind := body
+		if kind == "" {
+			kind = f.Kind
+		}
+		if spellShare(kind, them.Kind, spellFeet(e.Placement.Cell, b.Entities[foe].Placement.Cell)) == 0 {
+			return Proposal{}, false
+		}
+		return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe, Body: body}}, true
+	}
 	roll := func(what string) uint64 { return seededSample(b.Seed, "cast/"+what+"/"+id, uint64(b.now)) % 100 }
 	if f.Kind == kindSlop {
 		if f.Health*2 <= b.mostHealth() && f.PowerFrom <= b.now {
@@ -578,35 +588,25 @@ func (b *Town) castMove(id, foe string, near bool) (Proposal, bool) {
 		}
 		if them.Kind == kindSlop {
 			if f.SavedMana > 0 && (!f.Fired || b.now >= f.SwitchFrom) {
-				return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe, Body: b.naturalKind(id)}}, true
+				return cast(b.naturalKind(id))
 			}
 			return Proposal{}, false // It would only heal them.
 		}
-		return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe}}, true
+		return cast("")
 	}
 	// A defender can set aside a depleted shield. A fighter who prefers
 	// getting close can use speed or teleport. Flight keeps a caster clear.
 	if f.Shield < 1 && them.Kind != kindSlop && (!f.Fired || f.SwitchFrom <= b.now) {
-		return Proposal{Action: ActionCast, Args: ActionArgs{Body: kindSlop, Target: foe}}, true
+		return cast(kindSlop)
 	}
-	if f.PowerFrom <= b.now && f.PowerUntil <= b.now && roll("power") < uint64(4*atLeastOne(e.Intellect)) {
-		switch {
-		case f.Kind == kindGas && near && b.outdoors(e.Placement.Cell) && f.Shield > 0:
-			return Proposal{Action: ActionPower}, true
-		case f.Kind == kindFire && !near && e.Fighting >= e.Magic:
-			return Proposal{Action: ActionPower}, true
-		case f.Kind == kindElectric && !near && e.Fighting >= e.Magic && b.Entities[foe].Placement.Cell.FloorID == e.Placement.Cell.FloorID:
-			goal := b.Entities[foe].Placement.Cell
-			if slices.ContainsFunc(b.landings(e.Placement.Cell), func(at CellPosition) bool { return inReach(at, goal) }) {
-				return Proposal{Action: ActionPower, Args: ActionArgs{Target: foe}}, true
-			}
-		}
+	if power, ok := b.combatPower(id, foe, f, them.Kind, near, roll("power") < uint64(4*atLeastOne(e.Intellect))); ok {
+		return power, true
 	}
 	if f.Shield < 1 || !near && b.quickened(id) && e.Fighting >= e.Magic {
 		return Proposal{}, false
 	}
 	body := ""
-	if !f.Fired || f.SwitchFrom <= b.now { // The clever see what beats what.
+	if !b.flying(id) && (!f.Fired || f.SwitchFrom <= b.now) { // The clever see what beats what.
 		if beats := beatenBy(them.Kind); beats != "" && beats != f.Kind && roll("switch") < uint64(6*atLeastOne(e.Intellect)) {
 			body = beats
 		}
@@ -616,7 +616,69 @@ func (b *Town) castMove(id, foe string, near bool) (Proposal, bool) {
 	if near && roll("fist")%uint64(fist+spell) < uint64(fist) && !b.flying(foe) && !b.flying(id) {
 		return Proposal{}, false
 	}
-	return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe, Body: body}}, true
+	return cast(body)
+}
+
+// A punch needs a grounded opponent. Spend a turn closing only when
+// walking into reach would take longer. A caster can instead step out
+// of reach to give an Electric shot room to gather strength.
+func (b *Town) combatPower(id, foe string, f Fighter, against string, near, willing bool) (Proposal, bool) {
+	e := b.Entities[id]
+	from, goal := e.Placement.Cell, b.Entities[foe].Placement.Cell
+	if f.PowerFrom > b.now || f.PowerUntil > b.now || from.FloorID != goal.FloorID {
+		return Proposal{}, false
+	}
+	if b.flying(foe) || b.flying(id) {
+		return Proposal{}, false
+	}
+	melee := e.Fighting > e.Magic || e.Fighting == e.Magic && willing
+	if near {
+		if f.Shield < 1 {
+			return Proposal{}, false
+		}
+		if f.Kind == kindGas && b.outdoors(from) && (willing || e.Magic > e.Fighting) {
+			return Proposal{Action: ActionPower}, true
+		}
+		if f.Kind == kindElectric && e.Magic > e.Fighting {
+			best := from
+			sight := b.opaqueCells(from.FloorID)
+			for _, at := range b.landings(from) {
+				if !inReach(at, goal) && spellFeet(at, goal) > spellFeet(best, goal) && sight.canSee(at.X, at.Y, goal.X, goal.Y) {
+					best = at
+				}
+			}
+			if best != from {
+				return Proposal{Action: ActionPower, Args: ActionArgs{Target: SquareRef(best.X, best.Y)}}, true
+			}
+		}
+		return Proposal{}, false
+	}
+	if !melee {
+		return Proposal{}, false
+	}
+	steps := manhattanDistance(from, goal) - 1
+	stride := b.strides(id)
+	// Activating speed takes one turn. Up to three ordinary strides, walking is just as fast.
+	if f.Kind == kindFire && steps > 3*stride && b.outdoors(from) && against != kindGas {
+		return Proposal{Action: ActionPower}, true
+	}
+	if steps <= stride {
+		return Proposal{}, false
+	}
+	// Changing kind first takes an extra turn. Keep an advantage against
+	// Gas rather than switching into its weakest matchup.
+	canSwitch := !f.Fired || f.SwitchFrom <= b.now
+	if f.Kind != kindElectric && (steps <= 2*stride || !canSwitch || f.Shield <= 1 || e.Fighting <= e.Magic || against == kindGas) {
+		return Proposal{}, false
+	}
+	if slices.ContainsFunc(b.landings(from), func(at CellPosition) bool { return inReach(at, goal) }) {
+		if f.Kind == kindElectric {
+			return Proposal{Action: ActionPower, Args: ActionArgs{Target: foe}}, true
+		}
+		// Cast while changing kind. Reconsider the landing next turn.
+		return Proposal{Action: ActionCast, Args: ActionArgs{Target: foe, Body: kindElectric}}, true
+	}
+	return Proposal{}, false
 }
 
 // beatenBy is the kind that's strong against this one.
