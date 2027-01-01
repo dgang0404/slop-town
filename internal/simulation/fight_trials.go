@@ -231,7 +231,7 @@ func (b *Town) trialTurn(id, foe string, out *FightTrial) Event {
 	}
 	for range b.strides(id) {
 		next, _, ok := b.routeStep(e.Placement.Cell, func(c CellPosition) bool { return inReach(c, goal) })
-		if !ok || inReach(e.Placement.Cell, goal) {
+		if !ok || inReach(e.Placement.Cell, goal) || b.blockedByPeople()[next] {
 			break
 		}
 		e.Placement = Placement{Cell: next}

@@ -1954,3 +1954,17 @@ edge against a crowded target. Duels and two pairs on one square stay
 even. Guard works from the opening round of practice. Simulation build,
 vet and focused short checks passed, including 2:1, 3:1, 2:2 and a
 third fighter joining from next door.
+
+### Four people on a square
+
+New towns (content 286) and practice use a four-person limit. Older
+towns keep the movement rules they were generated with. Routes avoid
+crowds. On a direct step into a full peaceful square, an available
+townsperson can exchange places with you. Look for Excuse me under
+Go somewhere or type `excuse me north` with the direction of travel.
+An ongoing fight blocks entry. Step alongside to join. Group arrivals
+spread to neighbouring floor space before the next view.
+
+Build, vet and focused short checks passed in the simulation and game,
+including full passage, refusing entry during a fight, street routes,
+magic and practice.

@@ -68,14 +68,14 @@ func (b *Town) strideOn(id string, p Proposal, first spatialEffect) spatialEffec
 }
 
 func (b *Town) oneStride(id string, p Proposal, first spatialEffect) spatialEffect {
-	if first.kind != "actor_moved" || first.entityID != id || p.Action == ActionWalkWith || b.building(first.entity.Placement.Cell) != "" {
+	if first.yieldID != "" || first.kind != "actor_moved" || first.entityID != id || p.Action == ActionWalkWith || b.building(first.entity.Placement.Cell) != "" {
 		return first
 	}
 	ahead := *b
 	ahead.Entities = maps.Clone(b.Entities)
 	ahead.Entities[id] = first.entity
 	next, failure := ahead.resolveStep(id, p)
-	if failure != nil || next.kind != "actor_moved" || next.entityID != id || ahead.building(next.entity.Placement.Cell) != "" {
+	if failure != nil || next.yieldID != "" || next.kind != "actor_moved" || next.entityID != id || ahead.building(next.entity.Placement.Cell) != "" {
 		return first
 	}
 	return next

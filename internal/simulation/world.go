@@ -780,7 +780,7 @@ const (
 	// latestTableVersion is the version new second-table towns use.
 	latestTableVersion = tuningVersion
 	// latestContentVersion is the newest version any town can have: a town the player sized.
-	latestContentVersion = 285 // 283 to 285: evenings with others about, and bodies that go with who someone is (body.go). 282: the walking level. 281: what may not be typed. 280: dominoes and the weekly bingo evening.
+	latestContentVersion = crowdVersion // 283 to 285: evenings with others about, and bodies that go with who someone is (body.go). 282: the walking level. 281: what may not be typed. 280: dominoes and the weekly bingo evening.
 	// typedWordsVersion is from when typed words are checked: a save keeps the
 	// lines it has, since loading one goes through them again (typed_words.go).
 	typedWordsVersion = 281
@@ -1027,6 +1027,9 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 		b.armGangs()
 		b.seedCrooks() // brawl_pockets.go
 		b.seedTrade()  // brawl_trade.go
+	}
+	if err == nil && !b.spreadCrowd() {
+		return nil, fmt.Errorf("not enough room for the people here")
 	}
 	return b, err
 }

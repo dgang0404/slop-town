@@ -1601,6 +1601,9 @@ func parseTownAction(words []string) (simulation.ActionKind, simulation.ActionAr
 		}
 	}
 	verb, rest := words[0], words[1:]
+	if verb == "excuse" && len(rest) == 2 && rest[0] == "me" && direction(rest[1]) != "" {
+		return simulation.ActionMove, simulation.ActionArgs{Direction: direction(rest[1])}, nil
+	}
 	if simulation.SportName(verb) {
 		return simulation.ActionSport, simulation.ActionArgs{Body: strings.Join(words, " ")}, nil
 	}

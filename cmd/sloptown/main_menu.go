@@ -423,6 +423,11 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 	var places, steps []menuChoice
 	for _, c := range going {
 		if slices.Contains([]string{"north", "south", "east", "west", "up", "down"}, strings.TrimPrefix(c.value, "go ")) {
+			if town != nil && town.NeedsExcuse(scene.ObserverID, simulation.Direction(strings.TrimPrefix(c.value, "go "))) {
+				c.label = "Excuse me — " + c.label
+				places = append(places, c)
+				continue
+			}
 			steps = append(steps, c)
 		} else {
 			places = append(places, c)

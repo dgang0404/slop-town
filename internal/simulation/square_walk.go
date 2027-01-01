@@ -51,6 +51,7 @@ func (b *Town) approachSquare(actorID, ref string) (spatialEffect, *actionFailur
 		at    CellPosition
 		first Direction
 	}
+	blocked := b.blockedByPeople()
 	queue := []step{{at: start}}
 	seen := b.maskFor(start.FloorID)
 	seen[start.Y][start.X] = true
@@ -58,7 +59,7 @@ func (b *Town) approachSquare(actorID, ref string) (spatialEffect, *actionFailur
 		curr := queue[i]
 		for _, dir := range []Direction{North, East, South, West} {
 			next, _ := curr.at.neighbor(dir)
-			if !b.isFloorCell(next) || seen[next.Y][next.X] || opaque[next.Y][next.X] || !sight.canSee(start.X, start.Y, next.X, next.Y) {
+			if blocked[next] && next != dest || !b.isFloorCell(next) || seen[next.Y][next.X] || opaque[next.Y][next.X] || !sight.canSee(start.X, start.Y, next.X, next.Y) {
 				continue
 			}
 			seen[next.Y][next.X] = true
