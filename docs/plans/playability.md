@@ -1500,3 +1500,37 @@ asked. Confirmed the same exchange from the terminal. Build, vet,
 focused group and combat checks, and both page script tests passed.
 The wider simulation and terminal checks need a fresh run after
 these changes. A real screen reader hasn't been tried.
+
+### Brawler and Magic together on Hard
+
+Played from fresh village saves with both packs on. From the street
+after a 90-minute wait in seeds 1–24 and a further wait of up to 210
+minutes in seeds 1–18, I tried the listed targets on a separate
+copy. I alternated casting and guarding for up to six pairs of turns.
+Five of the twelve encounters had return attacks. These were short
+windows, sometimes cut off by lost sight or arrest. The count isn't
+a rate for the whole town.
+
+* Seed 14. Kamila Eriksen answered Ice twice with Water, then used
+  Slop after losing her shield. A final Ice hit brought her down.
+* Seed 17. Yara Gupta cast Gas, tried a punch, flew and cast three
+  more times. My Electric shield broke and I was bruised. Flight was
+  the only active movement power I saw in the twelve encounters.
+* Seed 6. Inaya Halvorsen closed in for seven turns before using
+  Fire and a punch. When I waited eight extra turns before the first
+  shot she switched from Fire to Gas against Electric, flew and kept
+  casting. Those timing checks are separate from the twelve.
+
+Checking the chase showed a separate problem. Even with Fire speed
+already active, someone closing for a punch used a single walking
+step. They now use the player's approach when quickened and in
+sight, stopping within reach. The old step remains for blocked sight.
+No change to who fights back or to how often powers are picked.
+
+Replaying all twelve from the same saves on the new build gave
+identical text. A separate chase test checks double and triple
+speed and stopping short of the opponent. Its first run got a wait
+because the resident was on a break. Starting off break fixed the
+test. Build, vet and focused short fight and magic checks passed.
+The earlier terminal and page short tests passed. The wider
+simulation check is still running.

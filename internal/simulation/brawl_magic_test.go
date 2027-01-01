@@ -315,3 +315,38 @@ func TestHardMagicChoices(t *testing.T) {
 		t.Fatal("second blow", harm)
 	}
 }
+
+func TestFirePursuit(t *testing.T) {
+	t.Parallel()
+	c, _, id := magicTown(t, Fighter{Health: 10, Kind: kindWater, Shield: 10}, Fighter{Health: 10, Kind: kindFire, Shield: 10})
+	b := c.town
+	player := b.playerID()
+	e := b.Entities[id]
+	e.Outing, e.Running, e.Fighting = "", false, e.Magic
+	e.Pause.Until = 0 // Start the chase off break.
+	b.Entities[id] = e
+	start := e.Placement.Cell
+	b.Reactions = []Reaction{{Who: id, Attacker: player, Victim: id, How: stepIn, Since: b.now}}
+	for _, dir := range []Direction{North, East, South, West} {
+		end := start
+		for range 3 {
+			end, _ = end.neighbor(dir)
+		}
+		if !b.isFloorCell(end) || !b.outdoors(end) || !b.opaqueCells(start.FloorID).canSee(start.X, start.Y, end.X, end.Y) {
+			continue
+		}
+		moveTo(b, player, Placement{Cell: end})
+		for _, fast := range []bool{false, true} {
+			e.Fighter.PowerUntil = b.now + fireLasts
+			if fast {
+				e.Fighter.FastSince = b.now
+			}
+			got := b.townsfolkTurn(Scope{"town", "main"}, id, b.now)
+			if got.kind != "actor_moved" || manhattanDistance(got.entity.Placement.Cell, end) != 1 {
+				t.Fatalf("flat out %v: from %v towards %v got %s at %v", fast, start, end, got.kind, got.entity.Placement.Cell)
+			}
+		}
+		return
+	}
+	t.Fatal("no open stretch of street")
+}

@@ -414,6 +414,13 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		}
 		return act(Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe}}), true
 	}
+	// Follow the same visible approach as the player for Fire speed.
+	// If sight is lost, keep the ordinary single step around cover.
+	if b.quickened(id) {
+		if effect := act(Proposal{Action: ActionApproach, Args: ActionArgs{Target: foe}}); effect.kind != "" {
+			return effect, true
+		}
+	}
 	goal := them.Placement.Cell
 	next, dir, ok := b.routeStep(at, func(cell CellPosition) bool { return inReach(cell, goal) })
 	if !ok {
