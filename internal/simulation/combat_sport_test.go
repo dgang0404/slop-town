@@ -18,6 +18,11 @@ func TestCombatSport(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		for slot := range size {
+			if g.opponent(1, slot) != g.sides[0][slot] {
+				t.Fatal("all opponents should have distinct first choices at equal distance")
+			}
+		}
 		_, teams, _ := g.Standing()
 		if len(teams[0]) != size || len(teams[1]) != size {
 			t.Fatal(teams)

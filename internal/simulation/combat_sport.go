@@ -142,6 +142,13 @@ func (g *CombatSport) Moves() []SportMove {
 	return moves
 }
 
+// Each team starts together. When distances tie, look across at the
+// corresponding opponent first instead of piling onto the first name.
+func (g *CombatSport) opponent(side, slot int) string {
+	ids := g.sides[1-side]
+	return g.town.nearestUp(g.sides[side][slot], slices.Concat(ids[slot:], ids[:slot]))
+}
+
 // Play advances only the match clock. The same opponents and allies
 // keep playing after a knockout, with the player free to watch or leave.
 func (g *CombatSport) Play(move SportMove) (string, bool, error) {
@@ -161,11 +168,11 @@ func (g *CombatSport) Play(move SportMove) (string, bool, error) {
 	}
 	g.trial.Rounds++
 	for side, ids := range g.sides {
-		for _, id := range ids {
+		for slot, id := range ids {
 			if id == me || b.Entities[id].down() {
 				continue
 			}
-			if foe := b.nearestUp(id, g.sides[1-side]); foe != "" {
+			if foe := g.opponent(side, slot); foe != "" {
 				event := b.trialTurn(id, foe, &g.trial)
 				if event.Payload.Blow != nil {
 					if event.Payload.Target == me {

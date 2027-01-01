@@ -1734,3 +1734,15 @@ went from over twenty moves to five names, Change magic, Watch and
 Leave on the first turn. One more issue showed up in that match. When
 everyone stood the same distance away, all five picked the first person
 on the list, which was always the player on our side.
+
+In a tie each arcade fighter now looks across at their opposite
+number first. Anyone nearer still takes priority. Replayed the same
+five-a-side opening. The opponents targeted four different members
+of our team and I could guard on turn two. Checked both layouts and
+the browser accessibility tree, without a real screen reader. Build,
+vet, the focused short runs and all eight page script checks passed.
+The wider view short run passed. Terminal and simulation short runs
+are in the background. The wider simulation run started before the
+target tie change, which has its own passing regression test. No
+printout replays. Still to check in play with the owner's particular
+settings and save are the work interruption and face examples.
