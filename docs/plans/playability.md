@@ -1893,3 +1893,11 @@ The previous storage and simulation short runs passed. The new game
 button opens the same terminal used to type choices. It now says
 Show terminal or Hide terminal and reports whether it is open.
 Build, view vet, short view tests and 14 page script checks passed.
+
+Appearance now uses canine tooth and canine teeth. The lexicon rebuild
+and check try every combination within each appearance line, including
+empty choices, leftover slots, double spaces and the confusing tooth
+wording. The check caught the original line. All 23,091 combinations
+passed after editing the lists. This cannot judge the sense of every
+line or cover unrelated speech. Rebuild, SQL comparison, storage build,
+vet and short tests passed.

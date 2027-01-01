@@ -11,6 +11,8 @@ Every table the SQL files make is dropped and made again from them; the
 WordNet tables are kept as they are, so no download is needed.
 """
 from pathlib import Path
+import itertools
+import re
 import os
 import shutil
 import sqlite3
@@ -19,6 +21,25 @@ import tempfile
 
 sys.dont_write_bytecode = True  # No __pycache__ folder in the repo.
 from build import WORDNET_TABLES, add_game_tables, root  # noqa: E402
+
+
+def check_looks(db):
+    """Try every combination the appearance arrows can put in each line."""
+    patterns = dict(db.execute("SELECT * FROM pattern"))
+    count = 0
+    for key, body in patterns.items():
+        if not key.startswith("look-flips-"):
+            continue
+        for line in body.split("|"):
+            parts = re.split(r"{~([a-z0-9_]+)}", line)
+            options = [patterns["words-" + name].split("|") for name in parts[1::2]]
+            for words in itertools.product(*options):
+                parts[1::2] = words
+                text = "".join(parts)
+                if any(not w.strip() for w in words) or "{~" in text or "  " in text or re.search(r"\beye (tooth|teeth)\b", text, re.I):
+                    raise ValueError(f"Check {key}: {text!r}")
+                count += 1
+    print(f"Checked {count} appearance combinations.")
 
 
 def game_rows(db):
@@ -56,6 +77,7 @@ def fill(out, path):
         db.execute("DETACH DATABASE old")
         db.execute("PRAGMA foreign_keys=ON")
         add_game_tables(db)
+        check_looks(db)
     with sqlite3.connect(out) as db:
         db.execute("VACUUM")
 
