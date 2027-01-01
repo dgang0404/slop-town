@@ -683,13 +683,13 @@ func townActivities(town *simulation.Town) string {
 // Keep switching and powers in reach without filling the fight menu with
 // every possible landing. Starting a fight still needs confirmation.
 func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
-	if town == nil || scene.Down(town) || scene.InAFight(town) || town.Content == nil || !slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
+	if town == nil || scene.Down(town) || scene.InAFight(town) {
 		return menuChoice{}
 	}
-	title := "Combat"
+	title, hint := "Combat", "nearby targets, with a warning before attacking"
 	var items []menuChoice
 	if magic := magicMenu(scene, town, options); len(magic.items) > 0 {
-		title = "Combat and magic"
+		title, hint = "Combat and magic", "powers and nearby targets"
 		items = append(items, magic.items...)
 	}
 	for _, target := range scene.LocalActions(town, options) {
@@ -705,7 +705,7 @@ func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulat
 			items = append(items, opens(target.Name, "choose an action, then confirm", actions))
 		}
 	}
-	return opens(title, "powers and nearby targets", items)
+	return opens(title, hint, items)
 }
 
 func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {

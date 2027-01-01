@@ -84,3 +84,18 @@ func TestBrawlerBeforeTrouble(t *testing.T) {
 		}
 	}
 }
+
+func TestCombatWithoutPacks(t *testing.T) {
+	var scene simulation.Scene
+	scene.ObserverID = "me"
+	scene.Targets = []simulation.ObservedTarget{{Ref: "r", Name: "River"}}
+	town := &simulation.Town{Entities: map[string]simulation.SpatialEntity{"me": {}}}
+	if m := combatMenu(scene, town, nil); len(m.items) != 0 {
+		t.Fatal("combat without a target", m)
+	}
+	options := []simulation.ActionOption{{Action: simulation.ActionAttack, Args: simulation.ActionArgs{Target: "River"}}}
+	m := combatMenu(scene, town, options)
+	if !strings.HasPrefix(m.label, "Combat…") || len(m.items) != 1 || len(m.items[0].items) != 1 || m.items[0].items[0].sure == "" {
+		t.Fatal("ordinary attack needs a confirmation", m)
+	}
+}

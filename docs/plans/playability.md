@@ -1586,3 +1586,12 @@ Build, vet and focused short checks passed, including the two
 directions of teleport, its cooldown, flying and casting from the
 air. Wider terminal checks started. The new simulation short run
 is queued behind the previous Fire check to keep memory use down.
+
+### Finding Combat on Play
+
+An ordinary attack could be available beside someone while the
+menu hid Combat because the town lacked Brawler. Play and the
+terminal now list Combat for valid targets in those towns too.
+The warning stays. Brawler with Magic still offers Combat and
+magic, and Fight takes over during a fight. Build, vet and focused
+short combat and menu tests passed.
