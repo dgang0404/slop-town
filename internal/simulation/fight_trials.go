@@ -235,6 +235,7 @@ func (b *Town) trialTurn(id, foe string, out *FightTrial) Event {
 			break
 		}
 		e.Placement = Placement{Cell: next}
+		e.HiddenBehind = ""
 	}
 	b.Entities[id] = e
 	out.Moves[TrialWalked]++

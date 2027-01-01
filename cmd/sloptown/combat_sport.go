@@ -70,6 +70,8 @@ func practiceChoices(g *simulation.CombatSport, group bool) []menuChoice {
 			}
 		case simulation.ActionCast:
 			label = "Cast at " + m.Name
+		case simulation.ActionHide:
+			label = "Take cover behind " + m.Name
 		case simulation.ActionDefend:
 			label = "Guard"
 		case simulation.ActionWait:
@@ -97,7 +99,7 @@ func practiceChoices(g *simulation.CombatSport, group bool) []menuChoice {
 		if m.Action == simulation.ActionSwitch {
 			key, title = "magic", "Change magic"
 		}
-		if !group || key == "" {
+		if !group || key == "" || m.Action == simulation.ActionHide {
 			choices = append(choices, choice)
 			continue
 		}

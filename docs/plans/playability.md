@@ -2032,3 +2032,24 @@ finished without a refused move, including seed 7 in eight rounds.
 The earlier full simulation short run finished with five failures in
 empty homes, overnight shelter, shift trades, fixed numbers and class
 attendance. These need separate checks.
+
+Practice now puts a crate near each team where the street has space.
+Only the private match changes. Both teams can use the same cover.
+A grounded fighter under ranged pressure can duck behind a nearby
+crate when health or shield falls to half. Play offers Take cover
+when the player can hide.
+
+In the seed 42 browser replay I started the match by command, used
+Take cover behind the red crate, attacked through Play and watched
+after going down. Alejandro Diallo teleported, Seamus Herrera moved
+to flank and Laura Vega ducked behind the crate. Our team won in ten
+rounds. Different player actions mean this is not a balance comparison.
+
+Repeating the ten guard/watch matches gave 127 flanking bonuses in
+484 attacks (26% versus 16% before), 13 deliberate flank steps, 351
+casts, 76 magic changes, ten teleports, ten flights and one use of
+speed. All ten finished without a rejected move. Twenty crates were
+available but townsfolk hid only twice. Check longer approaches for
+speed and cover opportunities before changing their priorities again.
+Build, vet and focused short checks passed for simulation and game.
+The two package short runs started again in sequence.

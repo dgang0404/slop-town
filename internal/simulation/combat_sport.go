@@ -116,7 +116,59 @@ func (b *Town) StartCombatSport(size int, tick int64) (*CombatSport, error) {
 		e := t.Entities[id]
 		t.readyForTrial(id, TrialFighter{Strength: e.Strength, Coordination: e.Coordination, Perception: e.Perception, Intellect: e.Intellect, Fighting: e.Fighting, Magic: e.Magic, Warm: e.Warm}, pairs[(i/2)%len(pairs)][side])
 	}
+	game.setCover()
 	return game, nil
+}
+
+// Use the ordinary cover rule. Give each team an empty crate on a
+// free street square in the practice copy only, away from doorways.
+func (g *CombatSport) setCover() {
+	b := g.town
+	taken := b.blockedByPeople()
+	for side, team := range g.sides {
+	placed:
+		for _, id := range team {
+			from := b.Entities[id].Placement.Cell
+			for _, dir := range []Direction{North, East, South, West} {
+				at, _ := from.neighbor(dir)
+				if taken[at] || !b.isFloorCell(at) || b.frontDoorway(at) {
+					continue
+				}
+				key := fmt.Sprintf("%spractice-crate-%d", b.worldPrefix(), side)
+				if _, exists := b.Entities[key]; exists {
+					break placed
+				}
+				b.Entities[key] = SpatialEntity{Kind: Container, Name: []string{"red crate", "blue crate"}[side], ProvidesCover: true, Placement: Placement{Cell: at}}
+				taken[at] = true
+				break placed
+			}
+		}
+	}
+}
+
+// Duck behind nearby cover while recovering from ranged attacks.
+// Stay up to defend at arm's length and come out to act next round.
+func (g *CombatSport) takeCover(id, foe string) (Event, bool) {
+	b := g.town
+	e := b.Entities[id]
+	if e.HiddenBehind != "" || b.flying(id) || b.nearFoe(id, foe) {
+		return Event{}, false
+	}
+	f := b.fighter(id, e)
+	if f.Health*2 > b.mostHealth() && (!b.spells() || f.Kind == kindSlop || 2*f.Shield > mostShield(f.Kind)) {
+		return Event{}, false
+	}
+	for _, cover := range b.containersOn(e.Placement.Cell.FloorID) {
+		if !b.canHideBehind(e, cover) {
+			continue
+		}
+		p := Proposal{Scope: Scope{WorldID: b.WorldID, TimelineID: "main"}, Action: ActionHide, Args: ActionArgs{Target: cover}}
+		if effect, fail := b.resolveSpatial(id, p); fail == nil {
+			g.trial.Moves["hid"]++
+			return b.trialDone(id, f, p, effect, &g.trial), true
+		}
+	}
+	return Event{}, false
 }
 
 // Squares draws the match from the player's point of view. The real
@@ -203,6 +255,11 @@ func (g *CombatSport) Moves() []SportMove {
 			add(ActionApproach, id, "")
 		}
 	}
+	for _, cover := range b.containersOn(b.Entities[me].Placement.Cell.FloorID) {
+		if b.canHideBehind(b.Entities[me], cover) {
+			add(ActionHide, cover, "")
+		}
+	}
 	add(ActionDefend, "", "")
 	if b.spells() {
 		add(ActionPower, "", "")
@@ -275,6 +332,9 @@ func (g *CombatSport) flankStep(side int, id, foe string) (spatialEffect, bool) 
 
 func (g *CombatSport) takeTurn(side int, id, foe string) Event {
 	b := g.town
+	if event, ok := g.takeCover(id, foe); ok {
+		return event
+	}
 	if step, ok := g.flankStep(side, id, foe); ok {
 		b.Entities[id] = step.entity
 		g.trial.Moves[TrialWalked]++
@@ -319,11 +379,15 @@ func (g *CombatSport) Play(move SportMove) (string, bool, error) {
 				continue
 			}
 			if foe := g.opponent(side, slot); foe != "" {
+				wasVisible := b.seesPerson(me, id)
 				event := g.takeTurn(side, id, foe)
 				if event.ActorID == "" {
 					continue
 				}
 				visible := b.seesPerson(me, id)
+				if event.Kind == "actor_hid" && wasVisible {
+					line += "\n" + capitalize(b.theName(id)) + " ducks behind the " + b.Entities[event.Payload.Target].Name + "."
+				}
 				if event.Kind == "actor_moved" && visible {
 					line += "\n" + capitalize(b.theName(id)) + " moves in to flank."
 				}
