@@ -18,6 +18,23 @@ func TestCombatSport(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		view, err := g.Squares()
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		for _, row := range view.Squares {
+			for _, sq := range row {
+				for _, thing := range sq.Things {
+					if thing.Kind == string(Actor) {
+						seen[thing.Ref] = true
+					}
+				}
+			}
+		}
+		if !seen[player] || !seen[g.sides[1][0]] || len(seen) > 2*size {
+			t.Fatal("practice view", seen)
+		}
 		for slot := range size {
 			if g.opponent(1, slot) != g.sides[0][slot] {
 				t.Fatal("all opponents should have distinct first choices at equal distance")

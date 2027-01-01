@@ -193,10 +193,10 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		}
 		if s.web != nil {
 			s.web.shiftTitle = ""
-			if arcade != nil || s.web.arcade != nil {
+			if arcade != nil || s.web.arcade != nil || sport != nil || s.web.sport != nil {
 				s.web.drawn++ // The page draws the arcade's game after every move.
 			}
-			s.web.arcade = arcade
+			s.web.arcade, s.web.sport = arcade, sport
 		}
 		if s.marked != nil {
 			s.marked.flush() // What the last command printed, marked (marked.go).

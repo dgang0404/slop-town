@@ -45,7 +45,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		if scene.Down(town) {
 			title, hint = "While you're down", "what you can do until you can get up"
 		}
-		out = append(out, quick(opens(title, hint, fight)))
+		out = append([]menuChoice{quick(opens(title, hint, fight))}, out...)
 	}
 	if offers(options, simulation.ActionLetIn) && town != nil {
 		who := town.AtTheDoor(scene.ObserverID)
@@ -114,7 +114,7 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	places := goMenu(scene, town, options, going)
 	if town != nil && !scene.InAFight(town) && !scene.Down(town) {
 		if m := magicMenu(scene, town, options); len(m.items) > 0 {
-			places = append([]menuChoice{opens("Movement powers", "Fire for speed, Gas to fly, Electric to teleport", m.items)}, places...)
+			out = append([]menuChoice{quick(opens("Movement powers", "Fire for speed, Gas to fly, Electric to teleport", m.items))}, out...)
 		}
 	}
 	if scene.TownMap != nil {
@@ -690,7 +690,7 @@ func townActivities(town *simulation.Town) string {
 	}
 	if slices.Contains(town.Content.Themes, simulation.ThemeMagic) {
 		if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
-			lines = append(lines, "Magic — Combat and magic → Change magic lets you switch. Choose Fire for speed or Gas to fly outdoors. Pick a person to cast. In a fight, choose Fight for spells, powers and defence.")
+			lines = append(lines, "Magic — Movement powers → Change magic lets you switch. Choose Fire for speed or Gas to fly outdoors. Pick a person to cast. In a fight, choose Fight for spells, powers and defence.")
 		} else {
 			lines = append(lines, "Magic — This changes the town and its stories. Combat spells need the brawler pack as well.")
 		}
@@ -706,9 +706,9 @@ func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulat
 	}
 	title, hint := "Combat", "attacks need confirmation. Powers require Brawler and Magic in this town"
 	var items []menuChoice
-	if magic := magicMenu(scene, town, options); len(magic.items) > 0 {
-		title, hint = "Combat and magic", "powers and nearby targets"
-		items = append(items, magic.items...)
+	if town.MagicInHand(scene) != "" {
+		hint = "nearby targets, with confirmation before attacking"
+
 	}
 	for _, target := range scene.LocalActions(town, options) {
 		var actions []menuChoice

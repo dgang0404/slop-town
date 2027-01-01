@@ -36,6 +36,8 @@ func practiceChoices(g *simulation.CombatSport, group bool) []menuChoice {
 			label = "Guard"
 		case simulation.ActionWait:
 			label = "Watch this round"
+		case simulation.ActionMove:
+			label = "Move " + m.Body
 		case simulation.ActionApproach:
 			label = "Move towards " + m.Name
 		case simulation.ActionPower:
@@ -51,6 +53,9 @@ func practiceChoices(g *simulation.CombatSport, group bool) []menuChoice {
 		choice := menuChoice{label: label, value: strconv.Itoa(i + 1)}
 		// Preserve the printed move numbers inside the target buttons.
 		key, title := m.Target, m.Name
+		if m.Action == simulation.ActionMove {
+			key, title = "move", "Move"
+		}
 		if m.Action == simulation.ActionSwitch {
 			key, title = "magic", "Change magic"
 		}

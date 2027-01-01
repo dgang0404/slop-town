@@ -55,6 +55,36 @@ func (b *Town) StartCombatSport(size int, tick int64) (*CombatSport, error) {
 	if !ok {
 		far = near
 	}
+	// Line up opposing pairs on neighbouring stretches of the street.
+	pairs := [][2]CellPosition{{near, far}}
+	used := map[CellPosition]bool{near: true, far: true}
+	for n := 0; n < len(pairs) && len(pairs) < size; n++ {
+		for _, dir := range []Direction{North, East, South, West} {
+			a, _ := pairs[n][0].neighbor(dir)
+			z, _ := pairs[n][1].neighbor(dir)
+			if !used[a] && !used[z] && t.isFloorCell(a) && t.isFloorCell(z) && !t.frontDoorway(a) && !t.frontDoorway(z) {
+				pairs = append(pairs, [2]CellPosition{a, z})
+				used[a], used[z] = true, true
+			}
+		}
+	}
+	// A narrow street may only have space lengthwise. Extend the
+	// line in either direction, keeping each opponent within reach.
+	for n := 0; n < len(pairs) && len(pairs) < size; n++ {
+		for _, at := range pairs[n] {
+			for _, dir := range []Direction{North, East, South, West} {
+				a, _ := at.neighbor(dir)
+				z, _ := a.neighbor(dir)
+				if !used[a] && !used[z] && t.isFloorCell(a) && t.isFloorCell(z) && !t.frontDoorway(a) && !t.frontDoorway(z) {
+					pairs = append(pairs, [2]CellPosition{a, z})
+					used[a], used[z] = true, true
+				}
+			}
+		}
+	}
+	if near == far || len(pairs)*4 < size {
+		return nil, fmt.Errorf("there isn't room for this match")
+	}
 	for i := 0; i < 2*size; i++ {
 		id := me
 		if i > 0 {
@@ -71,9 +101,27 @@ func (b *Town) StartCombatSport(size int, tick int64) (*CombatSport, error) {
 		side := i % 2
 		game.sides[side] = append(game.sides[side], id)
 		e := t.Entities[id]
-		t.readyForTrial(id, TrialFighter{Strength: e.Strength, Coordination: e.Coordination, Perception: e.Perception, Intellect: e.Intellect, Fighting: e.Fighting, Magic: e.Magic, Warm: e.Warm}, []CellPosition{near, far}[side])
+		t.readyForTrial(id, TrialFighter{Strength: e.Strength, Coordination: e.Coordination, Perception: e.Perception, Intellect: e.Intellect, Fighting: e.Fighting, Magic: e.Magic, Warm: e.Warm}, pairs[(i/2)%len(pairs)][side])
 	}
 	return game, nil
+}
+
+// Squares draws the match from the player's point of view. The real
+// street and its passers-by stay outside the practice match.
+func (g *CombatSport) Squares() (SquareView, error) {
+	b := g.town
+	view, err := b.Squares(Scope{WorldID: b.WorldID, TimelineID: "main"}, b.playerID())
+	if err != nil {
+		return SquareView{}, err
+	}
+	for _, row := range view.Squares {
+		for i := range row {
+			row[i].Things = slices.DeleteFunc(row[i].Things, func(t ObservedThing) bool {
+				return t.Kind == string(Actor) && !slices.Contains(g.sides[0], t.Ref) && !slices.Contains(g.sides[1], t.Ref)
+			})
+		}
+	}
+	return view, nil
 }
 
 type SportMove struct {
@@ -96,6 +144,9 @@ func (g *CombatSport) Standing() (round int, teams [2][]string, self string) {
 func (g *CombatSport) plan(move SportMove) (Proposal, spatialEffect, *actionFailure) {
 	b := g.town
 	p := Proposal{Scope: Scope{WorldID: b.WorldID, TimelineID: "main"}, Action: move.Action, Args: ActionArgs{Target: move.Target, Body: move.Body}}
+	if move.Action == ActionMove {
+		p.Args = ActionArgs{Direction: Direction(move.Body)}
+	}
 	effect, fail := b.resolveSpatial(b.playerID(), p)
 	return p, effect, fail
 }
@@ -137,6 +188,9 @@ func (g *CombatSport) Moves() []SportMove {
 		for _, kind := range append(slices.Clone(magicKinds), kindSlop) {
 			add(ActionSwitch, "", kind)
 		}
+	}
+	for _, d := range []Direction{North, East, South, West} {
+		add(ActionMove, "", string(d))
 	}
 	add(ActionWait, "", "")
 	return moves

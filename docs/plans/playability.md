@@ -1926,3 +1926,13 @@ on a map refresh without restoring an old attack confirmation. The
 map shows the player's own fight condition during a Brawler fight.
 Build, vet, 14 page checks, SQL comparison and all four affected
 packages' short tests passed.
+
+### Finding powers and seeing practice opponents
+
+Movement powers comes first in Play outside a fight with Brawler
+and Magic. Fight comes first during combat. Combat sports draws its
+own participants and condition, with a Move menu for positioning.
+Build, vet and focused short checks passed. In a disposable Hard
+village the browser showed named opponents and the player's health
+and shield in a five-a-side match. Move advanced the match and Leave
+returned to town. Fly and Land worked from Movement powers.

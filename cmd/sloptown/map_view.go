@@ -29,6 +29,7 @@ const mapPort = 8042 // Tried first, so the address stays the same between games
 // When a TTY supplies its own line echo, the game cannot see its draft.
 // Keep browser output live and release the physical copy after Enter.
 type mapOutput struct {
+	sport *simulation.CombatSport
 	*view.Terminal
 	shiftTitle string // Current plan step, sent with each minute between menu requests.
 	physical   io.Writer
@@ -133,6 +134,11 @@ func (m mapSource) Scene() (simulation.Scene, error) {
 }
 
 func (m mapSource) FightAndTravel() (string, bool, bool) {
+	if m.web != nil && m.web.sport != nil {
+		_, _, self := m.web.sport.Standing()
+		return "Practice · " + self, false, false
+	}
+
 	b, err := m.live()
 	if err != nil || m.scene == nil {
 		return "", false, false
@@ -141,6 +147,10 @@ func (m mapSource) FightAndTravel() (string, bool, bool) {
 }
 
 func (m mapSource) Squares() (simulation.SquareView, error) {
+	if m.web != nil && m.web.sport != nil {
+		return m.web.sport.Squares()
+	}
+
 	b, err := m.live()
 	if err != nil {
 		return simulation.SquareView{}, err
@@ -157,6 +167,10 @@ func (m mapSource) TownPlan() (simulation.TownPlan, error) {
 }
 
 func (m mapSource) Actions() ([]simulation.ActionOption, error) {
+	if m.web != nil && m.web.sport != nil {
+		return nil, nil
+	}
+
 	b, err := m.live()
 	if err != nil {
 		return nil, err
@@ -179,6 +193,10 @@ func (m mapSource) Dialogue(listener string) ([]simulation.DialogueChoice, error
 
 // Submit plays the page's turn through the terminal, so it's narrated there.
 func (m mapSource) Submit(p simulation.Proposal, label string) simulation.Result {
+	if m.web != nil && m.web.sport != nil {
+		return simulation.Result{Status: "rejected", Message: "Use the match buttons or leave combat sports first."}
+	}
+
 	if m.web != nil && m.web.turning != nil {
 		m.web.turning()
 	}
@@ -225,7 +243,12 @@ func (m mapSource) Sounds() []view.Sound {
 	return m.web.sounds(*m.turns)
 }
 
-func (m mapSource) Mouse() bool { return m.mouse == nil || m.mouse.page }
+func (m mapSource) Mouse() bool {
+	if m.web != nil && m.web.sport != nil {
+		return false
+	}
+	return m.mouse == nil || m.mouse.page
+}
 
 func (m mapSource) Turns() int64 {
 	if m.web != nil {
