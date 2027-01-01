@@ -1843,3 +1843,17 @@ scheduled duration. There is no deduction per minute late. Leave that
 decision with the owner. With animations off I saw a steady marker,
 a stronger edge on hover and a deeper edge on press in Chromium.
 Build, view vet, short view tests and 13 page script checks passed.
+
+### Quiet moments while reading
+
+The voices in a room are made together. There is no three-note sound
+for each speaker. A little group and a crowd now share a pause. After
+four to seven seconds the voices fade, leaving five to ten seconds
+before another burst can start on a fresh report of nearby talk.
+This keeps a busy shop from talking forever while you read. Captions
+still say what you can hear. Text faces remain the default and stay
+together on a line in Play and Terminal.
+
+Build, view vet, short view tests and 14 page script checks passed.
+Checked fading, the gap when the crowd changes, captions and restarting
+with a test clock. Still needs a listen on speakers.

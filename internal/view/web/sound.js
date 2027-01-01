@@ -93,9 +93,12 @@ function fade(one, to, then) {
 // burst. Time these gaps by the listener's clock, just like music.
 const nextBurst = new Map();
 function occasional(h) {
+  const seed = h.seed >>> 0;
+  // Leave room to read, even if more people join the conversation.
+  if (h.kind === "voices-few" || h.kind === "voices-many")
+    return {group:"voices", duration:4000 + seed % 3001, gap:5000 + (seed >>> 12) % 5001};
   const feet = h.kind.startsWith("steps-");
   if (!feet && h.kind !== "dawn" && h.kind !== "birds") return null;
-  const seed = h.seed >>> 0;
   return feet
     ? {group:"steps", duration:1200 + seed % 1001, gap:8000 + (seed >>> 10) % 8001}
     : {group:"birds", duration:3000 + seed % 3001, gap:20000 + (seed >>> 12) % 20001};
