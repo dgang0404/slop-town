@@ -83,18 +83,19 @@ func (b *Town) tableMembers(view Observation) []string {
 // Whoever has a memory that fits the question answers for the table. If
 // nobody does, the last person to speak there says so. The others let it stand.
 func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *actionFailure) {
-	var choice DialogueChoice
-	for _, q := range tableQuestions {
-		if q.Line == line {
-			choice = q
-		}
-	}
 	members := b.tableMembers(view)
 	if len(members) < 2 {
 		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "There aren't two other people close enough to talk.")
 	}
-	if !slices.ContainsFunc(b.tableWays(view.ObserverID, members), func(c DialogueChoice) bool { return c.Line == line }) {
+	ways := b.tableWays(view.ObserverID, members)
+	i := slices.IndexFunc(ways, func(c DialogueChoice) bool { return c.Line == line })
+	if i < 0 {
 		return spatialEffect{}, b.lineUnavailable()
+	}
+	choice := ways[i]
+	if line.Intent == "joke" {
+		who := b.tableAnswerer(append(slices.Clone(members), view.ObserverID), members, func(string) bool { return true })
+		return b.tellJoke(view.ObserverID, who, choice), nil
 	}
 	if line.Intent == "listen_circle" {
 		id := view.ObserverID
@@ -122,7 +123,7 @@ func (b *Town) askTable(view Observation, line SpeechLine) (spatialEffect, *acti
 	if effect, ok := b.talkedOverAtTable(view, choice, members); ok {
 		return effect, nil
 	}
-	return b.askWholeTable(view, line, members)
+	return b.answerGroup(view, choice, members)
 }
 
 // askWholeTable puts an ordinary question to everyone at the table.
@@ -133,6 +134,10 @@ func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string
 			choice = q
 		}
 	}
+	return b.answerGroup(view, choice, members)
+}
+func (b *Town) answerGroup(view Observation, choice DialogueChoice, members []string) (spatialEffect, *actionFailure) {
+	line := choice.Line
 	if len(members) < 2 {
 		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "There aren't two other people close enough to talk.")
 	}
@@ -146,7 +151,12 @@ func (b *Town) askWholeTable(view Observation, line SpeechLine, members []string
 		answers[id] = b.answer(view.ObserverID, listening, choice)
 	}
 	circle := append(slices.Clone(members), view.ObserverID)
-	answerer := b.tableAnswerer(circle, members, func(id string) bool { return answers[id].Reply != blank })
+	answerer := b.tableAnswerer(circle, members, func(id string) bool {
+		if line == HelpLine {
+			return answers[id].Request != ""
+		}
+		return answers[id].Reply != "" && answers[id].Reply != blank
+	})
 	exchange := answers[answerer]
 	if exchange.Words == "" {
 		return spatialEffect{}, b.actionUnavailable("fail-no-table-nearby", "There aren't two other people close enough to talk.")

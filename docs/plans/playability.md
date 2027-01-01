@@ -1446,3 +1446,13 @@ The wide terminal and storage checks passed. The simulation run's
 only failure was the register of fixed numbers. Replaced two retired
 shield entries with the six current timing rules. Build, vet and the
 register check passed.
+
+### Talking to the group
+
+A public speaker can offer help, ask what's on people's minds
+when thoughtful, or tell a joke that needs no private history.
+Residents draw from the same choices. The group menu now offers
+Talk to one person in place of the empty leads detour. It ends
+group talk and opens the ordinary conversation with that person.
+Build, vet and focused checks passed for public questions on Hard,
+residents, listening, joining and switching to one person.

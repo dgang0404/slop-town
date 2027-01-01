@@ -76,3 +76,16 @@ func TestEverydayMenu(t *testing.T) {
 		}
 	}
 }
+
+func TestGroupToFullConversation(t *testing.T) {
+	s := townSession{available: func() ([]simulation.ActionOption, error) {
+		return []simulation.ActionOption{{Action: simulation.ActionAskTable}, {Action: simulation.ActionSpeak, Args: simulation.ActionArgs{Target: "Ana"}}}, nil
+	}}
+	cmd := townCommand{}
+	cmd.Action = simulation.ActionAskTable
+	cmd.speech.options = []promptOption{{label: "news"}, {label: "sounds"}}
+	items, _, err := s.menuNow(cmd)
+	if err != nil || len(items) != 4 || len(items[2].items) != 1 || items[2].items[0].value != "talk to the Ana" {
+		t.Fatal(items, err)
+	}
+}

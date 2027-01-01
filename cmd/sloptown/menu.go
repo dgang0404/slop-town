@@ -63,7 +63,21 @@ func (s townSession) menuNow(cmd townCommand) ([]menuChoice, *simulation.Scene, 
 			}
 			choices[at].items = nestLine(choices[at].items, strings.Split(option.group, simulation.GroupStep)[1:], c)
 		}
-		if question == &cmd.speech && question.repeatNumber == 0 {
+		if question == &cmd.speech && cmd.Action == simulation.ActionAskTable && s.available != nil {
+			options, err := s.available()
+			if err != nil {
+				return nil, nil, err
+			}
+			var people []menuChoice
+			for _, c := range talkMenu(options)[0].items {
+				if strings.HasPrefix(c.value, "talk to the ") && c.value != "talk to the group" {
+					people = append(people, c)
+				}
+			}
+			if len(people) > 0 {
+				choices = append(choices, opens("Talk to one person", "leave the group for their full conversation choices", people))
+			}
+		} else if question == &cmd.speech && question.repeatNumber == 0 {
 			leads.label = "See who else you could ask" // Not a line to say.
 			choices = append(choices, leads)
 		}

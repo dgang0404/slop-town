@@ -36,6 +36,22 @@ func (b *Town) tableWays(actor string, members []string) []DialogueChoice {
 	}
 	if readiness > introvertedLevel || familiar*2 > len(members) {
 		ways = slices.Clone(tableQuestions)
+		ways = append(ways, DialogueChoice{Line: HelpLine, Words: b.helpIntentWords()})
+		if b.thoughtful(actor) {
+			ways = append(ways, DialogueChoice{Line: MindLine, Words: b.mindWords()})
+		}
+		// A public joke needs no private history or particular target.
+		if b.Phrases["social-shake"] != "" {
+			for _, joke := range b.jokeChoices(actor, members[0]) {
+				switch joke.Line.Topic {
+				case "pun", "dry", "silly", "rain", "verse", "jest-present", "jest-historical", "jest-future":
+					if joke.Line.Intent == "joke" && joke.Words != "" {
+						joke.Group = "Tell a joke…"
+						ways = append(ways, joke)
+					}
+				}
+			}
+		}
 	}
 	// Someone who isn't introverted in the moment can cut in on the table's talk.
 	if readiness > introvertedLevel {
@@ -185,9 +201,9 @@ func (b *Town) groupOpening(scope Scope, speaker, listener string, tick int64) s
 		line.Topic = b.groupSubject(speaker, listener, line.Topic)
 	}
 	switch line.Intent {
-	case "ask", "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
+	case "ask", helpIntent, mindIntent, "joke", "listen_circle", "wait_gap", askQuietlyIntent, drawInIntent, cutInIntent:
 		if talk, fail := b.askTable(view, line); fail == nil {
-			if publicQuestion(talk.payload.Dialogue) {
+			if publicQuestion(talk.payload.Dialogue) || line.Intent == "joke" {
 				if b.groupResting(speaker, members, tick) {
 					return spatialEffect{}
 				}

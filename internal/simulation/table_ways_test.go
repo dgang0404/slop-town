@@ -328,3 +328,25 @@ func TestStreetRegularCanOpenGroup(t *testing.T) {
 	}
 	t.Fatal("no group opening")
 }
+
+func TestGroupEverydayTalk(t *testing.T) {
+	b := townWith(t, 42, TownLarge, 0, -1, nil).town
+	ids := []string{b.playerID(), b.TownsfolkID(1), b.TownsfolkID(2)}
+	for _, id := range ids {
+		moveTo(b, id, b.Entities[ids[0]].Placement)
+		withTraits(b, id, func(e *SpatialEntity) { e.Asleep = false; e.Outgoing = maxOutgoing; e.Intellect = thoughtfulLevel })
+	}
+	for _, id := range ids {
+		v := mustObserve(t, b, id)
+		ways := b.tableWays(id, b.tableMembers(v))
+		for _, line := range []SpeechLine{HelpLine, MindLine} {
+			if !slices.ContainsFunc(ways, func(c DialogueChoice) bool { return c.Line == line }) {
+				t.Fatal(id, line, ways)
+			}
+			x, fail := b.askTable(v, line)
+			if fail != nil || x.payload.Dialogue.Words == "" || x.payload.Target == id {
+				t.Fatal(id, line, fail, x.message)
+			}
+		}
+	}
+}
