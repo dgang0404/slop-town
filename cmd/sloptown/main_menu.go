@@ -58,6 +58,9 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if joining {
 		out = append(out, quick(joinGroupChoice()))
 	}
+	if combat := combatMenu(scene, town, options); len(combat.items) > 0 {
+		out = append(out, quick(combat))
+	}
 	pass := slices.DeleteFunc(kinds["your time"], func(c menuChoice) bool { return c.value == "let them in" || c.value == "leave the door" }) // First of all, above.
 	take := func(wanted func(menuChoice) bool) (some []menuChoice) {
 		some, pass = parted(pass, wanted)
@@ -160,11 +163,6 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 		take(func(c menuChoice) bool {
 			return strings.HasPrefix(c.value, "switch to ") || c.value == "land" || c.value == "power"
 		})
-		if !scene.InAFight(town) {
-			if magic := magicMenu(scene, town, options); len(magic.items) > 0 {
-				free = append(free, magic)
-			}
-		}
 	}
 	if len(boxing) > 0 && town != nil {
 		free = append(free, explained("Go to fight night", boxing[0].value, town.FightNight(scene)))
@@ -674,7 +672,7 @@ func townActivities(town *simulation.Town) string {
 	}
 	if slices.Contains(town.Content.Themes, simulation.ThemeMagic) {
 		if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
-			lines = append(lines, "Magic — Free time → Magic lets you switch and use powers. Pick a person to cast. In a fight, choose Fight for spells, powers and defence.")
+			lines = append(lines, "Magic — Combat and magic → Change magic lets you switch. Choose Fire for speed or Gas to fly outdoors. Pick a person to cast. In a fight, choose Fight for spells, powers and defence.")
 		} else {
 			lines = append(lines, "Magic — This changes the town and its stories. Combat spells need the brawler pack as well.")
 		}
@@ -684,6 +682,32 @@ func townActivities(town *simulation.Town) string {
 
 // Keep switching and powers in reach without filling the fight menu with
 // every possible landing. Starting a fight still needs confirmation.
+func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
+	if town == nil || scene.Down(town) || scene.InAFight(town) || town.Content == nil || !slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
+		return menuChoice{}
+	}
+	title := "Combat"
+	var items []menuChoice
+	if magic := magicMenu(scene, town, options); len(magic.items) > 0 {
+		title = "Combat and magic"
+		items = append(items, magic.items...)
+	}
+	for _, target := range scene.LocalActions(town, options) {
+		var actions []menuChoice
+		for _, o := range target.Options {
+			if o.Action != simulation.ActionAttack && o.Action != simulation.ActionCast {
+				continue
+			}
+			line := sceneCommand(o, scene)
+			actions = append(actions, sureToAttack(menuChoice{label: line, value: line}, target.Name))
+		}
+		if len(actions) > 0 {
+			items = append(items, opens(target.Name, "choose an action, then confirm", actions))
+		}
+	}
+	return opens(title, "powers and nearby targets", items)
+}
+
 func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulation.ActionOption) menuChoice {
 	kind := town.MagicInHand(scene)
 	if kind == "" {
@@ -695,7 +719,9 @@ func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 		case simulation.ActionLand:
 			powers = append(powers, explained("Land", "land", "end the flight"))
 		case simulation.ActionSwitch:
-			changes = append(changes, explained("Switch to "+o.Args.Body, actionCommand(o), magicHint(o.Args.Body)))
+			change := explained("Switch to "+o.Args.Body, actionCommand(o), magicHint(o.Args.Body))
+			change.stay = true
+			changes = append(changes, change)
 		case simulation.ActionPower:
 			if o.Args.Target != "" {
 				if len(scene.MatchingTargets(o.Args.Target)) == 1 {
@@ -706,21 +732,35 @@ func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 				label := "Fly"
 				if kind == "fire" {
 					label = "Use fire speed"
+					if f := town.Entities[scene.ObserverID].Fighter; f != nil && f.PowerUntil > scene.Tick()+1 {
+						label = "Race at triple speed"
+						if f.FastSince != 0 {
+							label = "Ease back to double speed"
+						}
+					}
 				}
-				powers = append(powers, explained(label, "power", magicHint(kind)))
+				power := explained(label, "power", magicHint(kind))
+				power.stay = true
+				powers = append(powers, power)
 			}
 		}
 	}
 	if len(places) > 0 {
 		powers = append(powers, opens("Teleport", "choose a landing near someone", places))
 	}
-	return opens("Magic — "+kind, magicHint(kind), append(powers, changes...))
+	if kind == "gas" && len(powers) == 0 && offers(options, simulation.ActionGoOut) {
+		powers = append(powers, explained("Go outside to fly", "go out", "then choose Fly"))
+	}
+	if len(changes) > 0 {
+		powers = append(powers, opens("Change magic — using "+kind, magicHint(kind), changes))
+	}
+	return opens("Magic", magicHint(kind), powers)
 }
 
 func magicHint(kind string) string {
 	switch kind {
 	case "fire":
-		return "run faster, then use power again to change pace"
+		return "pick a destination on the map after speeding up"
 	case "gas":
 		return "fly outside to avoid blows"
 	case "electric":

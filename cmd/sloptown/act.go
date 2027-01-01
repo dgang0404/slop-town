@@ -148,9 +148,14 @@ func sureToAttack(c menuChoice, name string) menuChoice {
 	if label += "…"; noted {
 		label += noteMark + note
 	}
+	if strings.HasPrefix(c.value, "cast ") {
+		return menuChoice{label: label, sure: capitalized(c.value) + "? Hurting someone can damage your reputation and bring the law.", items: []menuChoice{
+			{label: "Cancel", value: menuBack}, {label: "Yes, " + c.value, value: c.value},
+		}}
+	}
 	return menuChoice{label: label, sure: "Are you sure you want to attack " + name + "?", items: []menuChoice{
 		{label: "No, don't attack " + name + noteMark + "nothing happens", value: menuBack},
-		{label: "Yes, attack " + name + noteMark + "they'll remember it, and so will whoever sees", value: c.value},
+		{label: "Yes, attack " + name + " — risk your reputation and trouble with the law", value: c.value},
 	}}
 }
 

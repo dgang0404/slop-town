@@ -1456,3 +1456,24 @@ Talk to one person in place of the empty leads detour. It ends
 group talk and opens the ordinary conversation with that person.
 Build, vet and focused checks passed for public questions on Hard,
 residents, listening, joining and switching to one person.
+
+### Finding powers before a fight
+
+Combat and magic is now on Play when both packs are active. This
+supersedes Free time → Magic. Change magic shows the kind in use.
+Switch to Fire and choose Use fire speed, then pick a destination
+on the map. The next press offers triple speed. Gas can fly outdoors.
+Electric needs a visible landing. Water and Ice work through hits
+and shields. Slop bursts on defence. A fight in progress keeps Fight.
+
+Choose a nearby name in Combat (with both packs, Combat and magic)
+to see legal blows and spells. The menu asks before starting trouble,
+with cancellation first and a warning about reputation. During a
+fight only a new target needs confirmation. Typing a complete command
+still counts as deliberate. Boxing remains under Free time.
+
+On Hard in Chromium I switched from Ice to Fire before a fight and
+used speed. I saw the next speed and a nearby resident in the same
+list. The active packs belong to the save. Adding a pack to disk
+doesn't turn it on in an existing town.
+Build, vet and the menu, combat, cancellation and pack start tests passed.

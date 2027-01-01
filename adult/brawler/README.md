@@ -31,7 +31,9 @@ After the announcement, open **Free time → Go to fight night**.
 At the ring choose **Put my name down to box**. You need an eligible
 opponent. Agreed boxing uses fists. Other fights can bring the law.
 
-With **Magic** enabled too, use **Free time → Magic** before a fight.
+With **Magic** enabled too, open **Combat and magic → Change magic** before a fight.
+Switch to Gas outdoors to fly, or choose Fire and use fire speed
+before picking a destination on the map.
 Pick someone nearby to cast at them. During a fight, use **Fight** for
 attacks and defence and **Fight → Magic** for powers and changes.
 

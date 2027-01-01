@@ -62,3 +62,25 @@ func TestFightChoicesKeepBystandersOut(t *testing.T) {
 		t.Fatal("fight with nobody")
 	}
 }
+
+func TestBrawlerBeforeTrouble(t *testing.T) {
+	var scene simulation.Scene
+	scene.ObserverID = "me"
+	scene.Targets = []simulation.ObservedTarget{{Ref: "r", Name: "River"}}
+	town := &simulation.Town{Content: &simulation.TownContent{Themes: []string{simulation.ThemeBrawl, simulation.ThemeMagic}}, Entities: map[string]simulation.SpatialEntity{"me": {Fighter: &simulation.Fighter{Health: 10, Kind: "fire"}}}}
+	options := []simulation.ActionOption{
+		{Action: simulation.ActionPower},
+		{Action: simulation.ActionSwitch, Args: simulation.ActionArgs{Body: "gas"}},
+		{Action: simulation.ActionAttack, Args: simulation.ActionArgs{Target: "River"}},
+		{Action: simulation.ActionCast, Args: simulation.ActionArgs{Target: "River"}},
+	}
+	m := combatMenu(scene, town, options)
+	if len(m.items) != 3 || m.items[0].value != "power" || !m.items[1].items[0].stay || len(m.items[2].items) != 2 {
+		t.Fatal(m)
+	}
+	for _, c := range m.items[2].items {
+		if c.sure == "" || c.items[0].value != menuBack || !strings.Contains(c.sure+c.items[1].label, "reputation") {
+			t.Fatal(c)
+		}
+	}
+}
