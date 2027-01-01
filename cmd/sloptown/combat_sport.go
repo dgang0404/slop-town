@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package main
+
+import (
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+
+	"github.com/dgang0404/slop-town/internal/simulation"
+)
+
+func combatSportMenu() menuChoice {
+	var sizes []menuChoice
+	for n := 2; n <= 5; n++ {
+		sizes = append(sizes, menuChoice{label: fmt.Sprintf("%d against %d", n, n), value: fmt.Sprintf("combat sport %d", n)})
+	}
+	return opens("Combat sports", "arcade practice anywhere, with no real injuries or time spent", sizes)
+}
+
+func practiceChoices(g *simulation.CombatSport) []menuChoice {
+	var choices []menuChoice
+	for i, m := range g.Moves() {
+		label := ""
+		switch m.Action {
+		case simulation.ActionAttack:
+			label = "Strike " + m.Name
+			if m.Body != "" {
+				label = "Heavy blow against " + m.Name
+			}
+		case simulation.ActionCast:
+			label = "Cast at " + m.Name
+		case simulation.ActionDefend:
+			label = "Guard"
+		case simulation.ActionWait:
+			label = "Watch this round"
+		case simulation.ActionApproach:
+			label = "Move towards " + m.Name
+		case simulation.ActionPower:
+			label = "Use your power"
+			if m.Name != "" {
+				label = "Teleport beside " + m.Name
+			}
+		case simulation.ActionSwitch:
+			label = "Switch to " + m.Body
+		case simulation.ActionLand:
+			label = "Land"
+		}
+		choices = append(choices, menuChoice{label: label, value: strconv.Itoa(i + 1)})
+	}
+	return append(choices, menuChoice{label: "Leave combat sports", value: "leave"})
+}
+
+func practiceTurn(g *simulation.CombatSport, line string, out io.Writer) bool {
+	if line == "quit" || line == "exit" || line == "leave" {
+		fmt.Fprintln(out, "You leave the practice match.")
+		return true
+	}
+	done := false
+	if line != "" {
+		moves := g.Moves()
+		n, err := strconv.Atoi(line)
+		if err == nil && n == len(moves)+1 {
+			return practiceTurn(g, "leave", out)
+		}
+		if err == nil && n > 0 && n <= len(moves) {
+			var words string
+			words, done, err = g.Play(moves[n-1])
+			if err != nil {
+				fmt.Fprintln(out, err)
+			} else if words != "" {
+				fmt.Fprintln(out, words)
+			}
+		} else {
+			fmt.Fprintln(out, "Choose a practice move by number, or leave.")
+		}
+	} else {
+		fmt.Fprintln(out, "Combat sports. You control your own character. The others play for themselves. This practice leaves the town unchanged.")
+	}
+	round, teams, self := g.Standing()
+	if done {
+		result := "Draw."
+		if len(teams[0]) > 0 && len(teams[1]) == 0 {
+			result = "Your team wins."
+		}
+		if len(teams[1]) > 0 && len(teams[0]) == 0 {
+			result = "The other team wins."
+		}
+		fmt.Fprintf(out, "%s Practice over after %d rounds.\n", result, round)
+		return true
+	}
+	fmt.Fprintf(out, "Round %d. Still in the match\nYour team — %s\nOpponents — %s\n%s\n", round+1, strings.Join(teams[0], ", "), strings.Join(teams[1], ", "), self)
+	for i, c := range practiceChoices(g) {
+		fmt.Fprintf(out, "%d. %s\n", i+1, c.label)
+	}
+	return false
+}

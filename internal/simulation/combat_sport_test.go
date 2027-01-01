@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestCombatSport(t *testing.T) {
+	for _, size := range []int{2, 3, 4, 5} {
+		pack := brawlPack(t)
+		if size%2 != 0 {
+			pack.Themes = append(pack.Themes, ThemeMagic)
+		}
+		b := townWith(t, 42, TownVillage, 0, -1, pack).town
+		before, _ := b.Snapshot()
+		g, err := b.StartCombatSport(size, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, teams, _ := g.Standing()
+		if len(teams[0]) != size || len(teams[1]) != size {
+			t.Fatal(teams)
+		}
+		if _, _, err = g.Play(SportMove{Action: ActionAttack, Target: player}); err == nil {
+			t.Fatal("accepted invalid target")
+		}
+		for {
+			moves := g.Moves()
+			if len(moves) == 0 {
+				t.Fatal("stuck")
+			}
+			_, done, err := g.Play(moves[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if done {
+				break
+			}
+		}
+		if g.trial.Winner < 0 || g.trial.Turns() <= g.trial.Rounds {
+			t.Fatal(size, g.trial)
+		}
+		after, _ := b.Snapshot()
+		if !bytes.Equal(before, after) {
+			t.Fatal("practice changed the town")
+		}
+	}
+}

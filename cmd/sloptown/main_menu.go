@@ -188,7 +188,11 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if items := buildingMenu(scene, town, options, build); len(items) > 0 {
 		free = append(free, opens("Building", "plots, plans and work on site", items))
 	}
-	free = append(free, opens("Games and sport", "cards, board games and ball games", gamesMenu(options, kinds["games"])))
+	sports := gamesMenu(options, kinds["games"])
+	if town.CombatSportAvailable() {
+		sports = append([]menuChoice{combatSportMenu()}, sports...)
+	}
+	free = append(free, opens("Games and sport", "cards, board games and sport", sports))
 	for _, hike := range hikes {
 		hike.label = "Hike to the edge of town" + noteMark + "follow the trail on foot"
 		free = append(free, hike)

@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package simulation
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+)
+
+// CombatSport is a practice match. Even the spectators, belongings and
+// relationships affected by an area spell belong to this private copy.
+type CombatSport struct {
+	town  *Town
+	sides [2][]string
+	trial FightTrial
+}
+
+func (b *Town) CombatSportAvailable() bool {
+	return b != nil && b.brawls() && b.Entities[b.playerID()].aware()
+}
+
+func (b *Town) StartCombatSport(size int, tick int64) (*CombatSport, error) {
+	if !b.CombatSportAvailable() || size < 2 || size > 5 {
+		return nil, fmt.Errorf("choose two to five a side in a Brawler town")
+	}
+	data, err := b.Snapshot()
+	if err != nil {
+		return nil, err
+	}
+	var copy townSnapshot
+	if err = json.Unmarshal(data, &copy); err != nil {
+		return nil, err
+	}
+	t := copy.Town
+	me := t.playerID()
+	home := t.homeOf(me)
+	if home == nil {
+		return nil, fmt.Errorf("no practice street here")
+	}
+	t.now = tickAt(2+townDay(tick), noonMinute)
+	t.Fights, t.Reactions, t.Callouts = nil, nil, nil
+	var pool []string
+	for _, id := range t.Residents() {
+		if id != me && !t.isChild(id) && !t.Entities[id].Dead && t.isTownsfolk(id) && !slices.Contains(pool, id) {
+			pool = append(pool, id)
+		}
+	}
+	if len(pool) == 0 {
+		return nil, fmt.Errorf("no grown-ups for practice")
+	}
+	game := &CombatSport{town: t, trial: FightTrial{Winner: -1, Powers: map[string]int{}, Moves: map[string]int{}, Blows: map[string]int{}, Harm: map[string]int{}}}
+	start := int(seededSample(t.Seed, "combat sport", uint64(tick)) % uint64(len(pool)))
+	near := home.Outside
+	far, _, ok := t.routeStep(near, func(c CellPosition) bool { return t.outdoors(c) && c != near })
+	if !ok {
+		far = near
+	}
+	for i := 0; i < 2*size; i++ {
+		id := me
+		if i > 0 {
+			id = pool[(start+i-1)%len(pool)]
+			if i > len(pool) {
+				// Small villages can field a full team with named arcade doubles.
+				e := t.Entities[id]
+				id = fmt.Sprintf("%ssport-%d", t.worldPrefix(), i)
+				e.Name = fmt.Sprintf("%s (double %d)", e.Name, (i-1)/len(pool))
+				e.IdentityName = ""
+				t.Entities[id] = e
+			}
+		}
+		side := i % 2
+		game.sides[side] = append(game.sides[side], id)
+		e := t.Entities[id]
+		t.readyForTrial(id, TrialFighter{Strength: e.Strength, Coordination: e.Coordination, Perception: e.Perception, Intellect: e.Intellect, Fighting: e.Fighting, Magic: e.Magic, Warm: e.Warm}, []CellPosition{near, far}[side])
+	}
+	return game, nil
+}
+
+type SportMove struct {
+	Action             ActionKind
+	Body, Target, Name string
+}
+
+func (g *CombatSport) Standing() (round int, teams [2][]string, self string) {
+	b := g.town
+	for side, ids := range g.sides {
+		for _, id := range ids {
+			if !b.Entities[id].down() {
+				teams[side] = append(teams[side], b.theName(id))
+			}
+		}
+	}
+	return g.trial.Rounds, teams, b.StandingInFight(b.playerID())
+}
+
+func (g *CombatSport) plan(move SportMove) (Proposal, spatialEffect, *actionFailure) {
+	b := g.town
+	p := Proposal{Scope: Scope{WorldID: b.WorldID, TimelineID: "main"}, Action: move.Action, Args: ActionArgs{Target: move.Target, Body: move.Body}}
+	effect, fail := b.resolveSpatial(b.playerID(), p)
+	return p, effect, fail
+}
+
+func (g *CombatSport) Moves() []SportMove {
+	b := g.town
+	me := b.playerID()
+	if b.Entities[me].down() {
+		return []SportMove{{Action: ActionWait}}
+	}
+	var moves []SportMove
+	add := func(action ActionKind, target, body string) {
+		m := SportMove{Action: action, Target: target, Body: body}
+		if target != "" {
+			m.Name = b.theName(target)
+		}
+		if _, _, fail := g.plan(m); fail == nil {
+			moves = append(moves, m)
+		}
+	}
+	for _, id := range g.sides[1] {
+		if b.Entities[id].down() {
+			continue
+		}
+		add(ActionAttack, id, "")
+		add(ActionAttack, id, heavyBlow)
+		if b.spells() {
+			add(ActionCast, id, "")
+			add(ActionPower, id, "")
+		}
+		if !inReach(b.Entities[id].Placement.Cell, b.Entities[me].Placement.Cell) {
+			add(ActionApproach, id, "")
+		}
+	}
+	add(ActionDefend, "", "")
+	if b.spells() {
+		add(ActionPower, "", "")
+		add(ActionLand, "", "")
+		for _, kind := range append(slices.Clone(magicKinds), kindSlop) {
+			add(ActionSwitch, "", kind)
+		}
+	}
+	add(ActionWait, "", "")
+	return moves
+}
+
+// Play advances only the match clock. The same opponents and allies
+// keep playing after a knockout, with the player free to watch or leave.
+func (g *CombatSport) Play(move SportMove) (string, bool, error) {
+	b := g.town
+	me := b.playerID()
+	if g.trial.Winner != -1 || g.trial.Rounds >= mostTrialRounds || !slices.Contains(g.Moves(), move) {
+		return "", false, fmt.Errorf("choose a current practice move")
+	}
+	line := ""
+	if !b.Entities[me].down() {
+		p, effect, fail := g.plan(move)
+		if fail != nil {
+			return "", false, fmt.Errorf("%s", fail.message)
+		}
+		line = effect.message
+		b.trialDone(me, b.fighter(me, b.Entities[me]), p, effect, &g.trial)
+	}
+	g.trial.Rounds++
+	for side, ids := range g.sides {
+		for _, id := range ids {
+			if id == me || b.Entities[id].down() {
+				continue
+			}
+			if foe := b.nearestUp(id, g.sides[1-side]); foe != "" {
+				event := b.trialTurn(id, foe, &g.trial)
+				if event.Payload.Blow != nil {
+					if event.Payload.Target == me {
+						line += "\n" + b.struckMessage(event)
+					} else {
+						line += "\n" + b.seenFightMessage(event)
+					}
+				}
+			}
+		}
+	}
+	b.now++
+	for side, ids := range g.sides {
+		if b.nearestUp(me, ids) == "" {
+			g.trial.Winner = 1 - side
+			return line, true, nil
+		}
+	}
+	return line, g.trial.Rounds >= mostTrialRounds, nil
+}

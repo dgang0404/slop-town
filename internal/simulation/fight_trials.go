@@ -11,7 +11,7 @@ import (
 // people had to switch magic and move to flank and use powers, pick something up,
 // how many turns"). It's for developers. Two sides fight on a copy of a town by
 // the real rules, each making the move a townsperson of their nature would, and
-// everything they do is counted. Nothing in a game calls it.
+// everything they do is counted. Combat sports shares the turn rules on a private copy.
 
 // TrialFighter is one of the people in a trial.
 type TrialFighter struct {
@@ -213,22 +213,21 @@ func (b *Town) trialMove(id, foe string) (Proposal, bool) {
 	return Proposal{Action: ActionAttack, Args: ActionArgs{Target: foe}}, b.shoots(id, foe)
 }
 
-func (b *Town) trialTurn(id, foe string, out *FightTrial) {
+func (b *Town) trialTurn(id, foe string, out *FightTrial) Event {
 	was := b.fighter(id, b.Entities[id])
 	p, ok := b.trialMove(id, foe)
 	if ok {
 		p.Scope = Scope{WorldID: b.WorldID, TimelineID: "main"}
 		effect, failure := b.resolveSpatial(id, p)
 		if failure == nil {
-			b.trialDone(id, was, p, effect, out)
-			return
+			return b.trialDone(id, was, p, effect, out)
 		}
 		out.Refused++
 	}
 	e, goal := b.Entities[id], b.Entities[foe].Placement.Cell
 	if inReach(e.Placement.Cell, goal) {
 		out.Moves[TrialNothing]++
-		return
+		return Event{}
 	}
 	for range b.strides(id) {
 		next, _, ok := b.routeStep(e.Placement.Cell, func(c CellPosition) bool { return inReach(c, goal) })
@@ -239,10 +238,11 @@ func (b *Town) trialTurn(id, foe string, out *FightTrial) {
 	}
 	b.Entities[id] = e
 	out.Moves[TrialWalked]++
+	return Event{}
 }
 
 // trialDone lets what they did happen, and counts it.
-func (b *Town) trialDone(id string, was Fighter, p Proposal, effect spatialEffect, out *FightTrial) {
+func (b *Town) trialDone(id string, was Fighter, p Proposal, effect spatialEffect, out *FightTrial) Event {
 	if effect.entityID != "" {
 		b.Entities[effect.entityID] = effect.entity
 	}
@@ -285,6 +285,7 @@ func (b *Town) trialDone(id string, was Fighter, p Proposal, effect spatialEffec
 	b.mendedBySlop(event)
 	b.blasted(event)
 	b.Reactions = nil // Everybody's in it already.
+	return event
 }
 
 // Different is how many of the things a turn can go on were done at all.

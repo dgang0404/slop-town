@@ -102,8 +102,13 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 	var savedActivityJSON string
 	var last string
 	var picker actPicker
+	var sport *simulation.CombatSport
 	var arcade *jobArcade // The job arcade, while it's open (job_arcade.go).
 	menu := menuSource(func() ([]menuChoice, *simulation.Scene, error) {
+		if sport != nil {
+			scene, err := s.observe()
+			return practiceChoices(sport), &scene, err
+		}
 		if arcade != nil {
 			scene, err := s.observe()
 			return arcade.menu(), &scene, err
@@ -121,6 +126,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		// A turn on the page is the same player moving on: it ends whatever was
 		// being asked here, and someone who comes to talk opens it here too.
 		s.web.turning = func() {
+			sport = nil
 			if question := cmd.question(); question == &cmd.speech {
 				fmt.Fprintln(out, "\nThe conversation ends.")
 			}
@@ -232,7 +238,7 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 		if line == "pause shift" {
 			continue
 		}
-		if quits(line, arcade != nil) {
+		if quits(line, arcade != nil || sport != nil) {
 			s.farewell(out)
 			return nil
 		}
@@ -251,6 +257,28 @@ func (s townSession) play(in io.Reader, out io.Writer) error {
 				arcade = nil
 			}
 			continue
+		}
+		if sport != nil {
+			if practiceTurn(sport, line, out) {
+				sport = nil
+			}
+			continue
+		}
+		if cmd.question() == nil && strings.HasPrefix(line, "combat sport ") {
+			if town := sessionTown(s); town != nil {
+				scene, err := s.observe()
+				if err != nil {
+					return err
+				}
+				size, _ := strconv.Atoi(strings.TrimPrefix(line, "combat sport "))
+				sport, err = town.StartCombatSport(size, scene.Tick())
+				if err != nil {
+					fmt.Fprintln(out, err)
+				} else {
+					practiceTurn(sport, "", out)
+				}
+				continue
+			}
 		}
 		if cmd.question() == nil && (line == "job arcade" || line == "arcade") {
 			// Practice takes no game time and changes nothing (job_arcade.go).

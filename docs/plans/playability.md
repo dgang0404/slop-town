@@ -1682,3 +1682,28 @@ was empty, so it doesn't count as a pass.
   Brawler and Magic enabled, Go somewhere also leads to Movement powers
   outside a fight. The Combat hint says which packs are needed otherwise.
   A save keeps its original packs.
+
+### Combat sports in Free time
+
+In a Brawler town choose Free time → Games and sport → Combat sports
+or type `combat sport 2` through `combat sport 5`. Choose a move by
+number or button. Leave ends the match. Like the job arcade, practice
+takes no town time and isn't saved. A private copy uses the fight trial
+rules. You play yourself. Teammates and opponents choose their own moves.
+After a knockout you can watch the others finish. Teams have equal
+numbers, without promises about equal ability. In a small village named
+arcade doubles fill missing places. You can start from anywhere.
+
+All four sizes reached a result. Tests checked the town snapshot stayed
+identical and rejected a move against yourself. In the Hard village
+(seed 17, Brawler and Magic) played 2 against 2 with the small map
+buttons. Two casts, a missed heavy blow and Farida's Gas knocked me out.
+Watched Bo keep fighting until round eight. Started 5 against 5 with the
+big map and left. Outside practice, switched to Gas and flew from
+Movement powers. The five-a-side list is long.
+
+Terminal short tests passed in 239 seconds. One overlapping build read
+the command loop before the new menu file was included. A fresh build,
+vet and focused menu, page, hospital, casting and practice tests passed.
+The live rematch exposed a further issue. A toilet break could hide
+emergency help, and an unconscious fighter got advice to hit back.
