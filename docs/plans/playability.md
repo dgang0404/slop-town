@@ -2087,3 +2087,24 @@ change the outcome. Gas fighters consider flying when flanked.
 Build, vet and focused short checks passed. Ten guard/watch matches
 gave three speed uses, eleven flights and ten teleports with no
 refusals. Previously those counts were one, ten and ten.
+
+A resident fighting back in town now considers the same cover as a
+practice fighter. When hurt or low on shield, prefer nearby cover
+that breaks sight from a visible ranged threat. Partial cover still
+improves defence against spells. If necessary, take one step to line
+up a hiding place and check again on the next turn. Keep defending
+at punching distance against a grounded foe.
+
+In a fresh seed 42 browser replay, Dagny's double moved toward the red
+crate in round five and hid behind it in round six. Laura used the
+same crate. Alejandro teleported and Seamus stepped in to flank.
+The player's team won in nine rounds.
+
+Final comparison on the same ten Hard villages, guarding or watching:
+24 hides (previously two), 15 steps toward cover, three Fire speed
+uses, eleven flights and ten teleports. Of 492 attacks, 133 had a
+flanking bonus. All ten matches finished with no refused moves.
+These are actions, not unique fighters or proof that hiding improved
+survival. Build, vet and focused short checks passed, including the
+two-turn cover test. The earlier simulation package run was still
+in progress at handover.

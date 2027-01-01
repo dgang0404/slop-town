@@ -110,3 +110,62 @@ func TestPracticeCover(t *testing.T) {
 		t.Fatal("wasted a turn hiding twice")
 	}
 }
+
+// With the crate two squares away, get into position, then hide.
+// The same choice is available to somebody reacting to a fight in town.
+func TestPracticeReachCover(t *testing.T) {
+	pack := brawlPack(t)
+	pack.Themes = append(pack.Themes, ThemeMagic)
+	g, err := townWith(t, 42, TownVillage, 0, -1, pack).town.StartCombatSport(5, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := g.town
+	id, foe := g.sides[0][1], g.sides[1][0]
+	floor := b.Entities[id].Placement.Cell.FloorID
+	var crate string
+	for _, key := range b.containersOn(floor) {
+		if b.Entities[key].ProvidesCover {
+			crate = key
+			break
+		}
+	}
+	if crate == "" {
+		t.Fatal("missing crate")
+	}
+	mask := b.opaqueCells(floor)
+	for y, row := range mask {
+		for x := range row {
+			from := CellPosition{FloorID: floor, X: x, Y: y}
+			if !b.isFloorCell(from) || !b.outdoors(from) || x+3 >= len(row) || !mask.canSee(x, y, x+3, y) {
+				continue
+			}
+			at := from
+			valid := true
+			for range 3 {
+				at.X++
+				if !b.isFloorCell(at) || !b.outdoors(at) || b.frontDoorway(at) || b.blockedByPeople()[at] {
+					valid = false
+					break
+				}
+			}
+			if !valid {
+				continue
+			}
+			moveTo(b, id, Placement{Cell: from})
+			moveTo(b, foe, Placement{Cell: at})
+			at.X--
+			moveTo(b, crate, Placement{Cell: at})
+			b.Entities[id].Fighter.Health = 1
+			event, ok := g.takeCover(id, foe)
+			if !ok || event.Kind != "actor_moved" || b.Entities[id].HiddenBehind != "" {
+				t.Fatal("did not spend one turn moving", event.Kind)
+			}
+			if _, ok = g.takeCover(id, foe); !ok || b.Entities[id].HiddenBehind != crate {
+				t.Fatal("did not hide next turn")
+			}
+			return
+		}
+	}
+	t.Fatal("no clear stretch of street")
+}

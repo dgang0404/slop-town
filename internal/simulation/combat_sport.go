@@ -146,29 +146,25 @@ func (g *CombatSport) setCover() {
 	}
 }
 
-// Duck behind nearby cover while recovering from ranged attacks.
-// Stay up to defend at arm's length and come out to act next round.
 func (g *CombatSport) takeCover(id, foe string) (Event, bool) {
 	b := g.town
-	e := b.Entities[id]
-	if e.HiddenBehind != "" || b.flying(id) || b.nearFoe(id, foe) {
+	p, ok := b.coverMove(id, foe)
+	if !ok {
 		return Event{}, false
 	}
-	f := b.fighter(id, e)
-	if f.Health*2 > b.mostHealth() && (!b.spells() || f.Kind == kindSlop || 2*f.Shield > mostShield(f.Kind)) {
+	p.Scope = Scope{WorldID: b.WorldID, TimelineID: "main"}
+	effect, fail := b.resolveSpatial(id, p)
+	if fail != nil {
 		return Event{}, false
 	}
-	for _, cover := range b.containersOn(e.Placement.Cell.FloorID) {
-		if !b.canHideBehind(e, cover) {
-			continue
-		}
-		p := Proposal{Scope: Scope{WorldID: b.WorldID, TimelineID: "main"}, Action: ActionHide, Args: ActionArgs{Target: cover}}
-		if effect, fail := b.resolveSpatial(id, p); fail == nil {
-			g.trial.Moves["hid"]++
-			return b.trialDone(id, f, p, effect, &g.trial), true
-		}
+	if p.Action == ActionHide {
+		g.trial.Moves["hid"]++
+	} else {
+		g.trial.Moves[TrialWalked]++
+		g.trial.Moves["cover step"]++
+
 	}
-	return Event{}, false
+	return b.trialDone(id, b.fighter(id, b.Entities[id]), p, effect, &g.trial), true
 }
 
 // Squares draws the match from the player's point of view. The real
@@ -339,7 +335,7 @@ func (g *CombatSport) takeTurn(side int, id, foe string) Event {
 		b.Entities[id] = step.entity
 		g.trial.Moves[TrialWalked]++
 		g.trial.Moves["flank step"]++
-		return Event{ActorID: id, Kind: step.kind, Payload: step.payload}
+		return Event{ActorID: id, Kind: "practice_flank", Payload: step.payload}
 	}
 	// A grounded fist cannot hit a flyer. Guard rather than losing
 	// the turn when there is no valid attack.
@@ -389,6 +385,9 @@ func (g *CombatSport) Play(move SportMove) (string, bool, error) {
 					line += "\n" + capitalize(b.theName(id)) + " ducks behind the " + b.Entities[event.Payload.Target].Name + "."
 				}
 				if event.Kind == "actor_moved" && visible {
+					line += "\n" + capitalize(b.theName(id)) + " moves toward cover."
+				}
+				if event.Kind == "practice_flank" && visible {
 					line += "\n" + capitalize(b.theName(id)) + " moves in to flank."
 				}
 				if words := b.brawlWitness(me, visible, event); words != "" {

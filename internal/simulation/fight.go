@@ -391,6 +391,13 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		b.endReaction(id) // They've stopped: so does this one.
 		return spatialEffect{}, false
 	}
+	if b.brawls() {
+		if move, ok := b.coverMove(id, foe); ok {
+			if effect := act(move); effect.kind != "" {
+				return effect, true
+			}
+		}
+	}
 	if !inReach(at, them.Placement.Cell) {
 		if cast, ok := b.castMove(id, foe, false); ok {
 			if effect := act(cast); effect.kind != "" {
@@ -432,6 +439,56 @@ func (b *Town) reactTurn(id string, e SpatialEntity, tick int64, act func(Propos
 		return spatialEffect{}, true
 	}
 	return effect, true
+}
+
+// A crate still helps against spells from the side. Prefer one that
+// also breaks the line of sight. If none is within reach, spend a
+// step getting behind one, then reassess the threat next turn.
+func (b *Town) coverMove(id, foe string) (Proposal, bool) {
+	e := b.Entities[id]
+	if e.HiddenBehind != "" || b.flying(id) || b.nearFoe(id, foe) && !b.flying(foe) {
+		return Proposal{}, false
+	}
+	f := b.fighter(id, e)
+	if f.Health*2 > b.mostHealth() && (!b.spells() || f.Kind == kindSlop || 2*f.Shield > mostShield(f.Kind)) {
+		return Proposal{}, false
+	}
+	if !b.seesPerson(id, foe) || !b.spells() && !b.shoots(foe, id) {
+		return Proposal{}, false
+	}
+	from, threat := e.Placement.Cell, b.Entities[foe].Placement.Cell
+	var fallback Proposal
+	for _, cover := range b.containersOn(from.FloorID) {
+		if !b.Entities[cover].ProvidesCover || manhattanDistance(from, b.Entities[cover].Placement.Cell) > 2 {
+			continue
+		}
+		mask := b.withCover(b.opaqueCells(from.FloorID), cover)
+		if b.canHideBehind(e, cover) {
+			hide := Proposal{Action: ActionHide, Args: ActionArgs{Target: cover}}
+			if !mask.canSee(threat.X, threat.Y, from.X, from.Y) {
+				return hide, true
+			}
+			if b.spells() {
+				fallback = hide
+			}
+			continue
+		}
+		if fallback.Action != "" {
+			continue
+		}
+		for _, d := range []Direction{North, East, South, West} {
+			at, _ := from.neighbor(d)
+			if !b.isFloorCell(at) || b.frontDoorway(at) || inReach(at, threat) || mask.canSee(threat.X, threat.Y, at.X, at.Y) {
+				continue
+			}
+			step, fail := b.move(id, e, d)
+			if fail == nil && step.yieldID == "" && step.entity.Placement.Cell == at && b.canHideBehind(step.entity, cover) {
+				fallback = Proposal{Action: ActionMove, Args: ActionArgs{Direction: d}}
+				break
+			}
+		}
+	}
+	return fallback, fallback.Action != ""
 }
 
 // stillFighting reports a blow by id this minute or the last.
