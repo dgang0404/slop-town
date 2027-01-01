@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {resizePanels} from "./panels.js";
 import {replyOnly, returnPath, squareTalk} from "./replies.js";
 import {drawStart, hush, waitStart} from "./start.js";
 import {gameParts, gameSaid} from "./games.js";
 import {hearMusic, hearSounds, setSound, silence} from "./sound.js";
 
 const el = id => document.getElementById(id);
-const controls = document.querySelector(".pad");
+
 const keys = {ArrowUp:"north", ArrowDown:"south", ArrowLeft:"west", ArrowRight:"east", w:"north", s:"south", a:"west", d:"east", " ":"wait"};
 let tileset;
 let gameEnded = false;
@@ -32,12 +33,11 @@ function endGame(message) {
   if (gameEnded) return;
   gameEnded = true;
   silence();
-  el("act").disabled = true;
   el("act-dialog").close();
   el("status").textContent = message;
   el("reconnect").hidden = true;
   wake();
-  for (const item of document.querySelectorAll("#command-form input, #command-form button, .pad button, #go-home, #end-talk, #actions :is(button, select), #conversation button")) item.disabled = true;
+  for (const item of document.querySelectorAll("#command-form input, #command-form button, #go-home, #end-talk, #actions :is(button, select), #conversation button")) item.disabled = true;
 }
 
 // Leaving, by the button, by typing quit here or in the terminal: a page
@@ -447,15 +447,17 @@ function askTravel(place) {
 // panel and a street shows as much as will fit; zoom still works on top.
 function fitMap() {
   const map = el("map"), field = el("field");
-  if (!document.querySelector("main").classList.contains("big-map") || !map.children.length) { map.style.removeProperty("--fit"); return; }
+  const big = document.querySelector("main").classList.contains("big-map");
+  if (!map.children.length || !field.clientWidth) { map.style.removeProperty("--fit"); return; }
   const rows = map.children.length, cols = Math.max(...[...map.children].map(row => row.children.length), 1);
   const across = (field.clientWidth - 22) / cols, down = (field.clientHeight - 22) / rows;
   // Out of doors the squares stay big, as indoors, and the map scrolls with you;
   // the town map underneath gets you around (owner, 22 December 2026).
-  const fit = map.classList.contains("outdoors") ? 72 : Math.floor(Math.min(across, down));
-  map.style.setProperty("--fit", Math.max(28, Math.min(112, fit)) + "px");
+  const fit = map.classList.contains("outdoors") ? (big ? 72 : 46) : Math.floor(Math.min(across, down));
+  map.style.setProperty("--fit", Math.max(28, Math.min(big ? 112 : 46, fit)) + "px");
 }
-addEventListener("resize", () => { fitMap(); centerPlayer(); });
+resizePanels();
+new ResizeObserver(() => { if (el("field").clientWidth) centerPlayer(); }).observe(el("field"));
 
 function centerPlayer() {
   fitMap();
@@ -699,7 +701,7 @@ function draw(view, walking = false) {
     i = end;
   }
   el("observation").replaceChildren(...paragraphs);
-  el("observation").scrollTop = 0;
+  el("observation").scrollTop = el("around").scrollTop = 0;
 }
 
 // A house or shop is clicked as its front door is.
@@ -835,6 +837,10 @@ function drawActions(view, walking = false) {
     return;
   }
   drawWalks(view);
+  // The standalone page has no terminal menu for one step or a wait.
+  const steps = ["north", "east", "south", "west", "wait"];
+  el("actions").append(picker("One step or wait…", "Move one square or wait here",
+    steps.map(key => key === "wait" ? "Wait" : "Walk " + key), i => act(steps[i])));
   const options = view.options || [], people = options.filter(o => o.key === "speak");
   if (people.length) el("actions").append(picker("Talk to…", tips.speak, people.map(o => o.label), i => showConversation(people[i])));
   showConversation(options.find(o => o.key === "speak" && o.target === view.listener));
@@ -1054,9 +1060,10 @@ async function run(line, stay) {
     gameReply = reply; // For the game window, if one is open or this opens it.
     gameAnswered = true;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
-    const at = el("play").scrollTop;
+    const scroll = matchMedia("(max-width: 900px)").matches ? el("play") : el("do");
+    const at = scroll.scrollTop;
     await refreshMenu(true, stay || undefined, tree);
-    if (stay) el("play").scrollTop = at; // The same place in the same list.
+    if (stay) scroll.scrollTop = at; // The same place in the same list.
     // Replacing the buttons drops keyboard focus on the map. Keep Escape
     // and the arrows in the list unless the player has moved on.
     if (fromActions && !asked && document.activeElement === document.body) {
@@ -1312,10 +1319,6 @@ function pause() { // 0.7 seconds while in touch; then 1, 2, 4, 8 and 15.
   return failures ? Math.min(15000, 1000 * 2 ** (failures - 1)) : 700;
 }
 
-controls.addEventListener("click", event => {
-  const key = event.target.closest("button")?.dataset.key;
-  if (key) act(key);
-});
 el("retry").onclick = () => { if (pending) submit(pending); };
 // Act reads the terminal menu on opening and after each choice. The next
 // prompt can be a reply, a clarification, or a fresh set of actions.
@@ -1334,7 +1337,6 @@ function closeMenu() {
 const actList = el("act-list");
 const actReply = el("act-reply");
 let actRevision = 0;
-el("act").onclick = () => openAct();
 const titleOf = item => plain(item.label).replace(/…$/, ""); // Without its hint.
 const actBack = back => { el("act-back").hidden = !back; el("act-back").onclick = back; };
 el("act-close").onclick = () => closeMenu();
@@ -1534,7 +1536,7 @@ function aboutThings(tree, things) {
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || menuUpFront() || event.target.closest?.("#act-dialog, #do")) return;
   if (event.target.closest("select,input,textarea,#scrollback") || el("credits").open || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key.toLowerCase() === "e" && !event.repeat && !el("act").hidden) { event.preventDefault(); openAct(); return; }
+  if (event.key.toLowerCase() === "e" && !event.repeat && hasTerminal) { event.preventDefault(); openAct(); return; }
   if (event.key.toLowerCase() === "i" && !event.repeat) { event.preventDefault(); openThings(); return; }
   if (event.key === " " && event.target.closest("button,summary")) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
@@ -2090,7 +2092,6 @@ try {
   draw(first);
   drawActions(first);
   busy = false;
-  el("act").hidden = !first.terminal;
   el("all-commands").hidden = el("settings").hidden = el("leave").hidden = el("beside").hidden = !first.terminal;
   saved = !!first.saved;
   el("reconnect").onclick = () => { failures = givingUp - 1; el("reconnect").hidden = true; wake(); };

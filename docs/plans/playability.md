@@ -1595,3 +1595,29 @@ terminal now list Combat for valid targets in those towns too.
 The warning stays. Brawler with Magic still offers Combat and
 magic, and Fight takes over during a fight. Build, vet and focused
 short combat and menu tests passed.
+
+### Resizing the game page
+
+Removed the Walk or wait box. The action list starts at the top.
+Your things is above the map. Click a square and press Enter to
+walk, or use Go somewhere → One step. Space waits, as does Free
+time → Wait or plan. The standalone map page keeps a compact
+step and wait choice. Keyboard reminders are under Map key.
+
+Drag the short handles between columns, between the two maps or
+between actions and Around you. Tab to a handle and use the arrow
+keys for the same adjustment. Double-click a handle or press Home
+on it to reset that split. The browser remembers proportions for
+each layout, including when a game or belongings are open. Narrow
+screens still use tabs. Tiles use one size for both dimensions and
+the map keeps the character in view when its panel changes size.
+
+Checked in headless Chromium at 1540 and 390 pixels wide on isolated
+Hard village saves. Opened Combat → Rania Phan without packs and
+Combat and magic with both packs. Tried the dividers, keyboard
+adjustment, reset, reload, belongings, big map and phone tabs.
+After dragging, a click selected the intended square. Indoor tiles
+measured 46 by 46, 112 by 112 and 68 by 68. No real screen reader
+or physical touch device tried. Build, vet, view short tests and
+six page script tests passed. The earlier background terminal
+process ended without results. A fresh terminal short run started.
