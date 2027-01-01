@@ -1025,10 +1025,10 @@ function asButton(item) {
 
 // One command, as if typed. It gives back what the terminal printed, once the
 // command is finished: the loop answers for the menu only then.
-async function command(line) {
+async function command(line, label) {
   const after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
   const choice = gameTree.find(item => item.value === line);
-  beginPlayReply(after, choice ? plain(choice.label) : line);
+  beginPlayReply(after, label || (choice ? plain(choice.label) : line));
   await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
   const tree = await (await request("/menu")).json();
   const chunk = await (await request("/terminal?after=" + after)).json();
@@ -1443,7 +1443,7 @@ function actLevel(title, choices, back, path = [], quiet = false) {
       else if (item.items) actLevel(item.sure || titleOf(item), item.items, here, [...path, titleOf(item)]);
       else if (item.value === "back" && back) back();
       else if (walkFor(item.value)) { closeMenu(); choose(item.value); } // To be watched on the map.
-      else openAct(item.value, actLook, "", returnPath(item, path));
+      else openAct(item.value, actLook, "", returnPath(item, path), plain(item.label));
     });
   }
   [...actList.children].forEach((button, i) => shiftCue(button, choices[i]));
@@ -1480,7 +1480,7 @@ el("act-words").onkeydown = event => { // Enter sends, as at the terminal.
 // menu, so whatever is chosen happens there, and is told there too.
 let actLook = null;   // The square clicked, or null.
 let actEnds = "";     // What ends the question shown, if one is.
-async function openAct(line, look, said = "", path = []) {
+async function openAct(line, look, said = "", path = [], label = "") {
   if (blocked()) return;
   if (typeof line === "string" && look?.first?.length) look = look.things.length ? {...look, first: []} : null; // The way out's been taken.
   const revision = ++actRevision, at = path.length ? actList.parentElement.scrollTop : 0;
@@ -1488,7 +1488,8 @@ async function openAct(line, look, said = "", path = []) {
   actList.replaceChildren();
   actBack(null);
   el("act-ask").hidden = true;
-  el("act-title").textContent = path[0] === "Fight" ? "Fight" : look ? look.text : "What's near me";
+  if (line === undefined) el("act-title").textContent = look ? look.text : "What's near me";
+  else if (path[0] === "Fight") el("act-title").textContent = "Fight";
   actReply.textContent = line === undefined && said ? said : "One moment…"; // Never a blank box while it loads.
   if (!actDialog.open || !docked) showMenu();
   try {
@@ -1496,7 +1497,7 @@ async function openAct(line, look, said = "", path = []) {
     if (typeof line === "string") {
       busy = true;
       replied = true;
-      const done = await command(line).finally(() => { busy = false; });
+      const done = await command(line, label).finally(() => { busy = false; });
       wake();
       menuShown = "";
       refreshMenu(true, undefined, done.tree);

@@ -581,3 +581,20 @@ main.with-terminal .play-split:not(:has(.recent > :not(:empty))) {
   main.with-terminal #do, main.with-terminal #play #act-dialog[open] { flex: none; height: 80%; min-height: 230px }
   main.with-terminal .play-split { gap: 24px }
 }
+
+/* Give the whole choice a clear edge, even on palettes with similar fills.
+   Keep the pointer target still and leave the map and game pieces alone. */
+@media (hover: hover) {
+  :is(#play, #commands, .map-bar, header, .sections) button:enabled:hover,
+  #conversation summary:hover {
+    border-color: var(--amber);
+    outline: 1px solid var(--amber);
+    outline-offset: -2px;
+  }
+}
+:is(#play, #commands, .map-bar, header, .sections) button:enabled:active,
+#conversation summary:active {
+  outline: 3px solid var(--amber);
+  outline-offset: -3px;
+  box-shadow: inset 0 3px 5px #0005;
+}

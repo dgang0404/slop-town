@@ -1826,3 +1826,20 @@ Terminal and the 390 pixel phone layout. Resized from 40% to 61% with
 the keyboard and mouse, scrolled each side independently and reset
 with Home. Build, view vet, short view tests and all 13 page script
 checks passed. No real screen reader or physical phone was tried.
+
+### Button feedback and getting to work
+
+Play, the top bar and the map controls now show a stronger edge on
+hover and an inset edge while pressed. No click sound, moving targets
+or changes to the map squares. A choice in the big map's nested menus
+keeps its label in recent commands. While the game works out the reply,
+the heading stays on the task instead of flashing “What's near me”.
+
+In a separate copy of the Hard candy store town I waited outside until
+10:50, chose Go to work and started at 10:51. Block one still ended at
+11:54 and the shift still ended at 16:54. Finished blocks drop off the
+plan. Contract pay checks whether you worked that day, then uses the
+scheduled duration. There is no deduction per minute late. Leave that
+decision with the owner. With animations off I saw a steady marker,
+a stronger edge on hover and a deeper edge on press in Chromium.
+Build, view vet, short view tests and 13 page script checks passed.
