@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import test from "node:test";
 import assert from "node:assert/strict";
-import {replyOnly, returnPath, squareTalk} from "./web/replies.js";
+import {currentExchange, replyOnly, returnPath, squareTalk} from "./web/replies.js";
 
 test("a shift choice returns to the plan even if its label stays the same", () => {
   const path = ["Work", "Plan my shift", "Block 1"];
@@ -56,4 +56,36 @@ test("combat actions return to Fight without restoring an attack or a stale targ
 test("practice shows the round without duplicating moves under each opponent", () => {
   const tree = [{label:"Bo…", items:[{label:"Strike Bo", value:"1"}]}, {label:"Leave combat sports", value:"leave"}];
   assert.equal(replyOnly("Round 2.\n1. Strike Bo\n2. Leave combat sports", tree), "Round 2.");
+});
+
+test("an interruption after the work game replaces the old answer across polls", () => {
+  const menu = [{label:"Carry on",value:"carry on with the day"}];
+  const old = "You serve someone. Stop for a bite to eat or carry on?";
+  const question = "\x1b[35mSomeone wants a word:\x1b[39m Vera asks, “Can you help?” (ー_ー゛)";
+  const text = replyOnly("The game window closes.\n\x1b[33m> carry on\x1b[39m\n" + question, menu, old);
+  assert.equal(text, question);
+  assert.equal(currentExchange(text, menu), question);
+  assert.equal(currentExchange(text, [{shiftTitle:"Block 3"}]), "");
+  assert.equal(replyOnly("> carry on\n", menu, text), "");
+});
+
+test("the page keeps the work result and question while the terminal draws a board", () => {
+  let reply = "You got it right.";
+  for (const row of ["┌─ Round ─┐", "│ @ . . . │", "└─────────┘", "Try the door?"]) {
+    reply = replyOnly(row, [], reply);
+  }
+  assert.equal(reply, "You got it right.\nTry the door?");
+});
+
+test("Around you follows a lunch conversation until the player leaves it", () => {
+  const tree = [{label:"End the conversation",ends:"Talking with Jarrah"}];
+  const reply = "Jarrah replies, “That's all right.”";
+  assert.equal(currentExchange("Jarrah says, “Hello.”\n" + reply, tree), reply);
+  assert.equal(currentExchange(reply, []), "");
+});
+
+test("a conversation that interrupts automatic work starts at the stop", () => {
+  const text = "You stop waiting.\nJarrah says, “Hello.”";
+  assert.equal(replyOnly(text, [{label:"Bye",ends:"Talking with Jarrah"}], "You spill the sweets."), text);
+  assert.equal(replyOnly(text, [], "You spill the sweets."), "You spill the sweets.\n" + text);
 });

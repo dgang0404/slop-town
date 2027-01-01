@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {resizePanels} from "./panels.js";
-import {replyOnly, returnPath, squareTalk} from "./replies.js";
+import {currentExchange, replyOnly, returnPath, squareTalk} from "./replies.js";
 import {drawStart, hush, waitStart} from "./start.js";
 import {gameParts, gameSaid} from "./games.js";
 import {hearMusic, hearSounds, setSound, silence} from "./sound.js";
@@ -580,11 +580,11 @@ function drawThings(things) {
 
 // drawGame draws the game window's game (games.js), keeping the reader's
 // place on the board. What the last press came to is said under it.
-let gameTree = [], gameReply = "", gameAnswered = false;
+let gameTree = [];
 function drawGame(game) {
   const board = el("game-board"), at = board.contains(document.activeElement) ? document.activeElement.dataset.at || "" : null;
   const parts = gameParts(game, gameTree, line => { if (!blocked()) run(line); }, () => drawGame(game));
-  const said = gameSaid(gameReply, game);
+  const said = gameSaid(uncoloured(playText), game);
   if (said) {
     const p = document.createElement("p");
     p.className = "game-said";
@@ -615,8 +615,6 @@ function draw(view, walking = false) {
   hush(); // A piece tried out while picking songs.
   hearMusic(view.music);
   hearSounds(view.sounds, el("hearing"));
-  if (!gameAnswered) gameReply = ""; // Moved on by something typed, and answered there.
-  gameAnswered = false;
   drawWindow(view);
   if (filledAt !== null && filledAt !== view.turns) clearFill(); // Things have moved on since that click.
   applyBeside();
@@ -803,7 +801,6 @@ let hasTerminal = false;
 let lastView = null;
 let menuShown = "";   // The menu as last drawn: drawn again only when it has changed, so an open list stays open.
 let menuRead = 0;
-let lastReply = "";   // What was said back, kept with the conversation it belongs to.
 
 const plain = label => label.split(" // ")[0].replace(/^\d+\. /, ""); // No typing hints or numbers: a press is enough.
 
@@ -873,8 +870,9 @@ async function refreshMenu(turned, path, tree) {
   if (reading !== menuRead) return; // A later look draws its own.
   const wasWorking = !!gameTree[0]?.shiftTitle;
   gameTree = tree;
+  playText = replyOnly(playText, tree);
+  showExchange(tree);
   if (wasWorking && !tree[0]?.shiftTitle && docked && !busy && actDialog.classList.contains("on-shift")) {
-    playText = replyOnly(playText, tree);
     showStory(playText);
     showAct(tree, true);
   }
@@ -884,7 +882,7 @@ async function refreshMenu(turned, path, tree) {
   const shown = JSON.stringify(tree);
   if (shown === menuShown) return;
   menuShown = shown;
-  if (!turned) lastReply = ""; // Typed at the terminal, and answered there.
+  if (!docked && !busy && (wasWorking || !turned || !el("end-talk").hidden || tree.some(item => item.ends))) showStatus(playText);
   drawMenu(tree, path);
 }
 
@@ -910,7 +908,7 @@ function drawMenu(tree, path = []) {
   el("do-title").textContent = tree[0]?.shiftTitle || (asked ? ends.ends : "Go, talk, do");
   el("end-talk").hidden = !asked;
   el("conversation").replaceChildren();
-  el("talk-reply").replaceChildren(coloured(asked ? lastReply : "", false));
+  el("talk-reply").replaceChildren();
   if (asked) {
     el("end-talk").textContent = ends.label;
     el("end-talk").onclick = () => run(ends.value);
@@ -920,7 +918,6 @@ function drawMenu(tree, path = []) {
     if (wasHere || !talking && document.activeElement === document.body) el("do-title").focus({preventScroll: true});
     return;
   }
-  lastReply = "";
   if (wasHere) el("do-title").focus({preventScroll: true});
   if (!tree.some(item => item.quick)) { // A hand of cards, a match, a job's next step: only these answer it.
     el("actions").replaceChildren();
@@ -1067,9 +1064,6 @@ async function run(line, stay) {
   try {
     const {tree, reply} = await command(line);
     const asked = tree.some(item => item.ends);
-    if (asked) lastReply = playText;
-    gameReply = reply; // For the game window, if one is open or this opens it.
-    gameAnswered = true;
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
     const scroll = matchMedia("(max-width: 900px)").matches ? el("play") : el("do");
     const at = scroll.scrollTop;
@@ -1087,7 +1081,7 @@ async function run(line, stay) {
       const status = el("status");
       status.replaceChildren(coloured(playText, false));
       status.scrollTop = 0;
-    } else if (!asked) tell(line, reply);
+    } else tell(line, reply);
   } catch (err) {
     el("status").textContent = err.message;
     menuShown = "";
@@ -1475,7 +1469,6 @@ async function openAct(line, look, said = "", path = []) {
       replied = true;
       const done = await command(line).finally(() => { busy = false; });
       wake();
-      lastReply = playText; // The panel beside the map keeps up.
       menuShown = "";
       refreshMenu(true, undefined, done.tree);
       if (revision !== actRevision) return;
@@ -1612,7 +1605,7 @@ function applyBeside(refresh = true) {
   if (dock === docked) return;
   if (actDialog.open) actDialog.close();
   docked = dock;
-  if (!dock && playText) showStatus(playText);
+  if (!dock) showStatus(playText);
   el("commands").hidden = !dock;
   if (dock) {
     el("commands").append(actDialog);
@@ -1848,7 +1841,14 @@ const lineOf = number => {
 // Play as they arrive, even while the prompt is busy building choices.
 // The terminal counts bytes. A final command reply can overtake a poll.
 let playText = "", playEnd = 0;
+function showExchange(tree) {
+  const line = currentExchange(playText, tree);
+  const exchange = el("exchange");
+  exchange.hidden = !line;
+  exchange.replaceChildren(coloured(line, false));
+}
 function beginPlayReply(after) {
+  el("exchange").hidden = true;
   playText = "";
   playEnd = after;
 }
@@ -1869,14 +1869,26 @@ function showStory(text, follow = true) {
   else actReply.scrollTop = old;
 }
 function readPlayReply(chunk, start) {
-  if (!start || !chunk.text || chunk.end <= playEnd) return;
+  if (!chunk.text || chunk.end <= playEnd) return;
+  // A save can reopen in the middle of a question. Leave the welcome
+  // and map in Terminal, but take the line that its buttons answer.
+  if (!start) {
+    const lines = chunk.text.split("\n");
+    const ask = lines.findLastIndex(line => uncoloured(line).trim() === "What do you say?");
+    if (ask > 0 && !lines.slice(ask).some(line => uncoloured(line).startsWith("> "))) {
+      playText = lines.slice(0, ask).findLast(line => line.trim()) || "";
+    }
+    return;
+  }
   let text = chunk.text;
   if (chunk.reset) playText = "";
   else if (start < playEnd) text = new TextDecoder().decode(new TextEncoder().encode(text).slice(playEnd - start));
   playEnd = chunk.end;
-  const words = replyOnly(text, gameTree);
-  if (!words || !el("act-ask").hidden) return;
-  playText = playText ? playText + "\n" + words : words;
+  if (!el("act-ask").hidden) return;
+  const words = replyOnly(text, gameTree, playText);
+  if (words === playText) return;
+  playText = words;
+  showExchange(gameTree);
   if (docked) {
     showStory(playText);
   } else if (!actDialog.open) {

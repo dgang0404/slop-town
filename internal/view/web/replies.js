@@ -9,7 +9,14 @@ export function returnPath(item, path) {
 }
 
 // What was told, without the typed line or the choices the buttons already show.
-export function replyOnly(text, tree = []) {
+export function replyOnly(text, tree = [], previous = "") {
+  // A poll can contain the end of one turn and the start of another.
+  // Only the terminal keeps both. A button and a typed line echo alike.
+  const plain = s => s.replace(/\x1b\[[0-9;]+m/g, "");
+  const lines = text.split("\n");
+  const command = lines.findLastIndex(s => plain(s).startsWith("> "));
+  if (command >= 0) lines.splice(0, command + 1);
+  else if (previous) lines.unshift(...previous.split("\n"));
   // Follow-up questions print only the numbered lines. Compare with the
   // current buttons so a numbered list in the story survives.
   const key = s => s.trim().replace(/^\d+\.\s+/, "").replaceAll("’", "'").replaceAll("...", "…");
@@ -23,15 +30,24 @@ export function replyOnly(text, tree = []) {
   }
   const out = [];
   let choices = false;
-  for (const raw of text.split("\n")) {
-    const line = raw.replace(/\x1b\[\d+m/g, "");
+  for (const raw of lines) {
+    const line = plain(raw);
+    // The board has its own accessible window. Its terminal drawing
+    // arrives one row at a time and would push the answer out of sight.
+    if (/^(┌─.*┐|│.*│|└─+┘)$/.test(line) || line === "The game window closes.") continue;
     if (line.trim() === "(“carry on” goes back to work.)" && tree.some(i => i.value === "carry on with the day")) continue;
     if (line.trim() === "Enter a number, or type bye to end the conversation. Any other command ends it too." ||
         line.trim() === "Enter a number or type cancel.") continue;
     if (line.trim() === "What do you say?") { choices = true; continue; }
     if (/^\s*\d+\. /.test(line) && (choices || labels.has(key(line)))) continue;
     if (line.trim()) choices = false;
-    if (!line.startsWith("> ")) out.push(tree.some(i => i.value === "pitch in") ? raw.replace(" (Type pitch in to help.)", "") : raw);
+    out.push(tree.some(i => i.value === "pitch in") ? raw.replace(" (Type pitch in to help.)", "") : raw);
+  }
+  // A shift can run for hours on one command. Start the reply at
+  // the interruption when the fresh buttons are ready to answer it.
+  if (tree.some(item => item.ends || item.value === "carry on with the day")) {
+    const stop = out.findLastIndex(row => stopped.test(plain(row)) || plain(row) === "You stop waiting.");
+    if (stop >= 0) out.splice(0, stop);
   }
   return out.join("\n").trim();
 }
@@ -46,4 +62,22 @@ export function squareTalk(tree, view, look) {
   const square = view.squares[y]?.[x];
   if (!square?.in_sight || !square.things?.some(t => t.kind === "actor" || t.detail === "you")) return [];
   return local.filter(item => item.value === "talk to the group" || item.value === "listen");
+}
+
+const stopped = /^(Someone wants a word|Watch out|You're needed|You’re needed|For you|On the stage):/;
+
+// Mirror only a live prompt or exchange in Around you. Keep the colour
+// and expression from the original line, even when the menu arrives later.
+export function currentExchange(text, tree) {
+  if (tree[0]?.shiftTitle) return "";
+  const talking = tree.some(item => item.ends);
+  const helping = tree.some(item => item.value === "pitch in");
+  const paused = tree.some(item => item.value === "carry on with the day");
+  if (!talking && !helping && !paused) return "";
+  return text.split("\n").findLast(raw => {
+    const line = raw.replace(/\x1b\[[0-9;]+m/g, "");
+    return (talking && line.includes("“")) ||
+      (helping && line.includes("asks you for a hand")) ||
+      stopped.test(line);
+  }) || "";
 }

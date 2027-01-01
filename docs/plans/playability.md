@@ -1746,3 +1746,30 @@ are in the background. The wider simulation run started before the
 target tie change, which has its own passing regression test. No
 printout replays. Still to check in play with the owner's particular
 settings and save are the work interruption and face examples.
+
+### Candy store shift and the three panels
+
+Played a full Hard shift in Chromium in a separate large Midwest town
+(seed 1, present day, job 38). Started at 10:39 am, played the five
+clues in block two, took lunch from 1:09 to 1:46 pm and answered Jarrah
+Yildiz at 1:15. Ended the conversation and carried on. Play and Terminal
+agreed at 4:54 pm on $122.48 in hand. The terminal drawing of the board
+buried the next clue in Play. Reopening the save during lunch also left
+the question out of Play even though the answers were there.
+
+The page now uses the same turn for the game reply and Play. The board
+stays in its own window and in Terminal. When work stops for a question,
+Play starts at the interruption. Around you shows the current exchange
+above the room description and clears it when the conversation ends.
+Terminal retains the history. Replayed from the work game through the
+lunch interruption, then reopened at Jarrah's question on the final
+build. Checked the same words in all three panels, answered by button,
+switched map sizes and typed bye. The exact Vera interruption from the
+owner's shift was covered by a scripted example, not seen in this town.
+Jarrah's compliment only had a refusal as a direct reply. The other
+topics were available. The wording and choice of answers still need review.
+
+Build, view vet, short view tests and all 12 page script checks passed.
+The previous terminal and view short runs passed. The earlier broad
+simulation run stopped before reporting a result. No simulation change,
+printout replays or real screen reader in this pass.
