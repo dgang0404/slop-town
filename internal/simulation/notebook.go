@@ -69,7 +69,10 @@ type NotebookEntry struct {
 func (b *Town) applySpatial(event *Event, effect spatialEffect, clock *Timeline) error {
 	if effect.yieldID != "" {
 		e := b.Entities[effect.yieldID]
-		e.Placement.Cell = b.Entities[event.ActorID].Placement.Cell
+		e.Placement.Cell = effect.yieldAt
+		if e.Placement.Cell.FloorID == "" {
+			e.Placement.Cell = b.Entities[event.ActorID].Placement.Cell
+		}
 		e.HiddenBehind = ""
 		b.Entities[effect.yieldID] = e
 	}

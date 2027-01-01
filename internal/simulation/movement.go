@@ -34,6 +34,7 @@ func (setup TownSetup) NewCoordinator(scope Scope, seed int64) (*Coordinator, er
 
 type spatialEffect struct {
 	yieldID  string
+	yieldAt  CellPosition
 	activity ActionKind // A pack's activity this is the start of, for a townsperson's turn (resident.go).
 	kind     string
 	payload  EventPayload
@@ -52,10 +53,15 @@ type actionFailure struct {
 func (b *Town) resolveSpatial(actorID string, p Proposal) (spatialEffect, *actionFailure) {
 	effect, failure := b.resolveStep(actorID, p)
 	if failure == nil {
-		effect = b.strideOn(actorID, p, effect)
+		effect = b.strideOn(actorID, p, effect) // A runner goes further (running.go).
+		if effect.entityID == actorID && effect.entity.Kind == Actor && effect.kind != "actor_moved" && b.limitsCrowds() {
+			if fail := b.checkArrival(actorID, &effect); fail != nil {
+				return spatialEffect{}, fail
+			}
+		}
 		if effect.yieldID != "" {
 			effect.message = "“Excuse me.” Someone steps aside to let you through. " + effect.message
-		} // A runner goes further (running.go).
+		}
 	}
 	return effect, failure
 }

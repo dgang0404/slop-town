@@ -1989,3 +1989,10 @@ Repeated the Hard village game with five a side. Move was available,
 the nearest target changed from 5 ft north to 7 ft northwest and Leave
 returned to town. Build, vet, focused combat checks and all 14 page
 checks passed.
+
+### Crossing a crowded threshold
+
+Direct arrivals also check the destination. When you go in or out,
+a person making room steps aside on their own floor. A fight on the
+threshold blocks the crossing. Build, vet and focused short tests
+passed, including the full exit and the same exit during a fight.

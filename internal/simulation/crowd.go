@@ -136,3 +136,34 @@ func (b *Town) spreadCrowd() bool {
 	}
 	return true
 }
+
+// Entering a building and leaving it are single actions across floors.
+// Keep anyone who makes room on their own side of the threshold.
+func (b *Town) checkArrival(id string, effect *spatialEffect) *actionFailure {
+	from, to := b.Entities[id].Placement.Cell, effect.entity.Placement.Cell
+	if from == to || to.FloorID == "" {
+		return nil
+	}
+	blocked := b.blockedByPeople()
+	if !blocked[to] {
+		return nil
+	}
+	if effect.kind == "actor_went_in" || effect.kind == "actor_went_out" {
+		for _, dir := range []Direction{North, East, South, West} {
+			step, _ := to.neighbor(dir)
+			if !b.isFloorCell(step) || blocked[step] || b.frontDoorway(step) {
+				continue
+			}
+			if _, door := b.doorAt(step); door {
+				continue
+			}
+			who, fail := b.passage(id, step, to)
+			if fail != nil {
+				return fail
+			}
+			effect.yieldID, effect.yieldAt = who, step
+			return nil
+		}
+	}
+	return &actionFailure{"movement_blocked", "There's no room to arrive there safely."}
+}

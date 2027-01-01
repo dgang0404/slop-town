@@ -47,3 +47,27 @@ func TestCrowdedPassage(t *testing.T) {
 		t.Fatal("failed to exchange places")
 	}
 }
+
+func TestCrowdedExit(t *testing.T) {
+	c := townWith(t, 42, TownVillage, 0, -1, brawlPack(t))
+	b := c.town
+	id := b.playerID()
+	home := b.homeOf(id)
+	moveTo(b, id, Placement{Cell: home.Entry})
+	for i := 1; i <= 4; i++ {
+		other := b.TownsfolkID(i)
+		e := b.Entities[other]
+		e.Asleep, e.Seated, e.Dead = false, false, false
+		e.Placement = Placement{Cell: home.Outside}
+		b.Entities[other] = e
+	}
+	p := spatialProposal(c, "exit", ActionGoOut, ActionArgs{})
+	e, fail := b.resolveSpatial(id, p)
+	if fail != nil || e.yieldID == "" || e.yieldAt.FloorID != home.Outside.FloorID || e.yieldAt == home.Outside {
+		t.Fatal("blocked exit", fail, e.yieldID, e.yieldAt)
+	}
+	b.Fights = []Fight{{Attacker: b.TownsfolkID(1), Victim: b.TownsfolkID(2), Tick: b.now}}
+	if _, fail := b.resolveSpatial(id, p); fail == nil {
+		t.Fatal("went outside into a fight")
+	}
+}
