@@ -1439,3 +1439,10 @@ effects, splash healing and restore. In 18 staged matchups run
 changes of kind. These trials check choices during a fight. They
 don't measure how often residents start fights in ordinary play.
 The wider package checks still need their final result.
+
+### Follow-up on Hard combat
+
+The wide terminal and storage checks passed. The simulation run's
+only failure was the register of fixed numbers. Replaced two retired
+shield entries with the six current timing rules. Build, vet and the
+register check passed.
