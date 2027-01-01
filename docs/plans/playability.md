@@ -1477,3 +1477,14 @@ used speed. I saw the next speed and a nearby resident in the same
 list. The active packs belong to the save. Adding a pack to disk
 doesn't turn it on in an existing town.
 Build, vet and the menu, combat, cancellation and pack start tests passed.
+
+### Colours on Play
+
+Play uses the terminal's colour setting and the selected palette
+for people, places, speech, commands and warnings. The labels stay
+plain for matching and reading aloud. Checked in Chromium on copies
+of two saves. I changed to Gas, flew and landed. I also used Fire,
+opened a cast at Lorenzo and cancelled without submitting a spell.
+On Crumpet Street I listened, joined the group and opened Suzu's
+full conversation menu. Build, vet, page tests and focused terminal
+checks passed after limiting speech colour to actual lines.

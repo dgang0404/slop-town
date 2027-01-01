@@ -201,3 +201,26 @@ func tellStops(out io.Writer, stops []string) {
 		fmt.Fprintln(out, line)
 	}
 }
+
+// The page uses the terminal palette without inserting escape codes into
+// labels. A choice must still match the prompt and the map by plain text.
+func paintChoices(items []menuChoice, names map[string]bool, talking bool) {
+	for i := range items {
+		c := &items[i]
+		label := strings.TrimSuffix(withoutTip(c.label), "…")
+		_, name, tag := strings.Cut(label, " · ")
+		switch {
+		case c.sure != "" || c.reminder != "" || strings.HasPrefix(label, "Yes, ") || label == "Fight" || label == "Combat" || label == "Combat and magic":
+			c.ink = paintStop
+		case names[label] || tag && names[name] || label == "People" || strings.HasPrefix(c.value, "talk to "):
+			c.ink = paintWho
+		case label == "Go somewhere" || label == "Look around" || label == "What's near me" || strings.HasPrefix(c.value, "go ") || strings.HasPrefix(c.value, "travel to "):
+			c.ink = paintWhere
+		case talking && c.ends == "" && c.value != "" && c.items == nil:
+			c.ink = paintSaid
+		case c.value != "" || c.quick:
+			c.ink = paintType
+		}
+		paintChoices(c.items, names, talking)
+	}
+}

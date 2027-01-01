@@ -13,6 +13,7 @@ import (
 
 type menuChoice struct {
 	label, value string
+	ink          string
 	shiftTitle   string
 	reminder     string
 	terminalOnly bool         // Keep keyboard commands out of the graphical Play panel.
@@ -35,6 +36,15 @@ func (s townSession) menu(cmd townCommand) ([]menuChoice, *simulation.Scene, err
 		withoutTips(choices)
 	}
 	s.clock.labels(choices)
+	if s.paints != nil && s.paints.on {
+		names := map[string]bool{}
+		if scene != nil {
+			for _, name := range scene.Townsfolk {
+				names[name] = true
+			}
+		}
+		paintChoices(choices, names, cmd.question() == &cmd.speech)
+	}
 	return choices, scene, err
 }
 
@@ -243,7 +253,7 @@ func asMenuItems(choices []menuChoice) []view.MenuItem {
 		if c.terminalOnly {
 			continue
 		}
-		item := view.MenuItem{ShiftTitle: c.shiftTitle, Reminder: c.reminder, Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
+		item := view.MenuItem{Ink: c.ink, ShiftTitle: c.shiftTitle, Reminder: c.reminder, Label: c.label, Value: c.value, Ask: c.ask, Act: c.act, Ends: c.ends, Quick: c.quick, Of: c.of, Sure: c.sure, Stay: c.stay, Back: c.back}
 		if c.items != nil {
 			item.Items = asMenuItems(c.items)
 		}

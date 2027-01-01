@@ -109,3 +109,17 @@ func TestAPlainTerminalBesideAColouredPage(t *testing.T) {
 		t.Fatal(n, err, physical.String())
 	}
 }
+
+func TestPaintChoices(t *testing.T) {
+	choices := []menuChoice{{label: "People…"}, {label: "Go somewhere…"}, {label: "Combat and magic…"}, {label: "Free time…", quick: true}, {label: "1 · Ana Li…"}, {label: "Ask…", items: []menuChoice{{label: "How are you?", value: "1"}}}}
+	paintChoices(choices, map[string]bool{"Ana Li": true}, true)
+	for i, want := range []string{paintWho, paintWhere, paintStop, paintType, paintWho} {
+		if choices[i].ink != want {
+			t.Fatal(i, choices[i])
+		}
+	}
+	line := asMenuItems(choices)[5].Items[0]
+	if line.Ink != paintSaid || line.Value != "1" || line.Label != "How are you?" {
+		t.Fatal(line)
+	}
+}

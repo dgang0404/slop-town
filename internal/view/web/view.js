@@ -951,7 +951,14 @@ function panelLevel(title, items, back, path = []) {
   el("do-title").scrollIntoView({block: "nearest"});
 }
 
+function buttonInk(button, item) {
+  const role = colourNames[item.ink];
+  if (role) button.classList.add("t-" + role);
+  return button;
+}
+
 function shiftCue(button, item) {
+  buttonInk(button, item);
   if (!item.reminder) return;
   button.dataset.shift = item.reminder;
   if (item.quick) {
@@ -994,7 +1001,7 @@ function asButton(item) {
   if (item.items) { // Lines in a submenu, such as “Tell them about…”, fold under its name.
     const details = document.createElement("details"), summary = document.createElement("summary");
     summary.textContent = plain(item.label);
-    details.append(summary, ...item.items.map(asButton));
+    details.append(buttonInk(summary, item), ...item.items.map(asButton));
     return details;
   }
   if (item.back) { // A word to flip: the button flips it on, ‹ back.
@@ -1002,10 +1009,10 @@ function asButton(item) {
     back.setAttribute("aria-label", "The word before");
     const row = document.createElement("span");
     row.className = "flip";
-    row.append(back, noteButton(item.label, () => run(item.value)));
+    row.append(back, buttonInk(noteButton(item.label, () => run(item.value)), item));
     return row;
   }
-  return noteButton(item.label, () => run(item.value));
+  return buttonInk(noteButton(item.label, () => run(item.value)), item);
 }
 
 // One command, as if typed. It gives back what the terminal printed, once the
@@ -1515,7 +1522,7 @@ function aboutThings(tree, things) {
         // Only unwrap the target itself. An action such as sharing a song
         // needs its verb above the titles, even with one person in reach.
         const group = item.items && !item.sure && (item.of === "you" || item.items.every(child => child.of === item.of));
-        if (!found.has(item.of)) found.set(item.of, {label: group ? item.label : item.of, items: []});
+        if (!found.has(item.of)) found.set(item.of, {label: group ? item.label : item.of, ink: item.ink, items: []});
         found.get(item.of).items.push(...(group ? item.items : [item]));
       } else if (item.items) visit(item.items);
     }

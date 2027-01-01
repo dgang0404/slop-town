@@ -80,6 +80,7 @@ type TerminalInput struct {
 // MenuItem is one choice the terminal's Up and Down offer: how it reads, and
 // the command it sends.
 type MenuItem struct {
+	Ink        string     `json:"ink,omitempty"` // The terminal colour for the button label.
 	ShiftTitle string     `json:"shiftTitle,omitempty"`
 	Reminder   string     `json:"reminder,omitempty"`
 	Act        bool       `json:"act,omitempty"`
