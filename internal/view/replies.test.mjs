@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import test from "node:test";
 import assert from "node:assert/strict";
-import {currentExchange, replyOnly, returnPath, squareTalk} from "./web/replies.js";
+import {PlayHistory, currentExchange, replyOnly, returnPath, squareTalk} from "./web/replies.js";
 
 test("a shift choice returns to the plan even if its label stays the same", () => {
   const path = ["Work", "Plan my shift", "Block 1"];
@@ -88,4 +88,15 @@ test("a conversation that interrupts automatic work starts at the stop", () => {
   const text = "You stop waiting.\nJarrah says, “Hello.”";
   assert.equal(replyOnly(text, [{label:"Bye",ends:"Talking with Jarrah"}], "You spill the sweets."), text);
   assert.equal(replyOnly(text, [], "You spill the sweets."), "You spill the sweets.\n" + text);
+});
+
+test("Play keeps two previous replies and extends the current one across polls", () => {
+  const history = new PlayHistory();
+  history.begin("look", "");
+  const reply = history.read("A bell.\n> listen\nMusic.\n\x1b[33m> wait\x1b[39m\nFootsteps.", [], "A street.");
+  assert.equal(history.read("Someone arrives.", [], reply), "Footsteps.\nSomeone arrives.");
+  assert.deepEqual(history.earlier, [{command:"look", reply:"A street.\nA bell."}, {command:"listen", reply:"Music."}]);
+  history.begin("wait", reply);
+  assert.deepEqual(history.earlier, [{command:"listen", reply:"Music."}, {command:"wait", reply:"Footsteps."}]);
+  assert.equal(history.command, "wait");
 });

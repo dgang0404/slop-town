@@ -1804,3 +1804,25 @@ of approach, who feels rebuffed, and a friendly reply with no attraction.
 Stopped two overlapping test builds to free memory and ran the checks
 in sequence. Wider storage and simulation short checks started in the
 background. No printout replays or real screen reader.
+
+### Three commands in Play
+
+Play keeps the current command and the two before it while the page is
+open. Scroll up for context. Terminal keeps its longer history. A menu
+or a change of map size costs no turn and uses no history slot. Later
+lines from automatic work belong to the same command. Older replies
+keep their colours and faces but their links cannot run commands.
+Only the current reply is announced as a status.
+
+The bar between replies and actions moves up and down. Drag it, or
+focus it and use Up and Down. Double-click or press Home to restore
+the starting split. The browser remembers the proportions for each
+layout. With nothing to read, the buttons get the whole space.
+
+Checked on a copy of the Hard candy store save in Chromium. Answered
+Jarrah and ended the conversation with buttons, typed look and waited
+with Space. The oldest reply dropped out. Checked both map layouts,
+Terminal and the 390 pixel phone layout. Resized from 40% to 61% with
+the keyboard and mouse, scrolled each side independently and reset
+with Home. Build, view vet, short view tests and all 13 page script
+checks passed. No real screen reader or physical phone was tried.

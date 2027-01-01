@@ -552,3 +552,32 @@ main, #maps, #play { position: relative }
 #minimap-field { min-height: 68px }
 .tiles { overflow: auto }
 #field { min-height: 68px }
+
+/* Keep the most recent turns and the available actions independently scrollable. */
+main.with-terminal #play:not(:has(#act-dialog[open])) #do, main.with-terminal #act-dialog[open] {
+  display: flex; flex-direction: column; box-sizing: border-box; min-height: 0;
+}
+#commands #act-dialog[open] { height: 100% }
+.play-split { min-height: 0; flex: 1; position: relative }
+main.with-terminal .play-split {
+  display: grid; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: 16px;
+}
+main.with-terminal .play-split:not(:has(.recent > :not(:empty))) {
+  display: flex; flex-direction: column;
+}
+.play-split .recent { position: relative; overscroll-behavior: contain }
+.play-split .recent:not(:has(> :not(:empty))) { display: none }
+.play-split .recent, .play-split .choices {
+  overflow: auto; overflow-wrap: anywhere; scrollbar-width: thin; min-width: 0;
+}
+.play-split .recent:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px }
+.play-split #status, .play-split #act-reply, #act-dialog.on-shift #act-reply {
+  max-height: none; overflow: visible; margin: 0;
+}
+.play-split #act-list { margin: 0 }
+.current-command, .past-command { color: var(--amber); font-weight: bold }
+.earlier > div { padding-bottom: .65em; border-bottom: 1px solid var(--line); margin-bottom: .65em; white-space: pre-line; line-height: 1.5 }
+@media (max-width: 900px) {
+  main.with-terminal #do, main.with-terminal #play #act-dialog[open] { flex: none; height: 80%; min-height: 230px }
+  main.with-terminal .play-split { gap: 24px }
+}

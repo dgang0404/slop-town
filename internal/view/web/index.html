@@ -53,13 +53,21 @@
   <aside id="play">
     <section id="do" class="panel scene">
       <div class="talk-head"><h2 id="do-title" tabindex="-1">Go, talk, do</h2><button id="end-talk" hidden></button></div>
-      <p id="status" role="status"></p>
-      <p id="hearing" hidden></p>
-      <button id="retry" hidden>Retry turn</button>
-      <button id="reconnect" hidden>Reconnect</button>
-      <div id="actions"></div>
-      <p id="talk-reply" role="status"></p>
-      <div id="conversation"></div>
+      <div class="play-split">
+        <div class="recent" tabindex="0" role="region" aria-label="Last three commands and replies">
+          <div class="earlier"></div>
+          <div class="current-command"></div>
+          <div id="status" role="status"></div>
+        </div>
+        <div class="choices" aria-label="Actions">
+          <p id="hearing" hidden></p>
+          <button id="retry" hidden>Retry turn</button>
+          <button id="reconnect" hidden>Reconnect</button>
+          <div id="actions"></div>
+          <p id="talk-reply" role="status"></p>
+          <div id="conversation"></div>
+        </div>
+      </div>
     </section>
     <section id="around" class="panel scene"><h2>Around you</h2><p id="exchange" hidden></p><p id="you"></p><div id="observation" tabindex="0"></div></section>
   </aside>
@@ -80,13 +88,21 @@
     <button id="act-back" hidden>Back</button>
     <button id="act-close">Close</button>
   </div>
-  <div id="act-reply" role="status"></div>
-  <div id="act-list"></div>
-  <form id="act-ask" hidden>
-    <label for="act-words" id="act-ask-label"></label>
-    <textarea id="act-words" rows="3" autocomplete="off"></textarea>
-    <button>Send</button>
-  </form>
+  <div class="play-split">
+    <div class="recent" tabindex="0" role="region" aria-label="Last three commands and replies">
+      <div class="earlier"></div>
+      <div class="current-command"></div>
+      <div id="act-reply" role="status"></div>
+    </div>
+    <div class="choices" aria-label="Actions">
+      <div id="act-list"></div>
+      <form id="act-ask" hidden>
+        <label for="act-words" id="act-ask-label"></label>
+        <textarea id="act-words" rows="3" autocomplete="off"></textarea>
+        <button>Send</button>
+      </form>
+    </div>
+  </div>
 </dialog>
 <dialog id="leave-dialog" aria-labelledby="leave-title">
   <h2 id="leave-title">Leave the game?</h2>

@@ -81,3 +81,31 @@ export function currentExchange(text, tree) {
       stopped.test(line);
   }) || "";
 }
+
+// The live reply stays separate so later lines from a long action extend it.
+// Opening a menu never starts a turn.
+export class PlayHistory {
+  earlier = [];
+  command = "";
+
+  begin(command, reply) {
+    if (this.command || reply) {
+      this.earlier.push({command:this.command, reply});
+      if (this.earlier.length > 2) this.earlier.shift();
+    }
+    this.command = command;
+  }
+
+  // Commands typed at the terminal can arrive together in a single poll.
+  read(text, tree, reply) {
+    for (const part of text.split(/(?=^(?:\x1b\[[0-9;]+m)*> )/m)) {
+      const echo = part.replace(/\x1b\[[0-9;]+m/g, "").match(/^> (.+)/);
+      if (echo) {
+        this.begin(echo[1], reply);
+        reply = "";
+      }
+      reply = replyOnly(part, tree, reply);
+    }
+    return reply;
+  }
+}

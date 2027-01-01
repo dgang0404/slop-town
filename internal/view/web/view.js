@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {resizePanels} from "./panels.js";
-import {currentExchange, replyOnly, returnPath, squareTalk} from "./replies.js";
+import {PlayHistory, currentExchange, replyOnly, returnPath, squareTalk} from "./replies.js";
 import {drawStart, hush, waitStart} from "./start.js";
 import {gameParts, gameSaid} from "./games.js";
 import {hearMusic, hearSounds, setSound, silence} from "./sound.js";
@@ -438,7 +438,7 @@ function askTravel(place) {
   clearSquare();
   ++actRevision;
   el("act-ask").hidden = true;
-  actReply.textContent = "";
+  showStory(playText);
   actLevel(`Travel to ${place.name.replace(/^home: /, "")}?`, [{label: "Travel there", value: "travel to " + place.tag}]);
   showMenu();
 }
@@ -744,7 +744,7 @@ function mouseOverMap(rows, looks) {
       if (busy || pending || menuUpFront()) return;
       if (closer.length === 1) return examine(closer[0]);
       // Several things share the square, so ask which. Asking costs nothing.
-      actReply.textContent = "";
+      showStory(playText);
       actLevel("Look closer at", []);
       for (const c of closer) {
         const button = document.createElement("button");
@@ -955,6 +955,7 @@ function panelLevel(title, items, back, path = []) {
   }
   el("do-title").textContent = title || "Go, talk, do";
   el("actions").replaceChildren(...buttons);
+  el("actions").parentElement.scrollTop = 0;
   el("do-title").scrollIntoView({block: "nearest"});
 }
 
@@ -1026,7 +1027,8 @@ function asButton(item) {
 // command is finished: the loop answers for the menu only then.
 async function command(line) {
   const after = (await (await request("/terminal?after=" + transcriptEnd)).json()).end;
-  beginPlayReply(after);
+  const choice = gameTree.find(item => item.value === line);
+  beginPlayReply(after, choice ? plain(choice.label) : line);
   await request("/command", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(line)});
   const tree = await (await request("/menu")).json();
   const chunk = await (await request("/terminal?after=" + after)).json();
@@ -1045,10 +1047,38 @@ function tell(line, reply) {
   } else showStatus(playText);
 }
 
-function showStatus(text) {
+// Keep old choices as text only and outside the live region. While a
+// long action runs, keep the reader's place if they scrolled back.
+function beforeReply(target) {
+  const pane = target.parentElement;
+  const at = pane.scrollTop;
+  const follow = at + pane.clientHeight >= pane.scrollHeight - 2;
+  const fresh = pane.turn !== recent.earlier.at(-1);
+  pane.turn = recent.earlier.at(-1);
+  const label = command => command ? "> " + command : "";
+  if (fresh) pane.querySelector(".earlier").replaceChildren(...recent.earlier.map(({command, reply}) => {
+    const turn = document.createElement("div");
+    const heading = document.createElement("div");
+    heading.className = "past-command";
+    heading.textContent = label(command);
+    turn.append(heading, coloured(reply, false));
+    for (const link of turn.querySelectorAll("a")) link.replaceWith(link.textContent);
+    return turn;
+  }));
+  const heading = pane.querySelector(".current-command");
+  heading.textContent = label(recent.command);
+  return top => {
+    if (top) pane.scrollTop = heading.offsetTop;
+    else if (fresh || follow) pane.scrollTop = pane.scrollHeight;
+    else pane.scrollTop = at;
+  };
+}
+
+function showStatus(text, top = false) {
   const status = el("status");
+  const finish = beforeReply(status);
   status.replaceChildren(coloured(text, false));
-  status.scrollTop = status.scrollHeight;
+  finish(top);
 }
 
 async function run(line, stay) {
@@ -1065,7 +1095,7 @@ async function run(line, stay) {
     const {tree, reply} = await command(line);
     const asked = tree.some(item => item.ends);
     menuShown = ""; // Draw it whatever it was: the same lines can follow a new reply.
-    const scroll = matchMedia("(max-width: 900px)").matches ? el("play") : el("do");
+    const scroll = el("actions").parentElement;
     const at = scroll.scrollTop;
     await refreshMenu(true, stay || undefined, tree);
     if (stay) scroll.scrollTop = fight ? 0 : at; // The same place in the same list.
@@ -1078,9 +1108,7 @@ async function run(line, stay) {
     clearTimeout(slow);
     el("status").textContent = "";
     if (!asked && fight) {
-      const status = el("status");
-      status.replaceChildren(coloured(playText, false));
-      status.scrollTop = 0;
+      showStatus(playText, true);
     } else tell(line, reply);
   } catch (err) {
     el("status").textContent = err.message;
@@ -1105,7 +1133,7 @@ async function submit(turn) {
   replied = false; // A walk moves on from what a command said.
   if (busy) return;
   busy = true;
-  beginPlayReply(transcriptEnd);
+  if (turn !== pending) beginPlayReply(transcriptEnd, turn.label || turn.key.replaceAll("_", " "));
   stopWalking = false;
   let met = "", paused = false;
   const journey = ["approach","go_into","go_home"].includes(turn.key);
@@ -1125,8 +1153,9 @@ async function submit(turn) {
       const walking = journey && view.continue && !view.listener && !stopWalking;
       draw(view, walking);
       drawActions(view, walking);
-      el("status").textContent = view.message || "";
-      if (docked && view.message && !playText) actReply.textContent = view.message;
+      if (!hasTerminal) playText = view.message || "";
+      showStatus(playText || view.message || "");
+      if (docked && view.message && !playText) showStory(view.message);
       pending = null;
       if (view.listener) {
         letGo = true;
@@ -1268,7 +1297,7 @@ function walkToSquare(x, y, label = "walk over there", mark = false) {
 function stairsChoice(x, y, stairs) {
   clearSquare();
   ++actRevision;
-  actReply.textContent = "";
+  showStory(playText);
   actLevel(stairs.name, []);
   const way = stairs.detail === "up" ? "Walk up" : "Walk down";
   for (const [label, press] of [[way, async () => {
@@ -1388,7 +1417,7 @@ el("do").onkeydown = event => {
 
 function browseButtons(event, panel) {
   if (!["ArrowUp","ArrowDown"].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey ||
-      event.target.closest("textarea,input,select,#status,#act-reply")) return;
+      event.target.closest("textarea,input,select,.recent")) return;
   event.preventDefault();
   const buttons = [...panel.querySelectorAll("button:enabled,summary")].filter(b => b.offsetWidth && b.getClientRects().length);
   if (!buttons.length) return;
@@ -1401,9 +1430,9 @@ function browseButtons(event, panel) {
 function actLevel(title, choices, back, path = [], quiet = false) {
   el("act-title").textContent = choices[0]?.shiftTitle || title;
   const finishing = actDialog.classList.contains("on-shift") && !choices[0]?.shiftTitle;
-  const readingEnd = actReply.scrollTop + actReply.clientHeight >= actReply.scrollHeight - 2;
+  const readingEnd = actReply.parentElement.scrollTop + actReply.parentElement.clientHeight >= actReply.parentElement.scrollHeight - 2;
   actDialog.classList.toggle("on-shift", !!choices[0]?.shiftTitle);
-  if (finishing && readingEnd) actReply.scrollTop = actReply.scrollHeight;
+  if (finishing && readingEnd) actReply.parentElement.scrollTop = actReply.parentElement.scrollHeight;
   actList.replaceChildren();
   const add = (label, select) => actList.append(noteButton(label, select));
   const here = () => actLevel(title, choices, back, path);
@@ -1420,14 +1449,14 @@ function actLevel(title, choices, back, path = [], quiet = false) {
   [...actList.children].forEach((button, i) => shiftCue(button, choices[i]));
   actBack(back || (docked && actLook ? closeMenu : null));
   if (docked) el("commands").scrollTop = 0;
-  actDialog.scrollTop = 0;
+  actList.parentElement.scrollTop = 0;
   if (!quiet) actList.firstElementChild?.focus({preventScroll:true}); // Quietly, the keys stay with the map.
 }
 
 // Only the player's own words are typed, such as a letter: a box opens for them.
 function askWords(item, back) {
   el("act-title").textContent = titleOf(item);
-  actReply.textContent = "";
+  showStory(playText);
   actList.replaceChildren();
   actBack(back);
   el("act-ask-label").textContent = item.ask;
@@ -1454,7 +1483,7 @@ let actEnds = "";     // What ends the question shown, if one is.
 async function openAct(line, look, said = "", path = []) {
   if (blocked()) return;
   if (typeof line === "string" && look?.first?.length) look = look.things.length ? {...look, first: []} : null; // The way out's been taken.
-  const revision = ++actRevision, at = path.length ? actDialog.scrollTop : 0;
+  const revision = ++actRevision, at = path.length ? actList.parentElement.scrollTop : 0;
   actLook = look || null;
   actList.replaceChildren();
   actBack(null);
@@ -1479,17 +1508,17 @@ async function openAct(line, look, said = "", path = []) {
       }
       tree = done.tree;
       showStory(playText || (line === "pause shift" ? "Shift paused." : ""), false);
-      if (playText.includes("Someone wants a word")) actReply.scrollTop = actReply.scrollHeight;
+      if (playText.includes("Someone wants a word")) actReply.parentElement.scrollTop = actReply.parentElement.scrollHeight;
       if (look) await follow(); // What's there now, not before the turn.
     } else {
       tree = await (await request("/menu")).json();
-      if (revision === actRevision) actReply.textContent = said;
+      if (revision === actRevision) showStory(said || playText);
     }
     if (revision !== actRevision) return;
     showAct(tree, typeof line !== "string" && !look && said !== "", path);
     if (path[0] === "Fight" && !actEnds && !actLook) {
       el("act-title").focus({preventScroll:true});
-    } else if (at) actDialog.scrollTop = at;
+    } else if (at) actList.parentElement.scrollTop = at;
   } catch (err) {
     if (revision === actRevision) actReply.textContent = err.message;
   }
@@ -1513,7 +1542,7 @@ function showAct(tree, unasked, path = []) {
     else if (about.length) actLevel("Which one?", about);
     else {
       actLevel(actLook.text, []);
-      if (!actReply.textContent) actReply.textContent = "There's nothing you can do with that from here.";
+      actReply.textContent = "There's nothing you can do with that from here.";
       el("act-close").focus();
     }
     return;
@@ -1634,7 +1663,7 @@ el("settings").onclick = async () => {
   showMenu();
   ++actRevision;
   actLook = null;
-  actReply.textContent = "";
+  showStory(playText);
   actLevel("Settings", settings.items, closeMenu, ["Settings"]);
 };
 async function showCommands(quiet = false) {
@@ -1645,9 +1674,10 @@ async function showCommands(quiet = false) {
     actBack(null);
     el("act-ask").hidden = true;
     el("act-title").textContent = "Play";
-    actReply.textContent = "One moment…";
+    if (!playText && !recent.command) actReply.textContent = "One moment…";
   }
   if (!actDialog.open) showMenu();
+  if (playText || recent.command) showStory(playText);
   try {
     const tree = await (await request("/menu")).json();
     if (revision !== actRevision) return;
@@ -1847,7 +1877,9 @@ function showExchange(tree) {
   exchange.hidden = !line;
   exchange.replaceChildren(coloured(line, false));
 }
-function beginPlayReply(after) {
+const recent = new PlayHistory();
+function beginPlayReply(after, command) {
+  recent.begin(command, playText);
   el("exchange").hidden = true;
   playText = "";
   playEnd = after;
@@ -1855,8 +1887,7 @@ function beginPlayReply(after) {
 // Keep each event together and leave scrollback alone while someone
 // reads earlier lines. A long new event starts at its first line.
 function showStory(text, follow = true) {
-  const old = actReply.scrollTop;
-  const bottom = old + actReply.clientHeight >= actReply.scrollHeight - 2;
+  const finish = beforeReply(actReply);
   const lines = text.split("\n").filter(line => line.trim());
   const rows = lines.map(line => {
     const row = document.createElement("div");
@@ -1864,9 +1895,7 @@ function showStory(text, follow = true) {
     return row;
   });
   actReply.replaceChildren(...rows);
-  if (!follow) actReply.scrollTop = 0;
-  else if (bottom) actReply.scrollTop = actReply.scrollHeight - Math.max(actReply.clientHeight, rows.at(-1)?.offsetHeight || 0);
-  else actReply.scrollTop = old;
+  finish(!follow);
 }
 function readPlayReply(chunk, start) {
   if (!chunk.text || chunk.end <= playEnd) return;
@@ -1885,13 +1914,14 @@ function readPlayReply(chunk, start) {
   else if (start < playEnd) text = new TextDecoder().decode(new TextEncoder().encode(text).slice(playEnd - start));
   playEnd = chunk.end;
   if (!el("act-ask").hidden) return;
-  const words = replyOnly(text, gameTree, playText);
-  if (words === playText) return;
+  // Button and map commands already called beginPlayReply.
+  const words = busy ? replyOnly(text, gameTree, playText) : recent.read(text, gameTree, playText);
+  if (words === playText && !uncoloured(text).match(/^> /m)) return;
   playText = words;
   showExchange(gameTree);
-  if (docked) {
+  if (docked || actDialog.open) {
     showStory(playText);
-  } else if (!actDialog.open) {
+  } else {
     showStatus(playText);
   }
 }

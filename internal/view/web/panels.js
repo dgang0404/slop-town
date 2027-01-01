@@ -7,6 +7,7 @@ export function resizePanels() {
   split(main, true);
   split(document.getElementById("maps"), false);
   split(document.getElementById("play"), false);
+  for (const pane of document.querySelectorAll(".play-split")) split(pane, false);
 }
 
 function split(grid, columns) {
@@ -16,7 +17,7 @@ function split(grid, columns) {
   const point = columns ? "clientX" : "clientY";
   const names = {maps:"Map", game:"Game or belongings", commands:"Play", play:"Play", terminal:"Terminal",
     do:"Actions", "act-dialog":"Actions", around:"Around you"};
-  const minimum = columns ? 200 : grid.id === "maps" ? 180 : 120;
+  const minimum = columns ? 200 : grid.id === "maps" ? 180 : grid.classList.contains("play-split") ? 64 : 120;
   const handles = [];
   let key, panels, gap, drag;
   const sizes = () => panels.map(p => p.getBoundingClientRect()[size]);
