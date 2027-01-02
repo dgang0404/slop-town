@@ -2186,3 +2186,9 @@ The last family member was due for bed at 12:53 am. The former cutoff
 left seven minutes for the whole trip. Allow up to an hour past the
 latest bedtime and check every wait succeeds. All three slept at the
 shelter and none entered the rubble. All 27 focused short tests passed.
+
+The seeded newcomer knew no eligible workers. The shift scenario now
+records introductions and still lets the workers decide. It produced
+49 agreements, 25 refusals and 15 requests to the player. Build, vet,
+six shift checks and a repeat of the four failures plus two crowd tests
+passed. No full suite or printout replays this pass.

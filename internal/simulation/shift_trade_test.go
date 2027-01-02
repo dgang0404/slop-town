@@ -210,6 +210,13 @@ func TestTownsfolkTradeShifts(t *testing.T) {
 	c := townForShifts(t, 7)
 	b := c.town
 	seen := map[string]int{}
+	// A newcomer may know no shift workers. Introduce the player before
+	// testing who asks them, leaving schedules and willingness unchanged.
+	for _, id := range b.sortedActors() {
+		if id != player && b.worksShifts(id) && !b.isStaffMember(id) {
+			introduce(b, id, player)
+		}
+	}
 	for d := int64(1); d <= 21; d++ {
 		b.now = tickAt(d, 10*60)
 		for _, id := range b.sortedActors() {
