@@ -2181,3 +2181,8 @@ simulation passed with contest validation intact.
 The original householder had no day off to make repairs. The test now
 chooses an adult owner without shifts. TestAnEmptyHome passed with the
 door repaired on day two. No change to when townsfolk work or mend.
+
+The last family member was due for bed at 12:53 am. The former cutoff
+left seven minutes for the whole trip. Allow up to an hour past the
+latest bedtime and check every wait succeeds. All three slept at the
+shelter and none entered the rubble. All 27 focused short tests passed.

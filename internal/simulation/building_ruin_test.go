@@ -134,8 +134,15 @@ func TestANightWithAHouseDown(t *testing.T) {
 	slept := map[string]bool{}
 	c.clock.tick = tickAt(1, 18*60) // The evening and the night: when a home is missed.
 	b.now = c.clock.tick
-	for minute := 0; minute < 7*60 && len(slept) < len(family); minute++ {
-		c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{}))
+	// Late sleepers can set off just before 1 am. Allow an hour for the walk and finding a bed.
+	until := tickAt(1, 25*60)
+	for _, id := range family {
+		until = max(until, b.bedTick(id, 1)+60)
+	}
+	for minute := 0; c.clock.Tick() < until && len(slept) < len(family); minute++ {
+		if r := c.Submit(player, spatialProposal(c, fmt.Sprint("wait-", minute), ActionWait, ActionArgs{})); r.Status != "accepted" {
+			t.Fatal(minute, r)
+		}
 		if b := c.town; b.ruined(b.Homes[i].Door) {
 			for _, id := range family {
 				e := b.Entities[id]
