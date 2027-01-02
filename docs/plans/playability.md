@@ -2177,3 +2177,7 @@ make room. TestCrowdedPassage checks the exchange directly.
 
 Build and vet passed. Both crowded passage tests and the evening class
 simulation passed with contest validation intact.
+
+The original householder had no day off to make repairs. The test now
+chooses an adult owner without shifts. TestAnEmptyHome passed with the
+door repaired on day two. No change to when townsfolk work or mend.

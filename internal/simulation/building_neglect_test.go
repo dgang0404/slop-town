@@ -83,6 +83,14 @@ func TestAnEmptyHome(t *testing.T) {
 	}
 
 	// A householder does the same on a day of their own.
+	// The first occupied house can belong to a sole worker with no days off.
+	i = slices.IndexFunc(b.Homes, func(h Home) bool {
+		return h.Owner != "" && !h.Vacant && !h.livesIn(player) && !b.isChild(h.Owner) && !b.worksShifts(h.Owner) && h.Door != "" && b.partOf(h.Door, "door").Condition == conditionWhole
+	})
+	if i < 0 {
+		t.Fatal("no householder free to mend a door")
+	}
+	lived = b.Homes[i]
 	owner := lived.Owner
 	b.keepPart(lived.Door, "door", BrokenPart{Condition: conditionBroken})
 	b.leaveStuff(&lived)
