@@ -188,7 +188,7 @@ func TestSurpriseKeepsCombatPacks(t *testing.T) {
 	if !town.CombatSportAvailable() || town.Content == nil || !slices.Contains(town.Content.Themes, simulation.ThemeMagic) || !strings.Contains(out, packSummary(town)) {
 		t.Fatal("missing combat packs in preview or save", packSummary(town))
 	}
-	again := playSave(t, save, "switch to gas\ncombat sport 5\nleave\nquit\n")
+	again := playSave(t, save, "switch to water\nswitch to gas\ncombat sport 5\nleave\nquit\n")
 	for _, want := range []string{"Gas, shield", "Round 1.", "Cast at "} {
 		if !strings.Contains(again, want) {
 			t.Fatalf("missing %q on reload: %s", want, again[max(0, len(again)-1200):])

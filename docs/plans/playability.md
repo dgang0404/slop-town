@@ -2121,3 +2121,9 @@ Build, vet and focused game checks passed. TestSurpriseKeepsCombatPacks
 selected Brawler and Magic, chose Surprise me, checked the preview,
 created a disposable save and reopened it. Switching to Gas and
 starting a 5v5 with spell choices worked after reload.
+
+The browser check also ticked both packs, clicked Surprise me and
+saw both names in the preview. After Begin, Movement powers appeared.
+Free time → Games and sport → Combat sports → 5 against 5 opened the
+match with Change magic. The reload check selects Water before Gas
+so that a randomly drawn Gas character also has a real change to make.
