@@ -82,6 +82,22 @@ func (b *Town) townsfolkTurn(scope Scope, id string, tick int64) spatialEffect {
 	if effect, ok := b.reactTurn(id, e, tick, act); ok {
 		return effect // To a fight (fight.go).
 	}
+	// Only ordinary trips use travel magic. Emergency reactions above
+	// have their own choices, including powers for escaping a fight.
+	if b.spells() && e.WalkWith == nil && !e.Seated && !b.fightingHere(id) && b.outdoors(e.Placement.Cell) {
+		ordinary := act
+		act = func(p Proposal) spatialEffect {
+			step := ordinary(p)
+			if step.kind == "actor_moved" && step.yieldID == "" && (p.Action == ActionGoHome || p.Action == ActionGoInto) {
+				if power, ok := b.travelPower(id, e, p); ok {
+					if used := ordinary(power); used.kind == "magic_power" {
+						return used
+					}
+				}
+			}
+			return step
+		}
+	}
 	if effect, ok := b.glassesBack(id, e, act); ok {
 		return effect // glasses.go
 	}

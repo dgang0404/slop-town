@@ -2127,3 +2127,5 @@ saw both names in the preview. After Begin, Movement powers appeared.
 Free time → Games and sport → Combat sports → 5 against 5 opened the
 match with Change magic. The reload check selects Water before Gas
 so that a randomly drawn Gas character also has a real change to make.
+
+Hard travel check on seed 42 saw three speed boosts, two teleports and one flight by tick 335. Build, vet and focused short tests passed.
