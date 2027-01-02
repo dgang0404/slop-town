@@ -2108,3 +2108,16 @@ These are actions, not unique fighters or proof that hiding improved
 survival. Build, vet and focused short checks passed, including the
 two-turn cover test. The earlier simulation package run was still
 in progress at handover.
+
+### Surprise me and missing combat packs
+
+The reported save had no optional content. Surprise me discarded
+explicit pack choices while drawing a new character and town. Keep
+the selected packs and show the pack list in the town preview. Existing
+saves retain their own selection. From Free time → Games and sport,
+Brawler adds Combat sports. Add Magic as well for Movement powers.
+
+Build, vet and focused game checks passed. TestSurpriseKeepsCombatPacks
+selected Brawler and Magic, chose Surprise me, checked the preview,
+created a disposable save and reopened it. Switching to Gas and
+starting a 5v5 with spell choices worked after reload.

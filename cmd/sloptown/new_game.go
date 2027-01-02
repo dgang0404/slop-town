@@ -524,7 +524,7 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			say(p.tick(id))
 			choices = newGameChoices(p.packs...)
 		case said == surpriseWord:
-			*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup}
+			*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup, packs: p.packs}
 			return nil
 		case said == everythingWord:
 			if p.step = 0; !in.quiet() { // The form shows every choice already.

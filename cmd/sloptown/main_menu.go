@@ -678,7 +678,7 @@ func switchMenu(names []string) []menuChoice {
 }
 
 // Use the save's selection. An installed pack need not be active here.
-func townActivities(town *simulation.Town) string {
+func packSummary(town *simulation.Town) string {
 	if town == nil || town.Content == nil || len(town.Content.Packs) == 0 {
 		return "This town uses the base game alone."
 	}
@@ -686,12 +686,23 @@ func townActivities(town *simulation.Town) string {
 	for _, p := range town.Content.Packs {
 		ids = append(ids, p.ID)
 	}
-	lines := []string{"Packs in this town: " + packList(ids) + "."}
+	return "Packs in this town: " + packList(ids) + "."
+}
+
+func townActivities(town *simulation.Town) string {
+	lines := []string{packSummary(town)}
+	if town == nil || town.Content == nil {
+		return lines[0]
+	}
+	var ids []string
+	for _, p := range town.Content.Packs {
+		ids = append(ids, p.ID)
+	}
 	if town.Builds() && town.Council != nil {
 		lines = append(lines, "Building — Choose Free time, then Building for the "+town.Council.Hall+" and its hours. Visit while it’s open to ask for a plot. Check Building again for the meeting date or your plans. Once approved, go to your plot in daylight and build with the supplies delivered there.")
 	}
 	if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
-		lines = append(lines, "Boxing — Listen for word of fight night. Choose Free time → Go to fight night after the announcement. At the ring choose Put my name down to box. An opponent must be free. Boxing is fists only. During a bout, choose Fight.")
+		lines = append(lines, "Combat sports — Choose Free time → Games and sport → Combat sports to practise anywhere.", "Boxing — Listen for word of fight night. Choose Free time → Go to fight night after the announcement. At the ring choose Put my name down to box. An opponent must be free. Boxing is fists only. During a bout, choose Fight.")
 	}
 	if slices.Contains(ids, "bug-collector") {
 		lines = append(lines, "Bug collecting — Outdoors, choose Look around, then Look for bugs. Bring a net and a jar if you want to catch one.")
@@ -715,7 +726,14 @@ func combatMenu(scene simulation.Scene, town *simulation.Town, options []simulat
 	if town == nil || scene.Down(town) || scene.InAFight(town) {
 		return menuChoice{}
 	}
-	title, hint := "Combat", "attacks need confirmation. Powers require Brawler and Magic in this town"
+	title, hint := "Combat", "attacks need confirmation. Brawler and Magic are off in this town"
+	if town.Content != nil {
+		if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
+			hint = "attacks need confirmation. Magic is off in this town"
+		} else if slices.Contains(town.Content.Themes, simulation.ThemeMagic) {
+			hint = "attacks need confirmation. Brawler is off in this town"
+		}
+	}
 	var items []menuChoice
 	if town.MagicInHand(scene) != "" {
 		hint = "nearby targets, with confirmation before attacking"

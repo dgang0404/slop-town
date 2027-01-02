@@ -128,6 +128,9 @@ func TestAdultPacksAsk(t *testing.T) {
 	if run("pack late-pack\nyes\nsee the town\n"); !slices.Contains(p.packs, "late-pack") || !adultRemembered() {
 		t.Fatal(p.packs)
 	}
+	if run("pack late-pack\npack day-pack\nsurprise me\n"); !slices.Contains(p.packs, "late-pack") || !slices.Contains(p.packs, "day-pack") {
+		t.Fatal("Surprise me lost selected packs", p.packs)
+	}
 	if out := run("pack late-pack\npack late-pack\nsee the town\n"); strings.Contains(out, adultQuestion) || len(p.packs) != 0 {
 		t.Fatal("asked again, or wouldn't untick", p.packs, out)
 	}
@@ -173,5 +176,22 @@ func TestEraAndClimateInTheMenu(t *testing.T) {
 	}
 	if era.set(&p, "jurassic") == nil || climate.set(&p, "balmy") == nil {
 		t.Fatal("a pick not on the list was taken")
+	}
+}
+
+func TestSurpriseKeepsCombatPacks(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Chdir("../..")
+	save := filepath.Join(t.TempDir(), "surprise.sqlite")
+	out := playSave(t, save, "pack brawler\nyes\npack magic\nsurprise me\njob seed\nquit\n")
+	town := townInSave(t, save)
+	if !town.CombatSportAvailable() || town.Content == nil || !slices.Contains(town.Content.Themes, simulation.ThemeMagic) || !strings.Contains(out, packSummary(town)) {
+		t.Fatal("missing combat packs in preview or save", packSummary(town))
+	}
+	again := playSave(t, save, "switch to gas\ncombat sport 5\nleave\nquit\n")
+	for _, want := range []string{"Gas, shield", "Round 1.", "Cast at "} {
+		if !strings.Contains(again, want) {
+			t.Fatalf("missing %q on reload: %s", want, again[max(0, len(again)-1200):])
+		}
 	}
 }

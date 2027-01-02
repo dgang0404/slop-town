@@ -49,6 +49,7 @@ func chooseTown(setup *simulation.TownSetup, scope simulation.Scope, seed int64,
 		*took = time.Since(started)
 		fmt.Fprintf(out, "A look at your town (seed %d)\n", seed)
 		lines, note := c.Preview(), ""
+		lines = append([]string{packSummary(c.Town())}, lines...)
 		if !echo { // make_time.go
 			lines = append([]string{"It took " + madeInWords(*took) + " to make."}, lines...)
 		}
