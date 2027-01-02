@@ -312,7 +312,7 @@ func (b *Town) AvailableActions(scope Scope, actorID string) ([]ActionOption, er
 		if b.canWatchSport(actorID, name) {
 			add(ActionSport, ActionArgs{Body: name + " watch"})
 		}
-		if b.sportOffered(actorID, name) {
+		if b.sportOffered(actorID, name) && (soloSport(name) || b.sportPartner(actorID, name, b.now) != "") {
 			add(ActionSport, ActionArgs{Body: name})
 		}
 	}

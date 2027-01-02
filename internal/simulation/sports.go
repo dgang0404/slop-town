@@ -245,7 +245,8 @@ func (b *Town) sportPartner(id, name string, t int64) string {
 		return ""
 	}
 	var others []string
-	for other, e := range b.Entities {
+	for _, other := range b.idsOfKind(Actor) {
+		e := b.Entities[other]
 		if streetGame(name) && (!b.isChild(other) || !inReach(b.Entities[id].Placement.Cell, e.Placement.Cell) && e.Placement.Cell != b.Entities[id].Placement.Cell) {
 			continue
 		}

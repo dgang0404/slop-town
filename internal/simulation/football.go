@@ -425,7 +425,8 @@ func (b *Town) footballOffered(id string) bool {
 	if _, ok := b.footballPitch(b.Entities[id].Placement.Cell); !ok {
 		return false
 	}
-	return len(b.footballCompany(id, b.now)) > 0
+	yes, _ := b.footballAnswers(id, b.now, false)
+	return len(yes) > 0
 }
 
 // footballFor is the game this person can answer or join: an invitation to

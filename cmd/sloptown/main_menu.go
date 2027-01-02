@@ -111,6 +111,10 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	hikes, going := parted(kinds["going"], is("hike"))
 	boxing, going := parted(going, is("go to fight night"))
 	larder, going := parted(going, is("go to my larder"))
+	if s.web != nil {
+		// The map toolbar already has a dedicated Go home button.
+		going = slices.DeleteFunc(going, is("go home"))
+	}
 	places := goMenu(scene, town, options, going)
 	if town != nil && !scene.InAFight(town) && !scene.Down(town) {
 		if m := magicMenu(scene, town, options); len(m.items) > 0 {
@@ -188,11 +192,13 @@ func (s townSession) mainMenu(scene simulation.Scene, options []simulation.Actio
 	if items := buildingMenu(scene, town, options, build); len(items) > 0 {
 		free = append(free, opens("Building", "plots, plans and work on site", items))
 	}
-	sports := gamesMenu(options, kinds["games"])
+	sports := kinds["games"]
 	if town.CombatSportAvailable() {
 		sports = append([]menuChoice{combatSportMenu()}, sports...)
 	}
-	free = append(free, opens("Games and sport", "cards, board games and sport", sports))
+	if len(sports) > 0 {
+		free = append(free, opens("Games and sport", "games you can play or watch now", sports))
+	}
 	for _, hike := range hikes {
 		hike.label = "Hike to the edge of town" + noteMark + "follow the trail on foot"
 		free = append(free, hike)
@@ -472,7 +478,7 @@ func goMenu(scene simulation.Scene, town *simulation.Town, options []simulation.
 		var travel []menuChoice
 		for _, st := range m.Streets {
 			for _, p := range st.Places {
-				if p.Here {
+				if p.Here || p.Ref == "home" || strings.HasPrefix(p.Name, "home:") {
 					continue
 				}
 				travel = append(travel, explained("Travel to "+p.Tag+" · "+p.Name+" · "+st.Name, "travel to "+p.Tag, "skip the walk, to a place you've been"))
@@ -499,7 +505,7 @@ func knownPlaces(scene simulation.Scene, have []menuChoice) []menuChoice {
 	var out []menuChoice
 	for _, st := range scene.TownMap.Streets {
 		for _, p := range st.Places {
-			if p.Here || strings.HasPrefix(p.Name, "home:") {
+			if p.Here || p.Ref == "home" || strings.HasPrefix(p.Name, "home:") {
 				continue
 			}
 			value := "go into " + p.Name
@@ -553,13 +559,6 @@ func workMenu(scene simulation.Scene, town *simulation.Town, options []simulatio
 	}
 	return append(items, explained("My hours today", "shift", "when your shift starts and ends, and what there is to do on it"),
 		explained("How my work plays", "job", "what your job's work is, and its game"))
-}
-
-func gamesMenu(options []simulation.ActionOption, games []menuChoice) []menuChoice {
-	if len(games) == 0 {
-		return []menuChoice{howTo("games")} // Never an empty list.
-	}
-	return slices.Clone(games) // The sports field is under Go somewhere, a place like any other.
 }
 
 // How to play, a subject at a time. Every answer says which button or command

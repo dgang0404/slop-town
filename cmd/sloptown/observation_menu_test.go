@@ -16,6 +16,7 @@ func TestObservationMenu(t *testing.T) {
 		t.Fatalf("%+v", m)
 	}
 	scene.FastTravel = true
+	scene.TownMap.Streets[0].Places = append(scene.TownMap.Streets[0].Places, simulation.MapPlace{Ref: "home", Tag: "1", Name: "home: your apartment"})
 	if m = goMenu(scene, nil, options, nil); len(m) != 2 || m[0].value != "go into the inn" || m[1].value != "travel to 2" {
 		t.Fatalf("%+v", m)
 	}

@@ -36,3 +36,32 @@ func TestShortFieldGames(t *testing.T) {
 		}
 	}
 }
+
+func TestSportsWithNoPartner(t *testing.T) {
+	b, _ := sportPair(t, "hockey")
+	me := b.playerID()
+	for _, id := range b.idsOfKind(Actor) {
+		if id != me {
+			e := b.Entities[id]
+			e.Asleep = true
+			b.Entities[id] = e
+		}
+	}
+	options, err := b.AvailableActions(Scope{b.WorldID, "main"}, me)
+	if err != nil {
+		t.Fatal(err)
+	}
+	solo := false
+	for _, o := range options {
+		if o.Action != ActionSport {
+			continue
+		}
+		if !soloSport(o.Args.Body) {
+			t.Errorf("offered %s without another player", o.Args.Body)
+		}
+		solo = true
+	}
+	if !solo {
+		t.Fatal("missing solo sports")
+	}
+}

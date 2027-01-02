@@ -165,7 +165,8 @@ func (b *Town) cricketOffered(id string) bool {
 	if g != nil {
 		return false
 	}
-	return len(b.cricketCompany(id, b.now)) > 0
+	yes, _ := b.cricketAnswers(id, b.now, false)
+	return len(yes) > 0
 }
 
 // cricketFor is the match this person can answer or join: an invitation to

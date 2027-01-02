@@ -2129,3 +2129,5 @@ match with Change magic. The reload check selects Water before Gas
 so that a randomly drawn Gas character also has a real change to make.
 
 Hard travel check on seed 42 saw three speed boosts, two teleports and one flight by tick 335. Build, vet and focused short tests passed.
+
+Play hides empty Games and sport menus and redundant Home trips. Offers check willingness, including football and cricket. Build, vet and focused short tests passed. The earlier long run still failed in shift trading, repairs, shelter and archery.
