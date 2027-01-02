@@ -35,6 +35,12 @@ func TestCrowdedPassage(t *testing.T) {
 	if b.Entities[e.yieldID].Placement.Cell != dest {
 		t.Fatal("moved before accepting")
 	}
+	// Making room must not move a participant out of a live contest.
+	b.Contests = map[string]Contest{"archery": {Name: "archery", Players: [2]string{e.yieldID}}}
+	if step, _ := b.move(id, b.Entities[id], dir); step.yieldID == e.yieldID {
+		t.Fatal("displaced an archer")
+	}
+	b.Contests = nil
 	b.Fights = []Fight{{Attacker: others[0], Victim: others[1], Tick: b.now}}
 	if _, fail := b.move(id, b.Entities[id], dir); fail == nil {
 		t.Fatal("walked into a fight")

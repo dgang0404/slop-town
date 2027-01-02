@@ -2165,3 +2165,15 @@ Build, vet and 52 focused short tests passed. The browser preview confirmed
 Brawler and Magic with fighting off. Movement powers opened with travel
 hints. A save with all packs and fighting off retained Gas on reload.
 GitHub rejected HTTPS and SSH authentication during the push check.
+
+### Four failures after the street changes
+
+All four failures reproduced together on 051bcb04. The evening class had
+four attendees. The invalid archery player was a second participant two
+steps from the field, outside the permitted one-step reach. On a full
+square, passage could swap a passer-by with someone playing a game.
+The simulation now skips active players when looking for someone to
+make room. TestCrowdedPassage checks the exchange directly.
+
+Build and vet passed. Both crowded passage tests and the evening class
+simulation passed with contest validation intact.

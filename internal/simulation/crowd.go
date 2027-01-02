@@ -51,7 +51,7 @@ func (b *Town) passage(id string, from, to CellPosition) (string, *actionFailure
 			return "", &actionFailure{"movement_blocked", "There's a fight there. You can join in from beside them."}
 		}
 		n++
-		if yield == "" && other != b.playerID() && e.aware() && !e.Seated && e.BusyWith == "" && e.HeldUntil <= b.now {
+		if yield == "" && other != b.playerID() && e.aware() && !e.Seated && e.BusyWith == "" && e.HeldUntil <= b.now && b.gameOf(other) == "" {
 			yield = other
 		}
 	}
