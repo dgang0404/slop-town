@@ -2131,3 +2131,23 @@ so that a randomly drawn Gas character also has a real change to make.
 Hard travel check on seed 42 saw three speed boosts, two teleports and one flight by tick 335. Build, vet and focused short tests passed.
 
 Play hides empty Games and sport menus and redundant Home trips. Offers check willingness, including football and cricket. Build, vet and focused short tests passed. The earlier long run still failed in shift trading, repairs, shelter and archery.
+
+### Three Surprise me choices
+
+New game opens with three buttons. Each draws a fresh seed for the
+remaining choices. 18+ includes every playable installed pack after
+adult confirmation. Standard includes all non-adult packs. Wholesome
+Surprise includes those same packs and turns fighting off for that town.
+This choice applies to players and townsfolk and survives saving.
+Character age has no effect on this rule. Returning from the preview
+to manual setup restores normal combat. Use See the town for a custom
+selection. The plain typed command “surprise me” retains chosen packs.
+
+In disposable browser towns, Wholesome Surprise listed Bug Collector,
+Building, Magic and Murder Mystery and confirmed fighting was off. The
+18+ preview listed all ten packs. Free time → Games and sport → Combat
+sports → 5 against 5 opened a match with Change magic available.
+
+Build, vet and 48 focused short tests passed, including save and reload,
+adult confirmation, manual setup, attack rules, keyboard and web controls.
+No printout replays were run.

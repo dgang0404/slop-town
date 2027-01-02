@@ -100,7 +100,7 @@ type Blow struct {
 	Shot    bool   `json:",omitempty"` // From a distance (brawl_arms.go).
 }
 
-func (b *Town) brawls() bool { return b.allows(ThemeBrawl) }
+func (b *Town) brawls() bool { return !b.NoFights && b.allows(ThemeBrawl) }
 
 func (b *Town) mostHealth() int {
 	if b.spells() {

@@ -158,3 +158,21 @@ func TestCombatFatigue(t *testing.T) {
 		}
 	}
 }
+
+func TestWholesomeSurpriseFights(t *testing.T) {
+	b := villageAt(t, Hard, 42).town
+	player, other := b.playerID(), b.TownsfolkID(1)
+	moveTo(b, other, Placement{Cell: b.Entities[player].Placement.Cell})
+	for _, pair := range [][2]string{{player, other}, {other, player}} {
+		view := Observation{ObserverID: pair[0], Targets: []ObservedTarget{{Ref: pair[1]}}}
+		actor := b.Entities[pair[0]]
+		b.NoFights = true
+		if _, failure := b.attack(view, actor, pair[1], false); failure == nil {
+			t.Fatal("allowed attack", pair)
+		}
+		b.NoFights = false
+		if _, failure := b.attack(view, actor, pair[1], false); failure != nil {
+			t.Fatal("ordinary attack", pair, failure)
+		}
+	}
+}

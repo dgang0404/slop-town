@@ -83,6 +83,9 @@ func atLeastOne(n int) int { return max(n, 1) }
 
 // attack is one blow at someone within reach.
 func (b *Town) attack(view Observation, actor SpatialEntity, target string, heavy bool) (spatialEffect, *actionFailure) {
+	if b.NoFights {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "Fighting is off in this town."}
+	}
 	them := b.Entities[target]
 	if target == view.ObserverID || them.Kind != Actor {
 		return spatialEffect{}, b.invalidRequest("fail-attack-who", "You can only attack a person.")

@@ -59,7 +59,7 @@ func TestEveryNewGamePick(t *testing.T) {
 	choices := newGameChoices()
 	p := &newGamePicks{seed: 42, businesses: -1, step: -1}
 	top := p.menu(choices)
-	if top[0].value != surpriseWord || top[1].value != everythingWord {
+	if top[0].value != allPacksWord || top[1].value != standardWord || top[2].value != peacefulWord || top[3].value != everythingWord {
 		t.Fatal(top)
 	}
 	for _, c := range choices {
@@ -192,6 +192,39 @@ func TestSurpriseKeepsCombatPacks(t *testing.T) {
 	for _, want := range []string{"Gas, shield", "Round 1.", "Cast at "} {
 		if !strings.Contains(again, want) {
 			t.Fatalf("missing %q on reload: %s", want, again[max(0, len(again)-1200):])
+		}
+	}
+}
+
+func TestSurprisePresets(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Chdir("../..")
+	for _, tc := range []struct {
+		commands     string
+		adult, peace bool
+	}{
+		{allPacksWord + "\nno\n" + standardWord, false, false},
+		{allPacksWord + "\nyes", true, false},
+		{standardWord, false, false},
+		{peacefulWord, false, true},
+		{peacefulWord + "\n" + changeWord + "\n" + makeTownWord, false, false},
+	} {
+		save := filepath.Join(t.TempDir(), "test.sqlite")
+		out := playSave(t, save, tc.commands+"\njob seed\nquit\n")
+		town := townInSave(t, save)
+		if town.NoFights != tc.peace || !strings.Contains(out, packSummary(town)) || town.Content == nil {
+			t.Fatal(tc, packSummary(town))
+		}
+		for _, m := range offeredPacks() {
+			found := false
+			for _, p := range town.Content.Packs {
+				if p.ID == m.ID {
+					found = true
+				}
+			}
+			if found != (tc.adult || !m.Adult) {
+				t.Fatal(tc, m.ID, packSummary(town))
+			}
 		}
 	}
 }

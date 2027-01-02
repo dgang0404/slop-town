@@ -36,7 +36,7 @@ func formInput(t *testing.T, keys ...any) *lineInput {
 
 // toFold is the keys that open one of the folded headings.
 func toFold(fold string) (keys []any) {
-	for _, f := range (&newGamePicks{businesses: -1}).form(newGameChoices()).Fields {
+	for _, f := range (&newGamePicks{businesses: -1}).form(newGameChoices()).Fields[1:] {
 		if f.Title == fold {
 			break
 		}
@@ -68,7 +68,7 @@ func TestStartFormKeys(t *testing.T) {
 		"down and enter alone": {[]any{down, down, enter, down, enter, enter}, func(p *newGamePicks) bool { return p.businesses == 11 }},
 	} {
 		p := &newGamePicks{seed: 1, businesses: -1}
-		if err := p.choose(formInput(t, tc.keys...), io.Discard, false); err != errLeft || !tc.check(p) {
+		if err := p.choose(formInput(t, append([]any{down}, tc.keys...)...), io.Discard, false); err != errLeft || !tc.check(p) {
 			t.Errorf("%s: %+v %v", name, p, err)
 		}
 	}
@@ -93,7 +93,16 @@ func TestStartFormIsTheMenu(t *testing.T) {
 	choices := newGameChoices()
 	p := &newGamePicks{seed: 5, businesses: -1}
 	var all []view.StartField
-	for _, f := range p.form(choices).Fields {
+	fields := p.form(choices).Fields
+	if fields[0].Title != "Surprise me" || len(fields[0].Options) != 3 {
+		t.Fatal(fields[0])
+	}
+	for i, o := range fields[0].Options {
+		if !o.Action || o.Value != surprises[i].value {
+			t.Fatal(o)
+		}
+	}
+	for _, f := range fields[1:] {
 		if all = append(all, f.Fields...); f.Fields == nil {
 			all = append(all, f)
 		}

@@ -73,12 +73,12 @@ func TestThePageStartsTheGame(t *testing.T) {
 	}
 	get("/view", &page)
 	get("/menu", &menu)
-	if !page.Starting || !slices.Contains(values(), "surprise me") || !slices.Contains(values(), "size town") {
+	if !page.Starting || !slices.Contains(values(), standardWord) || !slices.Contains(values(), "size town") {
 		t.Fatal("not the new-game menu", page, values())
 	}
 	var form view.StartForm
 	send("size 12")
-	if get("/start", &form); form.Page != "choices" || form.Title != startTitle || form.Fields[1].Says != "12 people" || !form.Fields[1].Number.On {
+	if get("/start", &form); form.Page != "choices" || form.Title != startTitle || form.Fields[0].Title != "Surprise me" || form.Fields[2].Says != "12 people" || !form.Fields[2].Number.On {
 		t.Fatal("not the start screen", form)
 	}
 	send("see the town")

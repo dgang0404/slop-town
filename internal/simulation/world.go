@@ -662,6 +662,7 @@ type Town struct {
 	MinuteClock          bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 	ClockRules           int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 	Difficulty           string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
+	NoFights             bool                       `json:",omitempty"` // Only the peaceful Surprise me preset.
 	Vegan                bool                       `json:",omitempty"` // All its food is vegan (vegan.go).
 	Self                 *Self                      `json:",omitempty"` // Who the player asked to be, or nil (self.go).
 	Contests             map[string]Contest         `json:",omitempty"`
@@ -714,7 +715,8 @@ type TownSetup struct {
 	Self       *Self
 	Identities func() ([]catalog.CastIdentity, []string, error) `json:"-"` // The identities and attractions to choose from.
 	// Vegan is a town whose food is all vegan, for everyone in it (vegan.go).
-	Vegan bool
+	Vegan    bool
+	NoFights bool
 	// Era is historical, present or future, or Setting one of the catalog's
 	// settings, and Climate cold, temperate, hot, dry or wet; the seed picks
 	// whichever is empty (setting_era.go, scenery.go).
@@ -810,6 +812,7 @@ func (setup TownSetup) Generate(worldID string, clock *Timeline) (*Town, error) 
 	b, err := setup.generate(worldID, clock)
 	if err == nil && b != nil {
 		b.Vegan = setup.Vegan
+		b.NoFights = setup.NoFights
 	}
 	if err == nil && b != nil {
 		b.MinuteClock, b.ClockRules = true, latestClockRules

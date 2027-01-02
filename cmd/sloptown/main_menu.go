@@ -678,14 +678,18 @@ func switchMenu(names []string) []menuChoice {
 
 // Use the save's selection. An installed pack need not be active here.
 func packSummary(town *simulation.Town) string {
+	suffix := ""
+	if town != nil && town.NoFights {
+		suffix = " Fighting is off in this town."
+	}
 	if town == nil || town.Content == nil || len(town.Content.Packs) == 0 {
-		return "This town uses the base game alone."
+		return "This town uses the base game alone." + suffix
 	}
 	var ids []string
 	for _, p := range town.Content.Packs {
 		ids = append(ids, p.ID)
 	}
-	return "Packs in this town: " + packList(ids) + "."
+	return "Packs in this town: " + packList(ids) + "." + suffix
 }
 
 func townActivities(town *simulation.Town) string {

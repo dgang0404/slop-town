@@ -217,6 +217,11 @@ func (p *newGamePicks) form(choices []newGameChoice) *view.StartForm {
 		return &view.StartForm{Page: "adult", Title: adultQuestion, Buttons: []view.StartOption{{Label: "Yes, I am 18 or over", Value: "yes"}, {Label: "No", Value: "no"}}}
 	}
 	f := &view.StartForm{Page: "choices", Title: startTitle, Note: p.note}
+	quick := view.StartField{Title: "Surprise me", Says: "Everything else comes from the seed", Many: true}
+	for _, c := range surprises {
+		quick.Options = append(quick.Options, view.StartOption{Label: c.label, Value: c.value, Action: true})
+	}
+	f.Fields = append(f.Fields, quick)
 	for _, c := range choices {
 		if c.word == "background" { // Who they are comes before what they do.
 			f.Fields = append(f.Fields, foldField(p, choices, foldIdentity))
@@ -259,7 +264,7 @@ func (p *newGamePicks) form(choices []newGameChoice) *view.StartForm {
 	if len(packs.Options) > 0 {
 		f.Fields = append(f.Fields, packs)
 	}
-	f.Buttons = []view.StartOption{{Label: "See the town", Value: makeTownWord, Main: true}, {Label: "Surprise me", Value: surpriseWord}, {Label: "Leave the game", Value: "quit"}}
+	f.Buttons = []view.StartOption{{Label: "See the town", Value: makeTownWord, Main: true}, {Label: "Leave the game", Value: "quit"}}
 	return f
 }
 

@@ -27,6 +27,7 @@ import (
 
 // newGamePicks is what has been chosen so far. Empty is the seed's choice.
 type newGamePicks struct {
+	noFights                             bool
 	seed                                 int64
 	town                                 string // As -town takes it.
 	difficulty, food, background, reason string
@@ -398,7 +399,7 @@ func (p *newGamePicks) menu(choices []newGameChoice) []menuChoice {
 	if p.step == len(choices) {
 		return append(p.packMenu(), stop)
 	}
-	out := []menuChoice{{label: "Surprise me", value: surpriseWord}, {label: "Choose everything", value: everythingWord}, {label: "See the town", value: makeTownWord}}
+	out := append(slices.Clone(surprises), menuChoice{label: "Choose everything", value: everythingWord}, menuChoice{label: "See the town", value: makeTownWord})
 	for _, c := range choices {
 		if c.fold == "" {
 			out = append(out, menuChoice{label: c.says(p) + "…", items: c.menu()})
@@ -417,6 +418,41 @@ func (p *newGamePicks) menu(choices []newGameChoice) []menuChoice {
 		out = append(out, menuChoice{label: p.packsSay() + "…", items: packs})
 	}
 	return append(out, menuChoice{label: "Leave the game", value: "quit"})
+}
+
+const (
+	allPacksWord = "surprise me 18+"
+	peacefulWord = "wholesome surprise"
+	standardWord = "surprise me standard"
+)
+
+var surprises = []menuChoice{
+	{label: "18+ · All packs", value: allPacksWord},
+	{label: "Standard · Non-adult packs", value: standardWord},
+	{label: "Wholesome Surprise · Non-adult packs, no fighting", value: peacefulWord},
+}
+
+func (p *newGamePicks) surprise(word string) error {
+	offered := offeredPacks()
+	allowed := make(map[string]bool)
+	for _, m := range offered {
+		allowed[m.ID] = word == allPacksWord || !m.Adult
+	}
+	var packs []string
+	for _, m := range offered {
+		if allowed[m.ID] && !slices.ContainsFunc(packNeeds(m.ID, nil), func(id string) bool { return !allowed[id] }) {
+			packs = append(packs, m.ID)
+		}
+	}
+	lists, err := composePacks(packs)
+	if err != nil {
+		return err
+	}
+	if word != allPacksWord && contentNeedsAdult(lists) {
+		return errors.New("These packs require adult content.")
+	}
+	*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup, packs: packs, noFights: word == peacefulWord}
+	return nil
 }
 
 const (
@@ -457,6 +493,9 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 	list := func() {
 		fmt.Fprint(out, startTitle+"\n\n")
 		fmt.Fprintln(out, "A new game")
+		for _, option := range surprises {
+			fmt.Fprintf(out, "  %s — %s\n", option.value, option.label)
+		}
 		for _, c := range choices {
 			if c.fold == "" || c.now(p) != "" {
 				fmt.Fprintln(out, "  "+c.says(p))
@@ -506,7 +545,8 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 		said := strings.Join(strings.Fields(strings.ToLower(line)), " ")
 		word, value, _ := strings.Cut(said, " ")
 		at := slices.IndexFunc(choices, func(c newGameChoice) bool { return c.word == word && value != "" })
-		mine := p.asking != "" || at >= 0 || (word == "pack" || word == bundleWord) && value != "" || slices.Contains([]string{surpriseWord, everythingWord, makeTownWord}, said)
+		preset := slices.ContainsFunc(surprises, func(c menuChoice) bool { return c.value == said })
+		mine := preset || p.asking != "" || at >= 0 || (word == "pack" || word == bundleWord) && value != "" || slices.Contains([]string{surpriseWord, everythingWord, makeTownWord}, said)
 		if mine && echo {
 			fmt.Fprintln(out, "> "+strings.TrimSpace(line)) // As the player typed it.
 		}
@@ -521,8 +561,24 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			if err := rememberAdult(); err != nil {
 				return err
 			}
-			say(p.tick(id))
-			choices = newGameChoices(p.packs...)
+			if id != allPacksWord {
+				say(p.tick(id))
+				choices = newGameChoices(p.packs...)
+				continue
+			}
+			said = id
+			fallthrough
+		case preset:
+			if said == allPacksWord && !adultRemembered() {
+				p.asking = said
+				say(adultQuestion)
+				continue
+			}
+			if err := p.surprise(said); err != nil {
+				say(err.Error())
+				continue
+			}
+			return nil
 		case said == surpriseWord:
 			*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup, packs: p.packs}
 			return nil
@@ -599,6 +655,7 @@ func (p *newGamePicks) apply() error {
 		return err
 	}
 	s := p.setup
+	s.NoFights = p.noFights
 	s.Town, s.Population, s.Content = size, population, lists
 	s.Difficulty, s.Vegan = p.difficulty, p.food == "vegan"
 	s.Era, s.Setting = splitEra(p.era) // era_climate.go
@@ -634,6 +691,11 @@ func (p *newGamePicks) newGame(scope simulation.Scope, in *lineInput, out io.Wri
 		}
 		if !errors.Is(err, errChange) {
 			return seed, line, err
+		}
+		// Leaving the preset for manual choices restores ordinary combat.
+		if p.noFights {
+			p.note = "Manual setup allows fighting. Choose Wholesome Surprise again for a town without fights."
+			p.noFights = false
 		}
 	}
 }
