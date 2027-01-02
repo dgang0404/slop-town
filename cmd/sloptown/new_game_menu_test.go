@@ -207,13 +207,26 @@ func TestSurprisePresets(t *testing.T) {
 		{allPacksWord + "\nyes", true, false},
 		{standardWord, false, false},
 		{peacefulWord, false, true},
-		{peacefulWord + "\n" + changeWord + "\n" + makeTownWord, false, false},
+		{peacefulWord + "\n" + changeWord + "\n" + makeTownWord, false, true},
+		{peacefulWord + "\n" + changeWord + "\nfighting seed\n" + makeTownWord, false, false},
+		{allPacksWord + "\n" + changeWord + "\nfighting off\n" + makeTownWord, true, true},
 	} {
 		save := filepath.Join(t.TempDir(), "test.sqlite")
 		out := playSave(t, save, tc.commands+"\njob seed\nquit\n")
 		town := townInSave(t, save)
 		if town.NoFights != tc.peace || !strings.Contains(out, packSummary(town)) || town.Content == nil {
 			t.Fatal(tc, packSummary(town))
+		}
+		if tc.adult && tc.peace {
+			if town.CombatSportAvailable() || strings.Contains(townActivities(town), "Combat sports") {
+				t.Fatal("peaceful town offered fights")
+			}
+			again := playSave(t, save, "switch to water\nswitch to gas\nquit\n")
+			reloaded := townInSave(t, save)
+			f := reloaded.Entities["town/player"].Fighter
+			if f == nil || f.Kind != "gas" || !reloaded.NoFights {
+				t.Fatal("movement magic lost after reload", again[max(0, len(again)-500):])
+			}
 		}
 		for _, m := range offeredPacks() {
 			found := false

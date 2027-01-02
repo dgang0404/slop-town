@@ -144,7 +144,7 @@ func startGroup(word string) string {
 	switch word {
 	case "background", "reason":
 		return "You"
-	case "difficulty":
+	case "difficulty", "fighting":
 		return "How it plays"
 	}
 	return "The town"

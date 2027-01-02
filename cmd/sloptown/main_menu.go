@@ -704,7 +704,7 @@ func townActivities(town *simulation.Town) string {
 	if town.Builds() && town.Council != nil {
 		lines = append(lines, "Building — Choose Free time, then Building for the "+town.Council.Hall+" and its hours. Visit while it’s open to ask for a plot. Check Building again for the meeting date or your plans. Once approved, go to your plot in daylight and build with the supplies delivered there.")
 	}
-	if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
+	if !town.NoFights && slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
 		lines = append(lines, "Combat sports — Choose Free time → Games and sport → Combat sports to practise anywhere.", "Boxing — Listen for word of fight night. Choose Free time → Go to fight night after the announcement. At the ring choose Put my name down to box. An opponent must be free. Boxing is fists only. During a bout, choose Fight.")
 	}
 	if slices.Contains(ids, "bug-collector") {
@@ -715,7 +715,11 @@ func townActivities(town *simulation.Town) string {
 	}
 	if slices.Contains(town.Content.Themes, simulation.ThemeMagic) {
 		if slices.Contains(town.Content.Themes, simulation.ThemeBrawl) {
-			lines = append(lines, "Magic — Movement powers → Change magic lets you switch. Choose Fire for speed or Gas to fly outdoors. Pick a person to cast. In a fight, choose Fight for spells, powers and defence.")
+			hint := "Magic — Movement powers → Change magic lets you switch. Choose Fire for speed, Gas to fly outdoors or Electric to teleport."
+			if !town.NoFights {
+				hint += " Pick a person to cast. In a fight, choose Fight for spells, powers and defence."
+			}
+			lines = append(lines, hint)
 		} else {
 			lines = append(lines, "Magic — This changes the town and its stories. Combat spells need the brawler pack as well.")
 		}
@@ -766,6 +770,18 @@ func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 	if kind == "" {
 		return menuChoice{}
 	}
+	hint := func(k string) string {
+		if town.NoFights {
+			switch k {
+			case "fire", "electric":
+			case "gas":
+				return "fly outdoors"
+			default:
+				return "choose Fire, Gas or Electric to travel"
+			}
+		}
+		return magicHint(k)
+	}
 	var powers, places, changes []menuChoice
 	for _, o := range options {
 		switch o.Action {
@@ -774,7 +790,10 @@ func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 			land.stay = true
 			powers = append(powers, land)
 		case simulation.ActionSwitch:
-			change := explained("Switch to "+o.Args.Body, actionCommand(o), magicHint(o.Args.Body))
+			if town.NoFights && o.Args.Body != "fire" && o.Args.Body != "gas" && o.Args.Body != "electric" {
+				continue
+			}
+			change := explained("Switch to "+o.Args.Body, actionCommand(o), hint(o.Args.Body))
 			change.stay = true
 			changes = append(changes, change)
 		case simulation.ActionPower:
@@ -794,7 +813,7 @@ func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 						}
 					}
 				}
-				power := explained(label, "power", magicHint(kind))
+				power := explained(label, "power", hint(kind))
 				power.stay = true
 				powers = append(powers, power)
 			}
@@ -807,9 +826,9 @@ func magicMenu(scene simulation.Scene, town *simulation.Town, options []simulati
 		powers = append(powers, explained("Go outside to fly", "go out", "then choose Fly"))
 	}
 	if len(changes) > 0 {
-		powers = append(powers, opens("Change magic — using "+kind, magicHint(kind), changes))
+		powers = append(powers, opens("Change magic — using "+kind, hint(kind), changes))
 	}
-	return opens("Magic", magicHint(kind), powers)
+	return opens("Magic", hint(kind), powers)
 }
 
 func magicHint(kind string) string {

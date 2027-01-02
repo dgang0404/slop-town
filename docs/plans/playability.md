@@ -2140,7 +2140,7 @@ adult confirmation. Standard includes all non-adult packs. Wholesome
 Surprise includes those same packs and turns fighting off for that town.
 This choice applies to players and townsfolk and survives saving.
 Character age has no effect on this rule. Returning from the preview
-to manual setup restores normal combat. Use See the town for a custom
+to manual setup keeps the selected rule until you change it. Use See the town for a custom
 selection. The plain typed command “surprise me” retains chosen packs.
 
 In disposable browser towns, Wholesome Surprise listed Bug Collector,
@@ -2151,3 +2151,17 @@ sports → 5 against 5 opened a match with Change magic available.
 Build, vet and 48 focused short tests passed, including save and reload,
 adult confirmation, manual setup, attack rules, keyboard and web controls.
 No printout replays were run.
+
+### Manual fighting choice
+
+New game → How it plays → Fighting offers Fighting allowed (default)
+and No fighting. Pick either independently of age, difficulty and packs,
+including 18+ packs. No fighting blocks attacks and hostile spells for
+everyone and removes boxing and combat sports. Brawler with Magic still
+supports Fire speed, Gas flight and Electric teleportation. This setting
+does not remove Murder Mystery or filter stories about violence.
+
+Build, vet and 52 focused short tests passed. The browser preview confirmed
+Brawler and Magic with fighting off. Movement powers opened with travel
+hints. A save with all packs and fighting off retained Gas on reload.
+GitHub rejected HTTPS and SSH authentication during the push check.

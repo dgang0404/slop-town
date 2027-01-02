@@ -662,7 +662,7 @@ type Town struct {
 	MinuteClock          bool                       `json:",omitempty"` // One turn is one minute, from 7:00 on day one. Otherwise a day is 24 turns.
 	ClockRules           int                        `json:",omitempty"` // On the minute clock, how many turn-counted rules run on town time instead.
 	Difficulty           string                     `json:",omitempty"` // Easy, hard or super-hard. Medium is saved as empty, as in older saves.
-	NoFights             bool                       `json:",omitempty"` // Only the peaceful Surprise me preset.
+	NoFights             bool                       `json:",omitempty"` // Optional town rule, independent of age and packs.
 	Vegan                bool                       `json:",omitempty"` // All its food is vegan (vegan.go).
 	Self                 *Self                      `json:",omitempty"` // Who the player asked to be, or nil (self.go).
 	Contests             map[string]Contest         `json:",omitempty"`

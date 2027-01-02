@@ -27,7 +27,7 @@ import (
 
 // newGamePicks is what has been chosen so far. Empty is the seed's choice.
 type newGamePicks struct {
-	noFights                             bool
+	fighting                             string
 	seed                                 int64
 	town                                 string // As -town takes it.
 	difficulty, food, background, reason string
@@ -124,6 +124,8 @@ func newGameChoices(packs ...string) []newGameChoice {
 		}
 		return set(p, v)
 	}
+	fighting := newGameChoice{word: "fighting", title: "Fighting", usual: "Fighting allowed", options: []newGameOption{{"No fighting", "off"}}, explain: "Applies to everyone in town. You can still choose any packs."}
+	fighting.now, fighting.set = pick(func(p *newGamePicks) *string { return &p.fighting }, fighting.options)
 	food := newGameChoice{word: "food", title: "Food", options: foods}
 	food.now, food.set = pick(func(p *newGamePicks) *string { return &p.food }, foods)
 	background := newGameChoice{word: "background", title: "Who you are", options: backgrounds}
@@ -209,7 +211,7 @@ func newGameChoices(packs ...string) []newGameChoice {
 				p.businesses = n
 				return nil
 			}},
-		eraChoice(), climateChoice(), regionChoice(), yearChoice(), startsChoice(), talkChoice(), grewUpChoice(), food, level, background, reason, figureChoice(),
+		eraChoice(), climateChoice(), regionChoice(), yearChoice(), startsChoice(), talkChoice(), grewUpChoice(), food, level, fighting, background, reason, figureChoice(),
 	}, slices.Concat(rowdyChoices(packs), speechChoices(packs), selfChoices(packs))...)
 }
 
@@ -451,7 +453,10 @@ func (p *newGamePicks) surprise(word string) error {
 	if word != allPacksWord && contentNeedsAdult(lists) {
 		return errors.New("These packs require adult content.")
 	}
-	*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup, packs: packs, noFights: word == peacefulWord}
+	*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup, packs: packs}
+	if word == peacefulWord {
+		p.fighting = "off"
+	}
 	return nil
 }
 
@@ -580,7 +585,7 @@ func (p *newGamePicks) choose(in *lineInput, out io.Writer, echo bool) error {
 			}
 			return nil
 		case said == surpriseWord:
-			*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup, packs: p.packs}
+			*p = newGamePicks{seed: newSeed(), businesses: -1, setup: p.setup, packs: p.packs, fighting: p.fighting}
 			return nil
 		case said == everythingWord:
 			if p.step = 0; !in.quiet() { // The form shows every choice already.
@@ -655,7 +660,7 @@ func (p *newGamePicks) apply() error {
 		return err
 	}
 	s := p.setup
-	s.NoFights = p.noFights
+	s.NoFights = p.fighting == "off"
 	s.Town, s.Population, s.Content = size, population, lists
 	s.Difficulty, s.Vegan = p.difficulty, p.food == "vegan"
 	s.Era, s.Setting = splitEra(p.era) // era_climate.go
@@ -691,11 +696,6 @@ func (p *newGamePicks) newGame(scope simulation.Scope, in *lineInput, out io.Wri
 		}
 		if !errors.Is(err, errChange) {
 			return seed, line, err
-		}
-		// Leaving the preset for manual choices restores ordinary combat.
-		if p.noFights {
-			p.note = "Manual setup allows fighting. Choose Wholesome Surprise again for a town without fights."
-			p.noFights = false
 		}
 	}
 }

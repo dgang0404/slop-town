@@ -96,8 +96,8 @@ func (b *Town) moreActions(view Observation, add, offer func(ActionKind, ActionA
 		if b.canGrab(id) {
 			offer(ActionGrab, ActionArgs{}) // brawl_hand.go
 		}
-		b.magicOptions(offer)
 	}
+	b.magicOptions(offer)
 	offer(ActionRun, ActionArgs{}) // running.go
 	offer(ActionRun, ActionArgs{Body: "stop"})
 	for _, t := range view.Targets {

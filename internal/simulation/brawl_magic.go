@@ -61,7 +61,7 @@ const (
 // magicKinds are the five in the ring, each strong against the one after it.
 var magicKinds = []string{kindIce, kindWater, kindFire, kindGas, kindElectric}
 
-func (b *Town) spells() bool { return b.brawls() && b.allows(ThemeMagic) }
+func (b *Town) spells() bool { return b.allows(ThemeBrawl) && b.allows(ThemeMagic) }
 
 // ringed is the harm a spell does, by the ring, to the shield and the health
 // alike: half as much again from the kind they're weak to (twice for electric on ice), half from the one they beat, a quarter
@@ -216,6 +216,9 @@ func (b *Town) noSpells() *actionFailure {
 // planCast is one spell at someone in sight, with a change of kind first if
 // one is named.
 func (b *Town) planCast(view Observation, actor SpatialEntity, target, kind string) (spatialEffect, *actionFailure) {
+	if b.NoFights {
+		return spatialEffect{}, &actionFailure{"action_unavailable", "Fighting is off in this town."}
+	}
 	id := view.ObserverID
 	if !b.spells() {
 		return spatialEffect{}, b.noSpells()

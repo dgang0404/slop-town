@@ -576,7 +576,7 @@ func (b *Town) validFighter(id string, e SpatialEntity) error {
 	if !b.validCrook(e) {
 		return fmt.Errorf("invalid crook %q", id) // brawl_pockets.go
 	}
-	if f := e.Fighter; f != nil && (!b.brawls() || e.Kind != Actor || f.Health < 0 || f.Health > b.mostHealth() || f.Hurt < 0 || f.Hurt > mostHurt || f.Guard < 0 || f.Leant < 0 || f.LeantUntil < 0) {
+	if f := e.Fighter; f != nil && (!b.brawls() && !b.spells() || e.Kind != Actor || f.Health < 0 || f.Health > b.mostHealth() || f.Hurt < 0 || f.Hurt > mostHurt || f.Guard < 0 || f.Leant < 0 || f.LeantUntil < 0) {
 		return fmt.Errorf("invalid fighter %q", id)
 	}
 	if f := e.Fighter; f != nil && (f.ThingUntil < 0 || f.Thing != "" && (f.ThingUntil == 0 || !slices.ContainsFunc(handies, func(h handy) bool { return h.id == f.Thing }))) {
